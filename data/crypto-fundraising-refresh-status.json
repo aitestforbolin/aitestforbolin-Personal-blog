@@ -1,28 +1,28 @@
 {
   "schemaVersion": 2,
   "automation": "web3-daily-triage",
-  "runId": "web3-daily-triage:codex-web3-20261128-010126Z-a0w70a",
-  "requestId": "codex-web3-20261128-010126Z-a0w70a",
+  "runId": "web3-daily-triage:codex-web3-20261129-010604Z-wc5rt4",
+  "requestId": "codex-web3-20261129-010604Z-wc5rt4",
   "result": "unchanged",
   "lineage": {
     "triggerType": "push",
-    "triggerSha": "41b019f10c39bbc3150dd2e11dc998afc0ebe82b",
-    "githubRunId": 46091031336,
+    "triggerSha": "6f3fa2e260e7ab700b440cdde57e00df241a5720",
+    "githubRunId": 46209574345,
     "githubRunAttempt": 1
   },
   "timestamps": {
-    "scheduledAt": "2026-11-28T09:00:00+08:00",
-    "startedAt": "2026-11-28T01:02:13.377732+00:00",
-    "sourceCheckedAt": "2026-11-28T01:02:14.766808+00:00",
+    "scheduledAt": "2026-11-29T09:00:00+08:00",
+    "startedAt": "2026-11-29T01:06:13.040782+00:00",
+    "sourceCheckedAt": "2026-11-29T01:06:14.314294+00:00",
     "sourceUpdatedAt": "2026-11-27T00:59:00+00:00",
-    "completedAt": "2026-11-28T01:02:14.767152+00:00",
-    "publishedAt": "2026-11-28T09:03:05.235+08:00"
+    "completedAt": "2026-11-29T01:06:14.314566+00:00",
+    "publishedAt": null
   },
   "legacyRequestedAt": null,
   "stages": {
     "collection": {
       "status": "unchanged",
-      "completedAt": "2026-11-28T01:02:14.767152+00:00",
+      "completedAt": "2026-11-29T01:06:14.314566+00:00",
       "details": {
         "feedChanged": false,
         "historyChanged": false,
@@ -33,20 +33,13 @@
     },
     "validation": {
       "status": "success",
-      "completedAt": "2026-11-28T01:02:14.767152+00:00"
+      "completedAt": "2026-11-29T01:06:14.314566+00:00"
     },
     "publication": {
-      "status": "success",
-      "commitSha": "cba8130a02ca3dfc22ef79db87ded4975416006e"
+      "status": "not_run"
     },
     "notification": {
-      "status": "success",
-      "completedAt": "2026-11-28T09:04:26.026+08:00",
-      "details": {
-        "provider": "Gmail",
-        "messageId": "1a21fae5838d6d76",
-        "recipient": "laibocszd@gmail.com"
-      }
+      "status": "not_run"
     }
   }
 }
