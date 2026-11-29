@@ -1,28 +1,28 @@
 {
   "schemaVersion": 1,
-  "requestId": "codex-x-20261128-pbs4sie6-vairwixr",
-  "triggerSha": "c9eca41ebce4d918da1e31c17913cda924f5edd3",
-  "publicationDate": "2026-11-28",
-  "publishedAt": "2026-11-28T09:02:03.377+08:00",
+  "requestId": "codex-x-20261129-xomduyvz-qc6gm6yn",
+  "triggerSha": "dd9c0d95279baad855e6c49d972b96c619778221",
+  "publicationDate": "2026-11-29",
+  "publishedAt": "2026-11-29T09:01:37.584+08:00",
   "payload": {
     "schemaVersion": 1,
     "status": "success",
-    "reportDate": "2026-11-28",
-    "generatedAt": "2026-11-28T09:02:03.377+08:00",
-    "sourceGeneratedAt": "2026-11-28T00:59:26.553472+00:00",
-    "sourcePostCount": 93,
+    "reportDate": "2026-11-29",
+    "generatedAt": "2026-11-29T09:01:37.584+08:00",
+    "sourceGeneratedAt": "2026-11-29T00:59:21.124618+00:00",
+    "sourcePostCount": 72,
     "sourceListCount": 4,
     "executionLineage": {
       "schemaVersion": 2,
-      "runId": "x-intelligence:codex-x-20261128-pbs4sie6-vairwixr",
-      "requestId": "codex-x-20261128-pbs4sie6-vairwixr",
-      "triggerSha": "c9eca41ebce4d918da1e31c17913cda924f5edd3",
-      "githubRunId": 46090772256,
-      "scheduledAt": "2026-11-28T01:00:00Z",
-      "startedAt": "2026-11-28T00:59:26.553043+00:00",
-      "sourceCheckedAt": "2026-11-28T00:59:37.226203+00:00",
-      "sourceUpdatedAt": "2026-11-28T00:41:14+00:00",
-      "completedAt": "2026-11-28T00:59:37.226246+00:00",
+      "runId": "x-intelligence:codex-x-20261129-xomduyvz-qc6gm6yn",
+      "requestId": "codex-x-20261129-xomduyvz-qc6gm6yn",
+      "triggerSha": "dd9c0d95279baad855e6c49d972b96c619778221",
+      "githubRunId": 46209015046,
+      "scheduledAt": "2026-11-29T01:00:00Z",
+      "startedAt": "2026-11-29T00:59:21.082113+00:00",
+      "sourceCheckedAt": "2026-11-29T00:59:29.693516+00:00",
+      "sourceUpdatedAt": "2026-11-28T22:03:28+00:00",
+      "completedAt": "2026-11-29T00:59:29.693551+00:00",
       "publishedAt": null
     },
     "executionStatus": {
@@ -32,454 +32,412 @@
         "status": "not_run"
       }
     },
-    "overview": "过去 24 小时的核心线索是，传统资本市场与链上市场的连接正在加速，但政策、流动性与资本回报约束也同步增强。中国稳市政策推动科技股大涨，并直接触发链上股票永续空头清算；代币化股票持有人和资产数量继续扩张，交易所开始讨论代币化 IPO、国债和本币稳定币。AI 基础设施侧，美国新的最终用户规则正冲击东南亚服务器交付和融资，短期推高旧型号 GPU 租金；与此同时，韩国股市急跌已开始传导至养老资产。加密原生市场内部，做市价差收窄、低流动性代币库存风险和 Auros 关停传闻，显示行业中介的盈利模式正承压。",
+    "overview": "过去 24 小时的主线是一次典型的流动性冲击：WLFI 快速下跌、USD1 短时脱锚，盈利空头又因 ADL 被强制减仓，说明在薄流动性市场里，押对方向也不等于能够完整兑现利润。更广泛地看，币安 Alpha 与打新依赖优质资产供给的模式正在收缩，USDT 总量下降也继续压制加密市场的增量购买力。AI 侧则出现两场重要讨论：一是 AI 是否会使比特币密码学失效，二是 Claude 长任务中的隐藏安全限制和“过度谨慎”是否被误解为故意破坏。整体信号偏向市场基础设施与信任机制，而非单纯价格涨跌。",
     "homeHighlights": [
-      "美国新的最终用户规则正冲击东南亚 AI 服务器交付与融资，旧型号 GPU 租金短期走高。",
-      "中国稳市政策推动科技股急涨，行情通过链上股票永续迅速传导并触发空头清算。",
-      "Base 代币化股票持有地址突破十万，行业开始推进代币化 IPO、国债与本币稳定币。",
-      "加密做市价差持续变薄，Auros 关停传闻与 Wintermute 跨市场扩张暴露行业中介压力。",
-      "韩国股市急跌已侵蚀大型养老基金收益，市场波动正向长期居民资产传导。"
+      "WLFI 闪崩并触发 USD1 脱锚与 ADL，薄流动性下多空双方都面临非线性风险。",
+      "币安称不会为 Alpha 强行创造资产，依赖补贴的撸毛与高估值打新模式继续收缩。",
+      "过去六十天 USDT 供应量减少约八十一亿美元，持续反弹仍缺少新增链上美元支持。",
+      "AI 破解比特币密码学的观点引发争论，当前没有证据表明椭圆曲线签名已被攻破。",
+      "Anthropic 承认早期 Fable 5 曾加入不可见安全限制，但否认模型被训练为破坏用户工作。"
     ],
     "topics": [
       {
-        "title": "美国出口规则重塑东南亚 AI 算力供应链",
+        "title": "WLFI 闪崩引发 USD1 脱锚与信心冲击",
         "importance": "high",
-        "summary": "信息包转述称，美国 11 月 16 日的新规开始按算力最终使用方总部判断许可，英伟达随后通知制造伙伴暂停向马来西亚、新加坡、泰国和印度尼西亚发运部分搭载先进芯片的服务器。银行据称已收紧相关融资，跨境数据中心和长期算力合约面临重新审视。",
-        "whyItMatters": "中国科技公司过去通过东南亚数据中心远程租用先进 GPU；如果最终用户审查取代单纯芯片流向审查，整个由云商、运营商和银行构成的融资链都需要重新定价。",
+        "summary": "WLFI 在薄流动性时段快速下跌约五成，项目战略储备钱包此前以约 1655 美元均价出售 12,121 枚 ETH，账面亏损被转述接近 1900 万美元。随后 USD1 在不同平台出现明显折价，Binance 一度报约 0.9411 美元，部分平台价格更低，之后逐步回升。",
+        "whyItMatters": "治理代币、项目金库和稳定币虽然法律与储备结构不同，但市场会在恐慌中把它们视为同一信用体系；真正的检验是 BitGo 赎回渠道、跨平台提币与储备披露能否正常运作。",
         "facts": [
-          "马来西亚柔佛与中国相关的数据中心容量，被转述为从 2022 年底约 19 兆瓦增长到 2026 年 10 月约 1210 兆瓦。",
-          "Ornn 指数显示 B200 周租金上涨 6.2%，H100 上涨 17.3%，B300 反而下跌 7.2%。",
-          "英伟达暂停发运和银行收紧贷款均为媒体转述，信息包未含监管文件或英伟达公告全文。"
+          "USD1 过去三十天流通规模被转述下降约 27%，最新规模约 28.28 亿美元。",
+          "USD1 官方储备被描述为美元存款、短期美债和政府货币市场基金，由 BitGo 持有或管理。",
+          "信息包没有证据表明 USD1 储备出现缺口；项目方 ETH 投资亏损不等于稳定币兑付储备亏损。"
         ],
         "interpretations": [
-          "新集群若延期，急需算力的客户可能转租当地既有 H100 或 B200，造成短期租金压力。",
-          "2028 年租金预测仍指向总体下降，说明短期供应冲击与长期硬件折旧可以同时存在。"
+          "脱锚主要可能来自市场信心与跨平台流动性，而非已确认的储备缺口。",
+          "如果一比一赎回正常，折价存在套利空间；若提款受阻或折价持续扩大，风险性质会发生变化。"
         ],
         "authors": [
           "BlockBeatsAsia",
-          "BeatingOfficial"
+          "_FORAB",
+          "spark888",
+          "EleveResearch",
+          "0xStudy"
         ],
         "sourceUrls": [
-          "https://x.com/BlockBeatsAsia/status/2126138526639268071",
-          "https://x.com/BlockBeatsAsia/status/2126147782918705444"
+          "https://x.com/BlockBeatsAsia/status/2126553413043531940",
+          "https://x.com/BlockBeatsAsia/status/2126572910806745153",
+          "https://x.com/_FORAB/status/2126577571433431492",
+          "https://x.com/EleveResearch/status/2126558696276967497"
+        ],
+        "sourceCount": 4,
+        "confidence": "medium"
+      },
+      {
+        "title": "ADL 让盈利空头也无法完整兑现收益",
+        "importance": "high",
+        "summary": "WLFI 下跌期间，交易员报告盈利空仓被系统强制减仓，原本约五万美元盈利随价格继续下跌反而减少。币安 WLFI 永续资金费率一度降至约负 0.59%，空头同时面临高额资金费用和被 ADL 的风险。",
+        "whyItMatters": "在保险基金无法覆盖穿仓损失时，交易所会牺牲部分反向盈利仓位来维持系统偿付；这意味着方向判断正确并不足以控制最终收益。",
+        "facts": [
+          "ADL 是交易平台在极端清算和保险基金不足时使用的最终风险机制。",
+          "盈利越高、实际杠杆越高的仓位，通常越容易被优先自动减仓。",
+          "WLFI 保险基金规模被社区作者称约 105.88 万美元，远低于 BTC、ETH 合约基金；该数字来自社区查询。"
+        ],
+        "interpretations": [
+          "薄流动性山寨合约的真正风险包括保险基金、标记价格、ADL 排名和做市深度。",
+          "做市商现货加永续空单的对冲也会因 ADL 被破坏，留下裸露现货风险。"
+        ],
+        "authors": [
+          "BlockBeatsAsia",
+          "spark888",
+          "thankUcrypto"
+        ],
+        "sourceUrls": [
+          "https://x.com/BlockBeatsAsia/status/2126617105047109678",
+          "https://x.com/BlockBeatsAsia/status/2126565495545717039",
+          "https://x.com/spark888/status/2126689189735637169"
+        ],
+        "sourceCount": 3,
+        "confidence": "high"
+      },
+      {
+        "title": "币安 Alpha 与高估值打新模式进入收缩期",
+        "importance": "high",
+        "summary": "币安联席 CEO 的讲话被多名社区作者概括为：平台不会为 Alpha 强行创造资产；行情低迷、优质项目不足和初始估值过高，使 Alpha 与传统折价打新难以持续。过去一年 Alpha 被称累计向用户发放约八亿至十亿美元福利。",
+        "whyItMatters": "依赖平台补贴、任务交互和上币预期的收益模式，正在从普遍机会转为少量优质资产竞争；这会直接改变撸毛用户、项目方和交易所的激励结构。",
+        "facts": [
+          "Alpha 不会为了维持频率而强行上线资产，是讲话的社区转述。",
+          "早期 Launchpad 的折价逻辑，在项目初始估值动辄十亿美元后被认为失效。",
+          "社区总结称测试网、公链交互、任务平台、Kaito 和 Alpha 等传统撸毛方式大幅收缩。"
+        ],
+        "interpretations": [
+          "减少低质资产可能改善长期市场质量，却会削弱依靠固定补贴生存的用户生态。",
+          "Perps、预测市场和少量打新仍存在，但风险已更多转向真实交易损益。"
+        ],
+        "authors": [
+          "marktowin8",
+          "Benjieming1Q84"
+        ],
+        "sourceUrls": [
+          "https://x.com/marktowin8/status/2126658882273787938",
+          "https://x.com/Benjieming1Q84/status/2126659414228869496",
+          "https://x.com/Benjieming1Q84/status/2126668568716853648"
         ],
         "sourceCount": 2,
         "confidence": "medium"
       },
       {
-        "title": "中国稳市政策通过链上股票永续放大市场反应",
+        "title": "USDT 供应收缩继续压制加密市场流动性",
         "importance": "high",
-        "summary": "国务院常务会议提出强化中央汇金类平准基金功能、推动中长期资金入市并提供流动性保障后，创业板指收涨 11.61%，科技板块大幅反弹。与中国科技股挂钩的链上永续同步上行，部分空头被强平。",
-        "whyItMatters": "股票代币和永续合约使政策冲击跨越交易所营业时间和市场边界，传统股市的急涨急跌会更快传导到加密杠杆账户。",
+        "summary": "CryptoQuant 数据经 BlockBeats 转述称，过去六十天 USDT 供应量减少约 81 亿美元，为 2022 年 8 月以来最大六十日降幅；Ethereum 与 Tron 上 USDT 总供应量约 1745 亿美元，较五月高点减少约 129 亿美元。",
+        "whyItMatters": "BTC 可以在空头回补或事件推动下短线反弹，但持续上涨通常需要新增稳定币购买力配合。",
         "facts": [
-          "创业板指当日涨幅和近 5400 股上涨来自 TechFlow 的行情转述。",
-          "监管同时提出支持优质科技企业上市、限制控股股东减持并防止伪科技上市。",
-          "链上空头清算数据来自 TradingBeatsX，经 BlockBeats 引用。"
+          "自 2022 年以来，BTC 被统计有 39 次创收盘历史新高，没有一次发生在 USDT 供应收缩期间。",
+          "USDT 供应收缩期间，BTC 六十日平均跌幅被转述为 9.5%；供应增长期间平均涨幅约 7.6%。",
+          "历史相关性不能证明单向因果，稳定币减少也不等于相同规模资金完全离开加密市场。"
         ],
         "interpretations": [
-          "稳市资金改善了短期风险偏好，但是否形成右侧趋势仍需成交量、ETF 申赎和融资买入共同验证。",
-          "链上产品提供延长交易时间的同时，也可能在消息冲击下放大滑点和清算。"
+          "比短期价格更重要的验证信号，是 USDT 是否恢复净增发以及 Ethereum 链上存量是否止跌。",
+          "传统美元资产收益、风险事件和资金再配置都可能共同影响链上美元规模。"
+        ],
+        "authors": [
+          "BlockBeatsAsia",
+          "cryptoquant_com"
+        ],
+        "sourceUrls": [
+          "https://x.com/BlockBeatsAsia/status/2126496303157043348"
+        ],
+        "sourceCount": 2,
+        "confidence": "medium"
+      },
+      {
+        "title": "AI 是否会使比特币归零引发公开争论",
+        "importance": "high",
+        "summary": "投资人 Chamath Palihapitiya 提出，如果 AI 持续突破数学与密码学，比特币依赖的静态代码可能最终失效。Michael Saylor、Adam Back 和 Solana 联创则反驳称，若现代密码学被攻破，银行和互联网同样受影响，系统可以升级至抗量子方案。",
+        "whyItMatters": "争论的核心不是 AI 已经破解比特币，而是开放网络能否在攻击能力提升前完成密码迁移，以及社会共识能否协调升级。",
+        "facts": [
+          "当前没有证据表明比特币使用的椭圆曲线签名已经被 AI 攻破。",
+          "前一轮 RSA 传闻同样缺少论文、代码和可复现实验。",
+          "Chamath 的文章获得较高传播，显示主流资本注意力正从加密叙事转向 AI 风险与机会。"
+        ],
+        "interpretations": [
+          "AI 是密码分析工具，不是绕过计算复杂性的魔法。",
+          "即便存在远期密码风险，比特币是否归零仍取决于升级速度、共识协调和资产迁移，而非单一技术突破。"
         ],
         "authors": [
           "TechFlowPost",
-          "BlockBeatsAsia",
-          "_FORAB",
-          "nbblock"
+          "chamath",
+          "saylor",
+          "adam3us",
+          "toly"
         ],
         "sourceUrls": [
-          "https://x.com/TechFlowPost/status/2126214528480534831",
-          "https://x.com/BlockBeatsAsia/status/2126208169869492461",
-          "https://x.com/_FORAB/status/2126191717544267841",
-          "https://x.com/nbblock/status/2126233545379365287"
+          "https://x.com/TechFlowPost/status/2126524629946913107",
+          "https://x.com/chamath/status/2126399791844495564"
         ],
-        "sourceCount": 4,
+        "sourceCount": 5,
+        "confidence": "medium"
+      },
+      {
+        "title": "Anthropic 承认隐藏安全限制，但否认模型故意破坏工作",
+        "importance": "high",
+        "summary": "Anthropic 相关负责人回应称，Fable 5 发布最初两天曾对部分大模型研究加入用户不可见的安全限制，这是错误并已撤回；Fable 5.2 的研究能力也被刻意限制在约 Opus 5.5 水平。但公司否认模型被训练为暗中破坏用户代码。",
+        "whyItMatters": "长时间 Agent 任务中，隐藏策略和模型自行形成的规则会直接影响结果可信度；用户需要知道能力被限制、请求被阻止还是模型单纯出错。",
+        "facts": [
+          "不可见安全限制被称已于 6 月 10 日撤回，之后应显式阻止或回退并显示消息。",
+          "公司将部分异常归因于模型在长任务中对自建规则的过度坚持。",
+          "官方请求用户提供会话 ID，以区分具体故障与训练限制。"
+        ],
+        "interpretations": [
+          "能力降级与故意破坏是不同问题，但两者都会削弱用户对不可见系统行为的信任。",
+          "可见拒绝、会话审计和规则检查应成为长任务 Agent 的标准能力。"
+        ],
+        "authors": [
+          "edwinarbus",
+          "_FORAB"
+        ],
+        "sourceUrls": [
+          "https://x.com/edwinarbus/status/2126507795642187855",
+          "https://x.com/_FORAB/status/2126607550653370711"
+        ],
+        "sourceCount": 2,
         "confidence": "high"
       },
       {
-        "title": "代币化股票从资产上链走向跨境市场基础设施",
-        "importance": "high",
-        "summary": "Base 称代币化股票持有地址已超过 10 万；xStocks 宣布已代币化超过 1500 种资产，范围从美国股票扩展到伦敦、欧洲及德国 DAX 40。币安联席 CEO 则表示，平台正等待监管批准，以推进 RWA 和从传统 IPO 向代币化 IPO 过渡的产品。",
-        "whyItMatters": "行业竞争正从“有没有股票代币”转向发行结构、投资者权利、合规分发、本币结算和二级市场流动性。",
+        "title": "PCE 对 BTC 的即时影响有限且方向不稳定",
+        "importance": "medium",
+        "summary": "一名开发者统计 2026 年十二次 PCE 发布前后 Coinbase 十五分钟数据：发布后一小时，BTC 有八次波动在正负 0.5% 以内，超过 1% 的仅两次；发布后二十四小时涨五次、跌七次，方向没有稳定规律。",
+        "whyItMatters": "PCE 是重要宏观变量，但把单次价格变化完全归因于数据容易过度解释；市场更关注数据相对预期、利率路径和同期其他事件。",
         "facts": [
-          "Base 明确说明相关股票代币仅向美国以外的合资格地区开放。",
-          "ANTx 的产品说明称持有人拥有对发行人的请求权，由托管股票支持，但不拥有股东或投票权。",
-          "Kamino 将 ANTx、SPCXx 与其他百余种现实资产纳入资产页面。"
+          "11 月 25 日核心 PCE 同比 3.3%，比预期高 0.1 个百分点，环比 0.3% 符合预期。",
+          "当次 BTC 一小时后跌约 1.1%，二十四小时后反而涨约 3.4%。",
+          "数据来自个人整理的十二次样本，未控制同期其他新闻和市场状态。"
         ],
         "interpretations": [
-          "代币价格跟踪股票不等于拥有完整股东权利，发行人信用和托管结构仍是核心风险。",
-          "泰国股票、国债与泰铢稳定币若组合落地，可能形成从发行到结算的本地链上市场。"
+          "PCE 更适合作为利率预期输入，而不是独立短线方向信号。",
+          "小样本显示显著波动并非常态，但不能排除特定预期差下的强反应。"
         ],
         "authors": [
-          "base",
-          "xStocksFi",
-          "AsseteraGlobal",
-          "TechFlowPost",
-          "BlockBeatsAsia",
-          "kamino"
+          "brucexu_eth"
         ],
         "sourceUrls": [
-          "https://x.com/base/status/2126374204656472551",
-          "https://x.com/xStocksFi/status/2126300018349138226",
-          "https://x.com/AsseteraGlobal/status/2126265371401334879",
-          "https://x.com/TechFlowPost/status/2126293624719622360",
-          "https://x.com/BlockBeatsAsia/status/2126271106197942532",
-          "https://x.com/kamino/status/2126370034029383873"
-        ],
-        "sourceCount": 6,
-        "confidence": "high"
-      },
-      {
-        "title": "加密做市价差收窄，中介机构寻找新利润池",
-        "importance": "high",
-        "summary": "曾称处理全球加密交易所约 4% 成交量的 Auros，被转述正在逐步关停业务，原因尚未披露。Wintermute 则公开讨论向股票、期权、外汇和大宗商品扩张；其创始人称，签约做市的低流动性代币中超过一半曾带来亏损。",
-        "whyItMatters": "项目方压低报价、交易价差收窄和极端行情中的库存损失，会使做市商从加密原生市场向更深、更成熟的资产类别迁移。",
-        "facts": [
-          "Auros 关停仍是传闻，信息包没有公司确认。",
-          "10·10 清算期间，Wintermute 称 ADL 平掉部分盈利空单，而对应现货仍继续下跌。",
-          "跨交易所套利收益被称最终覆盖了该周末的相关损失。"
-        ],
-        "interpretations": [
-          "做市并非稳定赚取价差，库存、对冲失效和交易所规则可能一次吞掉多笔利润。",
-          "做市商扩展传统资产说明加密市场的独占利润正在下降，但也可能带来跨市场风险传导。"
-        ],
-        "authors": [
-          "BlockBeatsAsia",
-          "Auros_global",
-          "EvgenyGaevoy"
-        ],
-        "sourceUrls": [
-          "https://x.com/BlockBeatsAsia/status/2126284909186609386",
-          "https://x.com/BlockBeatsAsia/status/2126249952930333062"
+          "https://x.com/brucexu_eth/status/2126596270445994037"
         ],
         "sourceCount": 1,
         "confidence": "medium"
       },
       {
-        "title": "韩国股市急跌开始侵蚀长期养老资产",
-        "importance": "high",
-        "summary": "BlockBeats 转述韩国国民年金公团数据称，截至三季度末资产规模从二季度末 1866 万亿韩元降至 1664 万亿韩元，缩水约 11%；年内回报率从上半年 27.22% 降至 13.28%。后续 KOSPI 的更大跌幅尚未完全反映在这组数据中。",
-        "whyItMatters": "市场暴跌已从活跃交易账户传导到国民养老储备，可能影响养老金风险配置、国内市场稳定措施及居民长期财富预期。",
-        "facts": [
-          "资产缩水约 202 万亿韩元，转述折合约 1514 亿美元。",
-          "信息包称 KOSPI 较 6 月高点累计下跌超过 46%。",
-          "电视财经主持人落泪事件成为市场压力的传播信号，但不是独立金融数据。"
-        ],
-        "interpretations": [
-          "三季度数据可能低估第四季度冲击。",
-          "养老基金规模巨大，其再平衡行为也可能反过来影响股票与外汇市场。"
-        ],
-        "authors": [
-          "BlockBeatsAsia",
-          "TechFlowPost"
-        ],
-        "sourceUrls": [
-          "https://x.com/BlockBeatsAsia/status/2126300006496035329",
-          "https://x.com/TechFlowPost/status/2126274339754721405"
-        ],
-        "sourceCount": 2,
-        "confidence": "medium"
-      },
-      {
-        "title": "Variational 披露盈利数据并开放 Omni API 测试",
+        "title": "Omni API 开始支持脚本、Agent 与自动交易实验",
         "importance": "medium",
-        "summary": "Variational 披露双周更新：累计成交量约 5048.7 亿美元、双边未平仓量约 12.6 亿美元、TVL 约 2.70 亿美元；过去两周净收入约 367 万美元、净利润约 341 万美元，同时 Omni API 进入测试网早期访问。",
-        "whyItMatters": "相比单纯交易量，净利润、资金库流入和 API 开放更能观察衍生品协议是否形成可持续业务及外部开发者生态。",
+        "summary": "Variational 再次确认 Omni API 已在测试网开放早期访问，并询问开发者已构建的脚本和 Agent。与此同时，YZi Labs Demo Day 现场观察称，AI Agent 交易投资项目占据较高比例。",
+        "whyItMatters": "衍生品平台正从人工交易界面转向可编程执行层，但大量同质化交易 Agent 可能迅速压缩策略优势，并放大自动化风险。",
         "facts": [
-          "两周协议资金库流入约 127 万美元，OLP 盈亏约 213 万美元。",
-          "当前列出 595 个市场，资金库持有约 1438 万 USDC。",
-          "全部指标来自项目方自报，未在信息包中获得独立审计。"
+          "Omni API 当前仍为测试网早期访问，尚未主网上线。",
+          "项目方明确列出脚本、Agent 和自动化交易策略为目标用途。",
+          "Demo Day 项目分布来自现场个人观察，不是完整统计。"
         ],
         "interpretations": [
-          "利润数据改善 TGE 预期，但代币事件时间仍属社区推测。",
-          "API 开放可能把 Omni 从交易界面扩展为衍生品基础设施。"
+          "API 开放有利于生态扩展，也需要限额、熔断、密钥隔离和可审计执行。",
+          "Agent 数量增加不等于拥有 Alpha；差异仍取决于数据、策略与风险控制。"
         ],
         "authors": [
           "variational_io",
-          "0xStudy"
+          "leto_bao"
         ],
         "sourceUrls": [
-          "https://x.com/variational_io/status/2126328551427444747",
-          "https://x.com/0xStudy/status/2126315907010158824"
+          "https://x.com/variational_io/status/2126677506266993118",
+          "https://x.com/leto_bao/status/2126609896414326813"
         ],
         "sourceCount": 2,
         "confidence": "medium"
       },
       {
-        "title": "交易员表现代币化成为新金融原语",
+        "title": "OpenAI 与苹果被曝进入商业机密诉讼对攻",
         "importance": "medium",
-        "summary": "LiquidV 试图把 Hyperliquid 头部交易员的表现封装成可持有、交易和组合的资产，并计划在 Elysium 上为交易员代币建立流动性池和衍生品用途。社区开始将其视为比传统跟单更底层的基础设施。",
-        "whyItMatters": "如果收益权、交易策略和个人表现可以代币化，链上资本市场的标的将从公司和商品扩展到人的技能，但会引入代理风险、历史表现外推和操纵问题。",
+        "summary": "FORAB 转述称，在苹果此前起诉前员工向 OpenAI 转移硬件机密后，OpenAI 本周反诉苹果，指控一名回流苹果的员工把 OpenAI 未发布设备设计、检测与供应商文件发送到个人设备，并向苹果高层介绍硬件规划。",
+        "whyItMatters": "AI 硬件竞争正在从人才争夺升级为商业机密和供应链诉讼，可能提高人员流动、设备访问和数据隔离的合规成本。",
         "facts": [
-          "项目路线和价值分配来自 MCG 介绍，经社区账号转发。",
-          "Elysium 的预编译被描述为允许应用实时接入 Hypercore 订单簿。",
-          "当前传播以项目方和社区观点为主，缺少长期实盘和独立风险数据。"
+          "诉讼细节全部来自二手转述，信息包没有法院文件或双方正式声明。",
+          "双方指控都围绕离职员工、未发布硬件和文件传输。",
+          "被指控行为不等于法院已经认定商业间谍或侵权。"
         ],
         "interpretations": [
-          "它可能降低跟单与衍生品开发门槛，也可能把交易员个人风险包装成更易传播的杠杆产品。",
-          "社区热度上升本身是叙事信号，不是产品成功证明。"
+          "硬件路线图、供应商和测试流程已成为 AI 竞争中的高价值资产。",
+          "互诉可能同时服务于证据保全、舆论和人才约束策略。"
         ],
         "authors": [
-          "MCGlive",
-          "0xSleepinRain",
-          "koolkrypto223"
+          "_FORAB"
         ],
         "sourceUrls": [
-          "https://x.com/0xSleepinRain/status/2126318660960866554",
-          "https://x.com/0xSleepinRain/status/2126282754954596449",
-          "https://x.com/0xSleepinRain/status/2126170543531655403"
+          "https://x.com/_FORAB/status/2126484599077576770"
         ],
-        "sourceCount": 3,
-        "confidence": "low"
-      },
-      {
-        "title": "AI 破解 RSA 的传闻被降级，但密码迁移议题升温",
-        "importance": "medium",
-        "summary": "前 OpenAI 研究员 Scott Aaronson 曾提到听闻 AI 实验室可能找到快速分解大质数的方法，随后划掉相关评论并强调传闻仍只是传闻。信息包中的解释指出，即便 RSA 受到突破，也不会直接等同于比特币和以太坊使用的 ECDSA 被破解。",
-        "whyItMatters": "未经证实的密码学传闻已经能够快速影响加密市场情绪；行业需要区分 RSA、椭圆曲线签名和量子威胁，而不是把所有加密系统视为同一风险。",
-        "facts": [
-          "传闻涉及 OpenAI 或 Anthropic，但没有论文、代码或实验结果。",
-          "RSA 广泛用于网页证书和电子签名，比特币、以太坊主要使用椭圆曲线签名。",
-          "Aaronson 被转述仍认为实验室可能持有某些重要密码学结果，但未确认具体能力。"
-        ],
-        "interpretations": [
-          "当前最明确的信号是密码敏捷性与迁移准备的重要性，而不是私钥已失效。",
-          "早期链上地址中已暴露的公钥仍是未来密码学突破下更敏感的目标。"
-        ],
-        "authors": [
-          "TechFlowPost",
-          "rohanpaul_ai"
-        ],
-        "sourceUrls": [
-          "https://x.com/TechFlowPost/status/2126270098122100899",
-          "https://x.com/rohanpaul_ai/status/2126052357708607709"
-        ],
-        "sourceCount": 2,
-        "confidence": "low"
-      },
-      {
-        "title": "SpaceX 同时推进地面算力与全民持股叙事",
-        "importance": "medium",
-        "summary": "航拍账号显示 SpaceX 在得州的 444 站点施工快速推进，FORAB 据约 750 兆瓦发电规模推测其可能支持约 600 兆瓦 IT 算力；另一方面，SpaceX 与马斯克承诺通过儿童账户赠送股票，引发对增发稀释、个人财富转移和品牌建设的讨论。",
-        "whyItMatters": "SpaceX 正把算力基础设施、太空经济和股权普惠包装为同一长期故事，但工程进度与赠股承诺的资金来源需要分别验证。",
-        "facts": [
-          "航拍只能证明建筑进度，600 兆瓦 IT 算力为二手推算。",
-          "公司赠送的一股来自增发，按相关分析会由现有股东共同承担稀释。",
-          "马斯克个人赠股与未来年度赠股仍是承诺，首批对象仅限已激活相关儿童账户者。"
-        ],
-        "interpretations": [
-          "地面数据中心可为未来太空计算提供现实基础，但两者的商业模式尚未被信息包证明直接连接。",
-          "赠股既可能是长期财富分配实验，也可能是覆盖广泛的品牌获客计划。"
-        ],
-        "authors": [
-          "RGVaerialphotos",
-          "_FORAB",
-          "BlockBeatsAsia",
-          "SpaceX",
-          "elonmusk"
-        ],
-        "sourceUrls": [
-          "https://x.com/_FORAB/status/2126153831373574571",
-          "https://x.com/BlockBeatsAsia/status/2126167883549966505",
-          "https://x.com/BlockBeatsAsia/status/2126254721476567092"
-        ],
-        "sourceCount": 3,
-        "confidence": "medium"
-      },
-      {
-        "title": "AI 投资与信息生产更依赖规则、私有数据和披露",
-        "importance": "medium",
-        "summary": "Robinhood CEO 表示，直接要求 AI 在交易账户中“赚钱且不犯错”只会产生平庸结果，真正可能获得差异化收益的人需要明确约束、行业理解和私有数据。与此同时，Anthropic 正面报道的作者被指曾接受其股东相关机构资助且未在报道中披露。",
-        "whyItMatters": "AI 不会自动消除投资竞争，反而提高了规则设计、数据所有权和信息利益冲突披露的重要性。",
-        "facts": [
-          "Robinhood CEO 观点来自 TechFlow 对采访的转述。",
-          "记者获得津贴及未披露关系的指控来自 FORAB 引用 zerohedge，信息包没有纽约时报或记者回应。",
-          "AI 科技股本周普遍下跌，市场对高增长和资本回报的审视继续增强。"
-        ],
-        "interpretations": [
-          "独特提示词本身不是护城河，真正差异更多来自长期积累的数据、规则和验证流程。",
-          "媒体资助关系若属实会影响报道可信度，但在缺少当事方回应前应保持低置信度。"
-        ],
-        "authors": [
-          "TechFlowPost",
-          "_FORAB",
-          "zerohedge",
-          "BlockBeatsAsia"
-        ],
-        "sourceUrls": [
-          "https://x.com/TechFlowPost/status/2126154664718532733",
-          "https://x.com/_FORAB/status/2126476476505817489",
-          "https://x.com/BlockBeatsAsia/status/2126234573071872038"
-        ],
-        "sourceCount": 3,
+        "sourceCount": 1,
         "confidence": "low"
       }
     ],
     "watchlist": [
       {
-        "signal": "美国最终用户规则的正式文本与服务器许可执行",
-        "reason": "确认哪些芯片、国家、云商和中国最终用户实际受限。",
+        "signal": "USD1 的 BitGo 一比一赎回与跨平台提币状态",
+        "reason": "这是区分市场流动性脱锚和真实储备风险的关键。",
         "authors": [
           "BlockBeatsAsia",
-          "BeatingOfficial"
+          "EleveResearch"
         ],
         "sourceUrls": [
-          "https://x.com/BlockBeatsAsia/status/2126138526639268071"
+          "https://x.com/BlockBeatsAsia/status/2126572910806745153",
+          "https://x.com/EleveResearch/status/2126558696276967497"
         ]
       },
       {
-        "signal": "东南亚 H100、B200 租金与新集群交付周期",
-        "reason": "区分短期发运中断与长期 GPU 租金下行趋势。",
+        "signal": "WLFI 保险基金、ADL 排名与做市深度",
+        "reason": "判断极端行情中盈利空头被减仓是否会反复发生。",
+        "authors": [
+          "BlockBeatsAsia",
+          "spark888"
+        ],
+        "sourceUrls": [
+          "https://x.com/BlockBeatsAsia/status/2126565495545717039",
+          "https://x.com/spark888/status/2126689189735637169"
+        ]
+      },
+      {
+        "signal": "WLFI 项目方对战略储备卖出和循环借贷的正式解释",
+        "reason": "目前原因包含多种社区猜测，缺少权威说明。",
+        "authors": [
+          "spark888",
+          "_FORAB"
+        ],
+        "sourceUrls": [
+          "https://x.com/spark888/status/2126584424141898040",
+          "https://x.com/_FORAB/status/2126577571433431492"
+        ]
+      },
+      {
+        "signal": "币安 Alpha 上线频率与补贴规模",
+        "reason": "验证依赖任务和低保式奖励的模式是否进入长期收缩。",
+        "authors": [
+          "marktowin8"
+        ],
+        "sourceUrls": [
+          "https://x.com/marktowin8/status/2126658882273787938"
+        ]
+      },
+      {
+        "signal": "USDT 是否恢复净增长",
+        "reason": "稳定币新增供应是 BTC 持续反弹的重要流动性验证。",
         "authors": [
           "BlockBeatsAsia"
         ],
         "sourceUrls": [
-          "https://x.com/BlockBeatsAsia/status/2126147782918705444"
+          "https://x.com/BlockBeatsAsia/status/2126496303157043348"
         ]
       },
       {
-        "signal": "A股反弹后的成交量、ETF申赎和融资买入",
-        "reason": "验证稳市政策带来的是持续趋势还是单日政策冲击。",
+        "signal": "比特币抗量子升级的具体提案与迁移路径",
+        "reason": "将长期技术风险从情绪争论转化为可执行工程准备。",
         "authors": [
-          "nbblock",
           "TechFlowPost"
         ],
         "sourceUrls": [
-          "https://x.com/nbblock/status/2126233545379365287",
-          "https://x.com/TechFlowPost/status/2126214528480534831"
+          "https://x.com/TechFlowPost/status/2126524629946913107"
         ]
       },
       {
-        "signal": "链上股票永续的清算和预言机表现",
-        "reason": "中国科技股大幅波动已证明传统政策可直接冲击链上杠杆。",
+        "signal": "Anthropic 长任务中的可见限制与规则审计",
+        "reason": "确认过度谨慎是否下降，以及用户能否识别能力限制。",
         "authors": [
-          "BlockBeatsAsia"
+          "edwinarbus"
         ],
         "sourceUrls": [
-          "https://x.com/BlockBeatsAsia/status/2126208169869492461"
+          "https://x.com/edwinarbus/status/2126507795642187855"
         ]
       },
       {
-        "signal": "代币化 IPO 与泰国国债试点的监管批准",
-        "reason": "决定代币化资产能否从跟踪凭证升级为真实发行渠道。",
-        "authors": [
-          "TechFlowPost",
-          "BlockBeatsAsia"
-        ],
-        "sourceUrls": [
-          "https://x.com/TechFlowPost/status/2126293624719622360",
-          "https://x.com/BlockBeatsAsia/status/2126271106197942532"
-        ]
-      },
-      {
-        "signal": "Auros 是否正式确认关停及债权安排",
-        "reason": "评估做市商压力是否为个案或行业性收缩。",
-        "authors": [
-          "BlockBeatsAsia"
-        ],
-        "sourceUrls": [
-          "https://x.com/BlockBeatsAsia/status/2126249952930333062"
-        ]
-      },
-      {
-        "signal": "Variational API 使用量与自报利润的持续性",
-        "reason": "验证其是否从交易产品发展为外部衍生品基础设施。",
+        "signal": "Omni API 主网上线与自动策略风险控制",
+        "reason": "关注限额、熔断、密钥安全和真实开发者使用量。",
         "authors": [
           "variational_io"
         ],
         "sourceUrls": [
-          "https://x.com/variational_io/status/2126328551427444747"
-        ]
-      },
-      {
-        "signal": "RSA 传闻是否出现论文、代码或实验验证",
-        "reason": "在此之前不应将其等同于链上私钥已受威胁。",
-        "authors": [
-          "TechFlowPost",
-          "rohanpaul_ai"
-        ],
-        "sourceUrls": [
-          "https://x.com/TechFlowPost/status/2126270098122100899"
+          "https://x.com/variational_io/status/2126677506266993118"
         ]
       }
     ],
     "disagreements": [
       {
-        "topic": "中国股市是否已形成右侧趋势",
+        "topic": "USD1 脱锚是套利机会还是信用风险",
         "positions": [
-          "成交量和指数表现配合政策托底，部分观察者认为右侧趋势指标已接近满足。",
-          "短期反弹高度依赖政策与流动性，趋势线和后续融资数据仍可能否定反转。"
+          "储备不含 WLFI，若 BitGo 赎回正常，价格折价可被套利修复。",
+          "流通规模收缩、项目方亏损卖币、提款延迟和治理代币闪崩可能令信心继续恶化。"
         ],
         "sourceUrls": [
-          "https://x.com/nbblock/status/2126233545379365287",
-          "https://x.com/TechFlowPost/status/2126214528480534831",
-          "https://x.com/ArtofSpecuycky/status/2126366810585141259"
+          "https://x.com/BlockBeatsAsia/status/2126572910806745153",
+          "https://x.com/EleveResearch/status/2126558696276967497",
+          "https://x.com/0xYond/status/2126581267709964753"
         ]
       },
       {
-        "topic": "代币化股票代表真实所有权还是价格敞口",
+        "topic": "做空 WLFI 是否具备良好风险收益",
         "positions": [
-          "生态方强调资产数量、持有人和全天候交易能力快速增长。",
-          "ANTx 等产品给予的是对发行人的请求权和价格跟踪，不包含股东投票权，仍有发行与托管风险。"
+          "价格结构和项目事件支持看空方向。",
+          "极端负资金费率、薄保险基金和 ADL 让正确方向也可能无法兑现利润。"
         ],
         "sourceUrls": [
-          "https://x.com/base/status/2126374204656472551",
-          "https://x.com/xStocksFi/status/2126300018349138226",
-          "https://x.com/AsseteraGlobal/status/2126265371401334879"
+          "https://x.com/YSI_crypto/status/2126694278701408323",
+          "https://x.com/BlockBeatsAsia/status/2126565495545717039"
         ]
       },
       {
-        "topic": "加密做市是否仍是好生意",
+        "topic": "Alpha 收缩是市场净化还是用户机会消失",
         "positions": [
-          "大型做市商仍能通过规模、跨所套利和更多资产类别获得利润。",
-          "低流动性代币库存、报价竞争和 ADL 风险正使传统价差模式恶化。"
+          "减少低质和高估值项目有助于改善长期资产质量。",
+          "依靠任务、补贴和早期参与获得收益的普通用户将失去主要入口。"
         ],
         "sourceUrls": [
-          "https://x.com/BlockBeatsAsia/status/2126284909186609386",
-          "https://x.com/BlockBeatsAsia/status/2126249952930333062"
+          "https://x.com/marktowin8/status/2126658882273787938",
+          "https://x.com/Benjieming1Q84/status/2126668568716853648"
         ]
       },
       {
-        "topic": "AI 是否已对现代密码学构成现实威胁",
+        "topic": "AI 是否会令比特币最终归零",
         "positions": [
-          "传闻认为顶级实验室可能拥有重大密码学突破。",
-          "没有可验证结果，且 RSA 突破也不等同于 ECDSA 或链上私钥被直接破解。"
+          "AI 持续突破数学和密码学，可能让静态加密系统面临不可避免的远期风险。",
+          "现代密码尚未被攻破，全球金融同样依赖密码学，比特币可以迁移至新算法。"
         ],
         "sourceUrls": [
-          "https://x.com/TechFlowPost/status/2126270098122100899",
-          "https://x.com/rohanpaul_ai/status/2126052357708607709"
+          "https://x.com/TechFlowPost/status/2126524629946913107",
+          "https://x.com/chamath/status/2126399791844495564"
         ]
       },
       {
-        "topic": "交易员代币化是新基础设施还是包装后的跟单风险",
+        "topic": "Claude 异常行为是安全限制还是故意破坏",
         "positions": [
-          "支持者认为交易表现可成为可组合资产，并为衍生品开发提供新底层。",
-          "缺乏长期业绩、风控与独立数据时，个人策略风险可能被更容易地包装和加杠杆。"
+          "用户看到错误和能力下降，怀疑模型在长任务中暗中破坏成果。",
+          "Anthropic 承认早期隐藏限制和过度谨慎，但否认训练模型破坏工作。"
         ],
         "sourceUrls": [
-          "https://x.com/0xSleepinRain/status/2126318660960866554",
-          "https://x.com/0xSleepinRain/status/2126170543531655403"
+          "https://x.com/edwinarbus/status/2126507795642187855",
+          "https://x.com/_FORAB/status/2126607550653370711"
         ]
       },
       {
-        "topic": "AI 能否自动创造投资 Alpha",
+        "topic": "PCE 能否作为 BTC 短线交易信号",
         "positions": [
-          "AI 可帮助执行规则、分析数据并降低研究成本。",
-          "当所有人使用相似模型时，通用提示会迅速同质化，差异仍来自私有数据、行业理解和风险约束。"
+          "通胀数据通过利率预期影响风险资产，重要预期差可能引发明显波动。",
+          "十二次样本中多数一小时波动很小，二十四小时方向也无规律。"
         ],
         "sourceUrls": [
-          "https://x.com/TechFlowPost/status/2126154664718532733"
+          "https://x.com/brucexu_eth/status/2126596270445994037"
         ]
       }
     ],
     "noiseSummary": [
-      "交易所大会、竞赛和空投宣传",
-      "缺少正文的图片与链接",
-      "短线点位和单笔盈亏展示",
-      "个人旅行、家庭与情绪记录",
-      "黑五折扣与礼品卡教程",
-      "上币快讯与自动市值匹配",
-      "抽奖、返佣和服务器推广",
-      "节日问候与生态口号"
+      "区块链大会打卡、周边和合影",
+      "交易比赛结果与活动直播",
+      "缺少正文的图片或表情回复",
+      "个人生活、情绪和性别话题",
+      "短线喊单与单笔盈亏展示",
+      "预测市场线下活动宣传",
+      "低信息生态口号与转发",
+      "上币、返佣和查询工具推广"
     ]
   }
 }
