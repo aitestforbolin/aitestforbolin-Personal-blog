@@ -36,12 +36,14 @@
         {% for note in country_notes %}
           {% assign name = note.country_name | default: note.title | split: "（" | first %}
           {% assign note_path = note.url | remove_first: "/" %}
-          <a href="../{{ note_path | escape }}"{% if note.country_aliases %} data-country-aliases="{{ note.country_aliases | join: '|' | escape }}"{% endif %}>{{ name | escape }}</a>
+          {% assign slug = note_path | remove_first: "countries/" | remove: "/" %}
+          <a href="../{{ note_path | escape }}" data-country-slug="{{ slug | escape }}">{{ name | escape }}</a>
         {% endfor %}
       </template>
+      <script type="application/json" data-wn-legacy-country-links>{{ site.data.world_notes_country_links | jsonify }}</script>
       <div data-wn-items aria-live="polite"></div>
       <a class="wn-end" href="../#world-notes">← 回到首页</a>
     </main>
-    <script src="world-notes.js?v=20261130-country-notes" defer></script>
+    <script src="world-notes.js?v=20261130-country-links" defer></script>
   </body>
 </html>

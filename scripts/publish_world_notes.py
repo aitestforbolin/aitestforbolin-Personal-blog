@@ -6,6 +6,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 
@@ -57,6 +59,30 @@ def validate(payload):
     return report_date
 
 
+def resolve_country_links(items):
+    candidates = []
+    for path in sorted((ROOT / 'countries').glob('*.md')):
+        front_matter = re.match(r'\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)', path.read_text(encoding='utf-8'), re.S)
+        if not front_matter:
+            continue
+        note = yaml.safe_load(front_matter[1]) or {}
+        permalink = re.fullmatch(r'/countries/([a-z0-9]+(?:-[a-z0-9]+)*)/', note.get('permalink') or '')
+        if note.get('layout') != 'country' or not permalink:
+            continue
+        name = (note.get('country_name') or note['title']).split('（', 1)[0].strip()
+        for prefix in [name, *(note.get('country_aliases') or [])]:
+            candidates.append((prefix, permalink[1]))
+
+    candidates.sort(key=lambda entry: -len(entry[0]))
+    links = {}
+    for item in items:
+        place = item['location'].strip()
+        match = next((entry for entry in candidates if place.startswith(entry[0])), None)
+        if match and not re.match(r'\s*[—–-]', place[len(match[0]):]):
+            links[item['id']] = match[1]
+    return links
+
+
 def main():
     request = json.loads((DATA / 'world-notes-publish-request.json').read_text())
     request_id = request.get('requestId', '')
@@ -85,6 +111,7 @@ def main():
             for item in payload['items']:
                 if old['id'] == item['id'] or old['title'] == item['title']:
                     raise ValueError('recent item already published')
+    payload['countryLinks'] = resolve_country_links(payload['items'])
     payload['requestId'] = request_id
     payload['publishedAt'] = datetime.now(ZoneInfo('Asia/Shanghai')).isoformat()
     payload.pop('initialEdition', None)

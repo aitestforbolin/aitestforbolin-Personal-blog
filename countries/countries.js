@@ -32,7 +32,9 @@
     portugal: { flag: "🇵🇹", name: "葡萄牙" },
     "taiwan": { flag: "🇹🇼", name: "台湾" },
     "hong-kong": { flag: "🇭🇰", name: "香港" },
-    "new-zealand": { flag: "🇳🇿", name: "新西兰" }
+    "new-zealand": { flag: "🇳🇿", name: "新西兰" },
+    singapore: { flag: "🇸🇬", name: "新加坡" },
+    finland: { flag: "🇫🇮", name: "芬兰" }
   };
 
   const defaultStatus = status.textContent.trim();
