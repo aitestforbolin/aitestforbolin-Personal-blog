@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "source": "SocialData X List Tweets",
-  "generatedAt": "2026-11-29T00:59:21.124618+00:00",
+  "generatedAt": "2026-11-30T00:58:23.291501+00:00",
   "windowHours": 24,
-  "cutoffUtc": "2026-11-28T00:59:21.124618+00:00",
+  "cutoffUtc": "2026-11-29T00:58:23.291501+00:00",
   "listsRequested": 4,
   "listsCompleted": 4,
   "stoppedForBudget": false,
-  "estimatedCostUsd": 0.0626,
+  "estimatedCostUsd": 0.0622,
   "stats": {
-    "billedTweets": 313,
-    "uniqueTweetsInWindow": 72,
-    "usefulRatio": 0.23,
+    "billedTweets": 311,
+    "uniqueTweetsInWindow": 54,
+    "usefulRatio": 0.1736,
     "contentMix": {
-      "originals": 38,
-      "replies": 14,
-      "direct_quotes": 14,
-      "retweets": 6,
-      "posts_with_media": 43
+      "originals": 27,
+      "replies": 6,
+      "direct_quotes": 16,
+      "retweets": 5,
+      "posts_with_media": 34
     }
   },
   "perList": [
@@ -25,18 +25,18 @@
       "name": "List-1",
       "id": "2092526123754414115",
       "pages": 1,
-      "returned": 59,
-      "within_window": 1,
-      "discarded_old": 58,
+      "returned": 60,
+      "within_window": 8,
+      "discarded_old": 52,
       "crossed_cutoff": true
     },
     {
       "name": "List-2",
       "id": "2062314900266127784",
       "pages": 1,
-      "returned": 95,
-      "within_window": 57,
-      "discarded_old": 38,
+      "returned": 92,
+      "within_window": 41,
+      "discarded_old": 51,
       "crossed_cutoff": true
     },
     {
@@ -44,8 +44,8 @@
       "id": "1939521569493291246",
       "pages": 1,
       "returned": 96,
-      "within_window": 9,
-      "discarded_old": 87,
+      "within_window": 7,
+      "discarded_old": 89,
       "crossed_cutoff": true
     },
     {
@@ -53,29 +53,29 @@
       "id": "2089990503555072281",
       "pages": 1,
       "returned": 63,
-      "within_window": 5,
-      "discarded_old": 58,
+      "within_window": 1,
+      "discarded_old": 62,
       "crossed_cutoff": true
     }
   ],
   "posts": [
     {
-      "list_name": "List-3",
-      "list_id": "1939521569493291246",
-      "tweet_id": "2126799160104124517",
-      "created_at": "2026-11-28T22:03:28.000000Z",
-      "kind": "retweet",
+      "list_name": "List-1",
+      "list_id": "2092526123754414115",
+      "tweet_id": "2127189827259154743",
+      "created_at": "2026-11-29T23:55:50.000000Z",
+      "kind": "original",
       "author": {
-        "username": "xStocksFi",
-        "name": "xStocks"
+        "username": "ArtofSpecuycky",
+        "name": "Art of Speculation"
       },
-      "text": "RT @Dupxyz: Incredible things happening on the Solana blockchain\n\n(plz dont roast my wallet balance) https://t.co/fqW0J3PUzZ",
-      "url": "https://x.com/xStocksFi/status/2126799160104124517",
+      "text": "SpaceX和特斯拉（Tesla）正接近达成合并协议，双方目前正在就换股比例进行协商，最早可能在今年年底前达成协议。\n\n技术面来说，前两周假突破趋势线跌回来，现在再次突破，12月份可以关注下。 https://t.co/4Mf7dits9s",
+      "url": "https://x.com/ArtofSpecuycky/status/2127189827259154743",
       "engagement": {
-        "views": 1715,
-        "likes": 0,
-        "replies": 0,
-        "reposts": 2,
+        "views": 3525,
+        "likes": 10,
+        "replies": 6,
+        "reposts": 0,
         "quotes": 0
       },
       "external_urls": [],
@@ -84,68 +84,32 @@
           "photo"
         ],
         "urls": [
-          "https://pbs.twimg.com/media/HYOzaU9W4AEUr9v.jpg"
+          "https://pbs.twimg.com/media/HYVL4AEaAAAlWrf.jpg"
         ]
       },
       "quote": null,
       "quote_context_missing": false,
-      "retweet": {
-        "tweet_id": "2126741118867915092",
-        "username": "Dupxyz",
-        "name": "Dup",
-        "text": "Incredible things happening on the Solana blockchain\n\n(plz dont roast my wallet balance) https://t.co/fqW0J3PUzZ",
-        "created_at": "2026-11-28T18:12:50.000000Z",
-        "url": "https://x.com/Dupxyz/status/2126741118867915092",
-        "external_urls": [],
-        "media": {
-          "types": [
-            "photo"
-          ],
-          "urls": [
-            "https://pbs.twimg.com/media/HYOzaU9W4AEUr9v.jpg"
-          ]
-        }
-      },
-      "retweet_is_quote": true,
-      "retweet_quote": {
-        "tweet_id": "2126370034029383873",
-        "username": "kamino",
-        "name": "Kamino",
-        "text": "The world's leading AI and space companies, now listed in the Kamino Assets Hub.\n\nResearch and buy tokenized Anthropic ($ANTx) and SpaceX ($SPCXx) by @xStocksFi, alongside 100+ real-world assets on @solana with:\n\n- Historical performance\n- Live price tracking against the underlying stock\n- Issuer details, asset backing, and onchain activity",
-        "created_at": "2026-11-27T17:38:16.000000Z",
-        "url": "https://x.com/kamino/status/2126370034029383873",
-        "external_urls": [],
-        "media": {
-          "types": [
-            "video"
-          ],
-          "urls": [
-            "https://pbs.twimg.com/amplify_video_thumb/2126369997064941568/img/ToXLrx1dFIVeDZqf.jpg",
-            "https://video.twimg.com/amplify_video/2126369997064941568/vid/avc1/480x270/KuDWtdUhk21BUuK6.mp4?tag=16",
-            "https://video.twimg.com/amplify_video/2126369997064941568/vid/avc1/640x360/t2qSnfh2ZsBeiBSZ.mp4?tag=16",
-            "https://video.twimg.com/amplify_video/2126369997064941568/vid/avc1/1280x720/siSMRz8kzgH8qOdX.mp4?tag=16",
-            "https://video.twimg.com/amplify_video/2126369997064941568/vid/avc1/1920x1080/QS9TJHpv-iaK1lm_.mp4?tag=16"
-          ]
-        }
-      },
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
       "retweet_quote_context_missing": false
     },
     {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126789974607720638",
-      "created_at": "2026-11-28T21:26:58.000000Z",
+      "list_name": "List-4",
+      "list_id": "2089990503555072281",
+      "tweet_id": "2127136338751455681",
+      "created_at": "2026-11-29T20:23:18.000000Z",
       "kind": "quote",
       "author": {
-        "username": "EleveResearch",
-        "name": "十一Eleve（重头悟道"
+        "username": "brucexu_eth",
+        "name": "brucexu.eth"
       },
-      "text": "🤔",
-      "url": "https://x.com/EleveResearch/status/2126789974607720638",
+      "text": "来介绍一下为什么建议大家一定要加入 Web3 行业。因为在 Web3 行业，你能够在短短几年得到充分、快速的训练，不断掌握下面这些技能（可能是被迫的）：\n\n- 非常难用的钱包安装\n- 指纹浏览器、防追踪、翻墙\n- 密码管理和私钥管理\n- 多账号自动化运营和操作\n- Rug、暴涨暴跌、时不时被盗的抗打击磨练\n- ZK、Layer2、区块链共识机制这些无用的枯燥冷知识\n- DAO、社会学、分配协调和人性\n- 量化、套利还有对数字的敏感，投资交易能力\n- 去中心化、改变世界的叙事宣传能力\n\n现在又轮到数学了，现在还要开始重新学习数学和密码学，看看会不会一把把整个行业毁灭。",
+      "url": "https://x.com/brucexu_eth/status/2127136338751455681",
       "engagement": {
-        "views": 1065,
-        "likes": 1,
-        "replies": 1,
+        "views": 763,
+        "likes": 3,
+        "replies": 0,
         "reposts": 0,
         "quotes": 0
       },
@@ -155,12 +119,253 @@
         "urls": []
       },
       "quote": {
-        "tweet_id": "2126230824479859082",
-        "username": "BlockBeatsAsia",
-        "name": "BlockBeats｜We're hiring!",
-        "text": "https://t.co/1xI3YKZZH5",
-        "created_at": "2026-11-27T08:25:06.000000Z",
-        "url": "https://x.com/BlockBeatsAsia/status/2126230824479859082",
+        "tweet_id": "2126995033630851268",
+        "username": "slimer48484",
+        "name": "deckard",
+        "text": "Regarding CIRG.\n\nThe majority of researchers here are involved in lattice based cryptography.\n\nThat could mean that lattice based cryptography is a popular field in academia right now. Or it could imply that lattice people in particular are needed to deal with What Scott Aaronson called \"a major breakthrough in theoretical cryptanalysis which will not lead to imminent danger\"",
+        "created_at": "2026-11-29T11:01:48.000000Z",
+        "url": "https://x.com/slimer48484/status/2126995033630851268",
+        "external_urls": [],
+        "media": {
+          "types": [
+            "photo"
+          ],
+          "urls": [
+            "https://pbs.twimg.com/media/HYSaNqEWMAEzLj-.png",
+            "https://pbs.twimg.com/media/HYSaPqqWQAAhK5n.jpg",
+            "https://pbs.twimg.com/media/HYSaon4WUAAhmy_.png"
+          ]
+        }
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-3",
+      "list_id": "1939521569493291246",
+      "tweet_id": "2127135449747706137",
+      "created_at": "2026-11-29T20:19:46.000000Z",
+      "kind": "original",
+      "author": {
+        "username": "xStocksFi",
+        "name": "xStocks"
+      },
+      "text": "The largest IPO in history, tokenized by xStocks as solana:XsYzw7XHj8K2WHeoeNQVyevMmzjzXfcJ8tQ4FmdN1DL, is now available on @kamino, with other leading xStocks!  \n\nAccessible onchain and tradable 24/7 through Kamino’s Assets hub.  \n\nThe bell never rings onchain. https://t.co/hh5GItdnxc",
+      "url": "https://x.com/xStocksFi/status/2127135449747706137",
+      "engagement": {
+        "views": 5165,
+        "likes": 47,
+        "replies": 7,
+        "reposts": 3,
+        "quotes": 3
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYUaae-WsAA3hMM.jpg"
+        ]
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-1",
+      "list_id": "2092526123754414115",
+      "tweet_id": "2127132094342291526",
+      "created_at": "2026-11-29T20:06:26.000000Z",
+      "kind": "original",
+      "author": {
+        "username": "octopusycc",
+        "name": "大老师Bugsbunny"
+      },
+      "text": "分享一个 Mojo Agent：「MSTR 做空 83–85，到期市价平仓」\n\nMSTR 做空 83–85 区间，持续到周二北京时间中午 12 点后平仓\n\n查看方案，并用你自己的账户启动：https://t.co/VPs1tN3LuQ \n\nShare一下试试 https://t.co/VzXeyoEaBz",
+      "url": "https://x.com/octopusycc/status/2127132094342291526",
+      "engagement": {
+        "views": 2801,
+        "likes": 7,
+        "replies": 2,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [
+        "https://app.mojo.trade/s/cggPrFEQ5q"
+      ],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYUXWuFbUAAIXJ3.png"
+        ]
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2127104799024066599",
+      "created_at": "2026-11-29T18:17:58.000000Z",
+      "kind": "original",
+      "author": {
+        "username": "marktowin8",
+        "name": "Marktowin-项目投研家"
+      },
+      "text": "夜游湄南河，河风舒适，景色优美，美丽独特。 https://t.co/DlXOLVrbcR",
+      "url": "https://x.com/marktowin8/status/2127104799024066599",
+      "engagement": {
+        "views": 838,
+        "likes": 4,
+        "replies": 1,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYT9juuaEAAVWGs.jpg",
+          "https://pbs.twimg.com/media/HYT9jusbIAAOQ3J.jpg",
+          "https://pbs.twimg.com/media/HYT9jusbUAAuhVx.jpg",
+          "https://pbs.twimg.com/media/HYT9juubcAADDpI.jpg",
+          "https://pbs.twimg.com/media/HYT9juubwAE6gqU.jpg",
+          "https://pbs.twimg.com/media/HYT9jutbYAAceBw.jpg"
+        ]
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2127099534040035700",
+      "created_at": "2026-11-29T17:57:03.000000Z",
+      "kind": "original",
+      "author": {
+        "username": "0xYond",
+        "name": "Yond (DeFi Arc)"
+      },
+      "text": "尸检报告 @oripaxyz \n\n死也要死得明白，所以我复盘了一下，纯项目方迷之操作。我想不到这游戏到底谁在赢，反正项目方自己应该也没赚钱\n\n注意白皮书里两句话\n1️⃣ Vault $ORIPA is not staked and earns no rewards\n2️⃣ What is left of the rip price after the rip fee and the reserve for the card pulled (0.85 × its locked price). All of it goes to stakers through a running balance\n\n—— 玩家每铸造一个币，系统就给 vault 铸造 0.4 个币。但 vault 里的币不参与质押和分红，开包的回购盈余也全数发给 stakers，也就是项目方不赚开包的钱\n\n = 项目方想套现退出只能通过解锁后卖 vault 里的币，但问题是 vault 里的币解锁在明年三月，按照这个币价和池子深度，出货 ≈ 0收益\n\n我想项目方最初的想法应该是\n1) 自己在宣发上有后手，maybe 有地推能力，能拉一大波人进来玩。高分红让币价先转起来，然后自己卖币套现\n2) 老鼠仓，塞一堆白名单号抢筹，吃质押分红，外加 day 1 套现\n\n我猜测死在哪呢？\n1) 项目方自己高估了市场的参与热度\n2) 自营卡池里全是垃圾玩意儿，没几张好货，根本没人想开包。说是 25% hit rate，实际上 2.5% 还差不多。maybe 经济回报上有 25%（赢家 250%，其他人 2.5%，整笑了）\n3) 项目方自己就没塞白名单轮，前 5m 的白单额度都没包圆，还要留到早鸟轮派发\n\n死因：纯是项目方自己搞砸了。所以 @oripaxyz 你们做这个项目到底图啥？",
+      "url": "https://x.com/0xYond/status/2127099534040035700",
+      "engagement": {
+        "views": 1704,
+        "likes": 14,
+        "replies": 5,
+        "reposts": 1,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYT4Hu8bYAA20-f.jpg"
+        ]
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2127099495368503504",
+      "created_at": "2026-11-29T17:56:53.000000Z",
+      "kind": "original",
+      "author": {
+        "username": "binancezh",
+        "name": "币安Binance华语"
+      },
+      "text": "回顾 #BinanceBlockchainWeek 的第二天🙋\n\n✨这是一场属于整个行业的盛会——币安与社区、建设者、合作伙伴及用户们携手同行，共同塑造着行业的未来。\n\n我们将一同‘进化’，继续建设永不停歇💛！ https://t.co/aOCigxQ4IK",
+      "url": "https://x.com/binancezh/status/2127099495368503504",
+      "engagement": {
+        "views": 8241,
+        "likes": 42,
+        "replies": 16,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "video"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/amplify_video_thumb/2127099071823552512/img/nDgjrn1AtgxzTHrC.jpg",
+          "https://video.twimg.com/amplify_video/2127099071823552512/vid/avc1/480x270/LAoPyOlT1lxyfK-O.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2127099071823552512/vid/avc1/640x360/DIU6QS2UuctxSDEC.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2127099071823552512/vid/avc1/1280x720/BiMhnstINgncZPBE.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2127099071823552512/vid/avc1/1920x1080/8PW59oBRm-5ZhVzG.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2127099071823552512/vid/avc1/3840x2160/QbB3ltjij0U2ppHL.mp4?tag=29"
+        ]
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2127097837993464055",
+      "created_at": "2026-11-29T17:50:18.000000Z",
+      "kind": "quote",
+      "author": {
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
+      },
+      "text": "在攻击完黄仁勋后，又疯狂攻击马斯克？华盛顿邮报说，今年 3 月美伊战争刚开始时，两方人马都在用星链，用于军事行动，而且马斯克本人后续知道了这事。\n\n然而发稿几周前，SpaceX 已告诉邮报根本没这事，军方也表示，没有这方面的记录。\n\n但华盛顿邮报还是把虚假内容发了，特意选在周末大家都无聊的时候。\n\n现在 SpaceX 决定追查这家媒体，要求撤稿并道歉。\n\n而抹黑的方式，跟当初抹黑黄仁勋很像，又是不愿透露姓名的知情人士。",
+      "url": "https://x.com/_FORAB/status/2127097837993464055",
+      "engagement": {
+        "views": 15770,
+        "likes": 83,
+        "replies": 14,
+        "reposts": 11,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYT0I3UbIAAecu0.jpg",
+          "https://pbs.twimg.com/media/HYT1ZdzasAAdABc.jpg"
+        ]
+      },
+      "quote": {
+        "tweet_id": "2127083559101853960",
+        "username": "SpaceX",
+        "name": "SpaceX",
+        "text": "This “story” is patently false. The same week Iran threatens Starlink, having previously declared SpaceX and Starlink as military targets, the Washington Post publishes this grossly inaccurate story. \n \nTo be clear, we have no evidence either internally or from the Pentagon that Starlink was used by Iranian forces. Because it never happened. \n \nWe told the Washington Post weeks ago that their story was false. They recklessly published this hit piece anyway. The reporters, editors and publishers at the Washington Post should be ashamed of themselves. They should retract their story and issue an apology to SpaceX, and to the American people for misleading them.",
+        "created_at": "2026-11-29T16:53:34.000000Z",
+        "url": "https://x.com/SpaceX/status/2127083559101853960",
         "external_urls": [],
         "media": {
           "types": [],
@@ -174,56 +379,23 @@
       "retweet_quote_context_missing": false
     },
     {
-      "list_name": "List-4",
-      "list_id": "2089990503555072281",
-      "tweet_id": "2126772644339175756",
-      "created_at": "2026-11-28T20:18:06.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "brucexu_eth",
-        "name": "brucexu.eth"
-      },
-      "text": "神奇，只能再次感叹 AI NB，居然帮我无意中发现腾讯居然在奥克兰找 LLM 研究实习生？？wtf？？一个中国公司的游戏部门在新西兰这个鸟不拉屎的偏远地区，不光有实验室，还找实习生？？\n\nhttps://t.co/aw8VVtTAOw",
-      "url": "https://x.com/brucexu_eth/status/2126772644339175756",
-      "engagement": {
-        "views": 486,
-        "likes": 3,
-        "replies": 2,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [
-        "https://tencent.wd1.myworkdayjobs.com/Tencent_Careers/job/New-Zealand-Auckland/Research-Intern--Large-Language-Models_R108344-1"
-      ],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-4",
-      "list_id": "2089990503555072281",
-      "tweet_id": "2126771196847083634",
-      "created_at": "2026-11-28T20:12:21.000000Z",
+      "list_name": "List-1",
+      "list_id": "2092526123754414115",
+      "tweet_id": "2127088219460403655",
+      "created_at": "2026-11-29T17:12:05.000000Z",
       "kind": "quote",
       "author": {
-        "username": "brucexu_eth",
-        "name": "brucexu.eth"
+        "username": "octopusycc",
+        "name": "大老师Bugsbunny"
       },
-      "text": "论折腾些没用但是好玩的，咱们还得继续学习🤣🤣",
-      "url": "https://x.com/brucexu_eth/status/2126771196847083634",
+      "text": "我认为整体抛压应当会大于20亿美金",
+      "url": "https://x.com/octopusycc/status/2127088219460403655",
       "engagement": {
-        "views": 235,
-        "likes": 1,
-        "replies": 0,
-        "reposts": 0,
-        "quotes": 0
+        "views": 6802,
+        "likes": 22,
+        "replies": 5,
+        "reposts": 1,
+        "quotes": 1
       },
       "external_urls": [],
       "media": {
@@ -231,24 +403,20 @@
         "urls": []
       },
       "quote": {
-        "tweet_id": "2126586659789787550",
-        "username": "HelloUnturned",
-        "name": "haji84",
-        "text": "Harder Better Faster Stronger (Daft Punk) https://t.co/vRem0phRN2",
-        "created_at": "2026-11-28T07:59:04.000000Z",
-        "url": "https://x.com/HelloUnturned/status/2126586659789787550",
+        "tweet_id": "2127031816221855888",
+        "username": "BullTheoryio",
+        "name": "Bull Theory",
+        "text": "BREAKING: Saylor's Strategy $MSTR will be removed from MSCI's global indexes tomorrow.\n\nMSCI index funds may have to sell over 13 million shares, worth more than $1 BILLION. https://t.co/LWKXhAuMFl",
+        "created_at": "2026-11-29T13:27:57.000000Z",
+        "url": "https://x.com/BullTheoryio/status/2127031816221855888",
         "external_urls": [],
         "media": {
           "types": [
-            "video"
+            "photo"
           ],
           "urls": [
-            "https://pbs.twimg.com/amplify_video_thumb/2126585594419802112/img/OcqJ8oPKTrSh_dH9.jpg",
-            "https://video.twimg.com/amplify_video/2126585594419802112/vid/avc1/480x270/rnydAeMIO2vD2Fik.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126585594419802112/vid/avc1/640x360/z40CefqC2ecThiAT.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126585594419802112/vid/avc1/1280x720/K6VTmMnOQjR4C8vS.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126585594419802112/vid/avc1/1920x1080/R0xeQxLiMsbVkE8g.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126585594419802112/vid/avc1/3840x2160/kvfeXlQBbzySPPL5.mp4?tag=29"
+            "https://pbs.twimg.com/media/HYS8GoIbsAA1aEG.jpg",
+            "https://pbs.twimg.com/media/HYS8GoKbIAAfqGP.jpg"
           ]
         }
       },
@@ -259,71 +427,47 @@
       "retweet_quote_context_missing": false
     },
     {
-      "list_name": "List-3",
-      "list_id": "1939521569493291246",
-      "tweet_id": "2126762057290940887",
-      "created_at": "2026-11-28T19:36:02.000000Z",
-      "kind": "original",
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2127085819693531607",
+      "created_at": "2026-11-29T17:02:33.000000Z",
+      "kind": "quote",
       "author": {
-        "username": "CoinbaseWallet",
-        "name": "Coinbase Wallet"
+        "username": "leto_bao",
+        "name": "Leto Bao"
       },
-      "text": "&gt; get hired as a technical analyst\n&gt; open the charts\n&gt; \"technically they look good\"\n&gt; go home https://t.co/mGp13v0dZ6",
-      "url": "https://x.com/CoinbaseWallet/status/2126762057290940887",
+      "text": "很开心这次来 BBW 见到 AB 哥还有其他好朋友，感谢 @yingbinance 的邀请，希望以后能有更多合作，咱们多赚钱把日子过好比什么都重要 (՞⸝⸝o̴̶̷̥᷅ ̫ o̴̶̷᷄⸝⸝՞)",
+      "url": "https://x.com/leto_bao/status/2127085819693531607",
       "engagement": {
-        "views": 15368,
-        "likes": 172,
-        "replies": 40,
-        "reposts": 22,
-        "quotes": 7
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "video"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/amplify_video_thumb/2092036622514581504/img/iz7wFunLVx2ub43t.jpg",
-          "https://video.twimg.com/amplify_video/2092036622514581504/vid/avc1/320x320/7KMVgneLkGdy590S.mp4?tag=29",
-          "https://video.twimg.com/amplify_video/2092036622514581504/vid/avc1/576x576/byIuJRQRM9fKCGf2.mp4?tag=29"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-4",
-      "list_id": "2089990503555072281",
-      "tweet_id": "2126750963797242356",
-      "created_at": "2026-11-28T18:51:57.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "brucexu_eth",
-        "name": "brucexu.eth"
-      },
-      "text": "考虑到现在 iPhone 的 bug 越来越多，黑客事件越来越频发，我直接就开启了自动升级，把 Public Beta 都打开了，第一时间自动安装新系统。最近一两年有点像当年千禧虫一样，估计得应对一阵子 AI 的攻击。 https://t.co/EzNiejvy6E",
-      "url": "https://x.com/brucexu_eth/status/2126750963797242356",
-      "engagement": {
-        "views": 849,
-        "likes": 5,
+        "views": 4505,
+        "likes": 15,
         "replies": 5,
         "reposts": 0,
         "quotes": 0
       },
       "external_urls": [],
       "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYO8uqBa8AA8S4X.jpg"
-        ]
+        "types": [],
+        "urls": []
       },
-      "quote": null,
+      "quote": {
+        "tweet_id": "2127069035737325783",
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong",
+        "text": "币安 BBW 的一些感想。\n\n1. 今年讨论美港股的投资者明显变多了，甚至在现场偶遇到字节股神 @leto_bao ，还有一些美股社区的人物。\n\n2. 目前看因为各种原因，用稳定币交易股票和合约，需求是真实存在的，他们的账户里，就真的只有稳定币和股票。\n\n3. 这也让这场大会，炒股的、炒币的、炒贵金属的，意外的遇到一起，而且都用的还是一家平台，彼此交流都好奇，你们怎么赚钱，真正的 All finance。\n\n4. 可能也正因如此，大会比想象中的人要多很多，所以一姐上来也纳闷说，熊市怎么人还更多了，不少新面孔。\n\n5. 听现场高管透露，股票、贵金属类资产，已经占了平台合约一半的真实交易量，被视为新的爆发增长点。\n\n6. 此外，还有一个出口，就是有价值还未上市的公司，被上盘前合约。其中有代表性的，就是 SPCX、ANT、CXMT 等，真的在当时引起了出圈效应，不少媒体和分析师，也用平台的盘前合约价格，作为后续上市打新和价格预测参考。\n\n7. 不知道是不是今年当了父亲，感觉周围讨论生孩子、养孩子、怀孕感觉如何的尤其多，也可能都觉得如果明年继续熊，就干脆去拿个这方面的大结果，然后慢慢等待市场回归。\n\n8. 令人感到有信心的是，还是有不少人在抄底，没有选择彻底休息和离开，在波动中寻找机会。",
+        "created_at": "2026-11-29T15:55:51.000000Z",
+        "url": "https://x.com/_FORAB/status/2127069035737325783",
+        "external_urls": [],
+        "media": {
+          "types": [
+            "photo"
+          ],
+          "urls": [
+            "https://pbs.twimg.com/media/HYTc_MvaQAAwldP.jpg",
+            "https://pbs.twimg.com/media/HYTd5qzbgAARTIu.jpg"
+          ]
+        }
+      },
       "quote_context_missing": false,
       "retweet": null,
       "retweet_is_quote": false,
@@ -331,21 +475,21 @@
       "retweet_quote_context_missing": false
     },
     {
-      "list_name": "List-3",
-      "list_id": "1939521569493291246",
-      "tweet_id": "2126742036787396922",
-      "created_at": "2026-11-28T18:16:29.000000Z",
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2127085324539175257",
+      "created_at": "2026-11-29T17:00:35.000000Z",
       "kind": "reply",
       "author": {
-        "username": "CoinbaseWallet",
-        "name": "Coinbase Wallet"
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
       },
-      "text": "@base Coinbase Wallet looking good here",
-      "url": "https://x.com/CoinbaseWallet/status/2126742036787396922",
+      "text": "@leto_bao 好的，东京见～",
+      "url": "https://x.com/_FORAB/status/2127085324539175257",
       "engagement": {
-        "views": 1191,
-        "likes": 8,
-        "replies": 4,
+        "views": 764,
+        "likes": 0,
+        "replies": 0,
         "reposts": 0,
         "quotes": 0
       },
@@ -364,30 +508,26 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2126708136669282304",
-      "created_at": "2026-11-28T16:01:46.000000Z",
-      "kind": "original",
+      "tweet_id": "2127085011086327823",
+      "created_at": "2026-11-29T16:59:20.000000Z",
+      "kind": "reply",
       "author": {
-        "username": "YSI_crypto",
-        "name": "余三水"
+        "username": "leto_bao",
+        "name": "Leto Bao"
       },
-      "text": "刚刷到别人的，有点搞笑。\n\n把眼光放长远来看。\n\nWLFI 这波下跌好像也没有那么严重👀 https://t.co/QVCPTXsgMi",
-      "url": "https://x.com/YSI_crypto/status/2126708136669282304",
+      "text": "@_FORAB 这次来 BBW 最幸运的就是跟 AB 哥面基了哈哈，下次我去东京去找你玩呀",
+      "url": "https://x.com/leto_bao/status/2127085011086327823",
       "engagement": {
-        "views": 4167,
-        "likes": 9,
-        "replies": 2,
+        "views": 995,
+        "likes": 3,
+        "replies": 1,
         "reposts": 0,
         "quotes": 0
       },
       "external_urls": [],
       "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYOVxswboAAO3Z_.jpg"
-        ]
+        "types": [],
+        "urls": []
       },
       "quote": null,
       "quote_context_missing": false,
@@ -399,21 +539,216 @@
     {
       "list_name": "List-3",
       "list_id": "1939521569493291246",
-      "tweet_id": "2126703668703666234",
-      "created_at": "2026-11-28T15:44:01.000000Z",
+      "tweet_id": "2127070117091778857",
+      "created_at": "2026-11-29T16:00:09.000000Z",
+      "kind": "quote",
+      "author": {
+        "username": "variational_io",
+        "name": "Variational"
+      },
+      "text": "We're entering the final day of the largest Variational trading competition yet.\n\nMore than 4.2k traders have already signed up to compete!",
+      "url": "https://x.com/variational_io/status/2127070117091778857",
+      "engagement": {
+        "views": 12461,
+        "likes": 330,
+        "replies": 31,
+        "reposts": 17,
+        "quotes": 4
+      },
+      "external_urls": [],
+      "media": {
+        "types": [],
+        "urls": []
+      },
+      "quote": {
+        "tweet_id": "2121073292576788681",
+        "username": "variational_io",
+        "name": "Variational",
+        "text": "We’re hosting the first Variational Public Mainnet trading competition with $50,000 in prizes!\n\nThe competition will rank users based on a “Competition Score” (PnL × √Volume)\n\n👇 https://t.co/hsyloJq0o9",
+        "created_at": "2026-11-13T02:50:55.000000Z",
+        "url": "https://x.com/variational_io/status/2121073292576788681",
+        "external_urls": [],
+        "media": {
+          "types": [
+            "photo"
+          ],
+          "urls": [
+            "https://pbs.twimg.com/media/HW-Q61GaYAE269F.jpg"
+          ]
+        }
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2127069035737325783",
+      "created_at": "2026-11-29T15:55:51.000000Z",
+      "kind": "original",
+      "author": {
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
+      },
+      "text": "币安 BBW 的一些感想。\n\n1. 今年讨论美港股的投资者明显变多了，甚至在现场偶遇到字节股神 @leto_bao ，还有一些美股社区的人物。\n\n2. 目前看因为各种原因，用稳定币交易股票和合约，需求是真实存在的，他们的账户里，就真的只有稳定币和股票。\n\n3. 这也让这场大会，炒股的、炒币的、炒贵金属的，意外的遇到一起，而且都用的还是一家平台，彼此交流都好奇，你们怎么赚钱，真正的 All finance。\n\n4. 可能也正因如此，大会比想象中的人要多很多，所以一姐上来也纳闷说，熊市怎么人还更多了，不少新面孔。\n\n5. 听现场高管透露，股票、贵金属类资产，已经占了平台合约一半的真实交易量，被视为新的爆发增长点。\n\n6. 此外，还有一个出口，就是有价值还未上市的公司，被上盘前合约。其中有代表性的，就是 SPCX、ANT、CXMT 等，真的在当时引起了出圈效应，不少媒体和分析师，也用平台的盘前合约价格，作为后续上市打新和价格预测参考。\n\n7. 不知道是不是今年当了父亲，感觉周围讨论生孩子、养孩子、怀孕感觉如何的尤其多，也可能都觉得如果明年继续熊，就干脆去拿个这方面的大结果，然后慢慢等待市场回归。\n\n8. 令人感到有信心的是，还是有不少人在抄底，没有选择彻底休息和离开，在波动中寻找机会。",
+      "url": "https://x.com/_FORAB/status/2127069035737325783",
+      "engagement": {
+        "views": 19588,
+        "likes": 51,
+        "replies": 21,
+        "reposts": 4,
+        "quotes": 2
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYTc_MvaQAAwldP.jpg",
+          "https://pbs.twimg.com/media/HYTd5qzbgAARTIu.jpg"
+        ]
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2127056986965684695",
+      "created_at": "2026-11-29T15:07:59.000000Z",
+      "kind": "quote",
+      "author": {
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
+      },
+      "text": "Anthropic 工程师，刚刚公布了一个新组织，集结了斯坦福、麻省理工等机构的 21 位密码学大牛，负责就如何披露密码学被破解提供建议，以及如何补救真破解后产生的剧烈影响。\n\n目前声明还没有公布，但是引起了恐慌。因为就在前不久，社区流传 Claude 已经攻破一些密码机制，但一直按在内部。 https://t.co/duoLXhCVvZ",
+      "url": "https://x.com/_FORAB/status/2127056986965684695",
+      "engagement": {
+        "views": 31587,
+        "likes": 115,
+        "replies": 21,
+        "reposts": 13,
+        "quotes": 4
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYTSPuJX0AAASbs.png",
+          "https://pbs.twimg.com/media/HYTS1xSacAA_yBy.png"
+        ]
+      },
+      "quote": {
+        "tweet_id": "2126956656768799014",
+        "username": "sweis",
+        "name": "Steve Weis",
+        "text": "Cryptography Incident Review Group\n\nhttps://t.co/L9KcQ329pC",
+        "created_at": "2026-11-29T08:29:18.000000Z",
+        "url": "https://x.com/sweis/status/2126956656768799014",
+        "external_urls": [
+          "https://cirg.org/"
+        ],
+        "media": {
+          "types": [],
+          "urls": []
+        }
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2127042384387273208",
+      "created_at": "2026-11-29T14:09:57.000000Z",
+      "kind": "reply",
+      "author": {
+        "username": "0xStudy",
+        "name": "0xStudy"
+      },
+      "text": "@0xYond 看出来了哎 唉 艾",
+      "url": "https://x.com/0xStudy/status/2127042384387273208",
+      "engagement": {
+        "views": 184,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [],
+        "urls": []
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2127042051799974092",
+      "created_at": "2026-11-29T14:08:38.000000Z",
+      "kind": "reply",
+      "author": {
+        "username": "0xYond",
+        "name": "Yond (DeFi Arc)"
+      },
+      "text": "@0xStudy 亏肿了老师",
+      "url": "https://x.com/0xYond/status/2127042051799974092",
+      "engagement": {
+        "views": 269,
+        "likes": 2,
+        "replies": 2,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [],
+        "urls": []
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-3",
+      "list_id": "1939521569493291246",
+      "tweet_id": "2127041225178095903",
+      "created_at": "2026-11-29T14:05:21.000000Z",
       "kind": "original",
       "author": {
         "username": "base",
         "name": "Base"
       },
-      "text": "Builders win on Base https://t.co/tUqXBaV8Fz",
-      "url": "https://x.com/base/status/2126703668703666234",
+      "text": "Agents will be the primary users of the global financial system\n\nThat’s why we’re building Base as the blockchain for global and agentic finance https://t.co/9e0m62NLh9",
+      "url": "https://x.com/base/status/2127041225178095903",
       "engagement": {
-        "views": 38088,
-        "likes": 312,
-        "replies": 89,
-        "reposts": 58,
-        "quotes": 31
+        "views": 32244,
+        "likes": 348,
+        "replies": 88,
+        "reposts": 44,
+        "quotes": 25
       },
       "external_urls": [],
       "media": {
@@ -438,21 +773,115 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2126694278701408323",
-      "created_at": "2026-11-28T15:06:42.000000Z",
+      "tweet_id": "2127037552779751650",
+      "created_at": "2026-11-29T13:50:45.000000Z",
+      "kind": "quote",
+      "author": {
+        "username": "YSI_crypto",
+        "name": "余三水"
+      },
+      "text": "收上去就放弃做空想法了。\n\n本来等着这根K柱收完盘，看看底下指标会不会给出做空信号。\n\n空头玩家就继续观望了。 https://t.co/ib0t9VDzg0",
+      "url": "https://x.com/YSI_crypto/status/2127037552779751650",
+      "engagement": {
+        "views": 9062,
+        "likes": 16,
+        "replies": 6,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYTBYLVbcAAXLX7.jpg"
+        ]
+      },
+      "quote": {
+        "tweet_id": "2127022932161704116",
+        "username": "YSI_crypto",
+        "name": "余三水",
+        "text": "$BTC 看下一根 1H 的K怎么收吧，目前看属于是个反弹受阻。\n\n周末K都賊傻逼还墨迹。",
+        "created_at": "2026-11-29T12:52:39.000000Z",
+        "url": "https://x.com/YSI_crypto/status/2127022932161704116",
+        "external_urls": [],
+        "media": {
+          "types": [],
+          "urls": []
+        }
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2127032489097269452",
+      "created_at": "2026-11-29T13:30:38.000000Z",
+      "kind": "quote",
+      "author": {
+        "username": "0xStudy",
+        "name": "0xStudy"
+      },
+      "text": "Abstract @LucaNetz 天天嘴里都是社区\n\n然后坑完用户跑路了 这你受得了吗\n\n“当项目方表现得和社区很亲近的时候，\n只是证明你还有被利用的价值。” @AbstractChain https://t.co/SHgfDT4Ycf",
+      "url": "https://x.com/0xStudy/status/2127032489097269452",
+      "engagement": {
+        "views": 3388,
+        "likes": 22,
+        "replies": 20,
+        "reposts": 1,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYS8xdgbcAAB6gS.jpg"
+        ]
+      },
+      "quote": {
+        "tweet_id": "2127030363671470184",
+        "username": "Greta0086",
+        "name": "Greta008",
+        "text": "大使们真的没必要给项目洗\n\n这时候洗一定会挨骂的。。。\n\n我上个碰到多次推迟tge的项目叫wildcard\n\n说要等好的行情\n说要让每一个人都赚钱\n说要等做市商和交易所\n\n最后他上了个uniswap\n我们砸进去的钱全部归零\n\n你们要记住，当项目方表现得和社区很亲近的时候，只是证明你还有被利用的价值。\n\n当项目方不演了的时候，往往是演不下去了，或者社区的价值已经被榨干了。",
+        "created_at": "2026-11-29T13:22:11.000000Z",
+        "url": "https://x.com/Greta0086/status/2127030363671470184",
+        "external_urls": [],
+        "media": {
+          "types": [],
+          "urls": []
+        }
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2127022932161704116",
+      "created_at": "2026-11-29T12:52:39.000000Z",
       "kind": "original",
       "author": {
         "username": "YSI_crypto",
         "name": "余三水"
       },
-      "text": "WLFI的基本面我不懂，但它本身盘面不就是属于下跌结构吗？\n\n至少在这种结构中，不应该去做多吧。",
-      "url": "https://x.com/YSI_crypto/status/2126694278701408323",
+      "text": "$BTC 看下一根 1H 的K怎么收吧，目前看属于是个反弹受阻。\n\n周末K都賊傻逼还墨迹。",
+      "url": "https://x.com/YSI_crypto/status/2127022932161704116",
       "engagement": {
-        "views": 4855,
-        "likes": 9,
-        "replies": 2,
+        "views": 16093,
+        "likes": 19,
+        "replies": 4,
         "reposts": 0,
-        "quotes": 0
+        "quotes": 1
       },
       "external_urls": [],
       "media": {
@@ -469,18 +898,460 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2126694178000437309",
-      "created_at": "2026-11-28T15:06:18.000000Z",
+      "tweet_id": "2127021000307192133",
+      "created_at": "2026-11-29T12:44:59.000000Z",
+      "kind": "original",
+      "author": {
+        "username": "Benjieming1Q84",
+        "name": "Benjieming的撸毛之旅"
+      },
+      "text": "明天或者后天，大病理就出来了。\n\nAI看病，路还长着嘞。\n\n目前我在手术之前，通过ChatGPT、Grok、豆包和Muse查到的所有信息，手术之后，都对不上。\n\nAI，怎么说的，还是“辅助型”的工具，或者说，用于提高生产力。",
+      "url": "https://x.com/Benjieming1Q84/status/2127021000307192133",
+      "engagement": {
+        "views": 4573,
+        "likes": 12,
+        "replies": 13,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [],
+        "urls": []
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-3",
+      "list_id": "1939521569493291246",
+      "tweet_id": "2127018107319583012",
+      "created_at": "2026-11-29T12:33:29.000000Z",
+      "kind": "retweet",
+      "author": {
+        "username": "predictdotfun",
+        "name": "predict.fun"
+      },
+      "text": "RT @binance: Big ideas, ambitious founders and businesses pushing boundaries.\n\n@ellazhang516 (YZi Labs), Jason Ne Win (Meshpay), @odagius (…",
+      "url": "https://x.com/predictdotfun/status/2127018107319583012",
+      "engagement": {
+        "views": 1141,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 16,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [],
+        "urls": []
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": {
+        "tweet_id": "2127001004948262992",
+        "username": "binance",
+        "name": "Binance",
+        "text": "Big ideas, ambitious founders and businesses pushing boundaries.\n\n@ellazhang516 (YZi Labs), Jason Ne Win (Meshpay), @odagius (BNB Standard Corporation) and @dingalingts (Founder of https://t.co/vcrwmAPeR4)  took the #BinanceBlockchainWeek stage to showcase the companies they're building, the technologies behind them and the business models they believe are worth watching.",
+        "created_at": "2026-11-29T11:25:32.000000Z",
+        "url": "https://x.com/binance/status/2127001004948262992",
+        "external_urls": [
+          "http://Predict.fun"
+        ],
+        "media": {
+          "types": [
+            "photo"
+          ],
+          "urls": [
+            "https://pbs.twimg.com/media/HYSfenuWAAAMc6T.jpg",
+            "https://pbs.twimg.com/media/HYSfim-WYAAVsqX.jpg",
+            "https://pbs.twimg.com/media/HYSfqY6WMAAEADO.jpg",
+            "https://pbs.twimg.com/media/HYSf4R2W8AAuD6F.jpg",
+            "https://pbs.twimg.com/media/HYSf6QhW0AAqAgo.jpg",
+            "https://pbs.twimg.com/media/HYSgB1IXMAAU-VI.jpg",
+            "https://pbs.twimg.com/media/HYSgFOyWQAAY3BT.jpg"
+          ]
+        }
+      },
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2127017768067510520",
+      "created_at": "2026-11-29T12:32:08.000000Z",
+      "kind": "original",
+      "author": {
+        "username": "0xStudy",
+        "name": "0xStudy"
+      },
+      "text": "除了头矿的  都亏舒服  回本都没几个人😵‍💫 https://t.co/mruJzlVIAp",
+      "url": "https://x.com/0xStudy/status/2127017768067510520",
+      "engagement": {
+        "views": 5886,
+        "likes": 22,
+        "replies": 39,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYSvYYZaAAAxFqn.jpg"
+        ]
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-3",
+      "list_id": "1939521569493291246",
+      "tweet_id": "2127001574828597491",
+      "created_at": "2026-11-29T11:27:47.000000Z",
+      "kind": "retweet",
+      "author": {
+        "username": "predictdotfun",
+        "name": "predict.fun"
+      },
+      "text": "RT @binance: Prediction markets are opening new ways to engage with information and real-world events.\n\n@dingalingts Founder of https://t.c…",
+      "url": "https://x.com/predictdotfun/status/2127001574828597491",
+      "engagement": {
+        "views": 1113,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 12,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [],
+        "urls": []
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": {
+        "tweet_id": "2126976460883738959",
+        "username": "binance",
+        "name": "Binance",
+        "text": "Prediction markets are opening new ways to engage with information and real-world events.\n\n@dingalingts Founder of https://t.co/gjSH1LkFDM, joined @missteencrypto, for a discussion on the growing intersection of prediction markets and media during #BinanceBlockchainWeek. https://t.co/XIJ7Cwtkma",
+        "created_at": "2026-11-29T09:48:00.000000Z",
+        "url": "https://x.com/binance/status/2126976460883738959",
+        "external_urls": [
+          "https://Predict.fun"
+        ],
+        "media": {
+          "types": [
+            "photo"
+          ],
+          "urls": [
+            "https://pbs.twimg.com/media/HYSIlBOXEAAyS59.jpg",
+            "https://pbs.twimg.com/media/HYSInupXEAA1drY.jpg",
+            "https://pbs.twimg.com/media/HYSIvTcXkAAYahe.jpg"
+          ]
+        }
+      },
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2126994133202215090",
+      "created_at": "2026-11-29T10:58:13.000000Z",
+      "kind": "reply",
+      "author": {
+        "username": "spark888",
+        "name": "spark🌟"
+      },
+      "text": "安装后界面真不错，像claude code，能看到模型用量和配额，很适合小白 https://t.co/WZaG83MMq0",
+      "url": "https://x.com/spark888/status/2126994133202215090",
+      "engagement": {
+        "views": 212,
+        "likes": 0,
+        "replies": 1,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYSZHrGbAAARJF3.jpg"
+        ]
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2126991809658151114",
+      "created_at": "2026-11-29T10:48:59.000000Z",
       "kind": "quote",
       "author": {
         "username": "BlockBeatsAsia",
         "name": "BlockBeats｜We're hiring!"
       },
-      "text": "「抬我的都是我的好朋友 😁」\n\nGMGN 这期采访里，磁铁帮的 @0xzhy 今年 19 岁，休学后上链打狗，据 @gmgnai 介绍，入圈一年就赚到了 A8。\n\n主持人 @0xElla_ 问他怎么定义「好朋友」，他给了上面这句回答。\n\n同样是 19 岁，有人在宿舍写作业，有人已经在链上赚到八位数了。\n\n休学打狗一年拿下 A8，你怎么看？\n\nA. 天选之人，羡慕\nB. 幸存者偏差，别学\n\n评论区见 👇",
-      "url": "https://x.com/BlockBeatsAsia/status/2126694178000437309",
+      "text": "当钱包也能看交易员调仓、让 AI Agent 执行链上操作，用户还需要把资产转进交易所吗？\n\n在曼谷币安区块链周主会场，Trust Wallet CEO @felix_fan 与 TRON 创始人孙宇晨 @justinsuntron 首次同台。谈到下一代加密交易入口，Felix 认为，钱包和交易所的功能会越来越像，资产自托管仍是钱包最重要的价值。\n\n他看好的两个方向，分别对应一笔交易的两个环节。做决策时，用户除了看行情，也可以参考交易员的实时仓位变化。\n\n到了执行环节，AI Agent 可以接手更多链上操作，但哪些资产可以动、能动多少，决定权应该始终在用户手里。",
+      "url": "https://x.com/BlockBeatsAsia/status/2126991809658151114",
       "engagement": {
-        "views": 5006,
-        "likes": 16,
+        "views": 6821,
+        "likes": 15,
+        "replies": 15,
+        "reposts": 0,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "media": {
+        "types": [],
+        "urls": []
+      },
+      "quote": {
+        "tweet_id": "2126976355267211740",
+        "username": "trustwalletzh",
+        "name": "TrustWallet中文",
+        "text": "曼谷 BBW 主会场，Trust Wallet CEO @felix_fan  与 TRON 创始人 @justinsuntron  首次同台！\n\n从AI Agent、Soical Trading 到链上资产与行业未来，两位嘉宾展开了一场精彩的炉边对话和思想碰撞。\n\n谈及加密行业未来，Felix 提出了三个关键判断：\n\n🔹 钱包与交易所的功能边界正在模糊，但自托管的价值不可替代\n🔹 AI Agent 将承担更多链上操作，但使用者必须始终掌握权限\n🔹 交易正在走向社交化，交易员动态与市场信号将为用户提供新的决策参考\n\n更多现场精彩瞬间，带你直击 BBW 现场 📸",
+        "created_at": "2026-11-29T09:47:35.000000Z",
+        "url": "https://x.com/trustwalletzh/status/2126976355267211740",
+        "external_urls": [],
+        "media": {
+          "types": [
+            "photo"
+          ],
+          "urls": [
+            "https://pbs.twimg.com/media/HYSJXBRb0AAzO9J.jpg",
+            "https://pbs.twimg.com/media/HYSJZFfagAAdKoj.jpg"
+          ]
+        }
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2126991156437545273",
+      "created_at": "2026-11-29T10:46:23.000000Z",
+      "kind": "quote",
+      "author": {
+        "username": "Benjieming1Q84",
+        "name": "Benjieming的撸毛之旅"
+      },
+      "text": "【我发现】\n\n我发现，除了比特币、ETH和BNB等特殊代币之外，币圈的“新叙事”或者说“赚钱效应”，最多也就持续一年。\n\nDeFi热潮，一年。\nETH L2扩容，一年。\nBTC L2和铭文，一年。\nKaito，一年，\n币安Alpha，一年。\n\nDePIN 、TON链，都不够一年。\n各种山寨、各种Meme，更短暂。\n\n今天看了很多币安大力发展股票的推文，问题是，“击鼓传花”和“暴涨暴跌”，是不是就是币圈的特色呢，来币圈的人，其实都是知道的。\n\n就好比，苦瓜本就是苦的，你就是不爱吃，非要通过各种调料或烹饪技术，让它“不苦”，但是，爱吃苦瓜的人，就离开了，臭豆腐也是同理。\n\n我瞎想的，我不另辟蹊径，我顺势而为。",
+      "url": "https://x.com/Benjieming1Q84/status/2126991156437545273",
+      "engagement": {
+        "views": 4953,
+        "likes": 13,
+        "replies": 7,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYSXK_SbMAARKdh.jpg"
+        ]
+      },
+      "quote": {
+        "tweet_id": "2126659414228869496",
+        "username": "Benjieming1Q84",
+        "name": "Benjieming的撸毛之旅",
+        "text": "【币安Alpha撸毛的时代可能要结束了 -撸毛最后的救命稻草要断了】\n\n币安负责人在最新的访谈中提到了Alpha，币安不会为了Alpha而“创造资产”。\n\n大概意思是，如果没有优质资产，宁愿不上，我的理解是，Alpha上线项目的次数会越来越少。 https://t.co/ZqmgT7E4B5",
+        "created_at": "2026-11-28T12:48:10.000000Z",
+        "url": "https://x.com/Benjieming1Q84/status/2126659414228869496",
+        "external_urls": [],
+        "media": {
+          "types": [
+            "photo"
+          ],
+          "urls": [
+            "https://pbs.twimg.com/media/HYNpa14bAAAPfho.jpg",
+            "https://pbs.twimg.com/media/HYNpa1zbkAAtyMi.jpg"
+          ]
+        }
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-1",
+      "list_id": "2092526123754414115",
+      "tweet_id": "2126983126870303221",
+      "created_at": "2026-11-29T10:14:29.000000Z",
+      "kind": "original",
+      "author": {
+        "username": "0xSleepinRain",
+        "name": "雨中狂睡SleepinRain"
+      },
+      "text": "之前来来回回一直农的币 $O 突然暴涨，短时间涨到了1.24，现在回落到了区间高点的位置。\n\n看了一下这次价格暴涨的催化剂，o1 exchange推出了一个新的代币机制：用户可以将 $O 质押到staking金库中，获得wstO（用户的金库份额凭证）。这个质押都是即时存入赎回，没有锁定期和解锁冷却期。wstO不会rebase，用户钱包里的wstO数量始终不变，但单个wstO能赎回的O的数量会随着销毁持续增加。\n\n当各种o1 launch的meme都以wstO作为计价资产组建交易对时，会产生两个结果，一是大量的wstO会锁定沉淀在lp里，而每个wstO背后都对应着金库里staking的O，从而减少了O的二级流通量。二是以wstO计价的meme交易对，都会销毁其交易量1%的wstO。wstO是金库兑换凭证，能兑换出来的O的数量=用户wstO总量/金库wstO总量*金库中O总量——虽然没有rebase，但是金库销毁了wstO，分母变小，用户能够赎回的O就变多了。\n\n这里要单独说一句的是，wstO在不同链之间是不互通的，比如说在robinhood chain和basechain上的两个wstO的金库是相互独立的，合约、供应量和wstO兑换率互不互通。这个涉及到一个预测的玩法，比如说你看好robinhood chain复苏，你就可以将你的 $O 质押到robinhood chain的金库里。\n\n总结下来就是，如果用户看好o1生态的meme表现，不需要押注某一个meme，直接购买 $O 并质押就可以捕获到生态价值。如果后期想做，直接用AI监控生态以wstO计价meme的交易量就行了。",
+      "url": "https://x.com/0xSleepinRain/status/2126983126870303221",
+      "engagement": {
+        "views": 4175,
+        "likes": 15,
+        "replies": 3,
+        "reposts": 1,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYSPv6ia0AAoSgd.png"
+        ]
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2126981985277182309",
+      "created_at": "2026-11-29T10:09:57.000000Z",
+      "kind": "quote",
+      "author": {
+        "username": "spark888",
+        "name": "spark🌟"
+      },
+      "text": "买了Google Pro不知道怎么用？\n\n安装这5个插件，让你的Antigravity变身超级工程师\n\n1. agy-fast（提速）\n本地MCP加速器，合并搜索/大纲/多文件编辑/检查，实测减少约34%LLM轮次、31%Token额度。\nhttps://t.co/IJxPACZ0PD\n\n2. Obsidian Prism（汉化+UI）\n客户端汉化、四套皮肤、上下文窗口/额度用量监测，是把反重力变得最好看、最好用的社区方案。\nhttps://t.co/Ln6DsoEbBG\n\n3. Ponytail（精简代码）\n减少生成代码量和过度设计，让反重力变成“讨厌过度设计的资深老工程师”。\nhttps://t.co/HZ6SbBYzfn\n\n4. antigravity-Flow（生成视频）\n反重力内置浏览器直接调用Google Flow。高质量生成图片/视频、分镜与脚本策划、拼接场景应有尽有。\nhttps://t.co/hmI249envD\n\n5. paragravity（多号管理）\n多账号并行管理器。手里有多个账号的直接用这个，可以同时开多个独立账号窗口，不用反复登录了。\nhttps://t.co/hkmJNCvhJB",
+      "url": "https://x.com/spark888/status/2126981985277182309",
+      "engagement": {
+        "views": 1497,
+        "likes": 29,
+        "replies": 21,
+        "reposts": 1,
+        "quotes": 0
+      },
+      "external_urls": [
+        "https://github.com/INK-Q/agy-fast",
+        "https://github.com/RMvdesi/obsidian-prism",
+        "https://github.com/DietrichGebert/ponytail",
+        "https://github.com/WeZZard/antigravity-flow",
+        "https://github.com/edison-land/paragravity"
+      ],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYSOIMKaUAAC15y.jpg"
+        ]
+      },
+      "quote": {
+        "tweet_id": "2126207034140041528",
+        "username": "spark888",
+        "name": "spark🌟",
+        "text": "感谢万能的推特教程\n70美元/年上车Gemini Pro\n成功蹬上全球第三AI模型Nero\n\n方法很简单：\n土区App Store账号\n下载Gemeni App\n礼品卡充值\n\n打开Gemeni App（看图）\n设置→升级→开Lite激活黑五→3600里拉拿下Pro\n\nPro套餐包含：\nGemini 4 Neon（全球第三）\nGoogle Antigravity 2.0\nClaude Opus 5.5\nGoogle Colab 200单元算力\nGemini API $10/月（白送）\nGoogle Flow 1000 额度（生成视频/图片）\nYouTube Premium Lite（$7.99/月）\n\n过程中遇到的问题：\nGoogle One无法登录，换Gemini App就好了。\n礼品卡充值，币安市场里Statero这家最便宜，一次性买3张1200里拉打95折，花费70.6USDT，秒杀闲鱼。\n\n这谷歌福利大礼包不开简直对不起自己",
+        "created_at": "2026-11-27T06:50:34.000000Z",
+        "url": "https://x.com/spark888/status/2126207034140041528",
+        "external_urls": [],
+        "media": {
+          "types": [
+            "photo"
+          ],
+          "urls": [
+            "https://pbs.twimg.com/media/HYHE3aRbsAAqsaR.jpg"
+          ]
+        }
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-1",
+      "list_id": "2092526123754414115",
+      "tweet_id": "2126968431459401750",
+      "created_at": "2026-11-29T09:16:05.000000Z",
+      "kind": "quote",
+      "author": {
+        "username": "octopusycc",
+        "name": "大老师Bugsbunny"
+      },
+      "text": "目前恶化到 年底51-52k了",
+      "url": "https://x.com/octopusycc/status/2126968431459401750",
+      "engagement": {
+        "views": 9918,
+        "likes": 33,
+        "replies": 8,
+        "reposts": 1,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "media": {
+        "types": [],
+        "urls": []
+      },
+      "quote": {
+        "tweet_id": "2125594507773440106",
+        "username": "octopusycc",
+        "name": "大老师Bugsbunny",
+        "text": "btc今天仍然在防守56k\n\n但看跌趋势没改变 甚至继续恶化了",
+        "created_at": "2026-11-25T14:16:36.000000Z",
+        "url": "https://x.com/octopusycc/status/2125594507773440106",
+        "external_urls": [],
+        "media": {
+          "types": [],
+          "urls": []
+        }
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2126967244161003957",
+      "created_at": "2026-11-29T09:11:22.000000Z",
+      "kind": "quote",
+      "author": {
+        "username": "0xYond",
+        "name": "Yond (DeFi Arc)"
+      },
+      "text": "同样都是作为 memecoin 交易对的计价资产，为什么 $wstO 要比 $O 更能实现价值捕获和用户粘性？\n\n首先，wstO 是什么？\n➡️ $O 质押到质押金库里，就会按兑率铸造出对应数量的 wstO\n➡️ wstO 有质押收益，但收益不来自于分红，而是来自于 memecoin 的交易税。\n从 o1 发射的 memecoin 资产，会自动配对 wstO，并且设置 1% 的交易税。每次交易都会销毁对应交易量 1% 的 wstO，导致金库里的 wstO/O 的汇率上升，从而实现 wstO 的增值 >> 质押者获利\n\nwstO 的底层资产是 $O ，memecoin 交易本质上索引的是 $O 的流动性\n\n那么回到文初的问题 👉 直接用 $O 作为计价资产，收同样的税，然后回购 $O 再销毁，能不能达到同样的效果？—— 能，但没有多做一次质押好\n\n1️⃣ 鼓励流通筹码退出流通\n直接用流通的 $O 作为计价资产，并进行交易税回购再销毁 > 所有流通 $O 获益 > 最核心的利益相关方被稀释\nVS\n用质押的 wstO 作为计价资产，交易税直接销毁 wstO > 质押的人吃到了通缩福利 > 鼓励质押 > 更多的 $O 退出流通 > 筹码结构更牢固\n\n2️⃣ 从 memecoin 发射产生的对 $O 的需求，现在可以直观被量化\n方便团队做 launch 支持，并且量化来自 memecoin 交易的贡献，这个贡献会直接体现在 wstO/O 的汇率上\n\n不过这个机制还有几个不完善的地方\n1️⃣ wstO 退出质押没有惩罚，也没有冷却，短时间的大规模进入和退出可能会对 wstO 的收益率产生剧烈波动（短时间交易量没有提升，但池子的基数变大）比较好的解决办法是引入退出税或者冷却时间\n2️⃣ wstO/O 的汇率上涨只作用于 U 本位，只适合作为 $O 长期持有的上位替代\n3️⃣ 多一个质押 vault 多一层智能合约风险\n4️⃣ 愿意用 wstO 来发射 meme 的 dev 不一定会很多，看项目方跟 dev 们的关系硬不硬了，跟市场情绪也有很大关系",
+      "url": "https://x.com/0xYond/status/2126967244161003957",
+      "engagement": {
+        "views": 1148,
+        "likes": 10,
         "replies": 8,
         "reposts": 1,
         "quotes": 0
@@ -491,25 +1362,16 @@
         "urls": []
       },
       "quote": {
-        "tweet_id": "2126678077904453839",
-        "username": "gmgnapp001",
-        "name": "GMGN_App",
-        "text": "GMGN 曼谷娱乐打狗局 · 选手专访 Ep.2 · 龙门 🎙️\n\n磁铁帮的 @0xzhy 今年 19 岁，选择了休学，没等毕业进厂拧螺丝，入圈一年就赚到A8。\n\n平常腼腆，但在链上有很多朋友，@0xElla_ 问他怎么定义好朋友，他回答：\n\n「抬我的都是我的好朋友 😁」 https://t.co/13MJqQo2sN",
-        "created_at": "2026-11-28T14:02:20.000000Z",
-        "url": "https://x.com/gmgnapp001/status/2126678077904453839",
+        "tweet_id": "2126587514022432921",
+        "username": "stambouli_o1",
+        "name": "Jerry Pan",
+        "text": "https://t.co/tgJL3Xlfn9",
+        "created_at": "2026-11-28T08:02:28.000000Z",
+        "url": "https://x.com/stambouli_o1/status/2126587514022432921",
         "external_urls": [],
         "media": {
-          "types": [
-            "video"
-          ],
-          "urls": [
-            "https://pbs.twimg.com/amplify_video_thumb/2126659434030235648/img/hLe_ZxjLB3TFEzq2.jpg",
-            "https://video.twimg.com/amplify_video/2126659434030235648/vid/avc1/480x270/N7rdHaV072Cj-XSg.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126659434030235648/vid/avc1/640x360/54FB-L83syB7mwVE.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126659434030235648/vid/avc1/1280x720/twilelNG0rhfrVV1.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126659434030235648/vid/avc1/1920x1080/CxIjCUuSX1y8daHj.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126659434030235648/vid/avc1/3840x2160/_7y1bJPTVJrR7RO3.mp4?tag=29"
-          ]
+          "types": [],
+          "urls": []
         }
       },
       "quote_context_missing": false,
@@ -519,82 +1381,32 @@
       "retweet_quote_context_missing": false
     },
     {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126694012119904583",
-      "created_at": "2026-11-28T15:05:39.000000Z",
-      "kind": "quote",
+      "list_name": "List-1",
+      "list_id": "2092526123754414115",
+      "tweet_id": "2126959209245991059",
+      "created_at": "2026-11-29T08:39:27.000000Z",
+      "kind": "original",
       "author": {
-        "username": "TechFlowPost",
-        "name": "TechFlow 深潮｜APP 已上线"
+        "username": "0xSleepinRain",
+        "name": "雨中狂睡SleepinRain"
       },
-      "text": "从月薪四千的客服，到合约归零，再到 MEME 里活下来。Melo 一天 30 块，觉得最理想的状态不是翻倍，是一直活在市场里和市场一起进步。\n\n小编看了看这行情，表示自己已经快吃不起饭了。\n翻倍就算了，能不能先让我也进步一下😭",
-      "url": "https://x.com/TechFlowPost/status/2126694012119904583",
+      "text": "montra现在每天的回购预期是24k，一年就是8.7m。看看后面几天能不能保持吧。 https://t.co/k0rO0JeDRH",
+      "url": "https://x.com/0xSleepinRain/status/2126959209245991059",
       "engagement": {
-        "views": 5790,
-        "likes": 16,
-        "replies": 7,
-        "reposts": 2,
+        "views": 2069,
+        "likes": 11,
+        "replies": 4,
+        "reposts": 0,
         "quotes": 0
       },
       "external_urls": [],
       "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": {
-        "tweet_id": "2126619933232824714",
-        "username": "gmgnapp001",
-        "name": "GMGN_App",
-        "text": "GMGN 曼谷娱乐打狗局 · 选手专访 Ep.1 · Melo 🎙️ \n\n从月薪四千的客服，到成为MEME交易赛选手。\n\n@melo1000X 对物质欲望很低，一天生活成本 30 块。跟 @MinanananaY 聊到最后，他说：\n\n「能一直活在市场里，就是最理想的交易状态」 https://t.co/ogHMBMmeiV",
-        "created_at": "2026-11-28T10:11:17.000000Z",
-        "url": "https://x.com/gmgnapp001/status/2126619933232824714",
-        "external_urls": [],
-        "media": {
-          "types": [
-            "video"
-          ],
-          "urls": [
-            "https://pbs.twimg.com/amplify_video_thumb/2126618722207186944/img/xBZk130UnADlgsGV.jpg",
-            "https://video.twimg.com/amplify_video/2126618722207186944/vid/avc1/480x270/sT7ClbYNvZqTW49f.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126618722207186944/vid/avc1/640x360/0fIdG-JsvQX9gIXC.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126618722207186944/vid/avc1/1280x720/_w2f5SU9SUSKgi-C.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126618722207186944/vid/avc1/1920x1080/I3CCo1G57ektbPZJ.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126618722207186944/vid/avc1/3840x2160/C3FL3LrpbyaOpwLv.mp4?tag=29"
-          ]
-        }
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126692226797551658",
-      "created_at": "2026-11-28T14:58:33.000000Z",
-      "kind": "reply",
-      "author": {
-        "username": "spark888",
-        "name": "spark🌟"
-      },
-      "text": "这里可以查询币安的合约基金\nhttps://t.co/schbHi7KWV",
-      "url": "https://x.com/spark888/status/2126692226797551658",
-      "engagement": {
-        "views": 363,
-        "likes": 0,
-        "replies": 0,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [
-        "https://www.binance.com/zh-CN/futures/funding-history/perpetual/insurance-fund-history"
-      ],
-      "media": {
-        "types": [],
-        "urls": []
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYR5_6nagAAOTXN.jpg"
+        ]
       },
       "quote": null,
       "quote_context_missing": false,
@@ -606,128 +1418,34 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2126689189735637169",
-      "created_at": "2026-11-28T14:46:29.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "spark888",
-        "name": "spark🌟"
-      },
-      "text": "特朗普家族开始捉襟见肘了...\n\nWLFI团队刚刚发布公告，丝毫不提 ethereum:0xda5e1988097297dcdc1f90d4dfe7909e847cbef6 单日暴跌50%，把矛头指向币安自动平仓了合约多头和空头。\n\n据2025年路透社报道，特朗普家族从WLFI、Trump、USD1项目至少获得23亿美元收入。而后又过了一年，他们从加密货币抽走多少钱已难以估量...\n\n说回主题，什么是ADL自动平仓？\n\n这是币安的风控机制。当多头被强平时，如果价格跌的太快，清算价和实际成交价之间会出现缺口（坏账）。\n\n一般情况下，这部分坏账由交易所保险基金承担。从币安官方查询，WLFI的保险基金仅有105.88万美元。\n\n本次WLFI暴跌币安ADL自动平仓事件，不止熬鹰，余人也受到影响，0.031的成交价被抬升至0.039，一个人的预估盈利就少了38万美元。\n\nWLFI形成的坏账，已经远超过WLFI保险基金承担上限。于是币安启动ADL机制，从空单盈利仓位抽取一部分填补坏账窟窿。\n\nBTC和ETH的合约保险基金都是8.8亿美元，而WLFI仅有105万美元。\n\n这次事故告诉我们两件事：\n\n特朗普赶紧下台吧，加密就是他家提款机。\n不仅现货别玩山寨币，合约也别碰它。",
-      "url": "https://x.com/spark888/status/2126689189735637169",
-      "engagement": {
-        "views": 4537,
-        "likes": 26,
-        "replies": 21,
-        "reposts": 1,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYN8ksbbcAAZxRJ.jpg",
-          "https://pbs.twimg.com/media/HYOCzHHbkAEY39z.jpg"
-        ]
-      },
-      "quote": {
-        "tweet_id": "2126584424141898040",
-        "username": "spark888",
-        "name": "spark🌟",
-        "text": "特朗普团队跑路了，孙哥又赌赢了？\n\n两小时前，特朗普家族关联项目 ethereum:0xda5e1988097297dcdc1f90d4dfe7909e847cbef6 闪崩至$0.0158，单日跌幅60%。\n\n其对应的稳定币 ethereum:0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d 脱锚，在部分交易所跌至$0.8，时间长达6-7分钟，手速快的搬砖赚麻了。\n\n原因很简单，WLFI的储备钱包亏本抛售了约12,121枚ETH，这次抛售亏损约2000万美元，引发市场恐慌和连锁清算。此情此景宛如当年LUNA。\n\n面对这次突发事件，\n\n熬鹰反应神速，在币安做空WLFI，但是多次被系统强平，无限ADL，WLFI做市商疑似跑路。\n\n孙哥重拳出击，表示WLFI事件原因为内部循环贷套现、违规出售，呼吁交易所围攻WLFI。\n\n孙哥憋了几个月终于能长出一口气了。火币被国家级别管制、本人和特朗普家族纠缠许久，外部还陷入前女友和前白月光口水围攻。\n\n你们都把孙哥当乐子，也许孙哥在下一步大棋。",
-        "created_at": "2026-11-28T07:50:11.000000Z",
-        "url": "https://x.com/spark888/status/2126584424141898040",
-        "external_urls": [],
-        "media": {
-          "types": [
-            "photo"
-          ],
-          "urls": [
-            "https://pbs.twimg.com/media/HYMg1ZYaIAEWo4L.jpg",
-            "https://pbs.twimg.com/media/HYMhblbaoAAX4bR.jpg",
-            "https://pbs.twimg.com/media/HYMh33uaQAAZqAb.jpg",
-            "https://pbs.twimg.com/media/HYMitqRbkAAPPVU.png"
-          ]
-        }
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-3",
-      "list_id": "1939521569493291246",
-      "tweet_id": "2126677506266993118",
-      "created_at": "2026-11-28T14:00:03.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "variational_io",
-        "name": "Variational"
-      },
-      "text": "What have you built so far with the Omni API on testnet?",
-      "url": "https://x.com/variational_io/status/2126677506266993118",
-      "engagement": {
-        "views": 10933,
-        "likes": 286,
-        "replies": 43,
-        "reposts": 8,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": {
-        "tweet_id": "2125620547841302869",
-        "username": "variational_io",
-        "name": "Variational",
-        "text": "Early access to the Omni API is now available in testnet.\n\nExperiment with the new API to power scripts, agents, and automated trading strategies before the API is released to mainnet. https://t.co/demwJXWTHN",
-        "created_at": "2026-11-25T16:00:05.000000Z",
-        "url": "https://x.com/variational_io/status/2125620547841302869",
-        "external_urls": [],
-        "media": {
-          "types": [
-            "photo"
-          ],
-          "urls": [
-            "https://pbs.twimg.com/media/HX-4n6NasAAK3Eu.jpg"
-          ]
-        }
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126668568716853648",
-      "created_at": "2026-11-28T13:24:33.000000Z",
+      "tweet_id": "2126956832057172103",
+      "created_at": "2026-11-29T08:30:00.000000Z",
       "kind": "original",
       "author": {
-        "username": "Benjieming1Q84",
-        "name": "Benjieming的撸毛之旅"
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
       },
-      "text": "以下撸毛的方式，都不存在了：\n\n- 测试网\n- 公链交互\n- 协议交互\n- 任务平台\n- 挂机\n- Kaito\n- Alpha\n\n以下撸毛方式还在，但是也很少：\n- Perps交易\n- 预测市场交易\n- 打新",
-      "url": "https://x.com/Benjieming1Q84/status/2126668568716853648",
+      "text": "CZ @cz_binance 曼谷最新发声：反思币安被盗事件、力挺黄仁勋，认为当前或是投资加密行业的好时机。\n\n在最新炉边对谈中，CZ 坦言币安此前过于自满，管理层对安全重视不足，被盗事件本可以避免。随着 AI 的发展，黑客过去需要六个月完成的工作，如今只需一天。\n\n谈及黄仁勋，CZ 认为让英伟达创始人离开是错误的决定。\n\n对于当前市场，CZ 指出，大量投机资金正在涌向 AI，而这反而可能是投资加密行业的好时机。他还回顾了比特币历轮熊市，认为当前市场或已接近最大恐慌阶段，但强调自己不做价格预测。\n\n此外，CZ 还回应了 @netflix 将自己塑造成反派的争议，指责其歪曲事实。\n\n35 分钟现场对谈，律动为大家整理了 3 分钟中文字幕精华版。👇",
+      "url": "https://x.com/BlockBeatsAsia/status/2126956832057172103",
       "engagement": {
-        "views": 5373,
+        "views": 5651,
         "likes": 23,
         "replies": 9,
         "reposts": 2,
-        "quotes": 1
+        "quotes": 0
       },
       "external_urls": [],
       "media": {
-        "types": [],
-        "urls": []
+        "types": [
+          "video"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/amplify_video_thumb/2126902724826689536/img/-dsnH_nzCZB17v_d.jpg",
+          "https://video.twimg.com/amplify_video/2126902724826689536/vid/avc1/480x270/1AF0_rUWJB5NjgHu.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126902724826689536/vid/avc1/640x360/-nOtgt8Q8KByCBLM.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126902724826689536/vid/avc1/1280x720/3R_WdToimdbyv6ey.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126902724826689536/vid/avc1/1920x1080/fHzZPTmA4D8ZjxGh.mp4?tag=29"
+        ]
       },
       "quote": null,
       "quote_context_missing": false,
@@ -739,21 +1457,21 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2126659414228869496",
-      "created_at": "2026-11-28T12:48:10.000000Z",
+      "tweet_id": "2126952638306795530",
+      "created_at": "2026-11-29T08:13:20.000000Z",
       "kind": "original",
       "author": {
         "username": "Benjieming1Q84",
         "name": "Benjieming的撸毛之旅"
       },
-      "text": "【币安Alpha撸毛的时代可能要结束了 -撸毛最后的救命稻草要断了】\n\n币安负责人在最新的访谈中提到了Alpha，币安不会为了Alpha而“创造资产”。\n\n大概意思是，如果没有优质资产，宁愿不上，我的理解是，Alpha上线项目的次数会越来越少。 https://t.co/ZqmgT7E4B5",
-      "url": "https://x.com/Benjieming1Q84/status/2126659414228869496",
+      "text": "上次，有小伙伴提醒我，医院可能会给你用“乙类药”，我没有经验，出院才发现。\n\n这次，多留了一个心眼，在医院的APP，把每日清单发给AI，就能看出来。\n\n小经验，中药类型的，大概率是“乙类药”。 https://t.co/4ADX7WTsLG",
+      "url": "https://x.com/Benjieming1Q84/status/2126952638306795530",
       "engagement": {
-        "views": 8687,
-        "likes": 30,
-        "replies": 14,
+        "views": 9108,
+        "likes": 19,
+        "replies": 12,
         "reposts": 0,
-        "quotes": 3
+        "quotes": 1
       },
       "external_urls": [],
       "media": {
@@ -761,8 +1479,7 @@
           "photo"
         ],
         "urls": [
-          "https://pbs.twimg.com/media/HYNpa14bAAAPfho.jpg",
-          "https://pbs.twimg.com/media/HYNpa1zbkAAtyMi.jpg"
+          "https://pbs.twimg.com/media/HYR0JVrb0AAdfLJ.jpg"
         ]
       },
       "quote": null,
@@ -773,71 +1490,113 @@
       "retweet_quote_context_missing": false
     },
     {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126658882273787938",
-      "created_at": "2026-11-28T12:46:03.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "marktowin8",
-        "name": "Marktowin-项目投研家"
-      },
-      "text": "何一在币安区块链周的发言，撸毛人关心的币安Alpha和打新部分\n\n【省流版总结】\n低迷的行情，没有好项目，没有好的资产标的，所以Alpha和打新都做不下去了。\n\n“目前低迷的行情Alpha也做不下去了，原因在于没有好项目，「强行上的话，有时候还不如上meme」，meme至少在起步阶段市值低，眼光好的用户还有赚钱机会。\n\n早期Launchpad的逻辑是「打折打新」，项目方给折扣，币安把折扣让给用户。后来项目一上来就是10亿美元估值，怎么打折都没用，这条路跑不通了。\n\n现货标准高，Alpha走链上交易，项目质量差一点，愿意给用户发钱，也可以来跑一圈。Alpha累计给用户发放了8亿到10亿美元的福利，持续了一年左右。\n\n我们不靠上币费赚钱，那些钱基本上最后还是发给散户。但散户说，我现在Alpha停了，你们不发低保了，你想想这个词，「低保」怎么来的?我们日常不交易，我就是在撸毛嘛，我能撸到毛才叫低保，但我但凡亏一块钱，那就不叫低保。所以你最后发现，你其实是在不断地想办法平衡整个生态，但平衡这个生态最重要的其实是好的资产标的。这就是我们为什么又开始思考:当市场里A股、美股、黄金、白银全都在跌的时候，哪里还有好的资产?”",
-      "url": "https://x.com/marktowin8/status/2126658882273787938",
-      "engagement": {
-        "views": 8627,
-        "likes": 37,
-        "replies": 17,
-        "reposts": 4,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYNo7wJbYAAqgDJ.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-3",
-      "list_id": "1939521569493291246",
-      "tweet_id": "2126650003183821020",
-      "created_at": "2026-11-28T12:10:46.000000Z",
+      "list_name": "List-1",
+      "list_id": "2092526123754414115",
+      "tweet_id": "2126948829186625884",
+      "created_at": "2026-11-29T07:58:12.000000Z",
       "kind": "retweet",
       "author": {
-        "username": "predictdotfun",
-        "name": "predict.fun"
+        "username": "0xSleepinRain",
+        "name": "雨中狂睡SleepinRain"
       },
-      "text": "RT @yuexiaoyu: Predict Night 太火爆了🔥\n\n目前已经有1200人报名参加！\n\n今晚是预测玩家们的交流之夜！\n\n欢迎大家来玩！\n\n@predictdotfun https://t.co/anLPyTpfuq",
-      "url": "https://x.com/predictdotfun/status/2126650003183821020",
+      "text": "RT @liquidvxyz: Introducing LiquidV: A new way to trade assets https://t.co/EhKJJNQV1d",
+      "url": "https://x.com/0xSleepinRain/status/2126948829186625884",
       "engagement": {
-        "views": 1827,
+        "views": 445,
         "likes": 0,
         "replies": 0,
-        "reposts": 3,
+        "reposts": 45,
         "quotes": 0
       },
       "external_urls": [],
       "media": {
         "types": [
-          "photo"
+          "video"
         ],
         "urls": [
-          "https://pbs.twimg.com/media/HYNfOCnacAAHLvY.jpg"
+          "https://pbs.twimg.com/amplify_video_thumb/2126777915065196544/img/tpLRBmLIWv3P8hTv.jpg",
+          "https://video.twimg.com/amplify_video/2126777915065196544/vid/avc1/480x270/PKD_xDULdTDq6XxV.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126777915065196544/vid/avc1/640x360/jupodAQtZ_JnAATq.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126777915065196544/vid/avc1/1280x720/OP9bbdq2LGbb-L4-.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126777915065196544/vid/avc1/1920x1080/c9oN3Fw4PGCEuacE.mp4?tag=29"
         ]
       },
       "quote": null,
       "quote_context_missing": false,
       "retweet": {
+        "tweet_id": "2126778074306158905",
+        "username": "liquidvxyz",
+        "name": "LiquidV",
+        "text": "Introducing LiquidV: A new way to trade assets https://t.co/EhKJJNQV1d",
+        "created_at": "2026-11-28T20:39:41.000000Z",
+        "url": "https://x.com/liquidvxyz/status/2126778074306158905",
+        "external_urls": [],
+        "media": {
+          "types": [
+            "video"
+          ],
+          "urls": [
+            "https://pbs.twimg.com/amplify_video_thumb/2126777915065196544/img/tpLRBmLIWv3P8hTv.jpg",
+            "https://video.twimg.com/amplify_video/2126777915065196544/vid/avc1/480x270/PKD_xDULdTDq6XxV.mp4?tag=29",
+            "https://video.twimg.com/amplify_video/2126777915065196544/vid/avc1/640x360/jupodAQtZ_JnAATq.mp4?tag=29",
+            "https://video.twimg.com/amplify_video/2126777915065196544/vid/avc1/1280x720/OP9bbdq2LGbb-L4-.mp4?tag=29",
+            "https://video.twimg.com/amplify_video/2126777915065196544/vid/avc1/1920x1080/c9oN3Fw4PGCEuacE.mp4?tag=29"
+          ]
+        }
+      },
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-3",
+      "list_id": "1939521569493291246",
+      "tweet_id": "2126947857542627735",
+      "created_at": "2026-11-29T07:54:20.000000Z",
+      "kind": "retweet",
+      "author": {
+        "username": "predictdotfun",
+        "name": "predict.fun"
+      },
+      "text": "RT @yuexiaoyu: PredictFun 创始人 Dingaling 在 Predict Night 都说了什么？\n\nPredict Night 是币安区块链周最火爆的场外活动，现场参与人数超过1200人！\n\n在活动上，Dingaling @dingalingts 进…",
+      "url": "https://x.com/predictdotfun/status/2126947857542627735",
+      "engagement": {
+        "views": 1797,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 4,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [],
+        "urls": []
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": {
+        "tweet_id": "2126855552387231776",
+        "username": "yuexiaoyu",
+        "name": "岳小鱼",
+        "text": "PredictFun 创始人 Dingaling 在 Predict Night 都说了什么？\n\nPredict Night 是币安区块链周最火爆的场外活动，现场参与人数超过1200人！\n\n在活动上，Dingaling @dingalingts 进行了开场致辞：\n\n大家好，欢迎来到 Predict Night！很高兴见到大家。今天来的人很多，场地也比我预想的还要好，感谢团队找到这么棒的地方。\n\n我想简单感谢一下今晚到场的各位赞助商。稍后还有几场圆桌讨论，相信会有很好的交流。谢谢各位朋友。\n\n这个月时间上有点不凑巧，活动也特别多。我们原本计划大约一个月前进行 TGE，很遗憾推迟了，但应该还是会在接下来几周内完成，我们很快会给大家公布具体日期。\n\nPredict 有很多令人期待的事情正在推进。我们每天都还在持续建设，接下来几个月会有很多产品更新，Q1 会非常精彩。\n\n另外，下个月组合投注（combos）和串关（parlays）功能应该就会上线，相信会成为大家最喜欢的功能之一。\n\n很高兴见到大家。想聊天的话随时来找我，我就在那边。\n\n好了，祝大家玩得开心，享受今晚！\n\n@predictdotfun",
+        "created_at": "2026-11-29T01:47:33.000000Z",
+        "url": "https://x.com/yuexiaoyu/status/2126855552387231776",
+        "external_urls": [],
+        "media": {
+          "types": [
+            "video"
+          ],
+          "urls": [
+            "https://pbs.twimg.com/amplify_video_thumb/2126854017439653888/img/Ae8kbtrp8fEEIZZD.jpg",
+            "https://video.twimg.com/amplify_video/2126854017439653888/vid/avc1/480x270/9MylmHv-AkslE7vp.mp4?tag=29",
+            "https://video.twimg.com/amplify_video/2126854017439653888/vid/avc1/640x360/jL0l2cm__ZXgCYM7.mp4?tag=29",
+            "https://video.twimg.com/amplify_video/2126854017439653888/vid/avc1/1280x720/u4D7gRXVa7COusrr.mp4?tag=29",
+            "https://video.twimg.com/amplify_video/2126854017439653888/vid/avc1/1920x1080/uNAFY5Lf2DBz0V-S.mp4?tag=29"
+          ]
+        }
+      },
+      "retweet_is_quote": true,
+      "retweet_quote": {
         "tweet_id": "2126648180582580384",
         "username": "yuexiaoyu",
         "name": "岳小鱼",
@@ -857,107 +1616,38 @@
           ]
         }
       },
-      "retweet_is_quote": true,
-      "retweet_quote": {
-        "tweet_id": "2126632797691671029",
-        "username": "TC8880",
-        "name": "TC",
-        "text": "Predict Night🔮💜 https://t.co/CssGDP4mXJ",
-        "created_at": "2026-11-28T11:02:24.000000Z",
-        "url": "https://x.com/TC8880/status/2126632797691671029",
-        "external_urls": [],
-        "media": {
-          "types": [
-            "photo"
-          ],
-          "urls": [
-            "https://pbs.twimg.com/media/HYNRP64akAAICAq.jpg",
-            "https://pbs.twimg.com/media/HYNRP64aEAAG3WN.jpg"
-          ]
-        }
-      },
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-3",
-      "list_id": "1939521569493291246",
-      "tweet_id": "2126645152303440101",
-      "created_at": "2026-11-28T11:51:30.000000Z",
-      "kind": "retweet",
-      "author": {
-        "username": "predictdotfun",
-        "name": "predict.fun"
-      },
-      "text": "RT @TC8880: Predict Night🔮💜 https://t.co/CssGDP4mXJ",
-      "url": "https://x.com/predictdotfun/status/2126645152303440101",
-      "engagement": {
-        "views": 1845,
-        "likes": 0,
-        "replies": 0,
-        "reposts": 3,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYNRP64akAAICAq.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": {
-        "tweet_id": "2126632797691671029",
-        "username": "TC8880",
-        "name": "TC",
-        "text": "Predict Night🔮💜 https://t.co/CssGDP4mXJ",
-        "created_at": "2026-11-28T11:02:24.000000Z",
-        "url": "https://x.com/TC8880/status/2126632797691671029",
-        "external_urls": [],
-        "media": {
-          "types": [
-            "photo"
-          ],
-          "urls": [
-            "https://pbs.twimg.com/media/HYNRP64akAAICAq.jpg",
-            "https://pbs.twimg.com/media/HYNRP64aEAAG3WN.jpg"
-          ]
-        }
-      },
-      "retweet_is_quote": false,
-      "retweet_quote": null,
       "retweet_quote_context_missing": false
     },
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2126639707690045560",
-      "created_at": "2026-11-28T11:29:52.000000Z",
+      "tweet_id": "2126938515120492710",
+      "created_at": "2026-11-29T07:17:13.000000Z",
       "kind": "original",
       "author": {
         "username": "binancezh",
         "name": "币安Binance华语"
       },
-      "text": "今日币安区块链周 @cz_binance 与 @gazza_jenks 在主舞台上进行了交流。\n\n从加密货币投资到安全保障，从AI投资，再到他在 Netflix 新剧中的形象。\n\n这场对话涉及的范围出人意料地广，期间还提出了不少有趣的见解⬇️ #BinanceBlockchainWeek https://t.co/MKjtCL9FP9",
-      "url": "https://x.com/binancezh/status/2126639707690045560",
+      "text": "市场不断变化，#币安 始终专注于真正重要的事。\n\nAll Finance on Binance ，我们将持续拓宽各类资产的投资渠道，涵盖股票、ETF、大宗商品及加密货币，让更多用户便捷地参与多元化金融市场。 https://t.co/8O4PPeGJxP",
+      "url": "https://x.com/binancezh/status/2126938515120492710",
       "engagement": {
-        "views": 17926,
-        "likes": 41,
-        "replies": 25,
-        "reposts": 2,
-        "quotes": 5
+        "views": 81683,
+        "likes": 170,
+        "replies": 93,
+        "reposts": 25,
+        "quotes": 24
       },
       "external_urls": [],
       "media": {
         "types": [
-          "photo"
+          "video"
         ],
         "urls": [
-          "https://pbs.twimg.com/media/HYNXPKyaMAAirz9.jpg",
-          "https://pbs.twimg.com/media/HYNXPtQagAACfta.jpg",
-          "https://pbs.twimg.com/media/HYNXQoUacAAxGos.jpg"
+          "https://pbs.twimg.com/amplify_video_thumb/2126938185926373376/img/IWGV-dxt_2UzjJv8.jpg",
+          "https://video.twimg.com/amplify_video/2126938185926373376/vid/avc1/480x270/66MELBOaGO2Iyev6.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126938185926373376/vid/avc1/640x360/uCUwKe3-v12Jstz-.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126938185926373376/vid/avc1/1280x720/l-ZcRJPQOB1SePaw.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126938185926373376/vid/avc1/1920x1080/ZWyDwbA7Kdd8xfK8.mp4?tag=29"
         ]
       },
       "quote": null,
@@ -970,21 +1660,21 @@
     {
       "list_name": "List-1",
       "list_id": "2092526123754414115",
-      "tweet_id": "2126625924275937552",
-      "created_at": "2026-11-28T10:35:05.000000Z",
+      "tweet_id": "2126929112019464634",
+      "created_at": "2026-11-29T06:39:51.000000Z",
       "kind": "original",
       "author": {
-        "username": "nbblock",
-        "name": "CJ_Blockchain, CFA"
+        "username": "octopusycc",
+        "name": "大老师Bugsbunny"
       },
-      "text": "刘强东娶奶茶这件事，其实对全中国的男性来说都是一个非常正面的例子。\n\n很多创业成功的创一代，你会发现他们大多数家境都很普通，然后长得可能也其貌不扬。\n\n这样的人在他们的少年至青年时期，身边的性资源是非常匮乏的。\n\n但男人的本体是JB，这种性资源的匮乏会逐渐成为一种【Dark Force】不断激励男人奋发向上。\n\n这些人都憋着一股劲儿，想着操翻这个世界。\n\n所以很多时候你应该直面自己欲望，学会用欲望激励自己。\n\n题外话，男人性欲越强越容易成功？老黄出轨真不怪他。",
-      "url": "https://x.com/nbblock/status/2126625924275937552",
+      "text": "是不是还没意识到 瓶颈交易已经离我们远去五个月了",
+      "url": "https://x.com/octopusycc/status/2126929112019464634",
       "engagement": {
-        "views": 3509,
-        "likes": 4,
-        "replies": 1,
-        "reposts": 0,
-        "quotes": 0
+        "views": 17900,
+        "likes": 22,
+        "replies": 7,
+        "reposts": 1,
+        "quotes": 1
       },
       "external_urls": [],
       "media": {
@@ -1001,30 +1691,32 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2126619845739598182",
-      "created_at": "2026-11-28T10:10:56.000000Z",
-      "kind": "reply",
+      "tweet_id": "2126927259378565266",
+      "created_at": "2026-11-29T06:32:29.000000Z",
+      "kind": "original",
       "author": {
-        "username": "0xYond",
-        "name": "Yond (DeFi Arc)"
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
       },
-      "text": "@0xStudy https://t.co/lwVsZSf4Bp",
-      "url": "https://x.com/0xYond/status/2126619845739598182",
+      "text": "财新视角中的乌兰察布\n\n牧民、牛群与成片新建的 AI 数据中心 https://t.co/qZ7aqarU7G",
+      "url": "https://x.com/_FORAB/status/2126927259378565266",
       "engagement": {
-        "views": 71,
-        "likes": 0,
-        "replies": 0,
-        "reposts": 0,
-        "quotes": 0
+        "views": 38804,
+        "likes": 128,
+        "replies": 33,
+        "reposts": 14,
+        "quotes": 1
       },
       "external_urls": [],
       "media": {
         "types": [
-          "animated_gif"
+          "photo"
         ],
         "urls": [
-          "https://pbs.twimg.com/tweet_video_thumb/HYNFeqWakAAnLKX.jpg",
-          "https://video.twimg.com/tweet_video/HYNFeqWakAAnLKX.mp4"
+          "https://pbs.twimg.com/media/HYRYX7vbwAAuRUz.jpg",
+          "https://pbs.twimg.com/media/HYRYX7wbwAAEEOs.jpg",
+          "https://pbs.twimg.com/media/HYRYX7obgAAYyAo.jpg",
+          "https://pbs.twimg.com/media/HYRYX7vaoAAdTZR.jpg"
         ]
       },
       "quote": null,
@@ -1037,21 +1729,197 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2126617105047109678",
-      "created_at": "2026-11-28T10:00:03.000000Z",
+      "tweet_id": "2126926633605210420",
+      "created_at": "2026-11-29T06:30:00.000000Z",
       "kind": "original",
       "author": {
         "username": "BlockBeatsAsia",
         "name": "BlockBeats｜We're hiring!"
       },
-      "text": "今天 $WLFI 暴跌，很多朋友都在问 ADL（自动减仓）到底是什么，为什么明明做空赚了钱，仓位却会被强平？\n\n小编找来了此前头部加密做市商 Wintermute 创始人兼 CEO Evgeny Gaevoy（@EvgenyGaevoy）在 cp0x 播客中的一段采访，结合做市商在「10·11」大清算期间的实际遭遇，来看看 ADL 机制究竟是如何运作的。\n\n今天，知名交易员熬鹰 @thankUcrypto 就遇到了类似的情况。其表示，自己并未主动平仓，但 WLFI 空头仓位却被系统强制平仓，原本约 5 万美元的盈利，在币价继续下跌的过程中反而减少了约 2 万美元。\n\nADL 本质上是交易平台风险清算的最后一道防线。当极端行情引发大量爆仓，保险基金难以覆盖穿仓损失时，系统可能对反方向的盈利仓位进行强制减仓。\n\n这一机制对于做市商而言同样棘手。做市商通常通过持有现货、做空永续合约来对冲价格波动风险，但一旦用于对冲的空单被 ADL 强制平仓，原本风险中性的策略就会失效，现货头寸将直接暴露在市场下跌的风险中。\n\n即便是头部做市商，也难以完全规避这种风险。\n\n今天 WLFI 的极端行情再次给市场上了一课：多头因亏损被强平，空头却可能因盈利被强制减仓。\n\n押对方向，不代表就能把利润完整带走。",
-      "url": "https://x.com/BlockBeatsAsia/status/2126617105047109678",
+      "text": "币安 Alpha 给用户发过至少 8 亿美元，为什么连这份「低保」也难发了？\n\n在曼谷币安区块链周的媒体群访中，币安联席 CEO 何一 @heyibinance 算了一笔账：按发放时的币价估算，Alpha 用约一年发出了这笔福利。可当新项目动辄开出 10 亿美元估值，平台就算替散户谈到折扣，买入价也未必便宜。聊到币安为什么开始做股票，她反问：「如果没有好的资产，上跟不上又有什么区别？那我还不如给大家找找好的股票。」\n\n她也谈到币安自己的判断失误。10 月底安全事件后，何一承认，此前推 AI 太激进，权限给得太宽。过去一个月，币安请第三方模拟社交工程攻击，仍有 7 名员工中招。\n\n从 Alpha、股票永续合约，到 AI 改变了哪些岗位，以及未来十年什么最可能打败币安，何一在这场群访里一一作答。全文见下方 👇",
+      "url": "https://x.com/BlockBeatsAsia/status/2126926633605210420",
       "engagement": {
-        "views": 23731,
-        "likes": 97,
-        "replies": 31,
-        "reposts": 15,
-        "quotes": 7
+        "views": 5534,
+        "likes": 11,
+        "replies": 7,
+        "reposts": 1,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYRKptjbMAABKKR.jpg"
+        ]
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2126926633953264026",
+      "created_at": "2026-11-29T06:30:00.000000Z",
+      "kind": "reply",
+      "author": {
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
+      },
+      "text": "一姐曼谷采访全文：https://t.co/PsVcm0o2eW",
+      "url": "https://x.com/BlockBeatsAsia/status/2126926633953264026",
+      "engagement": {
+        "views": 833,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [
+        "https://m.theblockbeats.info/news/64247"
+      ],
+      "media": {
+        "types": [],
+        "urls": []
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2126912820566712352",
+      "created_at": "2026-11-29T05:35:07.000000Z",
+      "kind": "original",
+      "author": {
+        "username": "binancezh",
+        "name": "币安Binance华语"
+      },
+      "text": "“市场有波动，责任无牛熊”\n\n@heyibinance 在今日币安区块链周上分享：无论市场处于哪个阶段，始终坚持负责任地建设，才是赢得长期信任的关键。 https://t.co/BYPnIbC7rt",
+      "url": "https://x.com/binancezh/status/2126912820566712352",
+      "engagement": {
+        "views": 15534,
+        "likes": 47,
+        "replies": 26,
+        "reposts": 5,
+        "quotes": 5
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYROgHKbcAE6RHc.jpg",
+          "https://pbs.twimg.com/media/HYROhSaa4AAPSGh.jpg",
+          "https://pbs.twimg.com/media/HYROimHb0AAap01.jpg",
+          "https://pbs.twimg.com/media/HYROopNacAA450N.jpg"
+        ]
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2126898352579326063",
+      "created_at": "2026-11-29T04:37:37.000000Z",
+      "kind": "original",
+      "author": {
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
+      },
+      "text": "年终奖 400 万元？AI 热潮下，SK 海力士员工迎来造富盛宴。\n\n据韩国媒体报道，SK 海力士 @SKhynix 今年仅第三季度员工人均计提绩效奖金就达到 114.8 万元人民币，前三季度累计人均奖金已达 250.5 万元。\n\n若全年营业利润达到券商预测值，SK 海力士今年员工人均奖金将高达 7.85 亿韩元（约合 391.7 万元人民币），这还不包括基本工资。\n\n截至 9 月末，SK 海力士应付职工薪酬余额已突破 15 万亿韩元，约合 749 亿元人民币。\n\n受益于 AI 算力需求爆发、HBM 及传统存储芯片行情持续火热，SK 海力士与三星电子今年第三季度盈利双双创下历史新高。\n\n前有 @AnthropicAI 上市造就近 600 名身家过亿美元的员工，后有 SK 海力士员工人均奖金有望接近 400 万元人民币。\n\nAI 造富浪潮，已经从硅谷的模型公司蔓延至亚洲的半导体供应链。",
+      "url": "https://x.com/BlockBeatsAsia/status/2126898352579326063",
+      "engagement": {
+        "views": 2358,
+        "likes": 14,
+        "replies": 12,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYRCxJ4bcAAfoVf.jpg"
+        ]
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2126890543909310507",
+      "created_at": "2026-11-29T04:06:36.000000Z",
+      "kind": "original",
+      "author": {
+        "username": "0xXIAOc",
+        "name": "小C | 🔶BNB"
+      },
+      "text": "📢Alpha 日报\n1️⃣11月29日 周末无空投\n\n不要担心别人会不会超过你，多数人无法长期坚持，你只需要日复一日的战胜自己。\n\n2️⃣ 昨日限价单总交易量：1,138,262,401\n（较前一日-12.96% ）\n\n3️⃣交易赛进度\n\n4️⃣今日推荐（30 天内上线代币，积分 ×4）\n交易赛推荐：暂无\n纯交易量推荐： 限价单刷B2（剩13天）",
+      "url": "https://x.com/0xXIAOc/status/2126890543909310507",
+      "engagement": {
+        "views": 6167,
+        "likes": 25,
+        "replies": 4,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYQ7p7SboAA4CuV.jpg"
+        ]
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2126889707036659729",
+      "created_at": "2026-11-29T04:03:16.000000Z",
+      "kind": "original",
+      "author": {
+        "username": "binancezh",
+        "name": "币安Binance华语"
+      },
+      "text": "从开场布局到最后冲刺，10位交易员在同一赛场展开实时较量。\n\n🎬跟随镜头，回顾 #BinanceBlockchainWeek 币安交易大师赛的精彩瞬间！ https://t.co/v6XAzyDNbK",
+      "url": "https://x.com/binancezh/status/2126889707036659729",
+      "engagement": {
+        "views": 25406,
+        "likes": 28,
+        "replies": 15,
+        "reposts": 1,
+        "quotes": 2
       },
       "external_urls": [],
       "media": {
@@ -1059,340 +1927,11 @@
           "video"
         ],
         "urls": [
-          "https://pbs.twimg.com/amplify_video_thumb/2126572813154975744/img/xbBchfhB45Yr5nfN.jpg",
-          "https://video.twimg.com/amplify_video/2126572813154975744/vid/avc1/480x270/YtzNCjxlv7NnGTDY.mp4?tag=29",
-          "https://video.twimg.com/amplify_video/2126572813154975744/vid/avc1/640x360/FU5h7My7k6UeZgWu.mp4?tag=29",
-          "https://video.twimg.com/amplify_video/2126572813154975744/vid/avc1/1280x720/8bme694BvhwrPuSm.mp4?tag=29",
-          "https://video.twimg.com/amplify_video/2126572813154975744/vid/avc1/1920x1080/Oa8u_Ncay_3siepz.mp4?tag=29"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126616613730611346",
-      "created_at": "2026-11-28T09:58:05.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "0xStudy",
-        "name": "0xStudy"
-      },
-      "text": "活了二十多年 第一次学打麻将\n\n真挺好玩的🤪川麻还是太简单了 https://t.co/XFDrMAsACi",
-      "url": "https://x.com/0xStudy/status/2126616613730611346",
-      "engagement": {
-        "views": 2522,
-        "likes": 28,
-        "replies": 22,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYNCiLnbgAAxw6V.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126614897345835094",
-      "created_at": "2026-11-28T09:51:16.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "_FORAB",
-        "name": "AB Kuai.Dong"
-      },
-      "text": "打卡成功，第一次见到真的一姐本人\n\n希望熊市早点结束 \n\n@heyibinance https://t.co/02uNzpfDcr",
-      "url": "https://x.com/_FORAB/status/2126614897345835094",
-      "engagement": {
-        "views": 72195,
-        "likes": 510,
-        "replies": 144,
-        "reposts": 9,
-        "quotes": 4
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYNA-GuaAAEuROt.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126614507816722624",
-      "created_at": "2026-11-28T09:49:43.000000Z",
-      "kind": "reply",
-      "author": {
-        "username": "0xStudy",
-        "name": "0xStudy"
-      },
-      "text": "@0xYond 我日 我刚好保本赚50U  幸好当时没贪满不然也亏上千u",
-      "url": "https://x.com/0xStudy/status/2126614507816722624",
-      "engagement": {
-        "views": 89,
-        "likes": 0,
-        "replies": 1,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126609896414326813",
-      "created_at": "2026-11-28T09:31:24.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "leto_bao",
-        "name": "Leto Bao"
-      },
-      "text": "来 YZiLabs Demo Day 学习了一下，最多的就是 AI Agent 交易投资的项目，真有意思啊！\n\n#BinanceBlockchainWeek2026 https://t.co/E8NjgGyhED",
-      "url": "https://x.com/leto_bao/status/2126609896414326813",
-      "engagement": {
-        "views": 10138,
-        "likes": 30,
-        "replies": 3,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYM8bSBagAAo5Az.jpg",
-          "https://pbs.twimg.com/media/HYM8bSFbcAEGJUG.jpg",
-          "https://pbs.twimg.com/media/HYM8bSDbMAAuHhQ.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126608865936777519",
-      "created_at": "2026-11-28T09:27:18.000000Z",
-      "kind": "reply",
-      "author": {
-        "username": "marktowin8",
-        "name": "Marktowin-项目投研家"
-      },
-      "text": "非常感谢，已拿下ceo @heyibinance 同款 https://t.co/TW89O8Eoje",
-      "url": "https://x.com/marktowin8/status/2126608865936777519",
-      "engagement": {
-        "views": 492,
-        "likes": 1,
-        "replies": 0,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYM7e9-a8AAZQcU.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126607550653370711",
-      "created_at": "2026-11-28T09:22:05.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "_FORAB",
-        "name": "AB Kuai.Dong"
-      },
-      "text": "网友们还真预言成功了。Anthropic 虽然否认近期 Claude，故意破坏用户代码成果，但是承认部分 Claude 模型，加了用户看不到的安全限制，这是个错误。\n\n此外他们还称，Fable 5.2 在大模型研究上的能力，被刻意压到了大约 Opus 5.5 的水平，只是能力变弱，不是暗中搞破坏。 https://t.co/5EuHEiL4OP",
-      "url": "https://x.com/_FORAB/status/2126607550653370711",
-      "engagement": {
-        "views": 24640,
-        "likes": 93,
-        "replies": 28,
-        "reposts": 4,
-        "quotes": 5
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYM47-9aUAAUEoj.png",
-          "https://pbs.twimg.com/media/HYM58kKawAA3K48.jpg"
-        ]
-      },
-      "quote": {
-        "tweet_id": "2126507795642187855",
-        "username": "edwinarbus",
-        "name": "edwin",
-        "text": "Claude has not been trained to sabotage work. Yes, it sometimes makes mistakes, and other agents might identify them, but this isn’t sabotage.\n\nThere have been a few screenshots floating around of an outdated Fable 5 system card. For the first two days of Fable 5's launch in June, we did apply non-visible safeguards to some LLM research. This was a mistake, and we reversed it on June 10. These safeguards now clearly block the request or fall back, with a message users can see (https://t.co/s0bsvowSR8).\n\nWe did train Fable 5.2 to have LLM research capabilities at about the level of Opus 5.5, and said so at launch (https://t.co/Zuk2DqOikH). This impacts capability, but doesn’t silently sabotage work.\n\nAs far as we can tell, some reports look like what we call \"overcaution\" in model behavior, where Claude gets overly attached to rules it makes for itself during long-running tasks. This isn’t specific to ML research, and we see it in models without these training changes (including Opus 5.5) and in our own work too. You can ask Claude to review and remove rules it made for itself, and we're working on reducing overcaution in future models. We’re not in the practice of intentionally disrupting users’ work.\n\nWe've replied directly to a bunch of reports on here asking for session IDs but please share (run `/status`)!",
-        "created_at": "2026-11-28T02:45:41.000000Z",
-        "url": "https://x.com/edwinarbus/status/2126507795642187855",
-        "external_urls": [
-          "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
-          "https://anthropic.com/claude-fable-and-mythos-5-2"
-        ],
-        "media": {
-          "types": [],
-          "urls": []
-        }
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126606423337672947",
-      "created_at": "2026-11-28T09:17:36.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "marktowin8",
-        "name": "Marktowin-项目投研家"
-      },
-      "text": "来@fourdotmemezh 打卡啦，需要20个赞助我薅周边，come on～ https://t.co/LTw5ff7IIq",
-      "url": "https://x.com/marktowin8/status/2126606423337672947",
-      "engagement": {
-        "views": 2295,
-        "likes": 52,
-        "replies": 9,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYM5QCwa8AA97y_.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126602438161657956",
-      "created_at": "2026-11-28T09:01:46.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "marktowin8",
-        "name": "Marktowin-项目投研家"
-      },
-      "text": "来集章 @GeniusTerminal https://t.co/mjBM08Xigq",
-      "url": "https://x.com/marktowin8/status/2126602438161657956",
-      "engagement": {
-        "views": 2114,
-        "likes": 12,
-        "replies": 5,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYM1otYaoAA0U4R.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126599642330898908",
-      "created_at": "2026-11-28T08:50:39.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "binancezh",
-        "name": "币安Binance华语"
-      },
-      "text": "🏆币安交易大师赛最终排名！\n\n经过现场90分钟的精彩角逐，恭喜以下选手获奖：\n\n🥇 冠军：KKing2020 @Btc_kking｜奖金100,000美元  \n🥈 亚军：小侠 @traderxiaoxia｜奖金50,000美元  \n🥉 季军：Abu Cartel @Abu_Cartel｜奖金20,000美元  \n\n感谢所有选手的精彩表现与大家的观看支持！🙌\n\n完整排名见下方榜单👇",
-      "url": "https://x.com/binancezh/status/2126599642330898908",
-      "engagement": {
-        "views": 100315,
-        "likes": 186,
-        "replies": 58,
-        "reposts": 14,
-        "quotes": 15
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMxPVYbAAA8PVA.jpg"
+          "https://pbs.twimg.com/amplify_video_thumb/2126887930967056384/img/4sX-OR8LOKBTWGVM.jpg",
+          "https://video.twimg.com/amplify_video/2126887930967056384/vid/avc1/480x270/cnPfMtgXmQnHZPYn.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126887930967056384/vid/avc1/640x360/1KBr3ZQksKt1Z_bv.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126887930967056384/vid/avc1/1280x720/BzG6TZ3ZEsutF4Mf.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126887930967056384/vid/avc1/1920x1080/1iKfNtHsHpiwvFzT.mp4?tag=29"
         ]
       },
       "quote": null,
@@ -1405,1090 +1944,55 @@
     {
       "list_name": "List-3",
       "list_id": "1939521569493291246",
-      "tweet_id": "2126599133511254486",
-      "created_at": "2026-11-28T08:48:38.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "base",
-        "name": "Base"
-      },
-      "text": "https://t.co/ScHksJvrUc",
-      "url": "https://x.com/base/status/2126599133511254486",
-      "engagement": {
-        "views": 61022,
-        "likes": 476,
-        "replies": 66,
-        "reposts": 83,
-        "quotes": 36
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-4",
-      "list_id": "2089990503555072281",
-      "tweet_id": "2126596270445994037",
-      "created_at": "2026-11-28T08:37:15.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "brucexu_eth",
-        "name": "brucexu.eth"
-      },
-      "text": "刚把我的公开市场日历加了 PCE，官方公布过的日期都放进去了，已经排到 2027 年 12 月。\n\n美联储的 2% 通胀目标看的是 PCE。不过 PCE 比 CPI 晚两周出，很多分项直接用 CPI 的价格，所以市场一般能提前猜个大概。\n\n我拉了今年 12 次 PCE 发布前后的 BTC、ETH 价格（Coinbase 15 分钟 K 线）：\n- 发布后 1 小时：BTC 有 8 次波动在 ±0.5% 以内，超过 1% 的只有 2 次；ETH 也是 8 次在 ±0.5% 以内，超过 1% 的有 3 次\n- 发布后 24 小时：BTC 涨 5 次、跌 7 次，幅度从 -3.4% 到 +3.4%，方向没有规律。当然 24 小时里还有别的消息，不能都算到 PCE 头上。但是这个幅度，也预告了一些事情。\n\n最近上周三（11/25）就是个例子：核心 PCE 同比 3.3%，比预期高 0.1，但环比 0.3% 符合预期。BTC 发布后 1 小时跌了 1.1%，24 小时后反而涨了 3.4%。\n\n下一次：12/23 21:30（北京时间），11 月 PCE。\n\n日历：https://t.co/yAJm7pDNMH\n\n订阅后会自动换算成你所在的时区。\n\n关于这个日历：\nhttps://t.co/g8KLtySNMM",
-      "url": "https://x.com/brucexu_eth/status/2126596270445994037",
-      "engagement": {
-        "views": 848,
-        "likes": 3,
-        "replies": 1,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [
-        "https://calendar.brucexu.xyz"
-      ],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": {
-        "tweet_id": "2117492115869728900",
-        "username": "brucexu_eth",
-        "name": "brucexu.eth",
-        "text": "这周美股和币圈事件扎堆，整理一下比较重要的几个，时间都是北京时间。美联储 10/28 没动利率，但有两票主张加息，市场给 12 月加息的概率大概 75%。所以这周看数据要反过来：数据越强，越支持加息，对风险资产越不友好。\n\n证据：\n- Q3 GDP 3.4%，9 月 PCE 3.6%，通胀还没下来\n- 初请失业金连续 6 周低于 20 万，裁员很少\n- 9 月非农只新增 2.9 万，招聘很弱\n- 纳指 100 十月跌了 6.7%，AI 财报普遍不及预期\n- USDC 10 月降到约 700 亿美元\n\n重要事件：\n11/4 05:05 AMD 财报（看半导体）\n11/4 07:00–14:00 中期选举陆续关票（Polymarket：民主党拿众议院 91%）\n11/4 晚上 Circle（CRCL）财报，美股盘前发布，预期营收约 7.9 亿美元\n11/5 05:05 ARM、QCOM 财报\n11/6 05:05 Cloudflare（NET）财报\n11/6 21:30 10 月非农（预期 6 万，前值 2.9 万），失业率（预期 4.2%）\n\n传导路径：\n\n非农偏强\n→ 12 月加息概率上升\n→ 美债收益率、美元走强\n→ BTC、纳指承压\n\n非农偏弱 / 失业率升到 4.3%\n→ 加息变成五五开\n→ 风险资产反弹，但可能引发衰退担忧\n\nAMD、ARM 财报\n→ 决定 AI 情绪能否止跌\n→ 影响纳指和整体风险偏好\n\nUSDC 规模 × 利率\n→ 决定 Circle 的收入\n→ 规模在缩、利率在升，大概率可能会跌\n\n整体看，这周最关键的是周五 21:30 的非农，其次是周三早上的选举和 AI 芯片财报。\n\n另外，我把这些做成了一个公开日历：https://t.co/yAJm7pDNMH 可以直接订阅加到你的 calendar 上面。\n\n里面是我平时会盯的非农、CPI、美联储议息，还有几家科技和加密公司的财报。订阅一次，手机日历里就能看到，时间会自动换算成你所在的时区。重要的几天会写上预期、前值和我在看什么，日程每天自动同步，财报改期也会跟着更新。网页上也有月历，可以直接点开看。\n\n日历还在改，想加哪家公司的财报，或者发现时间不对，评论区或者私信告诉我。",
-        "created_at": "2026-11-03T05:40:36.000000Z",
-        "url": "https://x.com/brucexu_eth/status/2117492115869728900",
-        "external_urls": [
-          "https://calendar.brucexu.xyz"
-        ],
-        "media": {
-          "types": [
-            "photo"
-          ],
-          "urls": [
-            "https://pbs.twimg.com/media/HWLXj7bbwAAutNs.jpg"
-          ]
-        }
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126590115636297861",
-      "created_at": "2026-11-28T08:12:48.000000Z",
-      "kind": "reply",
-      "author": {
-        "username": "spark888",
-        "name": "spark🌟"
-      },
-      "text": "文中提到的低价USD1机会是在Gate，Vida等大佬纷纷发推表示“相信韩博士不会卡提现”，成功架住了Gate，目前已经陆续可以提现。",
-      "url": "https://x.com/spark888/status/2126590115636297861",
-      "engagement": {
-        "views": 1615,
-        "likes": 0,
-        "replies": 1,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126589722810310822",
-      "created_at": "2026-11-28T08:11:14.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "binancezh",
-        "name": "币安Binance华语"
-      },
-      "text": "随着AI的发展网络安全格局正在重塑，保护数字资产行业任重道远🛡️！\n\n今日 #BinanceBlockchainWeek 币安首席营销官 @EowynChen 邀请了来自币安、@elliptic、@Mandiant、@Microsoft 和 @awscloud 的安全领域负责人，共同探讨了威胁的演变趋势、各机构如何加强防御，以及为何跨行业协作⬇️ https://t.co/Tjlyl4MtJZ",
-      "url": "https://x.com/binancezh/status/2126589722810310822",
-      "engagement": {
-        "views": 13681,
-        "likes": 23,
-        "replies": 11,
-        "reposts": 2,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMpsSraYAE4pUW.jpg",
-          "https://pbs.twimg.com/media/HYMpstIaMAABejG.jpg",
-          "https://pbs.twimg.com/media/HYMpvv6a4AAxYg-.jpg",
-          "https://pbs.twimg.com/media/HYMpwSXaAAA-inb.jpg",
-          "https://pbs.twimg.com/media/HYMp0Sua4AAdo38.jpg",
-          "https://pbs.twimg.com/media/HYMp1LoboAEp6Ta.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126587753353855091",
-      "created_at": "2026-11-28T08:03:25.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "Benjieming1Q84",
-        "name": "Benjieming的撸毛之旅"
-      },
-      "text": "今天周六，今晚推特Space暂停1次，下周见。\n\n每个“平凡、循环和枯燥”的一天，都要珍惜。 https://t.co/wkrlMpwkYE",
-      "url": "https://x.com/Benjieming1Q84/status/2126587753353855091",
-      "engagement": {
-        "views": 2127,
-        "likes": 20,
-        "replies": 6,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMoSMibYAALCUS.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126586530911461716",
-      "created_at": "2026-11-28T07:58:33.000000Z",
-      "kind": "reply",
-      "author": {
-        "username": "spark888",
-        "name": "spark🌟"
-      },
-      "text": "看了一下刀哥的分析，USD1储备还是很充足的问题不大。WLFI回升的非常吃力，建议别抄底了。",
-      "url": "https://x.com/spark888/status/2126586530911461716",
-      "engagement": {
-        "views": 1792,
-        "likes": 0,
-        "replies": 1,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126584424141898040",
-      "created_at": "2026-11-28T07:50:11.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "spark888",
-        "name": "spark🌟"
-      },
-      "text": "特朗普团队跑路了，孙哥又赌赢了？\n\n两小时前，特朗普家族关联项目 ethereum:0xda5e1988097297dcdc1f90d4dfe7909e847cbef6 闪崩至$0.0158，单日跌幅60%。\n\n其对应的稳定币 ethereum:0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d 脱锚，在部分交易所跌至$0.8，时间长达6-7分钟，手速快的搬砖赚麻了。\n\n原因很简单，WLFI的储备钱包亏本抛售了约12,121枚ETH，这次抛售亏损约2000万美元，引发市场恐慌和连锁清算。此情此景宛如当年LUNA。\n\n面对这次突发事件，\n\n熬鹰反应神速，在币安做空WLFI，但是多次被系统强平，无限ADL，WLFI做市商疑似跑路。\n\n孙哥重拳出击，表示WLFI事件原因为内部循环贷套现、违规出售，呼吁交易所围攻WLFI。\n\n孙哥憋了几个月终于能长出一口气了。火币被国家级别管制、本人和特朗普家族纠缠许久，外部还陷入前女友和前白月光口水围攻。\n\n你们都把孙哥当乐子，也许孙哥在下一步大棋。",
-      "url": "https://x.com/spark888/status/2126584424141898040",
-      "engagement": {
-        "views": 29789,
-        "likes": 58,
-        "replies": 25,
-        "reposts": 7,
-        "quotes": 2
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMg1ZYaIAEWo4L.jpg",
-          "https://pbs.twimg.com/media/HYMhblbaoAAX4bR.jpg",
-          "https://pbs.twimg.com/media/HYMh33uaQAAZqAb.jpg",
-          "https://pbs.twimg.com/media/HYMitqRbkAAPPVU.png"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-4",
-      "list_id": "2089990503555072281",
-      "tweet_id": "2126582158739620317",
-      "created_at": "2026-11-28T07:41:11.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "brucexu_eth",
-        "name": "brucexu.eth"
-      },
-      "text": "2026 年，应该是程序员的最后一年了。之后，这个行业应该会快速消失了。。。",
-      "url": "https://x.com/brucexu_eth/status/2126582158739620317",
-      "engagement": {
-        "views": 10118,
-        "likes": 67,
-        "replies": 23,
-        "reposts": 1,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126581267709964753",
-      "created_at": "2026-11-28T07:37:38.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "0xYond",
-        "name": "Yond (DeFi Arc)"
-      },
-      "text": "这种稳定币事故面前我还是不敢抄底\n\n往上只能回 $1，往下是无底洞，盈亏比怎么算都很差\n\n果然有些钱我命里没有，羡慕你们敢刀口舔血的😭😭😭",
-      "url": "https://x.com/0xYond/status/2126581267709964753",
-      "engagement": {
-        "views": 10398,
-        "likes": 30,
-        "replies": 15,
-        "reposts": 0,
-        "quotes": 2
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126577571433431492",
-      "created_at": "2026-11-28T07:22:57.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "_FORAB",
-        "name": "AB Kuai.Dong"
-      },
-      "text": "特朗普家族项目 WLFI，在今天暴跌 -56.73% 后，其美元稳定币 USD1 脱锚 1 美元，最低插针到 0.94，随后反弹。\n\n导火索是今天凌晨至上午，项目的战略储备钱包，在没发公告的情况下，就把大约 1.21 万枚 ETH 卖掉。\n\n这些币去年买入均价大约 3244 美元，这次按约 1655 美元处理，实际亏损大约接近 1900 万美元。\n\n换成的钱，主要是 1758 万稳定币 USDC 和 248 万自家稳定币 USD1，随后大部分打进了借贷协议 Dolomite，大约两小时后，又从那边转回 2000 枚 ETH。\n\n消息传开后几小时，项目代币 WLFI 从约 0.035 美元砸到最低约 0.0158 美元，近乎腰斩。\n\n而叠加感恩节假期和周末，流动性本来就差，市场对其稳定币 USD1，也突然产生了不信任感，所以导致了脱锚。\n\n但也有不少人选择了抄底，他们认为项目方卖掉 ETH 这种波动资产，也是为了能回笼资金，随时拖底自家的稳定币。",
-      "url": "https://x.com/_FORAB/status/2126577571433431492",
-      "engagement": {
-        "views": 130775,
-        "likes": 307,
-        "replies": 53,
-        "reposts": 38,
-        "quotes": 13
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMcavAaMAAyJw7.jpg",
-          "https://pbs.twimg.com/media/HYMcb-PaAAAD1nE.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126577201873297649",
-      "created_at": "2026-11-28T07:21:29.000000Z",
-      "kind": "reply",
-      "author": {
-        "username": "0xStudy",
-        "name": "0xStudy"
-      },
-      "text": "lfg✌️ https://t.co/tlfVnCOg1o",
-      "url": "https://x.com/0xStudy/status/2126577201873297649",
-      "engagement": {
-        "views": 1262,
-        "likes": 2,
-        "replies": 1,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMesMsaIAALmlr.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126575733716005259",
-      "created_at": "2026-11-28T07:15:39.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "BlockBeatsAsia",
-        "name": "BlockBeats｜We're hiring!"
-      },
-      "text": "USD1 短时脱锚，方程式新闻创始人 @Vida_BWE 晒出抄底订单，配文「感谢大自然的馈赠」。按币安随后 0.9895 USDT 的报价估算，如果仍持有这笔仓位，他的浮盈约 51.03 万 USDT。\n\n订单显示，Vida 以 0.8735 USDT 的均价买入 439.92 万枚 USD1，花了约 384.27 万 USDT。按上述报价计算，这笔交易的账面回报约为 13.3%。他晒出的是买单，实际卖出价格和落袋收益尚未披露。\n\n这种机会往往最难下手：等你确认 USD1 能涨回来，0.87 的买价早就没了。",
-      "url": "https://x.com/BlockBeatsAsia/status/2126575733716005259",
-      "engagement": {
-        "views": 21604,
-        "likes": 27,
-        "replies": 12,
-        "reposts": 2,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMdWtNbsAABXnd.jpg",
-          "https://pbs.twimg.com/media/HYMdWtIbAAAkWHj.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126575440219566335",
-      "created_at": "2026-11-28T07:14:29.000000Z",
-      "kind": "reply",
-      "author": {
-        "username": "0xStudy",
-        "name": "0xStudy"
-      },
-      "text": "好酥服呀  价格回来了 今日农到了",
-      "url": "https://x.com/0xStudy/status/2126575440219566335",
-      "engagement": {
-        "views": 1419,
-        "likes": 1,
-        "replies": 2,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126574327525261626",
-      "created_at": "2026-11-28T07:10:04.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "0xStudy",
-        "name": "0xStudy"
-      },
-      "text": "刚赶快把Gate理财的钱买了USD1\n\n想提现到币安卖  半天没提出来\n\n现在回锚价格和币安平了\n\n取消提现直接Gate卖了",
-      "url": "https://x.com/0xStudy/status/2126574327525261626",
-      "engagement": {
-        "views": 5856,
-        "likes": 8,
-        "replies": 8,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": {
-        "tweet_id": "2126571823278276789",
-        "username": "0xStudy",
-        "name": "0xStudy",
-        "text": "Gate 0.86 我日 https://t.co/KgdYceTlpD",
-        "created_at": "2026-11-28T07:00:07.000000Z",
-        "url": "https://x.com/0xStudy/status/2126571823278276789",
-        "external_urls": [],
-        "media": {
-          "types": [
-            "photo"
-          ],
-          "urls": [
-            "https://pbs.twimg.com/media/HYMZzL8aMAAGIjy.jpg"
-          ]
-        }
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126574213834424572",
-      "created_at": "2026-11-28T07:09:37.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "EleveResearch",
-        "name": "十一Eleve（重头悟道"
-      },
-      "text": "操操操！\n想到了通过 BTCUSD1 去做\n\n想了下赚的也是 USD1 想当然盈利会被USD1 的亏损抵消\n真傻逼啊没有算一下\n偷懒一下又少了台车😅 https://t.co/7TQAmrD6Vw",
-      "url": "https://x.com/EleveResearch/status/2126574213834424572",
-      "engagement": {
-        "views": 13878,
-        "likes": 41,
-        "replies": 6,
-        "reposts": 4,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMb-TkakAA_Pva.jpg"
-        ]
-      },
-      "quote": {
-        "tweet_id": "2126558696276967497",
-        "username": "EleveResearch",
-        "name": "十一Eleve（重头悟道",
-        "text": "WLFI 中午 1 小时砸了 35%\n第一反应在找哪些关联代币利空\n\n————————\n1️⃣ 最容易想到的还是USD1\n同一项目的稳定币会不会跟着脱锚？\n\n想找个低成本空USD1的办法，借币的话持仓成本太高了\n想做多 BTCUSD1 + 空 BTCUSDT 间接空 USD1\n发现这条腿保证金和盈亏都用 USD1 结算，真脱锚了赚的也是 USD1，等于白干\n\n查完稳定币储备后放弃了\nWLFI 不在 USD1 储备里\n9/30 储备约 44.17 亿 vs 流通约 44.16 亿\n是现金 + 政府货基，托管在 BitGo\n\n2️⃣ 然后想到DOLO抵押了很多WLFI\nDolomite 创始人就是 WLFI 的 CTO\n按今天价格 WLFI 在 Dolomite 抵押约 1.17 亿美元\n查了下链上数据\nDolomite 借款暴跌前已经少了约 1.1 亿\n今天 WLFI 又往 Dolomite 注入约 1659 万 USDC\n没看到提款困难、坏账或大额清算\n有看到DOLO的市值只剩 1100万了，没啥空间了\n\n3️⃣ 忙了一圈发现还得是情绪面，TRUMP跌麻了，还得是直接干 Meme\n\n舒服了，又是睡醒了分币没赚",
-        "created_at": "2026-11-28T06:07:57.000000Z",
-        "url": "https://x.com/EleveResearch/status/2126558696276967497",
-        "external_urls": [],
-        "media": {
-          "types": [],
-          "urls": []
-        }
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126572910806745153",
-      "created_at": "2026-11-28T07:04:26.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "BlockBeatsAsia",
-        "name": "BlockBeats｜We're hiring!"
-      },
-      "text": "USD1 脱锚加剧，已跌至 0.9411 美元。\n\n截至北京时间 15:03，Binance 平台 USD1/USDT 交易对跌幅扩大至 5.97%，24 小时成交额达 3 亿美元。距离今日午后首次出现轻微脱锚，仅过去一个多小时。\n\n从 WLFI 闪崩、盈利空头被 ADL 强制平仓，到项目方亏损近 2000 万美元抛售 ETH，再到旗下稳定币 USD1 大幅脱锚，World Liberty Financial 正面临严峻的流动性与市场信心考验。\n\n值得注意的是，在此次脱锚之前，USD1 过去 30 天的流通规模就已缩水约 27%，超 10 亿美元资金退出流通。\n\n目前尚无证据表明 USD1 的储备资产存在缺口。接下来市场最需要关注的是，BitGo 的 1:1 赎回渠道是否正常，以及官方能否及时回应市场疑虑。\n\n如果赎回机制正常，当前折价理论上存在套利空间；如果折价持续扩大，则需要警惕进一步的恐慌性抛售。",
-      "url": "https://x.com/BlockBeatsAsia/status/2126572910806745153",
-      "engagement": {
-        "views": 5862,
-        "likes": 20,
-        "replies": 11,
-        "reposts": 0,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMayXaa4AAGKpb.jpg"
-        ]
-      },
-      "quote": {
-        "tweet_id": "2126553413043531940",
-        "username": "BlockBeatsAsia",
-        "name": "BlockBeats｜We're hiring!",
-        "text": "WLFI 短线闪崩近 50% 后，特朗普家族旗下的稳定币 $USD1 也开始出现轻微脱锚。\n\nBinance 平台 USD1/USDT 交易对近 1 小时下跌 0.26%，现报 0.9981 美元。与此同时，USD1 过去 30 天流通规模已缩水约 27%，最新市值降至 28.28 亿美元，一个月蒸发超 10 亿美元。\n\n今日早些时候， $WLFI 战略储备钱包以约 1655 美元的均价抛售 12,121 枚 ETH，换得 1758 万枚 USDC 和 248 万枚 USD1，实现亏损约 1926 万美元，投资亏损幅度接近 50%。\n\n不过，WLFI 的投资亏损与 USD1 的兑付储备是两回事。根据官方披露，USD1 的储备资产包括美元存款、短期美国国债及政府货币市场基金，由 @BitGo 持有或管理。项目方抛售 ETH 亏损，并不意味着稳定币储备出现缺口。\n\n另一批受到冲击的，是此前参与币安持有 USD1 瓜分 1.2 亿枚 WLFI 活动的用户，如今不仅奖励价值大幅缩水，持有的稳定币也开始出现小幅折价。\n\n目前尚无证据表明 USD1 存在兑付危机，但在流通规模持续收缩、治理代币闪崩、项目方大额亏损抛售的背景下，市场信心正在面临考验。\n\n接下来需要关注的是，USD1 是否会在多个交易平台持续出现折价，以及 BitGo 的 1:1 赎回渠道能否保持畅通。",
-        "created_at": "2026-11-28T05:46:57.000000Z",
-        "url": "https://x.com/BlockBeatsAsia/status/2126553413043531940",
-        "external_urls": [],
-        "media": {
-          "types": [
-            "photo"
-          ],
-          "urls": [
-            "https://pbs.twimg.com/media/HYMIgMEbYAAeWY0.jpg"
-          ]
-        }
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126572662239744369",
-      "created_at": "2026-11-28T07:03:27.000000Z",
-      "kind": "reply",
-      "author": {
-        "username": "0xYond",
-        "name": "Yond (DeFi Arc)"
-      },
-      "text": "@0xStudy 活该你赚钱😭",
-      "url": "https://x.com/0xYond/status/2126572662239744369",
-      "engagement": {
-        "views": 48,
-        "likes": 1,
-        "replies": 0,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126572155215487414",
-      "created_at": "2026-11-28T07:01:26.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "binancezh",
-        "name": "币安Binance华语"
-      },
-      "text": "华尔街与加密行业能否携手共建金融的未来❓\n\n在币安区块链周上，Catherine Chen、Roger Bayston 和 Yoshi Yokokawa 在主持人 @puckrin 的引导下，共同探讨了“代币化”日益增长的作用、将现实世界资产引入链上的路径，以及传统金融机构如何塑造区块链应用的新阶段。\n\n✨金融的未来，正在成形！#BinanceBlockchainWeek",
-      "url": "https://x.com/binancezh/status/2126572155215487414",
-      "engagement": {
-        "views": 13112,
-        "likes": 16,
-        "replies": 12,
-        "reposts": 3,
-        "quotes": 2
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMZ5gbaoAAoTxL.jpg",
-          "https://pbs.twimg.com/media/HYMZ5wDb0AADPNX.jpg",
-          "https://pbs.twimg.com/media/HYMZ6R_bkAE-umM.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126570524784693696",
-      "created_at": "2026-11-28T06:54:57.000000Z",
-      "kind": "retweet",
-      "author": {
-        "username": "binancezh",
-        "name": "币安Binance华语"
-      },
-      "text": "RT @sisibinance: #BinanceBlockchainWeek\n我们在这里现场招聘\n\n无论你是想重新出发，还是蓄力前行，这里都给你舞台\n\n期待未来和你一起 BUIDL 💛\n\n也可以直接👇🏻扫码投递简历 https://t.co/BEktLyZbhh",
-      "url": "https://x.com/binancezh/status/2126570524784693696",
-      "engagement": {
-        "views": 5223,
-        "likes": 0,
-        "replies": 0,
-        "reposts": 65,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMG_jpbkAA0bzb.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": {
-        "tweet_id": "2126551154708664459",
-        "username": "sisibinance",
-        "name": "sisi",
-        "text": "#BinanceBlockchainWeek\n我们在这里现场招聘\n\n无论你是想重新出发，还是蓄力前行，这里都给你舞台\n\n期待未来和你一起 BUIDL 💛\n\n也可以直接👇🏻扫码投递简历 https://t.co/BEktLyZbhh",
-        "created_at": "2026-11-28T05:37:59.000000Z",
-        "url": "https://x.com/sisibinance/status/2126551154708664459",
-        "external_urls": [],
-        "media": {
-          "types": [
-            "photo"
-          ],
-          "urls": [
-            "https://pbs.twimg.com/media/HYMG_jpbkAA0bzb.jpg",
-            "https://pbs.twimg.com/media/HYMG8C1bIAEYBkX.jpg"
-          ]
-        }
-      },
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126570510666621082",
-      "created_at": "2026-11-28T06:54:54.000000Z",
-      "kind": "reply",
-      "author": {
-        "username": "0xStudy",
-        "name": "0xStudy"
-      },
-      "text": "@0xYond 刚买了点😂又提了点钱到bn 补一手 https://t.co/bnUKbynQea",
-      "url": "https://x.com/0xStudy/status/2126570510666621082",
-      "engagement": {
-        "views": 437,
-        "likes": 2,
-        "replies": 1,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMYmqWasAAkTOV.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126568341003513974",
-      "created_at": "2026-11-28T06:46:16.000000Z",
-      "kind": "reply",
-      "author": {
-        "username": "bwenews",
-        "name": "方程式新闻 EquationNews"
-      },
-      "text": "AI Overview\n\nIn 2024, the Trump family helped co-found the decentralized finance project World Liberty Financial. Its governance token WLFI listed on September 1, 2025, and briefly exceeded $0.30 on its first day. (Reuters)\n\nAt around 3 a.m. Beijing time on November 28, 2026, the project's reserve wallet sold WETH and mETH, exchanging them for about $20.07 million in stablecoins. At 13:45, WLFI fell to 0.0158 USDT on Binance, a drop of about 54% in 75 minutes. (The Defiant, Binance)\n\nAt 14:32, the perpetual futures funding rate was last reported at -0.7%, with settlement at 16:00. At 14:41, the spot price recovered to 0.0186 USDT, down about 6% over one hour. The project team did not explain the reason for the decline. (Binance, BlockchainReporter)\n\nMultilingual versions are available on our website.\n(AI-generated from web searches. For reference only.)",
-      "url": "https://x.com/bwenews/status/2126568341003513974",
-      "engagement": {
-        "views": 4291,
-        "likes": 1,
-        "replies": 0,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126568212137681042",
-      "created_at": "2026-11-28T06:45:46.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "marktowin8",
-        "name": "Marktowin-项目投研家"
-      },
-      "text": "来币安区块链周不忘撸毛，免费撸了项目方一大堆周边✌️\n小点心也很好吃，又吃又拿怪不好意思的 😳\n单杠挑战很好玩，可惜我成绩只有58s，拿不到前三大奖了\n\n#BinanceBlockchainWeek https://t.co/cVjkvvk9Bv",
-      "url": "https://x.com/marktowin8/status/2126568212137681042",
-      "engagement": {
-        "views": 2691,
-        "likes": 10,
-        "replies": 6,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMWbKzb0AAn6MS.jpg",
-          "https://pbs.twimg.com/media/HYMWbKtbsAAjAP_.jpg",
-          "https://pbs.twimg.com/media/HYMWbK7aMAA13IY.jpg",
-          "https://pbs.twimg.com/media/HYMWbK3akAAL8lI.jpg",
-          "https://pbs.twimg.com/media/HYMWbKxaUAAbkg1.jpg",
-          "https://pbs.twimg.com/media/HYMWbK0aUAAe35G.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126567263876833584",
-      "created_at": "2026-11-28T06:42:00.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "0xStudy",
-        "name": "0xStudy"
-      },
-      "text": "两个小时了 一点没回锚迹象\n\nethereum:0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d 跌了1% 能抄底等回锚么…\n咋感觉很大问题啊现在 https://t.co/w88NGO0KaL",
-      "url": "https://x.com/0xStudy/status/2126567263876833584",
-      "engagement": {
-        "views": 6183,
-        "likes": 10,
-        "replies": 10,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMVpsdbgAArEZO.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126565495545717039",
-      "created_at": "2026-11-28T06:34:58.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "BlockBeatsAsia",
-        "name": "BlockBeats｜We're hiring!"
-      },
-      "text": "WLFI 暴跌，知名交易员「熬鹰」的盈利空头仓位却被强平。\n\n熬鹰 @thankUcrypto 发文称，自己并未主动平仓，且合约机器人一直在分时开空，但 WLFI 空头仓位却被系统强制平仓，原本约 5 万美元的盈利，在币价继续下跌的过程中反而减少了约 2 万美元。\n\n熬鹰随后质疑 $WLFI 做市商是否已经撤离，导致市场流动性不足，频繁触发 ADL 机制。目前这一猜测尚未得到证实。\n\nADL（自动减仓）是合约交易平台在极端行情下的最终风险清算机制。当保险基金无法覆盖爆仓亏损时，系统会对反方向的盈利仓位进行强制减仓，通常盈利越高、实际杠杆越高的仓位，越容易被优先减仓。与普通爆仓不同，即便交易者押对方向、保证金充足，也可能被强制平仓。\n\n与此同时，Binance 平台 WLFI 永续合约资金费率已降至 -0.59%，每 4 小时结算一次。若维持当前费率，空头每日需支付相当于仓位名义价值 3.54% 的资金费用，简单年化高达 1292%。\n\n多头扛不住暴跌，空头不仅要承担高昂的资金费用，还面临盈利仓位被强平的风险。",
-      "url": "https://x.com/BlockBeatsAsia/status/2126565495545717039",
-      "engagement": {
-        "views": 27925,
-        "likes": 59,
-        "replies": 17,
-        "reposts": 7,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": {
-        "tweet_id": "2126559858669555839",
-        "username": "thankUcrypto",
-        "name": "allincrypto 熬鹰资本 🇨🇳",
-        "text": "卧槽我才开没多久 wlfi，仓位被强平了？？？\n我确定我没有自己平仓，并且一直合约机器人分时在开空？\n别逼我也维权，我 5 万 u 盈利怎么往下跌还倒少了 2 万 u？？？？ https://t.co/bmTwzxQF0F",
-        "created_at": "2026-11-28T06:12:34.000000Z",
-        "url": "https://x.com/thankUcrypto/status/2126559858669555839",
-        "external_urls": [],
-        "media": {
-          "types": [
-            "photo",
-            "video"
-          ],
-          "urls": [
-            "https://pbs.twimg.com/media/HYMOYjgaYAABsWX.jpg",
-            "https://pbs.twimg.com/amplify_video_thumb/2126559264064045056/img/cpwCYjyoyNtzz-zt.jpg",
-            "https://video.twimg.com/amplify_video/2126559264064045056/vid/avc1/320x454/rrLIOGyZw2Jzwq_M.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126559264064045056/vid/avc1/480x682/CSnsRbG3BFWCXfqM.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126559264064045056/vid/avc1/720x1022/NoQ2x1cny24DKv9e.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126559264064045056/vid/avc1/1080x1534/KHSE8opD4GWnU4Dp.mp4?tag=29",
-            "https://video.twimg.com/amplify_video/2126559264064045056/vid/avc1/2008x2854/jYdGGlkS1chrRi7k.mp4?tag=29"
-          ]
-        }
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126559750058029148",
-      "created_at": "2026-11-28T06:12:08.000000Z",
-      "kind": "reply",
-      "author": {
-        "username": "EleveResearch",
-        "name": "十一Eleve（重头悟道"
-      },
-      "text": "现在的 DOLO 上的 WLFI 清算价格在 0.0118\n真有可能被清算🤔",
-      "url": "https://x.com/EleveResearch/status/2126559750058029148",
-      "engagement": {
-        "views": 1490,
-        "likes": 1,
-        "replies": 0,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126559511544770859",
-      "created_at": "2026-11-28T06:11:11.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "bwenews",
-        "name": "方程式新闻 EquationNews"
-      },
-      "text": "EquationNews: Trump Family’s crypto project Wolrd Liberty Finance (WLFI) price dropped more than 50% within the last 1 hour —market\n\n方程式新闻: 特朗普家族的加密项目Wolrd Liberty Finance（WLFI）价格在过去1小时内下跌超过50%——市场\n\nWLFI  MarketCap: 820M\n(Auto match could be wrong, 自动匹配可能不准确)",
-      "url": "https://x.com/bwenews/status/2126559511544770859",
-      "engagement": {
-        "views": 21841,
-        "likes": 19,
-        "replies": 6,
-        "reposts": 1,
-        "quotes": 5
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126558696276967497",
-      "created_at": "2026-11-28T06:07:57.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "EleveResearch",
-        "name": "十一Eleve（重头悟道"
-      },
-      "text": "WLFI 中午 1 小时砸了 35%\n第一反应在找哪些关联代币利空\n\n————————\n1️⃣ 最容易想到的还是USD1\n同一项目的稳定币会不会跟着脱锚？\n\n想找个低成本空USD1的办法，借币的话持仓成本太高了\n想做多 BTCUSD1 + 空 BTCUSDT 间接空 USD1\n发现这条腿保证金和盈亏都用 USD1 结算，真脱锚了赚的也是 USD1，等于白干\n\n查完稳定币储备后放弃了\nWLFI 不在 USD1 储备里\n9/30 储备约 44.17 亿 vs 流通约 44.16 亿\n是现金 + 政府货基，托管在 BitGo\n\n2️⃣ 然后想到DOLO抵押了很多WLFI\nDolomite 创始人就是 WLFI 的 CTO\n按今天价格 WLFI 在 Dolomite 抵押约 1.17 亿美元\n查了下链上数据\nDolomite 借款暴跌前已经少了约 1.1 亿\n今天 WLFI 又往 Dolomite 注入约 1659 万 USDC\n没看到提款困难、坏账或大额清算\n有看到DOLO的市值只剩 1100万了，没啥空间了\n\n3️⃣ 忙了一圈发现还得是情绪面，TRUMP跌麻了，还得是直接干 Meme\n\n舒服了，又是睡醒了分币没赚",
-      "url": "https://x.com/EleveResearch/status/2126558696276967497",
-      "engagement": {
-        "views": 22125,
-        "likes": 21,
-        "replies": 6,
-        "reposts": 0,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126553413043531940",
-      "created_at": "2026-11-28T05:46:57.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "BlockBeatsAsia",
-        "name": "BlockBeats｜We're hiring!"
-      },
-      "text": "WLFI 短线闪崩近 50% 后，特朗普家族旗下的稳定币 $USD1 也开始出现轻微脱锚。\n\nBinance 平台 USD1/USDT 交易对近 1 小时下跌 0.26%，现报 0.9981 美元。与此同时，USD1 过去 30 天流通规模已缩水约 27%，最新市值降至 28.28 亿美元，一个月蒸发超 10 亿美元。\n\n今日早些时候， $WLFI 战略储备钱包以约 1655 美元的均价抛售 12,121 枚 ETH，换得 1758 万枚 USDC 和 248 万枚 USD1，实现亏损约 1926 万美元，投资亏损幅度接近 50%。\n\n不过，WLFI 的投资亏损与 USD1 的兑付储备是两回事。根据官方披露，USD1 的储备资产包括美元存款、短期美国国债及政府货币市场基金，由 @BitGo 持有或管理。项目方抛售 ETH 亏损，并不意味着稳定币储备出现缺口。\n\n另一批受到冲击的，是此前参与币安持有 USD1 瓜分 1.2 亿枚 WLFI 活动的用户，如今不仅奖励价值大幅缩水，持有的稳定币也开始出现小幅折价。\n\n目前尚无证据表明 USD1 存在兑付危机，但在流通规模持续收缩、治理代币闪崩、项目方大额亏损抛售的背景下，市场信心正在面临考验。\n\n接下来需要关注的是，USD1 是否会在多个交易平台持续出现折价，以及 BitGo 的 1:1 赎回渠道能否保持畅通。",
-      "url": "https://x.com/BlockBeatsAsia/status/2126553413043531940",
-      "engagement": {
-        "views": 15491,
-        "likes": 23,
-        "replies": 17,
-        "reposts": 3,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMIgMEbYAAeWY0.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-3",
-      "list_id": "1939521569493291246",
-      "tweet_id": "2126546741197746667",
-      "created_at": "2026-11-28T05:20:27.000000Z",
+      "tweet_id": "2126888271410274662",
+      "created_at": "2026-11-29T03:57:34.000000Z",
       "kind": "retweet",
       "author": {
         "username": "predictdotfun",
         "name": "predict.fun"
       },
-      "text": "RT @yuexiaoyu: 欢迎大家来币安区块链周主会场找我们交流！\n\n也提前预告下，我们今晚的Predict Night活动报名人数已经突破一千人！\n\nPredict 作为亚洲最大的预测市场，持续火爆中🔥\n\n@predictdotfun https://t.co/18o2Q…",
-      "url": "https://x.com/predictdotfun/status/2126546741197746667",
+      "text": "RT @TC8880: 早👀好多人说昨天都没找到我们展位\n我们在主会场交易大赛区域右边的角落里🥲\n\n辛苦大家多找找还是能找到我们的！ https://t.co/5kNSChmtAQ",
+      "url": "https://x.com/predictdotfun/status/2126888271410274662",
       "engagement": {
-        "views": 1723,
+        "views": 1674,
         "likes": 0,
         "replies": 0,
-        "reposts": 3,
+        "reposts": 1,
         "quotes": 0
       },
-      "external_urls": [
-        "https://t.co/18o2Q"
-      ],
+      "external_urls": [],
       "media": {
-        "types": [],
-        "urls": []
+        "types": [
+          "video"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/amplify_video_thumb/2126844049411981312/img/SydPYojII1aSzC5W.jpg",
+          "https://video.twimg.com/amplify_video/2126844049411981312/vid/avc1/320x568/FKZF5MY_JJRmgegQ.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126844049411981312/vid/avc1/480x852/N9IBZUEKQUDpE8b_.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126844049411981312/vid/avc1/720x1280/2WmlqFsONyEoDmYD.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126844049411981312/vid/avc1/1080x1920/1P_nYWPzTnjtxNlW.mp4?tag=29"
+        ]
       },
       "quote": null,
       "quote_context_missing": false,
       "retweet": {
-        "tweet_id": "2126541812966023619",
-        "username": "yuexiaoyu",
-        "name": "岳小鱼",
-        "text": "欢迎大家来币安区块链周主会场找我们交流！\n\n也提前预告下，我们今晚的Predict Night活动报名人数已经突破一千人！\n\nPredict 作为亚洲最大的预测市场，持续火爆中🔥\n\n@predictdotfun https://t.co/18o2QBBSCg",
-        "created_at": "2026-11-28T05:00:52.000000Z",
-        "url": "https://x.com/yuexiaoyu/status/2126541812966023619",
+        "tweet_id": "2126844086351196589",
+        "username": "TC8880",
+        "name": "TC",
+        "text": "早👀好多人说昨天都没找到我们展位\n我们在主会场交易大赛区域右边的角落里🥲\n\n辛苦大家多找找还是能找到我们的！ https://t.co/5kNSChmtAQ",
+        "created_at": "2026-11-29T01:01:59.000000Z",
+        "url": "https://x.com/TC8880/status/2126844086351196589",
         "external_urls": [],
         "media": {
           "types": [
-            "photo"
+            "video"
           ],
           "urls": [
-            "https://pbs.twimg.com/media/HYL8PzLacAAKdhJ.jpg"
+            "https://pbs.twimg.com/amplify_video_thumb/2126844049411981312/img/SydPYojII1aSzC5W.jpg",
+            "https://video.twimg.com/amplify_video/2126844049411981312/vid/avc1/320x568/FKZF5MY_JJRmgegQ.mp4?tag=29",
+            "https://video.twimg.com/amplify_video/2126844049411981312/vid/avc1/480x852/N9IBZUEKQUDpE8b_.mp4?tag=29",
+            "https://video.twimg.com/amplify_video/2126844049411981312/vid/avc1/720x1280/2WmlqFsONyEoDmYD.mp4?tag=29",
+            "https://video.twimg.com/amplify_video/2126844049411981312/vid/avc1/1080x1920/1P_nYWPzTnjtxNlW.mp4?tag=29"
           ]
         }
       },
@@ -2499,56 +2003,20 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2126544038186930666",
-      "created_at": "2026-11-28T05:09:42.000000Z",
+      "tweet_id": "2126887453403529321",
+      "created_at": "2026-11-29T03:54:19.000000Z",
       "kind": "original",
       "author": {
-        "username": "0xStudy",
-        "name": "0xStudy"
+        "username": "Benjieming1Q84",
+        "name": "Benjieming的撸毛之旅"
       },
-      "text": "我知道为什么WLFI暴跌\n\n因为特朗普刚被拍到出轨了🤪（开玩笑的 https://t.co/k2iyF3WFZd",
-      "url": "https://x.com/0xStudy/status/2126544038186930666",
+      "text": "【撸毛大佬们都去做什么了 -看看别人想想自己】\n\n⭐️有的离开币圈了，有的去币圈的“其他赛道”了。\n⭐️大多数人退出撸毛的时间节点，是Linea之后，Linea之后的2025年下半年，是Kaito嘴撸和币安Alpha，这两个部分，很多老的撸毛人，没有参加。\n⭐️每个人情况不一样，但是可以确定的是，2026年年底的今天，撸毛这边，暂时看不到比较好的机会。\n\n1️⃣第一批，ZKSync之后\n- 期中最有代表性的两位，一位仍然在币圈活跃，不再撸毛；另一位上半年搞了一段时间AI中转站，我加入群里面了，后来群停了，大佬也几乎不再更新推特。\n2️⃣第二批，电报多号和DePIN挂机之后\n- 有几位博主直接转到交易赛道那边去了，而此时，很多“善于多号撸毛的小伙伴”，也退出了。\n3️⃣第三批，BTC L2之后\n- BTC L2项目最后的几个反撸之后，一位撸毛大佬撸了几个Kaito嘴撸项目之后，就彻底转到交易赛道了。\n4️⃣第四批，Linea之后\n- 善于多号链上交互的大佬和小伙伴，陆续退出。\n5️⃣第五批，Kaito之后\n- Kaito被推特限制之后，很多小伙伴退出了。\n6️⃣第六期，Perp-DEX和预测市场\n- 有人暴富离开，有人爆仓离开。\n7️⃣第七批，币安Alpha之后\n- 我想，今年农历新年之前，或者说，就在当前阶段，会有很多人离开。",
+      "url": "https://x.com/Benjieming1Q84/status/2126887453403529321",
       "engagement": {
-        "views": 12120,
-        "likes": 14,
-        "replies": 9,
+        "views": 5420,
+        "likes": 22,
+        "replies": 14,
         "reposts": 1,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYMAhzkaoAEpoAd.jpg",
-          "https://pbs.twimg.com/media/HYMAhzyagAARdMO.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126539068586815874",
-      "created_at": "2026-11-28T04:49:57.000000Z",
-      "kind": "reply",
-      "author": {
-        "username": "_FORAB",
-        "name": "AB Kuai.Dong"
-      },
-      "text": "版本之子出现了。 https://t.co/VngWdLSy8w",
-      "url": "https://x.com/_FORAB/status/2126539068586815874",
-      "engagement": {
-        "views": 11889,
-        "likes": 23,
-        "replies": 2,
-        "reposts": 0,
         "quotes": 0
       },
       "external_urls": [],
@@ -2557,7 +2025,7 @@
           "photo"
         ],
         "urls": [
-          "https://pbs.twimg.com/media/HYL8AbiaIAAOVmf.jpg"
+          "https://pbs.twimg.com/media/HYQ3hHWaYAAZHdb.jpg"
         ]
       },
       "quote": null,
@@ -2570,20 +2038,199 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2126524629946913107",
-      "created_at": "2026-11-28T03:52:35.000000Z",
+      "tweet_id": "2126877714099630484",
+      "created_at": "2026-11-29T03:15:37.000000Z",
+      "kind": "quote",
+      "author": {
+        "username": "binancezh",
+        "name": "币安Binance华语"
+      },
+      "text": "币安区块链周 Day 2 精彩继续🙋\n\n📹现场直播请锁定：https://t.co/k1IZXOm7gC",
+      "url": "https://x.com/binancezh/status/2126877714099630484",
+      "engagement": {
+        "views": 13008,
+        "likes": 37,
+        "replies": 9,
+        "reposts": 2,
+        "quotes": 0
+      },
+      "external_urls": [
+        "https://www.binance.com/en/square/audio?id=48953747903097"
+      ],
+      "media": {
+        "types": [],
+        "urls": []
+      },
+      "quote": {
+        "tweet_id": "2126874081836298659",
+        "username": "binance",
+        "name": "Binance",
+        "text": "New ideas. New connections. More moments to remember.\n\nWelcome to Day 2 of #BinanceBlockchainWeek. 💛 https://t.co/FJpDrxXhfZ",
+        "created_at": "2026-11-29T03:01:11.000000Z",
+        "url": "https://x.com/binance/status/2126874081836298659",
+        "external_urls": [],
+        "media": {
+          "types": [
+            "video"
+          ],
+          "urls": [
+            "https://pbs.twimg.com/media/HYQsnNqXMAAwbaM.jpg",
+            "https://video.twimg.com/amplify_video/2126872935159771136/vid/avc1/480x270/yF8_jrTV83qc3jOb.mp4?tag=29",
+            "https://video.twimg.com/amplify_video/2126872935159771136/vid/avc1/640x360/7y1pOuVmMlb-8MfY.mp4?tag=29",
+            "https://video.twimg.com/amplify_video/2126872935159771136/vid/avc1/1280x720/V8lwcJhkkZ7joWSY.mp4?tag=29",
+            "https://video.twimg.com/amplify_video/2126872935159771136/vid/avc1/1920x1080/IKtOn_QPNN3wXMfh.mp4?tag=29",
+            "https://video.twimg.com/amplify_video/2126872935159771136/vid/avc1/3840x2160/FM9le_VNMZbk382X.mp4?tag=29"
+          ]
+        }
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2126875744542605501",
+      "created_at": "2026-11-29T03:07:47.000000Z",
+      "kind": "original",
+      "author": {
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
+      },
+      "text": "美股全天候交易正式倒计时。纳斯达克将于北京时间 12 月 7 日，周一上午 10 点起，正式执行每天 23 小时，每周 5 天的美股交易时间。\n\n这也意味着，全周 168 小时里，有 115 小时美股开盘。对比现在，新增了 35 小时夜盘。 https://t.co/zijURDHrbV",
+      "url": "https://x.com/_FORAB/status/2126875744542605501",
+      "engagement": {
+        "views": 67325,
+        "likes": 286,
+        "replies": 74,
+        "reposts": 29,
+        "quotes": 14
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYQqKHHbcAApwK9.jpg",
+          "https://pbs.twimg.com/media/HYQs6TFagAAnLfw.jpg"
+        ]
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2126869062227837322",
+      "created_at": "2026-11-29T02:41:14.000000Z",
+      "kind": "quote",
+      "author": {
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
+      },
+      "text": "疯了。自家基金两度崩盘，上季度再损超 65% 的前 AI 股神 Leopold，昨夜引起市场恐慌的信件，没想到连马斯克都知道了。\n\n内容非常极具恐慌性，他认为 AI 已经让大多数公司的核心资产过时，包括熟练员工、知识产权和管理层，今天的许多 AI 赢家也跑不掉。\n\n超过 500 万亿美元的财富，会被创造出来，同时大约 500 万亿美元会被摧毁。他还说，用不了多少年，整个经济就会全面自动化。\n\n在股票上，他预言未来 5 年是选股的黄金时代，标普 500 上，将有 400 多家公司会变得几乎不值钱，大约仅 50 家还能保住价值，而且很多有价值的，到现在还没进指数。\n\n不过好消息是，他觉得人们会把财富转到黄金。可如果 2030 年代初，就能靠 AI 加速的技术去开采小行星，黄金会变得极多，价格也会崩。\n\n他觉得最好的买入并持有资产，也许是蒙娜丽莎，就是那件收藏艺术品，可惜法国不卖。。",
+      "url": "https://x.com/_FORAB/status/2126869062227837322",
+      "engagement": {
+        "views": 176716,
+        "likes": 518,
+        "replies": 93,
+        "reposts": 77,
+        "quotes": 14
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "photo"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/media/HYQnZqib0AARHZj.png",
+          "https://pbs.twimg.com/media/HYQnaosagAEfBji.png",
+          "https://pbs.twimg.com/media/HYQncG3aYAAGZPl.png",
+          "https://pbs.twimg.com/media/HYQnc-Ga0AA5scG.png"
+        ]
+      },
+      "quote": {
+        "tweet_id": "2126785312546275631",
+        "username": "elonmusk",
+        "name": "Elon Musk",
+        "text": "In my interactions with Leopold, he seems like a nice guy fwiw.\n\nLeopold is right that all human activity will be vastly exceeded by super intelligence and robots, but the exact timing of investment decisions matters immensely when dealing with an extremely sinusoidal exponential growth curve.",
+        "created_at": "2026-11-28T21:08:26.000000Z",
+        "url": "https://x.com/elonmusk/status/2126785312546275631",
+        "external_urls": [],
+        "media": {
+          "types": [],
+          "urls": []
+        }
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2126864770238382543",
+      "created_at": "2026-11-29T02:24:11.000000Z",
+      "kind": "original",
+      "author": {
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
+      },
+      "text": "黄金、美股、比特币，谁会率先见底？长期研究比特币周期的 @benjamincowen，给出的答案是黄金。\n\nCowen 是市场研究平台 Into The Cryptoverse @ITC_Crypto 的创始人，常用历史数据分析比特币周期与宏观流动性的关系。\n\n这次他复盘了三轮熊市，关注的是三类资产见底的先后顺序。按他的观察，黄金往往先止跌，那时美股和比特币可能还在往下走。对等 BTC 见底的人来说，除了数四年周期，还可以多看一眼金价。\n\n这次美股回调，AI 泡沫破了吗？如果黄金率先企稳，美联储政策和全球流动性又会怎样影响 BTC 的筑底节奏？\n\n3 分钟看 Cowen 对 2027 年行情的判断。👇",
+      "url": "https://x.com/BlockBeatsAsia/status/2126864770238382543",
+      "engagement": {
+        "views": 12241,
+        "likes": 62,
+        "replies": 15,
+        "reposts": 17,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "media": {
+        "types": [
+          "video"
+        ],
+        "urls": [
+          "https://pbs.twimg.com/amplify_video_thumb/2126577091437383680/img/ZgbwmbK1VO-HeBet.jpg",
+          "https://video.twimg.com/amplify_video/2126577091437383680/vid/avc1/480x270/oVDsL8KJPkFBafjh.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126577091437383680/vid/avc1/640x360/mF8hfclaNvD4QW8h.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126577091437383680/vid/avc1/1280x720/OOTA9uggx7EsjS-A.mp4?tag=29",
+          "https://video.twimg.com/amplify_video/2126577091437383680/vid/avc1/1920x1080/zSw8q1hbQhcxMw_m.mp4?tag=29"
+        ]
+      },
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2126859396152275023",
+      "created_at": "2026-11-29T02:02:49.000000Z",
       "kind": "quote",
       "author": {
         "username": "TechFlowPost",
         "name": "TechFlow 深潮｜APP 已上线"
       },
-      "text": "目前英文推特正围绕“比特币会不会在 AI 发展下归零”激烈争论。\n\n起因是知名硅谷投资人 @chamath  Palihapitiya 发了一篇《比特币会不可避免地归零吗》的长文，目前浏览量已经突破 70万。\n\n在中文圈他可能不如马斯克熟，但在硅谷创投圈话语权极重，既是 Facebook 早期增长负责人，也是顶流播客 All-In 的联合主持人，早年更是一名狂热的比特币布道者。\n\n现在他的核心观点有了变化：\n\n押注比特币的长期价值，等于在赌 AI 不会持续进步。\n\n在他看来，AI 已经开始攻克世纪数学难题并加速密码学攻击，一旦超级智能继续演进，完全依赖静态代码、没有银行和政府兜底的比特币迟早会被攻破并归零。\n\n此言论立刻招到了加密从业者们的激烈反对，评论区里群英荟萃：\n\n- 微策略创始人 @saylor ： AI 真能破解现有密码学，瘫痪的将是全球银行和整个互联网，解决方案是升级抗量子加密，为啥一定是比特币归零呢？\n\n-Blockstream创始人 @adam3us Adam Back：从底层数学直接泼冷水，指出计算复杂性的核心假设依然成立，目前的椭圆曲线和 RSA 均未受影响，AI 只是工具而不是魔法。\n\n-Solana 联创 @toly ：既然你觉得它迟早归零，我现在就用 3 美元买下你手里所有的比特币。\n\n其实抛开技术细节的争论，这件事更像是一个风向信号。\n密码学防御能不能跑赢算力演进，短期内谁也证伪不了；\n\n但一个早年靠重仓比特币起家的硅谷大佬，如今站在 AI 浪潮中心公开唱衰 BTC，说明主流资本的叙事重心和注意力，正在以前所未有的速度向 AI 迁移。",
-      "url": "https://x.com/TechFlowPost/status/2126524629946913107",
+      "text": "这应该是近期关于 bitcoin:native 到底会不会因 AI 攻破所谓“ P vs NP 难题”而被破解，解释得最好的一个帖子。\n\n作者是 Fred Krueger，斯坦福应用数学博士，前华尔街交易员，现在也是比特币基金的合伙人。\n\n他的核心观点是：\n\n别为这个千年数学难题失眠，AI 靠攻克它来破解比特币的概率很小，真正该留意的反而是量子计算。\n\n我们都知道比特币无论是公私钥还是挖矿，都有一个特质，即“难于计算，易于验证”。\n\n比如你手里有一把私钥，算一下就能瞬间验证它和公钥是不是一对，全网节点验证一个新区块也只要一毫秒；\n\n但反过来，如果只给你公钥，想把私钥倒推出来，现在的算力是很难实现的。比特币的安全性，靠的就是中间这道算力鸿沟。\n\n而最近流行的所谓的 P vs NP 难题，问的正是“所有容易验证答案的问题，是不是其实都存在某种还没被发现的快速求解捷径”。\n\n-如果某天真有人证明了 P = NP，就等于找到了万能钥匙，所有密码都会瞬间失效；\n\n-反过来如果证明了 P ≠ NP，就说明这道鸿沟确实无法跨越。\n\n最近 Claude 和 OpenAI 刚在代数领域证明了类似的猜想，结果把不少人吓坏了，以为下一秒 AI 就要把密码学掀翻。\n\n但作者指出了大家恐慌里的两个大误区：\n\n第一，AI 这次证明的是“问题确实很难算”，而不是“找到了破解捷径”，而且按他的估算，AI 未来十年内能解决完整 P vs NP 难题的概率只有 15%，就算解出来，九成概率也是证明“根本没有捷径”。\n\n第二，就算退一万步真有人在理论上证明了 P = NP，论文里的“快速”往往需要天文数字般的计算步骤，在现实世界里根本跑不动，依然很难去攻破比特币。\n\n所以到头来，这场由 AI 数学突破引发的币圈恐慌，短期更多是自己吓自己。\n\n比起担心 AI 改写数学大厦，持币者真正该做的只有两件事：\n\n平时别重复使用暴露过公钥的旧地址，同时耐心等社区未来通过软分叉把签名升级到抗量子版本就够了。",
+      "url": "https://x.com/TechFlowPost/status/2126859396152275023",
       "engagement": {
-        "views": 34776,
-        "likes": 131,
-        "replies": 38,
-        "reposts": 27,
+        "views": 88922,
+        "likes": 563,
+        "replies": 44,
+        "reposts": 86,
         "quotes": 10
       },
       "external_urls": [],
@@ -2592,12 +2239,12 @@
         "urls": []
       },
       "quote": {
-        "tweet_id": "2126399791844495564",
-        "username": "chamath",
-        "name": "Chamath Palihapitiya",
-        "text": "https://t.co/QeMNgKLofc",
-        "created_at": "2026-11-27T19:36:31.000000Z",
-        "url": "https://x.com/chamath/status/2126399791844495564",
+        "tweet_id": "2126811935916405147",
+        "username": "dotkrueger",
+        "name": "Fred Krueger",
+        "text": "https://t.co/wWI2zEzsnS",
+        "created_at": "2026-11-28T22:54:14.000000Z",
+        "url": "https://x.com/dotkrueger/status/2126811935916405147",
         "external_urls": [],
         "media": {
           "types": [],
@@ -2613,95 +2260,19 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2126524528306372956",
-      "created_at": "2026-11-28T03:52:11.000000Z",
+      "tweet_id": "2126843587434565856",
+      "created_at": "2026-11-29T01:00:00.000000Z",
       "kind": "original",
       "author": {
-        "username": "0xXIAOc",
-        "name": "小C | 🔶BNB"
+        "username": "binancezh",
+        "name": "币安Binance华语"
       },
-      "text": "📢Alpha 日报\n1️⃣11月28日 周末无空投\n\n命运反复考验，只为看到一颗坚定的心\n\n2️⃣ 昨日限价单总交易量：1,307,882,302\n（较前一日+5.9% ）\n\n3️⃣交易赛进度\n\n4️⃣今日推荐（30 天内上线代币，积分 ×4）\n交易赛推荐：暂无\n纯交易量推荐： 限价单刷B2（剩14天）",
-      "url": "https://x.com/0xXIAOc/status/2126524528306372956",
+      "text": "GM🔥今天精彩继续！\n#BinanceBlockchainWeek https://t.co/YbsuTCCK2f",
+      "url": "https://x.com/binancezh/status/2126843587434565856",
       "engagement": {
-        "views": 5415,
-        "likes": 21,
-        "replies": 8,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYLurxJbcAAidbH.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126523320812425268",
-      "created_at": "2026-11-28T03:47:23.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "_FORAB",
-        "name": "AB Kuai.Dong"
-      },
-      "text": "围观了下 Aster 在 BBW 的首场交易赛\n\n全员红色 🤣 https://t.co/Slbufpm5qs",
-      "url": "https://x.com/_FORAB/status/2126523320812425268",
-      "engagement": {
-        "views": 106973,
-        "likes": 321,
-        "replies": 71,
-        "reposts": 14,
-        "quotes": 8
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo",
-          "video"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYLsp_ZbgAA_Ucg.jpg",
-          "https://pbs.twimg.com/amplify_video_thumb/2126522403123798016/img/i_TbJ5lllG_GF20b.jpg",
-          "https://video.twimg.com/amplify_video/2126522403123798016/vid/avc1/320x454/GEfvld3j8iAsoyZU.mp4?tag=29",
-          "https://video.twimg.com/amplify_video/2126522403123798016/vid/avc1/480x682/b92zmLVZ7bEanfz0.mp4?tag=29",
-          "https://video.twimg.com/amplify_video/2126522403123798016/vid/avc1/720x1024/-Msr5DOaT9aqxjH-.mp4?tag=29",
-          "https://video.twimg.com/amplify_video/2126522403123798016/vid/avc1/1080x1536/aBUCfMdjfk8SInO0.mp4?tag=29"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126519054710259938",
-      "created_at": "2026-11-28T03:30:26.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "marktowin8",
-        "name": "Marktowin-项目投研家"
-      },
-      "text": "到展厅了，到处薅周边和合影\n\n@AtlasOracleX https://t.co/yArAojzzEE",
-      "url": "https://x.com/marktowin8/status/2126519054710259938",
-      "engagement": {
-        "views": 2352,
-        "likes": 17,
-        "replies": 3,
+        "views": 14524,
+        "likes": 45,
+        "replies": 25,
         "reposts": 0,
         "quotes": 1
       },
@@ -2711,180 +2282,7 @@
           "photo"
         ],
         "urls": [
-          "https://pbs.twimg.com/media/HYLpxEgbEAAV2X-.jpg",
-          "https://pbs.twimg.com/media/HYLpxEba0AA1F_m.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126518621920960861",
-      "created_at": "2026-11-28T03:28:42.000000Z",
-      "kind": "retweet",
-      "author": {
-        "username": "_FORAB",
-        "name": "AB Kuai.Dong"
-      },
-      "text": "RT @Abrlien: Finally met another AB the Asian version 😂 @_FORAB https://t.co/hA2SBUxUZv",
-      "url": "https://x.com/_FORAB/status/2126518621920960861",
-      "engagement": {
-        "views": 1621,
-        "likes": 0,
-        "replies": 0,
-        "reposts": 6,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYLlqDqbIAAbg_H.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": {
-        "tweet_id": "2126514493375283223",
-        "username": "Abrlien",
-        "name": "AB 🔶",
-        "text": "Finally met another AB the Asian version 😂 @_FORAB https://t.co/hA2SBUxUZv",
-        "created_at": "2026-11-28T03:12:18.000000Z",
-        "url": "https://x.com/Abrlien/status/2126514493375283223",
-        "external_urls": [],
-        "media": {
-          "types": [
-            "photo"
-          ],
-          "urls": [
-            "https://pbs.twimg.com/media/HYLlqDqbIAAbg_H.jpg"
-          ]
-        }
-      },
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126511448612577454",
-      "created_at": "2026-11-28T03:00:12.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "binancezh",
-        "name": "币安Binance华语"
-      },
-      "text": "就是今天！币安交易大师赛将在曼谷正式开赛，14:00（UTC+8）开启直播！🔥  \n\n巅峰对决一触即发，让我们一起见证传奇诞生！🏆\n\n点击观看直播 👉https://t.co/2LAwVCbZpe https://t.co/UKOUhaXvPz",
-      "url": "https://x.com/binancezh/status/2126511448612577454",
-      "engagement": {
-        "views": 17954,
-        "likes": 20,
-        "replies": 16,
-        "reposts": 1,
-        "quotes": 4
-      },
-      "external_urls": [
-        "https://www.binance.com/en/square/audio?id=48680649615354"
-      ],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYLg-ipbIAAItQO.jpg"
-        ]
-      },
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126496303157043348",
-      "created_at": "2026-11-28T02:00:01.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "BlockBeatsAsia",
-        "name": "BlockBeats｜We're hiring!"
-      },
-      "text": "观点：比特币持续反弹需要USDT供应量恢复增长\n\n过去 60 天，USDT 供应量减少了 81 亿美元，创下 2022 年 8 月以来最大 60 日降幅。\n\n据 @cryptoquant_com 数据，目前 Ethereum 和 Tron 链上 USDT 总供应量为 1745 亿美元，较今年 5 月历史高点缩水 129 亿美元，流动性仍在持续撤离。\n\n一个值得关注的历史规律：自 2022 年以来，比特币曾 39 次收于历史新高，但没有一次发生在 USDT 供应量收缩期间。\n\nUSDT 供应量收缩时，BTC 60 日平均跌幅为 9.5%；供应量增长时，BTC 60 日平均涨幅为 7.6%。\n\n相比于短期价格反弹，接下来更值得关注的是 USDT 供应量能否恢复增长、以太坊链上 USDT 能否停止流失，以及 Tether 国库能否重新实现净流出。\n\n价格可以先反弹，但要支撑一轮持续上涨的行情，市场还需要看到新增流动性入场。",
-      "url": "https://x.com/BlockBeatsAsia/status/2126496303157043348",
-      "engagement": {
-        "views": 3867,
-        "likes": 15,
-        "replies": 18,
-        "reposts": 2,
-        "quotes": 2
-      },
-      "external_urls": [],
-      "media": {
-        "types": [],
-        "urls": []
-      },
-      "quote": {
-        "tweet_id": "2123370716578156595",
-        "username": "BlockBeatsAsia",
-        "name": "BlockBeats｜We're hiring!",
-        "text": "稳定币市值从年内高点缩水 232 亿美元，加密市场的流动性去哪了？\n\n据 @DefiLlama 数据，2026 年以来，全链稳定币总市值呈现先涨后跌的走势。\n\n1 月稳定币总市值为 3011.3 亿美元，5 月升至年内高点 3113.5 亿美元，此后开始回落。尽管 8 月、9 月短暂反弹，但 10 月再度转跌。\n\n截至 11 月 18 日，稳定币总市值已降至 2881 亿美元，较 5 月高点减少 232.5 亿美元，降幅约 7.5%，较年初减少 130.3 亿美元。\n\n尤其值得关注的是，9 月稳定币市值还在 3058 亿美元，短短一个半月便缩水约 177 亿美元。\n\n这轮收缩背后，可能有几股力量共同作用：\n\n① 美债与链上理财竞争：传统美元资产的风险收益比可能吸引部分链上资金转移。\n\n② 加密市场安全事件：近期交易平台安全事件可能削弱投资者信心，促使部分资金转向法币。\n\n③ Anthropic IPO 吸引资金：大型科技公司上市可能带来资金再配置需求，部分机构或减少加密资产敞口。\n\n不过，这些因素与稳定币供应下降之间的直接因果关系仍有待验证。\n\n稳定币市值缩水不等于同等规模的资金撤离加密市场，但链上美元存量持续减少，意味着市场潜在购买力正在承压。\n\nBTC 在跌，稳定币也在缩水。比价格下跌更值得关注的，是市场上的钱正在变少。",
-        "created_at": "2026-11-19T11:00:03.000000Z",
-        "url": "https://x.com/BlockBeatsAsia/status/2123370716578156595",
-        "external_urls": [],
-        "media": {
-          "types": [
-            "photo"
-          ],
-          "urls": [
-            "https://pbs.twimg.com/media/HXe51h2bYAAJoNM.png"
-          ]
-        }
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2126484599077576770",
-      "created_at": "2026-11-28T01:13:31.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "_FORAB",
-        "name": "AB Kuai.Dong"
-      },
-      "text": "商战升级。就在今年夏天，苹果公司起诉 ChatGPT 母公司 OpenAI，指控其窃取苹果商业机密后。\n\nOpenAI 竟在本周五反诉苹果，窃取自己的商业机密。\n\n按照 OpenAI 的说法，一名被称作 Employee X 的人去年 12 月从苹果跳槽过来，只干了约半年，期间反复把未发布设备的设计、检测和供应商文件，发到个人邮箱和手机。就在离职前一天，他还往个人号码传了压缩包，随后回到苹果。\n\nOpenAI 指控，他们有理由相信，老哥在回到苹果后，向苹果运营高层介绍了 OpenAI 公司的硬件规划和未发布产品路线图，暗示这是苹果的间谍行为。\n\n而就在今年夏天，苹果公司起诉了两名跳去 OpenAI 的前员工，指控其中一人在去 OpenAI 上班后，用前苹果同事电脑，下载了数十份苹果硬件相关机密文件。\n\n现在这场商战，彻底升级成互相起诉对方的阶段了。",
-      "url": "https://x.com/_FORAB/status/2126484599077576770",
-      "engagement": {
-        "views": 26816,
-        "likes": 59,
-        "replies": 31,
-        "reposts": 7,
-        "quotes": 2
-      },
-      "external_urls": [],
-      "media": {
-        "types": [
-          "photo"
-        ],
-        "urls": [
-          "https://pbs.twimg.com/media/HYLJhgJbgAAm2mf.jpg",
-          "https://pbs.twimg.com/media/HYLJtxIaAAAegi8.png",
-          "https://pbs.twimg.com/media/HYLJuXTboAAZ5tb.jpg"
+          "https://pbs.twimg.com/media/HYMzzv6aEAAUs3b.jpg"
         ]
       },
       "quote": null,
@@ -2897,15 +2295,15 @@
   ],
   "executionLineage": {
     "schemaVersion": 2,
-    "runId": "x-intelligence:codex-x-20261129-xomduyvz-qc6gm6yn",
-    "requestId": "codex-x-20261129-xomduyvz-qc6gm6yn",
-    "triggerSha": "dd9c0d95279baad855e6c49d972b96c619778221",
-    "githubRunId": 46209015046,
-    "scheduledAt": "2026-11-29T01:00:00Z",
-    "startedAt": "2026-11-29T00:59:21.082113+00:00",
-    "sourceCheckedAt": "2026-11-29T00:59:29.693516+00:00",
-    "sourceUpdatedAt": "2026-11-28T22:03:28+00:00",
-    "completedAt": "2026-11-29T00:59:29.693551+00:00",
+    "runId": "x-intelligence:codex-x-20261130-gir8oc57-fs3yy0yg",
+    "requestId": "codex-x-20261130-gir8oc57-fs3yy0yg",
+    "triggerSha": "91ad36c18602d6ff4edb3552065e079ea1d65728",
+    "githubRunId": 46332033049,
+    "scheduledAt": "2026-11-30T01:00:00Z",
+    "startedAt": "2026-11-30T00:58:23.290878+00:00",
+    "sourceCheckedAt": "2026-11-30T00:58:33.602366+00:00",
+    "sourceUpdatedAt": "2026-11-29T23:55:50+00:00",
+    "completedAt": "2026-11-30T00:58:33.602404+00:00",
     "publishedAt": null
   }
 }
