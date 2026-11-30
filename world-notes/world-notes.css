@@ -51,8 +51,8 @@
 .wn-body p { margin: 0 0 16px; font-size: 1.125rem; line-height: 1.95; letter-spacing: .015em; overflow-wrap: break-word; }
 .wn-body p:last-child { margin-bottom: 0; }
 .wn-page article footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-top: 20px; color: var(--muted); font-size: .8rem; line-height: 1.8; }
-.wn-sources a { color: var(--accent-dark); text-decoration: underline; text-decoration-color: #cbb7a9; text-underline-offset: 4px; }
-.wn-sources a:hover { text-decoration-color: currentColor; }
+.wn-sources a, .wn-country-note-link { color: var(--accent-dark); text-decoration: underline; text-decoration-color: #cbb7a9; text-underline-offset: 4px; }
+.wn-sources a:hover, .wn-country-note-link:hover { text-decoration-color: currentColor; }
 .wn-end { display: block; margin-top: 30px; color: var(--muted); font-size: .9rem; }
 .wn-brief { padding: 28px 0; border-top: 1px solid var(--line); }
 .wn-brief > a { color: var(--accent-dark); font-weight: 700; }

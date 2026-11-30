@@ -29,7 +29,10 @@
     sweden: { flag: "🇸🇪", name: "瑞典" },
     australia: { flag: "🇦🇺", name: "澳大利亚" },
     canada: { flag: "🇨🇦", name: "加拿大" },
-    portugal: { flag: "🇵🇹", name: "葡萄牙" }
+    portugal: { flag: "🇵🇹", name: "葡萄牙" },
+    "taiwan": { flag: "🇹🇼", name: "台湾" },
+    "hong-kong": { flag: "🇭🇰", name: "香港" },
+    "new-zealand": { flag: "🇳🇿", name: "新西兰" }
   };
 
   const defaultStatus = status.textContent.trim();

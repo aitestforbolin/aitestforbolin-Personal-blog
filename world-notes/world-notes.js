@@ -8,6 +8,14 @@
   const dateLabel = root.querySelector('[data-wn-date]');
   const countLabel = root.querySelector('[data-wn-count]');
   const archiveSelect = root.querySelector('[data-wn-archive]');
+  const countryTemplate = root.querySelector('[data-wn-country-notes]');
+  const countryNames = Array.from(countryTemplate?.content.querySelectorAll('a') || [])
+    .flatMap(note => {
+      const name = note.textContent.trim();
+      const aliases = (note.dataset.countryAliases || '').split('|').filter(Boolean);
+      return [name, ...aliases].map(prefix => ({prefix, name, href: note.getAttribute('href')}));
+    })
+    .sort((a, b) => b.prefix.length - a.prefix.length);
   let current;
   let generation = 0;
   const node = (tag, text) => {
@@ -60,6 +68,17 @@
       return null;
     }
   }
+  function countryNoteLink(location) {
+    const place = location.trim();
+    const note = countryNames.find(({prefix}) => place.startsWith(prefix));
+    if (!note || /^\s*[—–-]/.test(place.slice(note.prefix.length))) {
+      return node('span', '国家入口不存在');
+    }
+    const entry = node('a', `${note.name}笔记 →`);
+    entry.className = 'wn-country-note-link';
+    entry.href = note.href;
+    return entry;
+  }
   function render() {
     const selected = current.items;
     list.replaceChildren();
@@ -97,7 +116,7 @@
         if (i) sources.append(document.createTextNode(' · '));
         sources.append(link(`${source.publisher} 原文 ↗`, source.url));
       });
-      footer.append(sources);
+      footer.append(sources, countryNoteLink(item.location));
       article.append(footer);
       list.append(article);
     });

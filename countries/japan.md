@@ -3,6 +3,7 @@ layout: country
 title: 日本
 flag: 🇯🇵
 permalink: /countries/japan/
+country_aliases: [东京, 東京]
 ---
 
 日本的工作签证限制很大，签证和你工作绑定，因此无法换工作。

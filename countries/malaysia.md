@@ -3,6 +3,8 @@ layout: country
 title: 吉隆坡（马来西亚）
 flag: 🇲🇾
 permalink: /countries/malaysia/
+country_name: 马来西亚
+country_aliases: [吉隆坡]
 ---
 
 生活成本和质量的性价比很高。
