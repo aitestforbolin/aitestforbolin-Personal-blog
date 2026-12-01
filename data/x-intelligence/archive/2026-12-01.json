@@ -1,0 +1,463 @@
+{
+  "schemaVersion": 1,
+  "status": "success",
+  "reportDate": "2026-12-01",
+  "generatedAt": "2026-12-01T09:08:40.845+08:00",
+  "sourceGeneratedAt": "2026-12-01T01:05:50.604904+00:00",
+  "sourcePostCount": 117,
+  "sourceListCount": 4,
+  "executionLineage": {
+    "schemaVersion": 2,
+    "runId": "x-intelligence:codex-x-20261201-qqy8wr52-yixi6ag6",
+    "requestId": "codex-x-20261201-qqy8wr52-yixi6ag6",
+    "triggerSha": "f96a30e3c8eb50d786ad3f256edd54f031c2687f",
+    "githubRunId": 46550529384,
+    "scheduledAt": "2026-12-01T01:00:00Z",
+    "startedAt": "2026-12-01T01:05:50.604474+00:00",
+    "sourceCheckedAt": "2026-12-01T01:05:59.220577+00:00",
+    "sourceUpdatedAt": "2026-12-01T00:48:58+00:00",
+    "completedAt": "2026-12-01T01:05:59.220624+00:00",
+    "publishedAt": "2026-12-01T09:08:40.845+08:00"
+  },
+  "executionStatus": {
+    "collection": "success",
+    "validation": "success",
+    "publication": {
+      "status": "success"
+    }
+  },
+  "overview": "过去 24 小时的核心不再是未经证实的“AI 已破解密码学”传闻，而是 Anthropic 正式公开研究结果：新算法只在远大于现实使用规模的密钥上具备理论优势，对当前系统没有实际攻击能力，但削弱了对结构化格长期安全性的部分信心。资产侧，币安正式把一千多只港股和 ETF、代币化港股及 RWA 理财纳入 All Finance，Base 与 Solana 生态的代币化股票规模和交易量也在继续扩大。与此同时，美国 BTC 与 ETH 现货 ETF 在 11 月出现大额净流出，MSTR 又面临 MSCI 剔除所带来的机械卖盘讨论；链上新增产品在扩张，传统加密资金与用户收益机会却仍在收缩。",
+  "homeHighlights": [
+    "Anthropic 正式披露格密码学研究：当前没有现实攻击能力，但结构化格的长期安全信心有所下降。",
+    "币安上线一千多只港股及 ETF，并同步推进二十四小时交易的代币化港股与 RWA 理财。",
+    "Base 新增五十只可交易代币化股票，xStocks 称累计交易量达到一百一十亿美元。",
+    "美国 BTC 与 ETH 现货 ETF 十一月合计净流出约七十一亿美元，机构资金仍构成市场逆风。",
+    "MSTR 的 MSCI 剔除被估算可能引发十亿至二十亿美元级卖盘，但规模仍主要来自社区测算。"
+  ],
+  "topics": [
+    {
+      "title": "Anthropic 正式披露格密码学成果，当前系统暂无实际威胁",
+      "importance": "high",
+      "summary": "Anthropic 官方发布四篇理论论文。其中一项算法在量子计算机上对部分结构化格问题具有更快的渐近复杂度，但只在远大于现实使用规模的密钥上体现优势；对实际密钥仍比既有方法慢得多，无法形成现实攻击。",
+      "whyItMatters": "这使讨论从传闻转向可检验论文：短期无需把它理解为 RSA、比特币或后量子标准已被攻破，但长期应提高密码敏捷性、混合部署和替换准备。",
+      "facts": [
+        "Anthropic 明确表示成果对当前现实安全系统没有实际后果。",
+        "研究涉及 ML-KEM、ML-DSA 背后的部分结构化格问题，但未能威胁现实使用的密钥规模。",
+        "公司称结果降低了对结构化格的长期信心，同时另外三篇论文提高了对非结构化格的整体信心。",
+        "论文草稿此前已与外部密码学家及美国政府分享。"
+      ],
+      "interpretations": [
+        "CIRG 等评审机制更像负责任披露和应急准备，而不是已有系统失守的证明。",
+        "最实际的行动是继续后量子迁移、采用混合方案，并确保算法可快速替换。"
+      ],
+      "authors": [
+        "AnthropicAI",
+        "TechFlowPost",
+        "intangiblecoins",
+        "BlockBeatsAsia",
+        "octopusycc"
+      ],
+      "sourceUrls": [
+        "https://x.com/AnthropicAI/status/2127538548119339339",
+        "https://x.com/TechFlowPost/status/2127251273497837810",
+        "https://x.com/BlockBeatsAsia/status/2127311679679860916"
+      ],
+      "sourceCount": 3,
+      "confidence": "high"
+    },
+    {
+      "title": "币安正式进入港股、代币化证券与 RWA 理财",
+      "importance": "high",
+      "summary": "币安官方宣布支持使用 USDC 交易一千多只港股及 ETF，并推出可二十四小时交易、最低五美元起步且可作抵押品的 bStocks 港股产品；币安钱包同时上线覆盖债券、基金、再保险、私募信贷等方向的 RWA 理财专区。",
+      "whyItMatters": "币安正从依赖加密交易周期的平台，转向连接券商、银行、投行与支付的综合金融入口；但证券托管结构、地域资格和用户资产权利需要与链上代币产品区分。",
+      "facts": [
+        "币安官方称港股及 ETF 数量超过一千只，使用 USDC 结算，并向符合条件的持有人以 USDC 支付股息。",
+        "bStocks 被描述为二十四小时交易的代币化港股，最低五美元起步并可作为抵押品。",
+        "社区作者转述普通港股订单由币安阿布扎比实体介绍、老虎证券香港执行清算托管；该结构应以正式条款为准。",
+        "币安钱包官方上线第三方 RWA 收益专区，并列出底层资产、收益来源、费用和风险披露。"
+      ],
+      "interpretations": [
+        "稳定币账户正在成为跨境证券交易的统一入口。",
+        "币安弱化新币供给、强化股票与 RWA，既是增长扩张，也反映原生加密优质资产不足。"
+      ],
+      "authors": [
+        "binance",
+        "binancezh",
+        "_FORAB",
+        "BlockBeatsAsia",
+        "Benjieming1Q84"
+      ],
+      "sourceUrls": [
+        "https://x.com/binance/status/2127328630040588498",
+        "https://x.com/_FORAB/status/2127366020696510921",
+        "https://x.com/binancezh/status/2127387293287870554",
+        "https://x.com/BlockBeatsAsia/status/2127354502353449093"
+      ],
+      "sourceCount": 4,
+      "confidence": "high"
+    },
+    {
+      "title": "代币化股票在 Base 与 Solana 同时扩大规模",
+      "importance": "high",
+      "summary": "Base 官方称新增五十只具备流动性的代币化股票，并转发感恩节周末占链上代币化股票交易量 46% 的社区统计；xStocks 则称其在 Solana 上覆盖一千五百项代币化资产，累计交易量达到一百一十亿美元。",
+      "whyItMatters": "代币化证券正在从少量展示资产转向可交易、可抵押和可进入 DeFi 的金融组件，链之间的竞争将围绕流动性、合规地域和可组合性展开。",
+      "facts": [
+        "Base 明确提示代币化股票仅向美国以外的合格司法辖区开放。",
+        "xStocks 官方称累计交易量达到一百一十亿美元，覆盖一千五百项代币化资产。",
+        "BlockworksData 经转发称 xStocks 代币化股票供应量超过十二点五亿美元。",
+        "RWA Foundation 的转发统计称 xStocks 部署在 DeFi 的规模约九千零九十万美元；该数据并非项目审计。"
+      ],
+      "interpretations": [
+        "传统市场休市时段可能成为链上证券最先建立差异化的场景。",
+        "名义供应量与累计交易量快速增长，不代表持有人数量、真实留存或深度同步增长。"
+      ],
+      "authors": [
+        "base",
+        "xStocksFi",
+        "XenBH",
+        "BlockworksData",
+        "RWAFoundation_"
+      ],
+      "sourceUrls": [
+        "https://x.com/base/status/2127453088000688368",
+        "https://x.com/xStocksFi/status/2127376292970701032",
+        "https://x.com/BlockworksData/status/2126391288484581515",
+        "https://x.com/RWAFoundation_/status/2127435426285982134"
+      ],
+      "sourceCount": 4,
+      "confidence": "medium"
+    },
+    {
+      "title": "MSTR 被移出 MSCI 指数，机械卖盘规模仍有分歧",
+      "importance": "high",
+      "summary": "社区作者称 MSTR 被移出 MSCI 多个全球指数，相关指数基金此前约持有一千三百万股、按 11 月 27 日价格约值十点六亿美元；作者进一步估计累计潜在抛压可能超过二十亿美元。",
+      "whyItMatters": "指数资金退出会移除一批不依赖主观判断的长期买家，MSTR 增持比特币不能自动抵消股票端被动卖盘；但信息包没有 MSCI 原始调整文件，实际规模仍需收盘数据核实。",
+      "facts": [
+        "十点六亿美元的估算基于社区作者引用的公司持股估计和当日股价。",
+        "超过二十亿美元属于作者进一步推算，而非已确认成交额。",
+        "同一作者将 ANT 的指数纳入估计为约十七亿美元潜在买盘，显示其关注的是机械资金流。"
+      ],
+      "interpretations": [
+        "调仓收盘竞价可能造成短期显著价格与成交量冲击。",
+        "若主动买家承接充分，预估卖压不一定等同于最终价格跌幅。"
+      ],
+      "authors": [
+        "octopusycc"
+      ],
+      "sourceUrls": [
+        "https://x.com/octopusycc/status/2127406278880505992",
+        "https://x.com/octopusycc/status/2127406796948267478",
+        "https://x.com/octopusycc/status/2127435108026355766"
+      ],
+      "sourceCount": 1,
+      "confidence": "low"
+    },
+    {
+      "title": "现货 ETF 大额流出，十二月反弹仍需真实买盘验证",
+      "importance": "high",
+      "summary": "BlockBeats 引述 Farside 数据称，十一月美国 BTC 与 ETH 现货 ETF 合计净流出约七十一点三七亿美元，其中 BTC ETF 约五十七点八亿美元、ETH ETF 约十三点五七亿美元。同期 BTC 下跌约 23%，十一月跌幅约 22.6%。",
+      "whyItMatters": "ETF 曾被视为加密市场的主要增量资金来源，如今已成为显著卖压；历史十二月涨跌各半，单靠季节性不能支撑反弹判断。",
+      "facts": [
+        "IBIT 被转述十一月净流出约四十八点三亿美元，占 BTC ETF 当月流出的 83%。",
+        "过去十六个完整十二月中 BTC 八涨八跌；六次十一月收跌后有五次十二月继续下跌。",
+        "链上统计同时显示一千至一万枚 BTC 的地址在九月底至十一月下旬增加约十二点一万枚 BTC。",
+        "分析师认为空头回补可制造急涨，但持续行情仍需要现货买盘与 ETF 回流。"
+      ],
+      "interpretations": [
+        "ETF 流出与巨鲸地址增持形成资金主体分化。",
+        "能否站稳六万一千三百美元及 ETF 是否重新净流入，比圣诞行情叙事更重要。"
+      ],
+      "authors": [
+        "BlockBeatsAsia",
+        "FarsideUK",
+        "cryptoquant_com"
+      ],
+      "sourceUrls": [
+        "https://x.com/BlockBeatsAsia/status/2127251709001113643",
+        "https://x.com/BlockBeatsAsia/status/2127329286897999922"
+      ],
+      "sourceCount": 2,
+      "confidence": "medium"
+    },
+    {
+      "title": "WLFI 跌势延续，代币价值与治理结构受到质疑",
+      "importance": "high",
+      "summary": "WLFI 近二十四小时被转述再跌超过 18%，此前建立长期空仓的交易员浮盈超过十七万美元。与此同时，社区作者从股权、代币销售分成、治理否决权和自家借贷平台循环操作等角度质疑其经济价值。",
+      "whyItMatters": "市场已从一次性闪崩转向对项目长期价值、利益分配与治理权的重新定价；但涉及政治关系和资金安排的具体指控主要来自 KOL 二手整理，不能当作已核实事实。",
+      "facts": [
+        "BlockBeats 转述 WLFI 报约 0.01332 美元，二十四小时跌幅超过 18%。",
+        "交易员在约 0.0175 美元建立空仓，此前曾因 ADL 被强制平掉部分盈利仓位。",
+        "关于股权交易、代币销售收益和循环借贷的数字来自社区作者及其 AI 资料整理。",
+        "有作者认为 WLFI 投票权可被否决，代币缺少清晰经济权益。"
+      ],
+      "interpretations": [
+        "价格下跌、负面基本面叙事与空头传播正在形成自我强化。",
+        "即便方向判断正确，ADL、资金费率和流动性仍可能让空头无法完整兑现收益。"
+      ],
+      "authors": [
+        "BlockBeatsAsia",
+        "thankUcrypto",
+        "spark888"
+      ],
+      "sourceUrls": [
+        "https://x.com/BlockBeatsAsia/status/2127212363648778298",
+        "https://x.com/spark888/status/2127348186838888619",
+        "https://x.com/spark888/status/2127361755336880287"
+      ],
+      "sourceCount": 3,
+      "confidence": "medium"
+    },
+    {
+      "title": "Web3 收益机会收缩，参与者重新转向 Web2 工作",
+      "importance": "medium",
+      "summary": "多名社区作者表示，Alpha 暂无空投、项目 TGE 延期、理财内容和链上机会显著减少；部分原撸毛参与者开始接 B 站商单、回到 Web2 工作或停止日更。",
+      "whyItMatters": "这是来自个体样本的情绪与就业信号，而非行业就业统计，但与流动性收缩、项目延期和补贴减少相互印证。",
+      "facts": [
+        "Alpha 日报显示 11 月 30 日暂无空投预告，但限价单交易量仍超过十一亿美元。",
+        "PredictFun 与 Saturn 被参与者抱怨 TGE 延迟，投入资金长期占用。",
+        "有作者称 Web2 商单以人民币结算后，收入相较过去 Web3 水平明显下降。",
+        "相关描述均为个人经历和社群观察。"
+      ],
+      "interpretations": [
+        "市场机会正从普遍补贴转向少数具备交易、产品或渠道能力的人。",
+        "部分从业者离开并不等于行业消失，但意味着个人生存模式需要重新定价。"
+      ],
+      "authors": [
+        "Benjieming1Q84",
+        "Ron521520",
+        "EleveResearch",
+        "0xXIAOc"
+      ],
+      "sourceUrls": [
+        "https://x.com/Benjieming1Q84/status/2127218689477148677",
+        "https://x.com/Benjieming1Q84/status/2127559843712319522",
+        "https://x.com/EleveResearch/status/2127317122531664174",
+        "https://x.com/0xXIAOc/status/2127254003553907038"
+      ],
+      "sourceCount": 4,
+      "confidence": "medium"
+    },
+    {
+      "title": "Coding Agent 从辅助编程走向端到端交付",
+      "importance": "medium",
+      "summary": "brucexu_eth 提出，编程领域已经形成 AI 可读取仓库、修改代码、运行测试、查看日志并迭代的闭环；其所谓第三代 Coding Agent 将只让人类评审业务需求和结果，开发与上线由 AI 完成。另有实际使用帖子称，电脑和手机端操作代理已可承担填表等大量重复流程。",
+      "whyItMatters": "该观点是 KOL 判断而非就业统计，但它指出了自动化能力的真正门槛：工具、反馈闭环和验收标准，而不是单次代码生成。",
+      "facts": [
+        "作者描述自己的工作流已从人工审代码转向只确认 AI 测试和最终结果。",
+        "作者举例称非技术用户已能用 AI 编写 Rust 套利脚本，但未提供可核验证据。",
+        "电脑与手机操作代理被用于填表和多步骤操作，付款仍由人确认。"
+      ],
+      "interpretations": [
+        "人类价值可能更多转向问题定义、架构、审美、风险判断和验收。",
+        "程序员行业快速消失是强烈个人预测，不应视为确定时间表。"
+      ],
+      "authors": [
+        "brucexu_eth"
+      ],
+      "sourceUrls": [
+        "https://x.com/brucexu_eth/status/2127556473299583286",
+        "https://x.com/brucexu_eth/status/2127337649988137396"
+      ],
+      "sourceCount": 1,
+      "confidence": "low"
+    },
+    {
+      "title": "AI 算力价格上涨背后出现信贷分层信号",
+      "importance": "medium",
+      "summary": "TechFlow 转述 silicondata 报告称，B200 按小时租金半年上涨约 28%，两年期合同只涨约 14%；报告将价差解释为银行收紧 AI 基建贷款后，中小企业被迫转向高价现货算力，而头部客户仍能获得低成本长约。",
+      "whyItMatters": "现货租金上涨不一定代表 AI 应用盈利强劲，也可能反映融资渠道分化；一旦风投资金或中小算力商现金流收紧，现货价格可能率先反转。",
+      "facts": [
+        "B200 按小时租金被转述从每小时 5.41 美元升至 6.94 美元。",
+        "H100 临时和长约价格被称普遍上涨 16% 至 22%。",
+        "银行收紧信贷是报告解释，信息包没有银行贷款审批原始数据。",
+        "另一帖子称美国三家模型厂商占据最新 Agent 权重榜单前十，国产模型成本优势也在该评测中收窄。"
+      ],
+      "interpretations": [
+        "算力需求仍强，但资金成本正在决定谁能锁定低价长期供给。",
+        "模型能力、算力融资和资本规模可能进一步向头部机构集中。"
+      ],
+      "authors": [
+        "TechFlowPost",
+        "silicondata",
+        "BlockBeatsAsia"
+      ],
+      "sourceUrls": [
+        "https://x.com/TechFlowPost/status/2127306686641922522",
+        "https://x.com/BlockBeatsAsia/status/2127367034573045826"
+      ],
+      "sourceCount": 2,
+      "confidence": "low"
+    }
+  ],
+  "watchlist": [
+    {
+      "signal": "外部密码学家对 Anthropic 四篇论文的复现和限制分析",
+      "reason": "确认算法优势边界及其是否影响 ML-KEM、ML-DSA 的未来参数选择。",
+      "authors": [
+        "AnthropicAI",
+        "intangiblecoins"
+      ],
+      "sourceUrls": [
+        "https://x.com/AnthropicAI/status/2127538548119339339",
+        "https://x.com/intangiblecoins/status/2127189827317837829"
+      ]
+    },
+    {
+      "signal": "币安港股与 bStocks 的真实成交量、用户地域和托管条款",
+      "reason": "判断 All Finance 是短期产品扩张还是稳定的跨境证券入口。",
+      "authors": [
+        "binance",
+        "_FORAB"
+      ],
+      "sourceUrls": [
+        "https://x.com/binance/status/2127328630040588498",
+        "https://x.com/_FORAB/status/2127366020696510921"
+      ]
+    },
+    {
+      "signal": "Base 与 Solana 代币化股票的活跃用户、深度和 DeFi 抵押使用",
+      "reason": "累计交易量无法单独证明真实留存与可持续流动性。",
+      "authors": [
+        "base",
+        "xStocksFi"
+      ],
+      "sourceUrls": [
+        "https://x.com/base/status/2127453088000688368",
+        "https://x.com/xStocksFi/status/2127376292970701032"
+      ]
+    },
+    {
+      "signal": "MSTR 调仓收盘的真实成交量与价格影响",
+      "reason": "核验十亿至二十亿美元社区估算是否兑现。",
+      "authors": [
+        "octopusycc"
+      ],
+      "sourceUrls": [
+        "https://x.com/octopusycc/status/2127406278880505992"
+      ]
+    },
+    {
+      "signal": "BTC、ETH 现货 ETF 是否恢复持续净流入",
+      "reason": "机构资金回流是十二月反弹能否延续的关键验证。",
+      "authors": [
+        "BlockBeatsAsia"
+      ],
+      "sourceUrls": [
+        "https://x.com/BlockBeatsAsia/status/2127251709001113643"
+      ]
+    },
+    {
+      "signal": "WLFI 治理权、借贷平台仓位和 ADL 状态",
+      "reason": "区分可验证的代币机制风险与社区政治叙事。",
+      "authors": [
+        "BlockBeatsAsia",
+        "spark888"
+      ],
+      "sourceUrls": [
+        "https://x.com/BlockBeatsAsia/status/2127212363648778298",
+        "https://x.com/spark888/status/2127348186838888619"
+      ]
+    },
+    {
+      "signal": "Web3 项目 TGE 延期、空投频率和从业者收入变化",
+      "reason": "验证个人退出叙事是否发展成更广泛的行业收缩。",
+      "authors": [
+        "Benjieming1Q84",
+        "EleveResearch"
+      ],
+      "sourceUrls": [
+        "https://x.com/Benjieming1Q84/status/2127218689477148677",
+        "https://x.com/EleveResearch/status/2127317122531664174"
+      ]
+    },
+    {
+      "signal": "B200、H100 现货与长期租约价差及算力贷款条件",
+      "reason": "判断高价算力来自真实业务增长还是信贷收缩造成的短缺。",
+      "authors": [
+        "TechFlowPost",
+        "silicondata"
+      ],
+      "sourceUrls": [
+        "https://x.com/TechFlowPost/status/2127306686641922522"
+      ]
+    }
+  ],
+  "disagreements": [
+    {
+      "topic": "Anthropic 论文是否意味着密码系统即将失守",
+      "positions": [
+        "社区传闻把结果解读为 AI 已攻破关键密码机制。",
+        "Anthropic 与多名密码学家强调成果只有理论长期意义，对现实密钥没有实际攻击能力。"
+      ],
+      "sourceUrls": [
+        "https://x.com/_FORAB/status/2127430837012672845",
+        "https://x.com/AnthropicAI/status/2127538548119339339",
+        "https://x.com/TechFlowPost/status/2127251273497837810"
+      ]
+    },
+    {
+      "topic": "币安 All Finance 是增长飞轮还是失去加密定价权",
+      "positions": [
+        "证券、支付和 RWA 可降低平台对加密牛熊周期的依赖。",
+        "美股与港股定价权掌握在传统市场，币安可能难以复制 BNB、IEO 和 Meme 飞轮。"
+      ],
+      "sourceUrls": [
+        "https://x.com/BlockBeatsAsia/status/2127354502353449093",
+        "https://x.com/YeruiZhang/status/2127331262176309372",
+        "https://x.com/Benjieming1Q84/status/2127565584552624290"
+      ]
+    },
+    {
+      "topic": "代币化股票的主要流动性中心在 Base 还是 Solana",
+      "positions": [
+        "Base 强调周末链上交易份额并继续新增可交易股票。",
+        "xStocks 与 Solana 强调一百一十亿美元累计交易量和一千五百项资产。"
+      ],
+      "sourceUrls": [
+        "https://x.com/base/status/2127431233026048415",
+        "https://x.com/xStocksFi/status/2127376292970701032"
+      ]
+    },
+    {
+      "topic": "MSTR 指数剔除会否造成持续重定价",
+      "positions": [
+        "被动指数资金退出将移除十亿至二十亿美元级底仓买盘。",
+        "最终价格影响仍取决于主动买家承接，估算卖压不等于实际净卖盘。"
+      ],
+      "sourceUrls": [
+        "https://x.com/octopusycc/status/2127406278880505992"
+      ]
+    },
+    {
+      "topic": "十二月 BTC 是修复反弹还是延续下跌",
+      "positions": [
+        "巨鲸地址增持和空头回补可能推动六万八千至七万二千美元修复。",
+        "ETF 大额流出、十一月收跌后的历史规律和现货买盘不足支持继续谨慎。"
+      ],
+      "sourceUrls": [
+        "https://x.com/BlockBeatsAsia/status/2127329286897999922",
+        "https://x.com/BlockBeatsAsia/status/2127251709001113643"
+      ]
+    },
+    {
+      "topic": "Coding Agent 会消灭程序员还是重塑工作边界",
+      "positions": [
+        "工具与反馈闭环成熟后，开发和上线可由 Agent 端到端完成。",
+        "业务理解、架构、验收、责任与物理世界反馈仍需要人类，消失时间表无法从个人案例推出。"
+      ],
+      "sourceUrls": [
+        "https://x.com/brucexu_eth/status/2127556473299583286"
+      ]
+    }
+  ],
+  "noiseSummary": [
+    "大会打卡、周边展示与直播预告",
+    "缺少正文语境的图片和短链接",
+    "黄金、BTC 与个股短线喊单",
+    "交易所返佣和 VIP 礼品推广",
+    "个人争吵及地域生活感想",
+    "抽奖、黑客松传播任务和互动活动",
+    "未经证实的名人公司合并传闻",
+    "单笔交易盈利与跟单崇拜内容"
+  ]
+}
