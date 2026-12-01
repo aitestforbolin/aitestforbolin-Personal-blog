@@ -1,48 +1,44 @@
 {
   "schemaVersion": 2,
   "automation": "x-intelligence",
-  "runId": "x-intelligence:codex-x-20261130-gir8oc57-fs3yy0yg",
-  "requestId": "codex-x-20261130-gir8oc57-fs3yy0yg",
-  "result": "success",
+  "runId": "x-intelligence:codex-x-20261201-qqy8wr52-yixi6ag6",
+  "requestId": "codex-x-20261201-qqy8wr52-yixi6ag6",
+  "result": "in_progress",
   "lineage": {
     "triggerType": "push",
-    "triggerSha": "91ad36c18602d6ff4edb3552065e079ea1d65728",
-    "githubRunId": 46332033049,
+    "triggerSha": "f96a30e3c8eb50d786ad3f256edd54f031c2687f",
+    "githubRunId": 46550529384,
     "githubRunAttempt": 1
   },
   "timestamps": {
-    "scheduledAt": "2026-11-30T01:00:00Z",
-    "startedAt": "2026-11-30T00:58:23.290878+00:00",
-    "sourceCheckedAt": "2026-11-30T00:58:33.602366+00:00",
-    "sourceUpdatedAt": "2026-11-29T23:55:50+00:00",
-    "completedAt": "2026-11-30T00:58:33.602404+00:00",
-    "publishedAt": "2026-11-30T09:02:22.840+08:00"
+    "scheduledAt": "2026-12-01T01:00:00Z",
+    "startedAt": "2026-12-01T01:05:50.604474+00:00",
+    "sourceCheckedAt": "2026-12-01T01:05:59.220577+00:00",
+    "sourceUpdatedAt": "2026-12-01T00:48:58+00:00",
+    "completedAt": "2026-12-01T01:05:59.220624+00:00",
+    "publishedAt": null
   },
   "legacyRequestedAt": null,
   "stages": {
     "collection": {
       "status": "success",
-      "completedAt": "2026-11-30T00:58:33.602404+00:00",
+      "completedAt": "2026-12-01T01:05:59.220624+00:00",
       "details": {
         "listsRequested": 4,
         "listsCompleted": 4,
-        "postCount": 54,
-        "estimatedCostUsd": 0.0622
+        "postCount": 117,
+        "estimatedCostUsd": 0.0628
       }
     },
     "validation": {
       "status": "success",
-      "completedAt": "2026-11-30T00:58:33.602404+00:00"
+      "completedAt": "2026-12-01T01:05:59.220624+00:00"
     },
     "publication": {
-      "status": "success",
-      "commitSha": "9d966d939ba34be650042a8ce07a5fd36fc19ef4"
+      "status": "not_run"
     },
     "notification": {
-      "status": "success",
-      "provider": "gmail",
-      "messageId": "1a229fa219bb9940",
-      "completedAt": "2026-11-30T01:03:08.000Z"
+      "status": "not_run"
     }
   }
 }
