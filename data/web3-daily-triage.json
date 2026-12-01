@@ -1,29 +1,29 @@
 {
   "schemaVersion": 1,
-  "runDate": "2026-11-30",
-  "publishedAt": "2026-11-30T09:05:32.770+08:00",
-  "windowStart": "2026-11-29T01:06:14.314566+00:00",
-  "windowEnd": "2026-11-30T01:03:56.945512+00:00",
-  "sourceUpdatedAt": "2026-11-30T01:03:56+00:00",
+  "runDate": "2026-12-01",
+  "publishedAt": "2026-12-01T09:07:07.920+08:00",
+  "windowStart": "2026-11-30T01:03:56.945512+00:00",
+  "windowEnd": "2026-12-01T01:05:31.314231+00:00",
+  "sourceUpdatedAt": "2026-12-01T01:05:31+00:00",
   "status": "success",
   "executionLineage": {
-    "runId": "web3-daily-triage:codex-web3-20261130-010345Z-tpyx16",
-    "requestId": "codex-web3-20261130-010345Z-tpyx16",
-    "triggerSha": "a7a10e08c455a8b5525d5a3de1748ee5b5255b5c",
-    "githubRunId": 46332588620,
-    "scheduledAt": "2026-11-30T09:00:00+08:00",
-    "startedAt": "2026-11-30T01:03:55.727763+00:00",
-    "sourceCheckedAt": "2026-11-30T01:03:56.945102+00:00",
-    "sourceUpdatedAt": "2026-11-30T01:03:56+00:00",
-    "completedAt": "2026-11-30T01:03:56.945512+00:00",
-    "publishedAt": "2026-11-30T09:05:32.770+08:00"
+    "runId": "web3-daily-triage:codex-web3-20261201-010510Z-z8u2gc",
+    "requestId": "codex-web3-20261201-010510Z-z8u2gc",
+    "triggerSha": "6827c66b194ee077fecc4daa790c8e4e8b218f7c",
+    "githubRunId": 46550486059,
+    "scheduledAt": "2026-12-01T09:00:00+08:00",
+    "startedAt": "2026-12-01T01:05:29.002615+00:00",
+    "sourceCheckedAt": "2026-12-01T01:05:31.313910+00:00",
+    "sourceUpdatedAt": "2026-12-01T01:05:31+00:00",
+    "completedAt": "2026-12-01T01:05:31.314231+00:00",
+    "publishedAt": "2026-12-01T09:07:07.920+08:00"
   },
   "executionStatus": {
     "collection": "success",
     "validation": "success",
     "publication": "success"
   },
-  "deduplicationNote": "候选窗口从 2026-11-29 已核验归档的 windowEnd 接续至本次采集回执的 completedAt，并用累计 reportedEventIds 去重；排除 M&A 后新增 1 个融资候选。历史仅为来源首页最近五条快照的累积观测，不代表完整覆盖全部融资事件。",
+  "deduplicationNote": "候选窗口从 2026-11-30 已核验归档的 windowEnd 接续至本次采集回执的 completedAt，并用累计 reportedEventIds 去重；排除 M&A 后新增 1 个融资候选。历史仅为来源首页最近五条快照的累积观测，不代表完整覆盖全部融资事件。",
   "reportedEventIds": [
     "crypto-fundraising-ponygo--2026-09--round-unknown",
     "crypto-fundraising-velocity--2026-09--series-a",
@@ -134,81 +134,73 @@
     "crypto-fundraising-cournot--2026-11--round-unknown",
     "crypto-fundraising-sequent--2026-11--pre-seed",
     "crypto-fundraising-ulys--2026-11--round-unknown",
-    "crypto-fundraising-zoth--2026-11--public-sale"
+    "crypto-fundraising-zoth--2026-11--public-sale",
+    "crypto-fundraising-jpy-coin--2026-11--round-unknown"
   ],
   "counts": {
     "new": 1,
     "action": 0,
-    "watch": 1,
-    "stop": 0
+    "watch": 0,
+    "stop": 1
   },
   "projects": [
     {
-      "event_id": "crypto-fundraising-zoth--2026-11--public-sale",
-      "source_detail_url": "https://crypto-fundraising.info/projects/zoth/",
-      "project_name": "Zoth",
-      "decision": "WATCH",
+      "event_id": "crypto-fundraising-jpy-coin--2026-11--round-unknown",
+      "source_detail_url": "https://crypto-fundraising.info/projects/jpy-coin/",
+      "project_name": "JPYC",
+      "decision": "STOP",
       "financing": {
-        "amount_usd": 500000,
-        "round": "Public sale",
-        "lead_investors": [],
-        "announcement_date": "2026-11-16",
+        "amount_usd": 1900000,
+        "round": "新株予約权付融资（loan with stock acquisition rights）",
+        "lead_investors": [
+          "Yokohama Capital"
+        ],
+        "announcement_date": "2026-11-30",
         "confidence": "high"
       },
-      "plain_explanation": "Zoth 是一个把稳定币收益、跨境支付和代币化股票放在同一入口的链上金融平台，主要面向个人、企业和 AI 代理。",
-      "mechanism_simple": "用户可把稳定币存入 zVaults 获取底层策略收益，也可使用跨境支付服务；未来 ZOTH 质押将用于降低费用、提高收益和解锁产品权益。其社区代币销售已于 11 月 29 日结束。",
+      "plain_explanation": "JPYC 是与日元 1:1 锚定、可发行和赎回的合规日元稳定币；本次公司获得横滨银行集团旗下横滨资本提供的 3 亿日元融资。",
+      "mechanism_simple": "JPYC 由日元存款和国债等资产支持，可在 Ethereum、Avalanche、Polygon、Kaia 等链上转移，并通过 JPYC EX 发行或赎回。",
       "project_status": {
-        "category": "existing_no_token",
-        "token_status": "token_announced",
-        "note": "产品已运行，但官方明确 ZOTH 主网代币尚未启动；社区销售后的 TGE 计划在 2027 年第一季度，具体日期仍待公布。"
+        "category": "existing_token",
+        "token_status": "token_live",
+        "note": "官方确认 JPYC 已于 2025 年开始发行，官方合约已部署在多条公链；JPYC/USDT 也已有交易市场。"
       },
       "participation": {
         "available_now": true,
-        "what_user_can_do": "目前可使用 zVaults 存入稳定币并获得 Zocta Points；社区销售已经关闭，不能再通过本轮公开销售参与。",
+        "what_user_can_do": "符合资格的用户可通过 JPYC EX 完成 KYC 后发行或赎回 JPYC，也可在支持的链上转移。",
         "requires_real_funds": true,
-        "friction_or_risk": "参与 vault 需要投入真实稳定币，并承担底层应收账款、托管、智能合约、流动性与地区资格风险；目标收益不保证。"
+        "friction_or_risk": "需要真实日元或链上资产，并涉及 KYC、链上手续费、合约和交易对手风险；但由于代币已上线，本流程不继续评估参与机会。"
       },
       "incentives": {
-        "status": "confirmed",
-        "types": [
-          "points",
-          "token"
-        ],
-        "details": "官方 Zocta Points 可通过产品使用和推荐获得，并计划在 TGE 后兑换 ZOTH；社区销售已结束，官方预计 12 月 5 日完成分配，TGE 计划在 2027 年第一季度。"
+        "status": "unconfirmed",
+        "types": [],
+        "details": "确认代币已经上线后触发硬性 STOP，未继续研究 Points、Season、Campaign 或空投。"
       },
       "why": [
-        "ZOTH 尚未上线，仍符合本流程的前置筛选条件。",
-        "社区销售已结束，当前已没有低摩擦的公开销售窗口。",
-        "剩余积分路径需要投入真实资金，收益与积分价值都存在不确定性。",
-        "产品已有实际使用场景，且 12 月 5 日分配与后续 TGE 是可验证的短期催化剂。"
+        "JPYC 是已经发行并可转移、交易的原生稳定币，按本流程规则必须直接 STOP。",
+        "本次是已有公司获得的贷款型融资，不产生新的前置发币机会。"
       ],
       "next_step": null,
-      "recheck_trigger": "2026-12-05 核对官方分配结果；随后只在官方公布明确 TGE 日期、积分兑换比例或出现无需大额资金的新活动时重新评估。",
-      "website_url": "https://www.zoth.io/",
-      "x_url": "https://x.com/zothdotio",
+      "recheck_trigger": null,
+      "website_url": "https://corporate.jpyc.co.jp/",
+      "x_url": "https://x.com/jpyc_official",
       "evidence": [
         {
-          "claim": "官方社区销售公告确认本轮上限为 50 万美元、销售期为 2026-11-16 至 11-29、分配在 12 月 5 日完成，TGE 计划在 2027 年第一季度。",
-          "url": "https://www.zoth.io/blog/zoth-community-sale-live",
+          "claim": "JPYC 公司公告确认 2026-11-30 从 Yokohama Capital 获得总额 3 亿日元的新株预约权付融资，并说明 JPYC 已于 2025 年开始发行。",
+          "url": "https://prtimes.jp/main/html/rd/p/000000335.000054018.html",
           "source_type": "official_blog",
           "confidence": "high"
         },
         {
-          "claim": "官方销售页面确认 ZOTH 主网代币尚未启动，并披露销售价格、解锁安排与产品用途。",
-          "url": "https://sale.zoth.io/",
+          "claim": "JPYC 官方 GitHub 列出 Ethereum、Avalanche 与 Polygon 的正式合约地址，并说明该代币可发行、赎回和链上转移。",
+          "url": "https://github.com/jpycoin",
           "source_type": "official_site",
           "confidence": "high"
         },
         {
-          "claim": "官方说明 Zocta Points 通过实际产品使用和推荐获得，并计划在 TGE 后兑换为 ZOTH。",
-          "url": "https://www.zoth.io/blog/introducing-zocta-points-where-participation-meets-progres",
-          "source_type": "official_blog",
-          "confidence": "high"
-        },
-        {
-          "claim": "官方 zVaults 页面显示稳定币收益产品和 Zocta 奖励仍可参与，同时明确目标收益不保证且存在本金损失风险。",
-          "url": "https://app.zoth.io/zvault",
-          "source_type": "official_site",
+          "claim": "Poloniex 公告确认 JPYC/USDT 已于 2026-09-23 开放交易，证明代币已有公开交易市场。",
+          "url": "https://www.poloniex.com/app/announcement/75044467636355",
+          "source_type": "database",
           "confidence": "high"
         }
       ]
