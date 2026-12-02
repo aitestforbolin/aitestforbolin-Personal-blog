@@ -143,7 +143,7 @@ Complete data retrieval, research, validation and the atomic briefing/archive co
 - an actual `updatedAt` in `+08:00`;
 - commit prefix `Finalize early market briefing status`.
 
-Preserve any already-started downstream/terminal result under the idempotency rules. The existing 09:30 watchdog and X/email finalization remain unchanged.
+Preserve any already-started downstream/terminal result under the idempotency rules. The 09:30 watchdog only creates a failure record and sends an alert when no terminal status exists for the day. It does not resend notifications for an already-recorded failure. Downstream X/email finalization remains unchanged.
 
 ## Existing briefing schema is authoritative
 
