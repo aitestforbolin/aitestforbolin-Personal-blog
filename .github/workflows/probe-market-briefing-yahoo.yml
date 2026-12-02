@@ -1,154 +1,55 @@
-name: Probe Yahoo daily closes and 16 ET anchors
+name: Inspect Yahoo daily close timing
 on:
   push:
     branches: ["codex/market-briefing-yahoo-probe"]
-  pull_request:
-    paths: [".github/workflows/probe-market-briefing-yahoo.yml"]
 permissions:
   contents: read
 jobs:
-  yahoo:
+  timing:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 5
     steps:
-      - name: Read Yahoo chart responses
+      - name: Compare daily bars and quote timing
         run: |
           python3 - <<'PY'
-          import concurrent.futures
           import json
-          import math
-          import time
-          from datetime import datetime, timedelta, timezone
-          from urllib.parse import quote, urlencode
-          from urllib.request import Request, urlopen
+          import urllib.request
+          import urllib.parse
+          from collections import Counter
+          from datetime import datetime
           from zoneinfo import ZoneInfo
           
-          ET = ZoneInfo("America/New_York")
-          NOW = datetime.now(timezone.utc)
-          MARKETS = "^GSPC ^IXIC ^DJI ^VIX ^N225 ^KS11 000300.SS ^HSI ^SOX XLK XLY XLC XLV XLU XLP XLE XLI XLB XLRE XLF".split()
-          MACRO = "DX-Y.NYB ^FVX ^TNX ^TYX BZ=F GC=F BTC-USD".split()
+          def request(symbol, interval, **params):
+              query = urllib.parse.urlencode(dict(params, interval=interval, includePrePost="false"))
+              url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + urllib.parse.quote(symbol, safe='') + '?' + query
+              req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
+              with urllib.request.urlopen(req, timeout=12) as raw:
+                  return json.load(raw)['chart']['result'][0]
           
-          def chart(symbol, interval, span):
-              params = urlencode({"interval": interval, "range": span, "includePrePost": "false"})
-              failures = []
-              for host in ("query1", "query2", "query1"):
-                  if failures:
-                      time.sleep(2)
-                  url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{quote(symbol, safe='')}?{params}"
-                  try:
-                      req = Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
-                      with urlopen(req, timeout=12) as response:
-                          data = json.load(response)["chart"]
-                      return data["result"][0], host
-                  except Exception as error:
-                      failures.append(f"{host}: {type(error).__name__} {getattr(error, 'code', '')} {str(error)[:160]}")
-              raise RuntimeError("; ".join(failures))
+          def locate(stamp, zone):
+              return datetime.fromtimestamp(stamp, zone).isoformat()
           
-          def at(stamp, zone=ET):
-              return datetime.fromtimestamp(stamp, zone).isoformat() if stamp else None
+          def candles(data, zone):
+              quote = data['indicators']['quote'][0]
+              return [(locate(stamp, zone), close) for stamp, close in zip(data.get('timestamp', []), quote['close']) if close is not None]
           
-          def bars(data):
-              quote_data = data["indicators"]["quote"][0]
-              return [(ts, open_, close) for ts, open_, close in zip(data["timestamp"], quote_data["open"], quote_data["close"])
-                      if close is not None and math.isfinite(close)]
-          
-          def daily(symbol):
-              data, host = chart(symbol, "1d", "10d")
-              meta = data["meta"]
-              tz = ZoneInfo(meta["exchangeTimezoneName"])
-              session = meta["currentTradingPeriod"]["regular"]
-              session_date = at(session["start"], tz)[:10]
-              now_epoch = NOW.timestamp()
-              rows = [(at(ts, tz)[:10], close) for ts, _, close in bars(data)
-                      if at(ts, tz)[:10] < session_date
-                      or at(ts, tz)[:10] == session_date and now_epoch >= session["end"]]
-              if len(rows) < 2:
-                  raise ValueError(f"Fewer than two completed sessions: {rows}")
-              return {"symbol": symbol, "host": host, "timezone": str(tz), "days": rows[-4:],
-                      "change_pct": round((rows[-1][1] / rows[-2][1] - 1) * 100, 4),
-                      "market_time": at(meta.get("regularMarketTime"), tz),
-                      "market_price": meta.get("regularMarketPrice"),
-                      "regular_end": at(session["end"], tz),
-                      "quote_change_fields": {k: meta[k] for k in meta if "change" in k.lower() or "previousclose" in k.lower()},
-                      "chart_fields": list(data), "quote_fields": list(data["indicators"]["quote"][0])}
-          
-          def macro(symbol, dates):
-              results = []
-              for interval, seconds in (("1m", 60), ("5m", 300)):
-                  try:
-                      data, host = chart(symbol, interval, "5d")
-                      rows = bars(data)
-                      by_stamp = {ts: (o, c) for ts, o, c in rows}
-                      detail = []
-                      for date in dates:
-                          anchor = int(datetime.fromisoformat(date + "T16:00:00").replace(tzinfo=ET).timestamp())
-                          day = [(ts, o, c) for ts, o, c in rows if at(ts)[:10] == date]
-                          prior = [v for v in day if v[0] < anchor]
-                          later = [v for v in day if v[0] >= anchor]
-                          cand = by_stamp.get(anchor - seconds)
-                          detail.append({"date": date, "pre_anchor_close": cand[1] if cand else None,
-                                         "at_anchor_bar": by_stamp.get(anchor), "nearest_before": [[at(x[0]), x[2]] for x in prior[-2:]],
-                                         "nearest_after": [[at(x[0]), x[1]] for x in later[:2]],
-                                         "last_bar": at(day[-1][0]) if day else None})
-                      meta = data["meta"]
-                      results.append({"interval": interval, "host": host, "exchange": meta.get("fullExchangeName"),
-                                      "timezone": meta.get("exchangeTimezoneName"),
-                                      "market_time": at(meta.get("regularMarketTime")), "trading_period": meta.get("currentTradingPeriod"),
-                                      "days": detail})
-                  except Exception as error:
-                      results.append({"interval": interval, "error": str(error)})
-              return {"symbol": symbol, "intervals": results}
-          
-          def run_all(function, symbols):
-              records = {}
-              with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
-                  pending = {pool.submit(function, symbol): symbol for symbol in symbols}
-                  for future in concurrent.futures.as_completed(pending):
-                      symbol = pending[future]
-                      try:
-                          records[symbol] = future.result()
-                      except Exception as error:
-                          records[symbol] = {"symbol": symbol, "error": str(error)}
-                      print(json.dumps(records[symbol], ensure_ascii=False), flush=True)
-              return records
-          
-          
-          from urllib.error import HTTPError
-          from urllib.parse import urlencode
-          
-          def probe(symbol, interval, params, prepost="false"):
-              query = urlencode(dict(params, interval=interval, includePrePost=prepost))
-              for host in ("query1", "query2"):
-                  url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{quote(symbol, safe='')}?{query}"
-                  try:
-                      with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"}), timeout=12) as response:
-                          raw = json.load(response)["chart"]
-                      result = raw["result"][0]
-                      meta = result["meta"]
-                      tz = ZoneInfo(meta["exchangeTimezoneName"])
-                      output = {"symbol": symbol, "host": host, "params": params, "interval": interval,
-                                "prepost": prepost, "meta": meta}
-                      rows = bars(result)
-                      if interval == "1d":
-                          output.update(last_rows=[(at(s, tz), c) for s, _, c in rows[-12:]],
-                                        size=len(rows))
-                      else:
-                          output.update(last_rows=[(at(s), o, c) for s, o, c in rows[-4:]],
-                                        anchors=[(at(s), o, c) for s, o, c in rows if at(s)[11:16] in ("15:55", "15:59", "16:00")],
-                                        size=len(rows))
-                      print(json.dumps(output), flush=True)
-                  except Exception as error:
-                      body = error.read(500).decode(errors="replace") if isinstance(error, HTTPError) else ""
-                      print(json.dumps({"symbol":symbol, "host":host, "params":params, "interval":interval,
-                                        "prepost":prepost, "error":str(error), "body":body}), flush=True)
-          
-          print(f"OBSERVED_UTC {NOW.isoformat()}", flush=True)
-          for span in ("1d", "5d", "1mo", "3mo"):
-              probe("000300.SS", "1d", {"range": span})
-          seconds = lambda d: int(datetime.fromisoformat(d).replace(tzinfo=ET).timestamp())
-          probe("000300.SS", "1d", {"period1":seconds("2026-11-24"), "period2":seconds("2026-12-02")})
-          for symbol in MACRO:
-              probe(symbol, "1m", {"period1":seconds("2026-11-27T14:30:00"),"period2":seconds("2026-11-27T16:10:00")}, "true")
-          for symbol in ("^FVX", "^TNX", "^TYX"):
-              probe(symbol, "1m", {"period1":seconds("2026-12-01T14:30:00"),"period2":seconds("2026-12-01T16:10:00")}, "true")
+          for symbol in ('DX-Y.NYB','^FVX','^TNX','^TYX','BZ=F','GC=F','BTC-USD'):
+              try:
+                  daily = request(symbol,'1d',range='5d')
+                  minutes = request(symbol,'1m',range='5d')
+                  meta = daily['meta']
+                  zone = ZoneInfo(meta['exchangeTimezoneName'])
+                  period = {k: [locate(v['start'],zone),locate(v['end'],zone)] for k,v in meta['currentTradingPeriod'].items()}
+                  days = candles(daily,zone)
+                  granular = candles(minutes,zone)
+                  history = {}
+                  for day, close in days:
+                      if day[:10] not in ('2026-11-30','2026-12-01'):
+                          continue
+                      session = [row for row in granular if row[0][:10] == day[:10]]
+                      matched = [row[0] for row in session if abs(row[1]-close) < 0.000001]
+                      history[day] = dict(close=close, first=session[:1], last=session[-2:], matches=len(matched), last_matches=matched[-3:])
+                  print(json.dumps(dict(symbol=symbol, quote=[locate(meta['regularMarketTime'],zone),meta['regularMarketPrice']], period=period, daily=days,history=history)),flush=True)
+              except Exception as error:
+                  print(json.dumps(dict(symbol=symbol,error=str(error))),flush=True)
           PY
