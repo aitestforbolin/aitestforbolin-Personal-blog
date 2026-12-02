@@ -238,11 +238,8 @@ def packet_is_already_complete(packet, previous_date, date):
     return True
 
 
-def can_skip_before_fetching(packet, now):
+def collected_this_evening(packet, now):
     if not isinstance(packet, dict):
-        return False
-    date, previous_date = packet.get("tradingDate"), packet.get("previousTradingDate")
-    if not packet_is_already_complete(packet, previous_date, date):
         return False
     try:
         generated = dt.datetime.fromisoformat(packet["generatedAt"])
@@ -255,11 +252,17 @@ def can_skip_before_fetching(packet, now):
     generated = generated.astimezone(ET)
     eastern_now = now.astimezone(ET)
     return (
-        generated.date().isoformat() == date
-        and generated.date() == eastern_now.date()
+        generated.date() == eastern_now.date()
         and generated.time() >= dt.time(16, 15)
         and generated <= eastern_now
     )
+
+
+def can_skip_before_fetching(packet, now):
+    if not collected_this_evening(packet, now):
+        return False
+    date = now.astimezone(ET).date().isoformat()
+    return packet_is_already_complete(packet, packet.get("previousTradingDate"), date)
 
 
 def write_github_output(ready):
@@ -280,6 +283,11 @@ def main():
         write_github_output(False)
         return 0
     core, errors = collect(CORE, lambda key: market_row(key, now))
+    if (not args.force and collected_this_evening(previous_packet, now)
+            and packet_is_already_complete(previous_packet, *session_pair(core))):
+        print(f"Latest completed U.S. session already covered by the packet for {previous_packet['tradingDate']}.")
+        write_github_output(False)
+        return 0
 
     packet = build_packet(now, core, errors)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

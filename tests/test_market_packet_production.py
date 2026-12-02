@@ -57,6 +57,14 @@ class ProductionTests(unittest.TestCase):
         self.assertFalse(PACKET.can_skip_before_fetching(make_packet(), instant("2026-12-01T19:15")))
         self.assertFalse(PACKET.can_skip_before_fetching(make_packet(), instant("2026-12-02T17:30")))
 
+    def test_holiday_packet_only_skips_after_confirming_the_latest_close(self):
+        packet = make_packet()
+        packet["generatedAt"] = instant("2026-12-02T17:30").isoformat()
+        now = instant("2026-12-02T18:30")
+        self.assertTrue(PACKET.collected_this_evening(packet, now))
+        self.assertFalse(PACKET.can_skip_before_fetching(packet, now))
+        self.assertTrue(PACKET.packet_is_already_complete(packet, PREVIOUS, DATE))
+
     def test_missing_daily_close_remains_a_validation_failure(self):
         def read_macro(key):
             if key == "US05Y":
