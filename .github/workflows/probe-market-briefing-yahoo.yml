@@ -112,10 +112,43 @@ jobs:
                       print(json.dumps(records[symbol], ensure_ascii=False), flush=True)
               return records
           
+          
+          from urllib.error import HTTPError
+          from urllib.parse import urlencode
+          
+          def probe(symbol, interval, params, prepost="false"):
+              query = urlencode(dict(params, interval=interval, includePrePost=prepost))
+              for host in ("query1", "query2"):
+                  url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{quote(symbol, safe='')}?{query}"
+                  try:
+                      with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"}), timeout=12) as response:
+                          raw = json.load(response)["chart"]
+                      result = raw["result"][0]
+                      meta = result["meta"]
+                      tz = ZoneInfo(meta["exchangeTimezoneName"])
+                      output = {"symbol": symbol, "host": host, "params": params, "interval": interval,
+                                "prepost": prepost, "meta": meta}
+                      rows = bars(result)
+                      if interval == "1d":
+                          output.update(last_rows=[(at(s, tz), c) for s, _, c in rows[-12:]],
+                                        size=len(rows))
+                      else:
+                          output.update(last_rows=[(at(s), o, c) for s, o, c in rows[-4:]],
+                                        anchors=[(at(s), o, c) for s, o, c in rows if at(s)[11:16] in ("15:55", "15:59", "16:00")],
+                                        size=len(rows))
+                      print(json.dumps(output), flush=True)
+                  except Exception as error:
+                      body = error.read(500).decode(errors="replace") if isinstance(error, HTTPError) else ""
+                      print(json.dumps({"symbol":symbol, "host":host, "params":params, "interval":interval,
+                                        "prepost":prepost, "error":str(error), "body":body}), flush=True)
+          
           print(f"OBSERVED_UTC {NOW.isoformat()}", flush=True)
-          summary = run_all(daily, MARKETS + MACRO)
-          dates = [d for d, _ in summary.get("^GSPC", {}).get("days", [])[-3:]]
-          print(f"US_ANCHOR_DATES {dates}", flush=True)
-          if dates:
-              run_all(lambda symbol: macro(symbol, dates), MACRO)
+          for span in ("1d", "5d", "1mo", "3mo"):
+              probe("000300.SS", "1d", {"range": span})
+          seconds = lambda d: int(datetime.fromisoformat(d).replace(tzinfo=ET).timestamp())
+          probe("000300.SS", "1d", {"period1":seconds("2026-11-24"), "period2":seconds("2026-12-02")})
+          for symbol in MACRO:
+              probe(symbol, "1m", {"period1":seconds("2026-11-27T14:30:00"),"period2":seconds("2026-11-27T16:10:00")}, "true")
+          for symbol in ("^FVX", "^TNX", "^TYX"):
+              probe(symbol, "1m", {"period1":seconds("2026-12-01T14:30:00"),"period2":seconds("2026-12-01T16:10:00")}, "true")
           PY
