@@ -119,7 +119,7 @@ class MarketPacketProductionTests(unittest.TestCase):
             "validation": {"complete": True, "criticalErrors": []},
         }
         self.assertTrue(
-            MODULE.packet_is_already_complete(packet, now, close_snapshot("2026-11-30"))
+            MODULE.packet_is_already_complete(packet, now, {"asOf": "2026-11-27"}, close_snapshot("2026-11-30"))
         )
 
     def test_old_packet_does_not_skip_when_a_newer_session_has_closed(self):
@@ -130,7 +130,27 @@ class MarketPacketProductionTests(unittest.TestCase):
             "validation": {"complete": True, "criticalErrors": []},
         }
         self.assertFalse(
-            MODULE.packet_is_already_complete(packet, now, close_snapshot("2026-12-01"))
+            MODULE.packet_is_already_complete(packet, now, {"asOf": "2026-11-27"}, close_snapshot("2026-12-01"))
+        )
+
+    def test_same_day_published_session_waits_for_latest_close_clock(self):
+        now = dt.datetime(2026, 12, 2, 0, 30, tzinfo=dt.timezone.utc)
+        packet = {
+            "tradingDate": "2026-11-30",
+            "generatedAt": "2026-12-02T00:20:00+00:00",
+            "sourceAudit": {
+                "targetSession": {"date": "2026-11-30", "basis": "completed_etf_close_snapshot"},
+                "closeSnapshot": {"date": "2026-11-30", "status": "ok"},
+            },
+            "validation": {"complete": True, "criticalErrors": []},
+        }
+        published = {"asOf": "2026-11-30"}
+        self.assertFalse(MODULE.packet_is_already_complete(packet, now, published))
+        self.assertTrue(
+            MODULE.packet_is_already_complete(packet, now, published, close_snapshot("2026-11-30"))
+        )
+        self.assertFalse(
+            MODULE.packet_is_already_complete(packet, now, published, close_snapshot("2026-12-01"))
         )
 
     def test_same_day_packet_without_verified_close_snapshot_does_not_skip(self):
@@ -154,7 +174,7 @@ class MarketPacketProductionTests(unittest.TestCase):
             "validation": {"complete": False, "criticalErrors": ["missing_markets:SPX"]},
         }
         self.assertFalse(
-            MODULE.packet_is_already_complete(packet, now, close_snapshot("2026-12-01"))
+            MODULE.packet_is_already_complete(packet, now, {"asOf": "2026-11-30"}, close_snapshot("2026-12-01"))
         )
 
     def test_workflow_uses_nine_quarter_hour_checks_and_no_event_chain(self):
