@@ -1,0 +1,121 @@
+name: Probe Yahoo daily closes and 16 ET anchors
+on:
+  push:
+    branches: ["codex/market-briefing-yahoo-probe"]
+  pull_request:
+    paths: [".github/workflows/probe-market-briefing-yahoo.yml"]
+permissions:
+  contents: read
+jobs:
+  yahoo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Read Yahoo chart responses
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures
+          import json
+          import math
+          import time
+          from datetime import datetime, timedelta, timezone
+          from urllib.parse import quote, urlencode
+          from urllib.request import Request, urlopen
+          from zoneinfo import ZoneInfo
+          
+          ET = ZoneInfo("America/New_York")
+          NOW = datetime.now(timezone.utc)
+          MARKETS = "^GSPC ^IXIC ^DJI ^VIX ^N225 ^KS11 000300.SS ^HSI ^SOX XLK XLY XLC XLV XLU XLP XLE XLI XLB XLRE XLF".split()
+          MACRO = "DX-Y.NYB ^FVX ^TNX ^TYX BZ=F GC=F BTC-USD".split()
+          
+          def chart(symbol, interval, span):
+              params = urlencode({"interval": interval, "range": span, "includePrePost": "false"})
+              failures = []
+              for host in ("query1", "query2", "query1"):
+                  if failures:
+                      time.sleep(2)
+                  url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{quote(symbol, safe='')}?{params}"
+                  try:
+                      req = Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+                      with urlopen(req, timeout=12) as response:
+                          data = json.load(response)["chart"]
+                      return data["result"][0], host
+                  except Exception as error:
+                      failures.append(f"{host}: {type(error).__name__} {getattr(error, 'code', '')} {str(error)[:160]}")
+              raise RuntimeError("; ".join(failures))
+          
+          def at(stamp, zone=ET):
+              return datetime.fromtimestamp(stamp, zone).isoformat() if stamp else None
+          
+          def bars(data):
+              quote_data = data["indicators"]["quote"][0]
+              return [(ts, open_, close) for ts, open_, close in zip(data["timestamp"], quote_data["open"], quote_data["close"])
+                      if close is not None and math.isfinite(close)]
+          
+          def daily(symbol):
+              data, host = chart(symbol, "1d", "10d")
+              meta = data["meta"]
+              tz = ZoneInfo(meta["exchangeTimezoneName"])
+              session = meta["currentTradingPeriod"]["regular"]
+              session_date = at(session["start"], tz)[:10]
+              now_epoch = NOW.timestamp()
+              rows = [(at(ts, tz)[:10], close) for ts, _, close in bars(data)
+                      if at(ts, tz)[:10] < session_date
+                      or at(ts, tz)[:10] == session_date and now_epoch >= session["end"]]
+              if len(rows) < 2:
+                  raise ValueError(f"Fewer than two completed sessions: {rows}")
+              return {"symbol": symbol, "host": host, "timezone": str(tz), "days": rows[-4:],
+                      "change_pct": round((rows[-1][1] / rows[-2][1] - 1) * 100, 4),
+                      "market_time": at(meta.get("regularMarketTime"), tz),
+                      "market_price": meta.get("regularMarketPrice"),
+                      "regular_end": at(session["end"], tz),
+                      "quote_change_fields": {k: meta[k] for k in meta if "change" in k.lower() or "previousclose" in k.lower()},
+                      "chart_fields": list(data), "quote_fields": list(data["indicators"]["quote"][0])}
+          
+          def macro(symbol, dates):
+              results = []
+              for interval, seconds in (("1m", 60), ("5m", 300)):
+                  try:
+                      data, host = chart(symbol, interval, "5d")
+                      rows = bars(data)
+                      by_stamp = {ts: (o, c) for ts, o, c in rows}
+                      detail = []
+                      for date in dates:
+                          anchor = int(datetime.fromisoformat(date + "T16:00:00").replace(tzinfo=ET).timestamp())
+                          day = [(ts, o, c) for ts, o, c in rows if at(ts)[:10] == date]
+                          prior = [v for v in day if v[0] < anchor]
+                          later = [v for v in day if v[0] >= anchor]
+                          cand = by_stamp.get(anchor - seconds)
+                          detail.append({"date": date, "pre_anchor_close": cand[1] if cand else None,
+                                         "at_anchor_bar": by_stamp.get(anchor), "nearest_before": [[at(x[0]), x[2]] for x in prior[-2:]],
+                                         "nearest_after": [[at(x[0]), x[1]] for x in later[:2]],
+                                         "last_bar": at(day[-1][0]) if day else None})
+                      meta = data["meta"]
+                      results.append({"interval": interval, "host": host, "exchange": meta.get("fullExchangeName"),
+                                      "timezone": meta.get("exchangeTimezoneName"),
+                                      "market_time": at(meta.get("regularMarketTime")), "trading_period": meta.get("currentTradingPeriod"),
+                                      "days": detail})
+                  except Exception as error:
+                      results.append({"interval": interval, "error": str(error)})
+              return {"symbol": symbol, "intervals": results}
+          
+          def run_all(function, symbols):
+              records = {}
+              with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+                  pending = {pool.submit(function, symbol): symbol for symbol in symbols}
+                  for future in concurrent.futures.as_completed(pending):
+                      symbol = pending[future]
+                      try:
+                          records[symbol] = future.result()
+                      except Exception as error:
+                          records[symbol] = {"symbol": symbol, "error": str(error)}
+                      print(json.dumps(records[symbol], ensure_ascii=False), flush=True)
+              return records
+          
+          print(f"OBSERVED_UTC {NOW.isoformat()}", flush=True)
+          summary = run_all(daily, MARKETS + MACRO)
+          dates = [d for d, _ in summary.get("^GSPC", {}).get("days", [])[-3:]]
+          print(f"US_ANCHOR_DATES {dates}", flush=True)
+          if dates:
+              run_all(lambda symbol: macro(symbol, dates), MACRO)
+          PY
