@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0",
-  "generatedAt": "2026-11-26T04:01:42+08:00",
-  "asOf": "2026-11-25",
+  "generatedAt": "2026-12-02T12:49:33+08:00",
+  "asOf": "2026-12-01",
   "title": "美国宏观核心数据",
   "headlinePce": {
     "id": "headline-pce",
@@ -47,7 +47,7 @@
       "label": "经济活动",
       "state": "保持扩张",
       "tone": "expanding",
-      "detail": "制造业ISM+55.5，服务业ISM+54.5，工业产出环比+0.2%。"
+      "detail": "制造业ISM+55.4，服务业ISM+54.5，工业产出环比+0.2%。"
     }
   ],
   "groups": [
@@ -337,19 +337,19 @@
           "id": "ism-manufacturing",
           "title": "ISM Manufacturing PMI",
           "period": null,
-          "releaseDate": "2026-11-02",
-          "updatedAt": "2026-11-07T02:11:19+08:00",
+          "releaseDate": "2026-12-01",
+          "updatedAt": "2026-12-02T12:49:33+08:00",
           "source": "Forex Factory",
-          "sourceUrl": "https://www.forexfactory.com/calendar?day=nov2.2026",
+          "sourceUrl": "https://www.forexfactory.com/calendar?day=dec1.2026",
           "rows": [
             {
               "label": "ISM Manufacturing PMI",
-              "actual": "55.5",
-              "forecast": "54.5",
-              "previous": "54.5"
+              "actual": "55.4",
+              "forecast": "55.0",
+              "previous": "55.5"
             }
           ],
-          "trend": "最近3期由54.6变为55.5，总体上行。"
+          "trend": "最近4期由54.6变为55.4，总体上行。"
         },
         {
           "id": "ism-services",
@@ -397,13 +397,13 @@
     "美国PCE / 核心PCE": "2026-11-25",
     "美国非农 / 失业率 / 平均时薪": "2026-11-06",
     "美国GDP": "2026-11-25",
-    "美国ISM制造业PMI": "2026-11-02",
+    "美国ISM制造业PMI": "2026-12-01",
     "美国ISM服务业PMI": "2026-11-04",
     "美国工业产出": "2026-08-18"
   },
   "sourceEventFingerprints": {
     "美国零售销售": "83e1a9aca87ce29309f016108ae597ea0d5dddcd3fd72c6532d4f3c386299db3",
-    "美国ISM制造业PMI": "b8a998f878a88846f4a55fd1fb406f3d2d156ff0bfc2bbec127bea13a195fcf8",
+    "美国ISM制造业PMI": "c5a06f6184b5577a9769aa3d8a816eac0ad261bd5739afcaf4a96cc4a37fdb91",
     "美国ISM服务业PMI": "1d2de25012352ddd94d51109e946acc12748a0afefa9f34339320e1aa02af67c",
     "美国CPI / 核心CPI": "4b2b969bb3cc5f1cfaf3f98d7aeffc951d15c38baab72fae13abfa0f710391a9",
     "美国PPI": "4476c3df2e4efd2328b619109d64e37b51fc5f9be801fbc9bbe4c79ed96e13fc",
@@ -417,7 +417,7 @@
       "只写入 release_status=released 且 actual 非空的 Forex Factory 数据。",
       "没有当前已发布值的字段会等待下一次对应数据发布。"
     ],
-    "fetchedAt": "2026-11-26T04:01:42+08:00",
+    "fetchedAt": "2026-12-02T12:49:33+08:00",
     "source": "Forex Factory"
   }
 }
