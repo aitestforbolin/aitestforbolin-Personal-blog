@@ -1,29 +1,29 @@
 {
   "schemaVersion": 1,
-  "runDate": "2026-12-01",
-  "publishedAt": "2026-12-01T09:07:07.920+08:00",
-  "windowStart": "2026-11-30T01:03:56.945512+00:00",
-  "windowEnd": "2026-12-01T01:05:31.314231+00:00",
-  "sourceUpdatedAt": "2026-12-01T01:05:31+00:00",
+  "runDate": "2026-12-02",
+  "publishedAt": "2026-12-02T09:02:26.939+08:00",
+  "windowStart": "2026-12-01T01:05:31.314231+00:00",
+  "windowEnd": "2026-12-02T01:00:38.240643+00:00",
+  "sourceUpdatedAt": "2026-12-02T01:00:38+00:00",
   "status": "success",
   "executionLineage": {
-    "runId": "web3-daily-triage:codex-web3-20261201-010510Z-z8u2gc",
-    "requestId": "codex-web3-20261201-010510Z-z8u2gc",
-    "triggerSha": "6827c66b194ee077fecc4daa790c8e4e8b218f7c",
-    "githubRunId": 46550486059,
-    "scheduledAt": "2026-12-01T09:00:00+08:00",
-    "startedAt": "2026-12-01T01:05:29.002615+00:00",
-    "sourceCheckedAt": "2026-12-01T01:05:31.313910+00:00",
-    "sourceUpdatedAt": "2026-12-01T01:05:31+00:00",
-    "completedAt": "2026-12-01T01:05:31.314231+00:00",
-    "publishedAt": "2026-12-01T09:07:07.920+08:00"
+    "runId": "web3-daily-triage:codex-web3-20261202-010016Z-1yuk5u",
+    "requestId": "codex-web3-20261202-010016Z-1yuk5u",
+    "triggerSha": "38faa89b35eecd21d23d15ad5ec62ebbbb266875",
+    "githubRunId": 46783646576,
+    "scheduledAt": "2026-12-02T09:00:00+08:00",
+    "startedAt": "2026-12-02T01:00:37.122204+00:00",
+    "sourceCheckedAt": "2026-12-02T01:00:38.239464+00:00",
+    "sourceUpdatedAt": "2026-12-02T01:00:38+00:00",
+    "completedAt": "2026-12-02T01:00:38.240643+00:00",
+    "publishedAt": "2026-12-02T09:02:26.939+08:00"
   },
   "executionStatus": {
     "collection": "success",
     "validation": "success",
     "publication": "success"
   },
-  "deduplicationNote": "候选窗口从 2026-11-30 已核验归档的 windowEnd 接续至本次采集回执的 completedAt，并用累计 reportedEventIds 去重；排除 M&A 后新增 1 个融资候选。历史仅为来源首页最近五条快照的累积观测，不代表完整覆盖全部融资事件。",
+  "deduplicationNote": "候选窗口从 2026-12-01 已核验归档的 windowEnd 接续至本次采集回执的 completedAt，并用累计 reportedEventIds 去重；窗口内新增 3 条观测，排除 1 条 M&A 后研究 2 个融资候选。历史仅为来源首页最近五条快照的累积观测，不代表完整覆盖全部融资事件。",
   "reportedEventIds": [
     "crypto-fundraising-ponygo--2026-09--round-unknown",
     "crypto-fundraising-velocity--2026-09--series-a",
@@ -135,72 +135,143 @@
     "crypto-fundraising-sequent--2026-11--pre-seed",
     "crypto-fundraising-ulys--2026-11--round-unknown",
     "crypto-fundraising-zoth--2026-11--public-sale",
-    "crypto-fundraising-jpy-coin--2026-11--round-unknown"
+    "crypto-fundraising-jpy-coin--2026-11--round-unknown",
+    "crypto-fundraising-debifi--2026-12--round-unknown",
+    "crypto-fundraising-antseed--2026-12--round-unknown"
   ],
   "counts": {
-    "new": 1,
+    "new": 2,
     "action": 0,
     "watch": 0,
-    "stop": 1
+    "stop": 2
   },
   "projects": [
     {
-      "event_id": "crypto-fundraising-jpy-coin--2026-11--round-unknown",
-      "source_detail_url": "https://crypto-fundraising.info/projects/jpy-coin/",
-      "project_name": "JPYC",
+      "event_id": "crypto-fundraising-debifi--2026-12--round-unknown",
+      "source_detail_url": "https://crypto-fundraising.info/projects/debifi/",
+      "project_name": "Debifi",
       "decision": "STOP",
       "financing": {
-        "amount_usd": 1900000,
-        "round": "新株予約权付融资（loan with stock acquisition rights）",
+        "amount_usd": null,
+        "round": "未披露",
         "lead_investors": [
-          "Yokohama Capital"
+          "Tether",
+          "Fulgur Ventures"
         ],
-        "announcement_date": "2026-11-30",
+        "announcement_date": "2026-12-01",
         "confidence": "high"
       },
-      "plain_explanation": "JPYC 是与日元 1:1 锚定、可发行和赎回的合规日元稳定币；本次公司获得横滨银行集团旗下横滨资本提供的 3 亿日元融资。",
-      "mechanism_simple": "JPYC 由日元存款和国债等资产支持，可在 Ethereum、Avalanche、Polygon、Kaia 等链上转移，并通过 JPYC EX 发行或赎回。",
+      "plain_explanation": "Debifi 是一个以比特币作抵押的非托管借贷平台，让持币人无需卖出 BTC 就能借入法币或稳定币；本轮由 Tether 与 Fulgur Ventures 共同领投，金额和条款未披露。",
+      "mechanism_simple": "借款人的 BTC 放入由借款人、贷款人、Debifi 和独立密钥持有人共同控制的多签托管地址；平台按抵押率发出追加保证金提示，并可在阈值触发清算。",
       "project_status": {
-        "category": "existing_token",
-        "token_status": "token_live",
-        "note": "官方确认 JPYC 已于 2025 年开始发行，官方合约已部署在多条公链；JPYC/USDT 也已有交易市场。"
+        "category": "existing_no_token",
+        "token_status": "no_token_found",
+        "note": "平台和移动应用已实际运营；本次浅层核验未发现 Debifi 原生代币或官方代币计划。"
       },
       "participation": {
         "available_now": true,
-        "what_user_can_do": "符合资格的用户可通过 JPYC EX 完成 KYC 后发行或赎回 JPYC，也可在支持的链上转移。",
+        "what_user_can_do": "完成 KYC/KYB 后用 BTC 抵押申请贷款；稳定币和法币贷款的最低金额约为 2 万美元。",
         "requires_real_funds": true,
-        "friction_or_risk": "需要真实日元或链上资产，并涉及 KYC、链上手续费、合约和交易对手风险；但由于代币已上线，本流程不继续评估参与机会。"
+        "friction_or_risk": "需要真实 BTC 抵押并承担利息、价格波动、追加保证金和强制清算风险；贷款门槛对普通用户偏高。"
       },
       "incentives": {
-        "status": "unconfirmed",
+        "status": "none_found",
         "types": [],
-        "details": "确认代币已经上线后触发硬性 STOP，未继续研究 Points、Season、Campaign 或空投。"
+        "details": "未找到官方 Points、Season、Testnet、Campaign、Token 或 Airdrop 激励。"
       },
       "why": [
-        "JPYC 是已经发行并可转移、交易的原生稳定币，按本流程规则必须直接 STOP。",
-        "本次是已有公司获得的贷款型融资，不产生新的前置发币机会。"
+        "普通用户的有效参与要求至少约 2 万美元贷款规模和真实 BTC 抵押，资金门槛及清算风险都较高。",
+        "本轮资金重点用于面向银行、钱包和金融科技公司的 API 基础设施，不形成低成本的早期参与机会。",
+        "未发现原生代币或近期官方激励，继续跟踪的边际价值有限。"
       ],
       "next_step": null,
       "recheck_trigger": null,
-      "website_url": "https://corporate.jpyc.co.jp/",
-      "x_url": "https://x.com/jpyc_official",
+      "website_url": "https://debifi.com/",
+      "x_url": "https://x.com/debificom",
       "evidence": [
         {
-          "claim": "JPYC 公司公告确认 2026-11-30 从 Yokohama Capital 获得总额 3 亿日元的新株预约权付融资，并说明 JPYC 已于 2025 年开始发行。",
-          "url": "https://prtimes.jp/main/html/rd/p/000000335.000054018.html",
-          "source_type": "official_blog",
-          "confidence": "high"
-        },
-        {
-          "claim": "JPYC 官方 GitHub 列出 Ethereum、Avalanche 与 Polygon 的正式合约地址，并说明该代币可发行、赎回和链上转移。",
-          "url": "https://github.com/jpycoin",
+          "claim": "Debifi 官网说明平台提供非托管比特币抵押借贷，并采用多签托管和机构贷款人市场。",
+          "url": "https://debifi.com/",
           "source_type": "official_site",
           "confidence": "high"
         },
         {
-          "claim": "Poloniex 公告确认 JPYC/USDT 已于 2026-09-23 开放交易，证明代币已有公开交易市场。",
-          "url": "https://www.poloniex.com/app/announcement/75044467636355",
-          "source_type": "database",
+          "claim": "Debifi 官方 FAQ 说明稳定币/法币贷款最低 2 万美元、必须 KYC/KYB，并解释多签托管、追加保证金和清算流程。",
+          "url": "https://debifi.com/faq",
+          "source_type": "docs",
+          "confidence": "high"
+        },
+        {
+          "claim": "融资报道确认 Tether 与 Fulgur Ventures 共同领投，Cantilever Advisers 新加入，融资金额和条款未披露。",
+          "url": "https://news.bitcoin.com/finance/tether-bets-on-multisig-bitcoin-loans-via-banks-as-it-invests-in-debifi/",
+          "source_type": "other",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "event_id": "crypto-fundraising-antseed--2026-12--round-unknown",
+      "source_detail_url": "https://crypto-fundraising.info/projects/antseed/",
+      "project_name": "Antseed",
+      "decision": "STOP",
+      "financing": {
+        "amount_usd": 3300000,
+        "round": "未披露",
+        "lead_investors": [
+          "1confirmation",
+          "Spark Capital"
+        ],
+        "announcement_date": "2026-12-01",
+        "confidence": "high"
+      },
+      "plain_explanation": "Antseed 是一个开放式 AI 推理市场，让独立算力提供者直接向使用模型的买方提供服务；公司宣布新融资 330 万美元，累计融资 570 万美元。",
+      "mechanism_simple": "买方通过桌面端、网关或兼容 API 选择模型和提供者，付费请求以 USDC 结算；网络使用 Base 主网合约记录支付、使用量及 ANTS 奖励。",
+      "project_status": {
+        "category": "existing_token",
+        "token_status": "token_live",
+        "note": "官方文档列出 Base 主网上已部署的 ANTS 代币合约，官方积分活动也允许每周领取并质押 ANTS。"
+      },
+      "participation": {
+        "available_now": true,
+        "what_user_can_do": "可直接使用免费模型，或用 USDC 购买付费推理；付费使用可获得积分并领取 ANTS。",
+        "requires_real_funds": false,
+        "friction_or_risk": "免费模型无需资金；积分和 ANTS 奖励需要付费使用或质押，涉及链上费用、代币价值波动与锁定风险。"
+      },
+      "incentives": {
+        "status": "confirmed",
+        "types": [
+          "points",
+          "airdrop",
+          "token",
+          "other"
+        ],
+        "details": "官方 Antseed Points 对合格付费使用计分，并允许每周领取 ANTS；ANTS 已可质押，属于已上线代币激励。"
+      },
+      "why": [
+        "官方合约页确认 ANTS 已部署在 Base 主网，且用户已能领取和质押，原生代币已上线。",
+        "按本流程的硬性代币状态规则，已上线/可用的原生代币必须直接 STOP，不再评估 Points 或空投机会。"
+      ],
+      "next_step": null,
+      "recheck_trigger": null,
+      "website_url": "https://antseed.com/",
+      "x_url": "https://x.com/AntSeed",
+      "evidence": [
+        {
+          "claim": "Antseed 官方融资公告确认新增 330 万美元、累计 570 万美元，本轮由 1confirmation 与 Spark Capital 共同领投。",
+          "url": "https://antseed.com/blog/funding-the-open-intelligence-network/",
+          "source_type": "official_blog",
+          "confidence": "high"
+        },
+        {
+          "claim": "Antseed 官方合约文档列出 Base 主网上的 ANTSToken 合约地址及支付、质押和积分相关合约。",
+          "url": "https://antseed.com/docs/contracts/",
+          "source_type": "docs",
+          "confidence": "high"
+        },
+        {
+          "claim": "Antseed 官方积分公告说明付费使用可获得积分，每周可领取 ANTS，并可把 ANTS 质押到提供者池。",
+          "url": "https://antseed.com/blog/antseed-points/",
+          "source_type": "official_blog",
           "confidence": "high"
         }
       ]
