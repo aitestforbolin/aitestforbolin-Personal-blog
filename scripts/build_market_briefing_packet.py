@@ -70,7 +70,8 @@ def chart_closes(result):
 
 
 def market_row(market_id, now):
-    symbol = MARKETS[market_id]
+    macro = MACROS.get(market_id)
+    symbol, unit = macro if macro else (MARKETS[market_id], None)
     result = yahoo_chart(symbol, "1d", range="1mo")
     meta = result["meta"]
     zone = ZoneInfo(meta["exchangeTimezoneName"])
@@ -82,7 +83,8 @@ def market_row(market_id, now):
         closing = max(closing, opening.replace(hour=15, minute=30, second=0))
     quote_time = dt.datetime.fromtimestamp(meta["regularMarketTime"], zone)
     # The HK closing auction can end up to two minutes before Yahoo's session end.
-    last_quote = closing - dt.timedelta(minutes=2) if symbol == "^HSI" else closing
+    grace = 120 if symbol == "^HSI" else 5
+    last_quote = closing - dt.timedelta(seconds=grace)
     day = now.astimezone(zone).date()
     completed = {}
     for timestamp, close in sorted(chart_closes(result).items()):
@@ -103,8 +105,17 @@ def market_row(market_id, now):
     price = completed[price_date]
     prior_date = dates[-2] if len(dates) > 1 else None
     prior = completed.get(prior_date)
-    if price <= 0 or (prior is not None and prior <= 0):
+    if not macro and (price <= 0 or (prior is not None and prior <= 0)):
         raise ValueError("Yahoo returned a non-positive index or ETF close")
+    row = {"id": market_id, "symbol": symbol, "priceDate": price_date, "price": price,
+           "previousCloseDate": prior_date, "previousClose": prior}
+    if macro and not prior_date:
+        raise ValueError("Yahoo has no preceding completed daily bar")
+    if symbol == "BTC-USD" and price_date != (now.astimezone(UTC).date() - dt.timedelta(days=1)).isoformat():
+        raise ValueError("Yahoo has not returned the latest completed UTC daily bar")
+    if unit == "yield":
+        return {**row, "unit": unit, "changeBp": round((price - prior) * 100, 6),
+                "changeBasis": "yahoo_daily_closes"}
     calculated = (price / prior - 1) * 100 if prior else None
     change = meta.get("regularMarketChangePercent")
     quoted_price = meta.get("regularMarketPrice")
@@ -118,42 +129,9 @@ def market_row(market_id, now):
         if calculated is None:
             raise ValueError("Yahoo has no verified regular-session percentage or preceding close")
         change = round(calculated, 6)
-    return {
-        "id": market_id, "symbol": symbol, "priceDate": price_date, "price": price,
-        "previousCloseDate": prior_date, "changePercent": change,
-        "changeBasis": "yahoo_regular_quote" if verified_quote else "yahoo_daily_closes",
-    }
-
-
-def at_16_et(date):
-    return int(dt.datetime.fromisoformat(f"{date}T16:00:00").replace(tzinfo=ET).timestamp())
-
-
-def macro_row(market_id, previous_date, date):
-    symbol, unit = MACROS[market_id]
-    row = {"id": market_id, "symbol": symbol, "unit": unit}
-    previous_anchor, current_anchor = at_16_et(previous_date), at_16_et(date)
-    result = yahoo_chart(symbol, "1m", period1=previous_anchor - 7 * 3600, period2=current_anchor)
-    closes = chart_closes(result)
-    if not closes:
-        raise ValueError("Yahoo returned an empty intraday chart")
-    missing = {}
-    for session, anchor in ((previous_date, previous_anchor), (date, current_anchor)):
-        if anchor - 60 not in closes:
-            preceding = [ts for ts in closes if anchor - 16 * 3600 <= ts < anchor]
-            missing[session] = (
-                dt.datetime.fromtimestamp(max(preceding), ET).isoformat() if preceding else None
-            )
-    if missing:
-        return {**row, "status": "anchor_unavailable", "lastBarBeforeMissingAnchors": missing}
-    previous, current = closes[previous_anchor - 60], closes[current_anchor - 60]
-    if unit == "yield":
-        change = {"changeBp": round((current - previous) * 100, 6)}
-    elif previous:
-        change = {"changePercent": round((current / previous - 1) * 100, 6)}
-    else:
-        raise ValueError("Yahoo returned a zero preceding anchor")
-    return {**row, "status": "ok", "previous": previous, "current": current, **change}
+    return {**row, "changePercent": change,
+            "changeBasis": "yahoo_regular_quote" if verified_quote else "yahoo_daily_closes",
+            **({"unit": unit} if macro else {})}
 
 
 def collect(ids, read):
@@ -193,16 +171,13 @@ def build_packet(now, core, errors):
         errors.extend(f"{key}: daily bars do not match the U.S. sessions {previous_date} → {date}"
                       for key in SECTORS if key in markets and
                       (markets[key]["previousCloseDate"], markets[key]["priceDate"]) != (previous_date, date))
-        macros, macro_errors = collect(MACROS, lambda key: macro_row(key, previous_date, date))
+        macros, macro_errors = collect(MACROS, lambda key: market_row(key, now))
         errors.extend(macro_errors)
-        errors.extend(f"{key}: Yahoo is missing a 16:00 ET anchor on {', '.join(row['lastBarBeforeMissingAnchors'])}"
-                      for key, row in macros.items() if row["status"] == "anchor_unavailable")
     else:
         errors.append("Yahoo core indices do not confirm the same pair of completed U.S. sessions")
     return {
         "schemaVersion": SCHEMA_VERSION, "generatedAt": now.isoformat(), "source": SOURCE,
         "tradingDate": date, "previousTradingDate": previous_date,
-        "macroBasis": "16:00 America/New_York, Yahoo 15:59 one-minute bar close",
         "markets": list({**core, **markets}.values()), "macroAssets": list(macros.values()),
         "validation": {"complete": not errors, "criticalErrors": errors},
     }
@@ -251,10 +226,14 @@ def packet_is_already_complete(packet, previous_date, date):
                 return False
     for row in packet["macroAssets"]:
         unit = MACROS[row["id"]][1]
-        fields = ("previous", "current", "changeBp" if unit == "yield" else "changePercent")
-        if row.get("status") != "ok" or row.get("unit") != unit:
+        fields = ("previousClose", "price", "changeBp" if unit == "yield" else "changePercent")
+        if row.get("unit") != unit:
             return False
         if not all(number(row.get(field)) for field in fields):
+            return False
+        if not isinstance(row.get("priceDate"), str) or not isinstance(row.get("previousCloseDate"), str):
+            return False
+        if row["previousCloseDate"] >= row["priceDate"]:
             return False
     return True
 
@@ -269,9 +248,11 @@ def can_skip_before_fetching(packet, now):
         generated = dt.datetime.fromisoformat(packet["generatedAt"])
         if generated.tzinfo is None:
             return False
-        generated = generated.astimezone(ET)
     except (KeyError, TypeError, ValueError):
         return False
+    if generated.astimezone(UTC).date() != now.astimezone(UTC).date():
+        return False
+    generated = generated.astimezone(ET)
     eastern_now = now.astimezone(ET)
     return (
         generated.date().isoformat() == date
@@ -299,10 +280,6 @@ def main():
         write_github_output(False)
         return 0
     core, errors = collect(CORE, lambda key: market_row(key, now))
-    if not args.force and packet_is_already_complete(previous_packet, *session_pair(core)):
-        print(f"Packet already complete for {previous_packet['tradingDate']}; skipping collection.")
-        write_github_output(False)
-        return 0
 
     packet = build_packet(now, core, errors)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

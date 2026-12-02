@@ -86,33 +86,26 @@ class MarketTests(unittest.TestCase):
 
 
 class MacroTests(unittest.TestCase):
-    def test_anchor_is_the_bar_ending_at_1600_and_uses_us_session_dates(self):
-        result = chart([("2026-11-27T15:59", 100), ("2026-11-27T16:00", 90),
-                        ("2026-11-29T15:59", 20), ("2026-11-30T15:59", 106),
-                        ("2026-11-30T16:00", 999)])
+    def test_btc_uses_completed_utc_days_not_us_trading_days(self):
+        result = chart([("2026-11-28T00:00", 100), ("2026-11-29T00:00", 106),
+                        ("2026-11-30T00:00", 999)],
+                       zone="UTC", starts="2026-11-30T00:00", ends="2026-11-30T23:59",
+                       quote=("2026-11-30T00:10", 999, 842.4))
         with patch.object(PACKET, "yahoo_chart", return_value=result) as fetch:
-            row = PACKET.macro_row("BTCUSD", "2026-11-27", "2026-11-30")
-        self.assertEqual((row["previous"], row["current"], row["changePercent"]), (100, 106, 6))
-        fetch.assert_called_once()
+            row = PACKET.market_row("BTCUSD", instant("2026-11-30T00:15", "UTC"))
+        self.assertEqual((row["previousClose"], row["price"], row["changePercent"]), (100, 106, 6))
+        self.assertEqual(row["priceDate"], "2026-11-29")
+        fetch.assert_called_once_with("BTC-USD", "1d", range="1mo")
 
-    def test_early_yield_close_is_logged_without_a_fabricated_anchor(self):
-        result = chart([("2026-11-30T14:59", 4.756), ("2026-12-01T14:59", 4.887)])
+    def test_us_yield_changes_are_basis_points_after_the_yahoo_session_ends(self):
+        result = chart([("2026-11-30T09:00", 4.756), ("2026-12-01T09:00", 4.887)],
+                       starts="2026-12-01T09:00", ends="2026-12-01T15:00",
+                       quote=("2026-12-01T14:59:55", 4.887, 2.754))
         with patch.object(PACKET, "yahoo_chart", return_value=result):
-            row = PACKET.macro_row("US05Y", "2026-11-30", "2026-12-01")
-        self.assertEqual(row["status"], "anchor_unavailable")
-        self.assertNotIn("current", row)
-        self.assertEqual(row["lastBarBeforeMissingAnchors"]["2026-12-01"], "2026-12-01T14:59:00-05:00")
-
-    def test_yield_changes_are_basis_points(self):
-        result = chart([("2026-11-30T15:59", 4.756), ("2026-12-01T15:59", 4.887)])
-        with patch.object(PACKET, "yahoo_chart", return_value=result):
-            row = PACKET.macro_row("US05Y", "2026-11-30", "2026-12-01")
+            row = PACKET.market_row("US05Y", instant("2026-12-01T17:15"))
+        self.assertEqual(row["priceDate"], "2026-12-01")
         self.assertEqual(row["unit"], "yield")
         self.assertEqual(row["changeBp"], 13.1)
-
-    def test_fixed_anchor_accounts_for_daylight_saving(self):
-        self.assertEqual(PACKET.at_16_et("2026-07-01"), instant("2026-07-01T20:00", "UTC").timestamp())
-        self.assertEqual(PACKET.at_16_et("2026-12-01"), instant("2026-12-01T21:00", "UTC").timestamp())
 
 
 if __name__ == "__main__":

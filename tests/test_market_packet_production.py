@@ -18,16 +18,17 @@ def market(market_id):
             "previousCloseDate": PREVIOUS, "price": 100, "changePercent": 1.0}
 
 
-def macro(market_id, previous, date):
+def macro(market_id):
     symbol, unit = PACKET.MACROS[market_id]
     change = {"changeBp": 1.0} if unit == "yield" else {"changePercent": 1.0}
-    return {"id": market_id, "symbol": symbol, "unit": unit, "status": "ok",
-            "previous": 99, "current": 100, **change}
+    return {"id": market_id, "symbol": symbol, "unit": unit,
+            "previousCloseDate": PREVIOUS, "priceDate": DATE,
+            "previousClose": 99, "price": 100, **change}
 
 
 def make_packet(macro_reader=macro):
-    with (patch.object(PACKET, "market_row", side_effect=lambda market_id, now: market(market_id)),
-          patch.object(PACKET, "macro_row", side_effect=macro_reader)):
+    with patch.object(PACKET, "market_row", side_effect=lambda market_id, now:
+                      macro_reader(market_id) if market_id in PACKET.MACROS else market(market_id)):
         return PACKET.build_packet(NOW, {key: market(key) for key in PACKET.CORE}, [])
 
 
@@ -53,19 +54,18 @@ class ProductionTests(unittest.TestCase):
 
     def test_repeat_run_for_current_session_skips_before_yahoo_requests(self):
         self.assertTrue(PACKET.can_skip_before_fetching(make_packet(), instant("2026-12-01T18:30")))
+        self.assertFalse(PACKET.can_skip_before_fetching(make_packet(), instant("2026-12-01T19:15")))
         self.assertFalse(PACKET.can_skip_before_fetching(make_packet(), instant("2026-12-02T17:30")))
 
-    def test_missing_anchor_remains_a_validation_failure(self):
-        def read_macro(key, previous, date):
+    def test_missing_daily_close_remains_a_validation_failure(self):
+        def read_macro(key):
             if key == "US05Y":
-                return {"id": key, "status": "anchor_unavailable",
-                        "lastBarBeforeMissingAnchors": {date: "2026-12-01T14:59:00-05:00"}}
-            return macro(key, previous, date)
+                raise ValueError("Yahoo has no preceding completed daily bar")
+            return macro(key)
 
         packet = make_packet(read_macro)
         self.assertFalse(packet["validation"]["complete"])
-        self.assertIn("US05Y: Yahoo is missing a 16:00 ET anchor on 2026-12-01",
-                      packet["validation"]["criticalErrors"])
+        self.assertIn("US05Y: Yahoo has no preceding completed daily bar", packet["validation"]["criticalErrors"])
 
     def test_workflow_uses_nine_quarter_hour_checks_and_no_event_chain(self):
         workflow = Path(__file__).resolve().parents[1] / ".github/workflows/build-market-briefing-packet.yml"
