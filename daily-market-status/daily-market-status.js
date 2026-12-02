@@ -24,22 +24,18 @@
     }).join("");
   }
 
-  function quoteTable(config, rows, headingId, reading, showSymbols = false) {
-    const body = config.map(([id, label]) => {
+  function marketTape(config, rows, headingId) {
+    const items = config.map(([id, label]) => {
       const row = rows.get(id);
       if (!row) return "";
-      const quote = reading(row);
-      const detail = showSymbols ? [row.provider, row.symbol].filter(Boolean).join(" · ") : "";
-      return '<tr><th scope="row">' + escapeHtml(label) +
-        (detail ? '<small class="quote-symbol">' + escapeHtml(detail) + '</small>' : "") +
-        '</th><td class="quote-value">' + quote.value + '</td><td class="quote-change is-' +
-        quote.direction + '">' + quote.change + '</td></tr>';
+      return '<article class="market-tape-item" role="listitem"><span class="market-tape-name">' +
+        escapeHtml(label) + '</span><div class="market-tape-reading"><strong class="market-tape-value">' +
+        number(row.price) + '</strong><span class="market-tape-change is-' + tone(row.changePercent) + '">' +
+        change(row.changePercent) + '</span></div></article>';
     }).join("");
-    if (!body) return '<p class="briefing-note">此期未收录。</p>';
-    return '<table class="quote-table" aria-labelledby="' + headingId +
-      '"><colgroup><col><col class="quote-col-price"><col class="quote-col-change"></colgroup>' +
-      '<thead><tr><th scope="col">品种</th><th scope="col" class="quote-value">收盘</th>' +
-      '<th scope="col" class="quote-change">日变化</th></tr></thead><tbody>' + body + '</tbody></table>';
+
+    if (!items) return '<p class="briefing-note">此期未收录。</p>';
+    return '<div class="market-tape" role="list" aria-labelledby="' + headingId + '">' + items + '</div>';
   }
 
   function sectorGroups(markets) {
@@ -53,6 +49,7 @@
       const average = validMoves.length
         ? validMoves.reduce((sum, move) => sum + move, 0) / validMoves.length
         : null;
+
       rows.sort((a, b) => {
         if (!Number.isFinite(a.move)) return Number.isFinite(b.move) ? 1 : 0;
         if (!Number.isFinite(b.move)) return -1;
@@ -70,6 +67,22 @@
         escapeHtml(title) + '</h4><span class="sector-average">均值 ' + change(average) +
         '</span></header><dl class="sector-list">' + items + '</dl></section>';
     }).join("");
+  }
+
+  function macroGrid(config, rows) {
+    const items = config.map(([id, label]) => {
+      const row = rows.get(id);
+      if (!row) return "";
+      const reading = assetReading(row);
+      const detail = [row.provider, row.symbol].filter(Boolean).join(" · ");
+      return '<article class="macro-row"><div class="macro-name">' + escapeHtml(label) +
+        (detail ? '<small class="macro-symbol">' + escapeHtml(detail) + '</small>' : "") +
+        '</div><div class="macro-value">' + reading.value + '</div><div class="macro-change is-' +
+        reading.direction + '">' + reading.change + '</div></article>';
+    }).join("");
+
+    if (!items) return '<p class="briefing-note">此期未收录。</p>';
+    return '<div class="macro-grid">' + items + '</div>';
   }
 
   function groupedDates(config, rows, labelFor) {
@@ -109,9 +122,10 @@
       btcStart && btcEnd && ["比特币", "北京时间 " + btcStart + " → " + btcEnd + "（UTC 日线截止时间）。"],
       ["美元指数、Brent、黄金", "按 Yahoo 历史日线的收盘值比较。Yahoo 未给出这些收盘值的具体时刻。"],
     ].filter(Boolean);
-    timing.innerHTML = '<h3>对比时点</h3><dl>' + notes.map(([label, value]) =>
-      '<div><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(value) + '</dd></div>'
-    ).join("") + '</dl>';
+
+    timing.innerHTML = '<details><summary>数据口径与对比时点</summary><div class="macro-timing-body"><dl>' +
+      notes.map(([label, value]) => '<div><dt>' + escapeHtml(label) + '</dt><dd>' +
+        escapeHtml(value) + '</dd></div>').join("") + '</dl></div></details>';
     timing.hidden = false;
   }
 
@@ -120,16 +134,18 @@
     query("[data-page-date]").textContent = "美股交易日 " + shortDate(snapshot.asOf, snapshot.asOf);
     query("[data-page-state]").textContent = "发布于 " + briefing.publishedDate(snapshot);
     query("[data-indices]").innerHTML = coreIndices(markets);
-    query("[data-other-indices]").innerHTML = quoteTable(briefing.other, markets, "other-indices-title", (row) =>
-      ({value: number(row.price), change: change(row.changePercent), direction: tone(row.changePercent)}));
+    query("[data-other-indices]").innerHTML = marketTape(briefing.other, markets, "other-indices-title");
+
     const indexDates = groupedDates(briefing.other, markets, (row) => shortDate(row.priceDate, snapshot.asOf));
     if (indexDates) {
       const detail = query("[data-other-dates]");
       detail.textContent = "收盘日期 · " + indexDates;
       detail.hidden = false;
     }
+
     query("[data-sectors]").innerHTML = sectorGroups(markets);
-    query("[data-macro]").innerHTML = quoteTable(macroConfig, assets, "macro-assets-title", assetReading, true);
+    query("[data-macro]").innerHTML = macroGrid(macroConfig, assets);
+
     if (legacy) {
       query("#macro-assets-title").textContent = "宏观资产｜往期快照";
       query("[data-macro-note]").textContent = "按当期早报刊载的数值展示。";
