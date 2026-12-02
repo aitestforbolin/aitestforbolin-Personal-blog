@@ -46,6 +46,11 @@ class ProductionTests(unittest.TestCase):
         self.assertFalse(PACKET.packet_is_already_complete(packet, DATE, "2026-12-02"))
         self.assertTrue(PACKET.packet_is_already_complete(packet, PREVIOUS, DATE))
 
+    def test_packet_with_missing_display_data_cannot_skip(self):
+        packet = make_packet()
+        del packet["macroAssets"][0]["changePercent"]
+        self.assertFalse(PACKET.packet_is_already_complete(packet, PREVIOUS, DATE))
+
     def test_repeat_run_for_current_session_skips_before_yahoo_requests(self):
         self.assertTrue(PACKET.can_skip_before_fetching(make_packet(), instant("2026-12-01T18:30")))
         self.assertFalse(PACKET.can_skip_before_fetching(make_packet(), instant("2026-12-02T17:30")))

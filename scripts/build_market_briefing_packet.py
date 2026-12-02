@@ -190,8 +190,9 @@ def build_packet(now, core, errors):
     errors.extend(market_errors)
     macros = {}
     if date:
-        errors.extend(f"{key}: session {markets[key]['priceDate']} differs from {date}"
-                      for key in SECTORS if key in markets and markets[key]["priceDate"] != date)
+        errors.extend(f"{key}: daily bars do not match the U.S. sessions {previous_date} → {date}"
+                      for key in SECTORS if key in markets and
+                      (markets[key]["previousCloseDate"], markets[key]["priceDate"]) != (previous_date, date))
         macros, macro_errors = collect(MACROS, lambda key: macro_row(key, previous_date, date))
         errors.extend(macro_errors)
         errors.extend(f"{key}: Yahoo is missing a 16:00 ET anchor on {', '.join(row['lastBarBeforeMissingAnchors'])}"
@@ -230,17 +231,30 @@ def packet_is_already_complete(packet, previous_date, date):
         return False
     if packet.get("validation") != {"complete": True, "criticalErrors": []}:
         return False
-    for field, expected, valid in (
-        ("markets", MARKETS, lambda row: number(row.get("price")) and number(row.get("changePercent"))),
-        ("macroAssets", {key: spec[0] for key, spec in MACROS.items()},
-         lambda row: row.get("status") == "ok" and number(row.get("previous")) and number(row.get("current"))),
-    ):
+    for field, expected in (("markets", MARKETS),
+                            ("macroAssets", {key: spec[0] for key, spec in MACROS.items()})):
         rows = packet.get(field)
         if not isinstance(rows, list) or len(rows) != len(expected):
             return False
-        if any(not isinstance(row, dict) or not valid(row) for row in rows):
+        if any(not isinstance(row, dict) or not isinstance(row.get("id"), str) for row in rows):
             return False
         if {row.get("id"): row.get("symbol") for row in rows} != expected:
+            return False
+    for row in packet["markets"]:
+        price_date = row.get("priceDate")
+        if not isinstance(price_date, str) or not number(row.get("price")) or row["price"] <= 0:
+            return False
+        if not number(row.get("changePercent")):
+            return False
+        if row["id"] in CORE or row["id"] in SECTORS:
+            if (row.get("previousCloseDate"), price_date) != (previous_date, date):
+                return False
+    for row in packet["macroAssets"]:
+        unit = MACROS[row["id"]][1]
+        fields = ("previous", "current", "changeBp" if unit == "yield" else "changePercent")
+        if row.get("status") != "ok" or row.get("unit") != unit:
+            return False
+        if not all(number(row.get(field)) for field in fields):
             return False
     return True
 
@@ -252,7 +266,10 @@ def can_skip_before_fetching(packet, now):
     if not packet_is_already_complete(packet, previous_date, date):
         return False
     try:
-        generated = dt.datetime.fromisoformat(packet["generatedAt"]).astimezone(ET)
+        generated = dt.datetime.fromisoformat(packet["generatedAt"])
+        if generated.tzinfo is None:
+            return False
+        generated = generated.astimezone(ET)
     except (KeyError, TypeError, ValueError):
         return False
     eastern_now = now.astimezone(ET)
