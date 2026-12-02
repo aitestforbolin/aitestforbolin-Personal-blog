@@ -32,7 +32,10 @@ concurrency:
 
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' &&
+       !startsWith(github.event.head_commit.message, 'Publish website-only market briefing'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
