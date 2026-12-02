@@ -7,6 +7,7 @@ import datetime as dt
 import json
 import os
 import socket
+import subprocess
 import time
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -1275,14 +1276,21 @@ def closed_snapshot_target(payload: object, now: dt.datetime) -> str | None:
     return next(iter(days)) if len(days) == 1 else None
 
 
-def build_packet(now: dt.datetime | None = None) -> dict:
+def build_packet(
+    now: dt.datetime | None = None,
+    market_prices: object | None = None,
+    previous_packet: object | None = None,
+) -> dict:
     generated = now or dt.datetime.now(dt.timezone.utc)
     if generated.tzinfo is None:
         generated = generated.replace(tzinfo=dt.timezone.utc)
     source_audit: dict[str, dict] = {}
     critical_errors: list[str] = []
-    previous_packet_path = Path(os.getenv("PREVIOUS_PACKET_PATH", str(OUTPUT)))
-    previous_packet = load_json(previous_packet_path, {})
+    if previous_packet is None:
+        previous_packet_path = Path(os.getenv("PREVIOUS_PACKET_PATH", str(OUTPUT)))
+        previous_packet = load_json(previous_packet_path, {})
+    if not isinstance(market_prices, dict):
+        market_prices = {}
 
     raw_markets: object = {}
     try:
@@ -1326,7 +1334,15 @@ def build_packet(now: dt.datetime | None = None) -> dict:
         ) if value
     }
     trading_date = next(iter(index_dates)) if len(index_dates) == 1 else None
-    snapshot_date = closed_snapshot_target(load_json(ROOT / "data" / "market-prices.json", {}), generated)
+    snapshot_date = closed_snapshot_target(market_prices, generated)
+    source_audit["closeSnapshot"] = {
+        "provider": "Yahoo Finance",
+        "symbols": ["SPY.US", "QQQ.US", "DIA.US"],
+        "date": snapshot_date,
+        "status": "ok" if snapshot_date else "partial" if market_prices.get("symbols") else "unavailable",
+        "errors": market_prices.get("errors", {}),
+        "checkedAt": generated.isoformat(timespec="seconds"),
+    }
     if snapshot_date and (not index_dates or snapshot_date >= max(index_dates)):
         trading_date = snapshot_date
     source_audit["targetSession"] = {"date": trading_date, "closeSnapshotDate": snapshot_date,
@@ -1622,13 +1638,164 @@ def build_packet(now: dt.datetime | None = None) -> dict:
     return packet
 
 
+YAHOO_CLOSE_SNAPSHOT_SYMBOLS = {
+    "SPY": "SPY.US",
+    "QQQ": "QQQ.US",
+    "DIA": "DIA.US",
+}
+
+
+def fetch_close_snapshot() -> dict:
+    """Fetch the three independent ETF close clocks in memory; never write a staging file."""
+    rows: list[dict] = []
+    errors: dict[str, dict] = {}
+
+    def fetch_symbol(symbol: str, site_symbol: str) -> tuple[str, dict]:
+        url = (
+            f"https://query1.finance.yahoo.com/v8/finance/chart/{quote(symbol, safe='')}"
+            "?range=1d&interval=5m"
+        )
+        payload = fetch_json(url)
+        result = payload["chart"]["result"][0]
+        timestamps = result.get("timestamp") or []
+        closes = (
+            result.get("indicators", {}).get("quote", [{}])[0].get("close") or []
+        )
+        points = [
+            {"timestamp": int(timestamp), "value": finite_number(close)}
+            for timestamp, close in zip(timestamps, closes)
+            if isinstance(timestamp, (int, float)) and finite_number(close) is not None
+        ]
+        if not points:
+            raise ValueError("No completed intraday bars returned")
+        return site_symbol, {"symbol": site_symbol, "points": points}
+
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        futures = {
+            executor.submit(fetch_symbol, symbol, site_symbol): site_symbol
+            for symbol, site_symbol in YAHOO_CLOSE_SNAPSHOT_SYMBOLS.items()
+        }
+        for future in as_completed(futures):
+            site_symbol = futures[future]
+            try:
+                _, row = future.result()
+                rows.append(row)
+            except Exception as exc:
+                errors[site_symbol] = safe_error_details(exc)
+
+    rows.sort(key=lambda row: row["symbol"])
+    return {"symbols": rows, "errors": errors}
+
+
+def load_previous_packet() -> object:
+    """Read the canonical packet directly from the fetched remote branch, without a staging file."""
+    previous_path = os.getenv("PREVIOUS_PACKET_PATH")
+    if previous_path:
+        return load_json(Path(previous_path), {})
+    result = subprocess.run(
+        [
+            "git", "show",
+            "refs/remotes/origin/market-briefing-data:data/market-briefing-packet.json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return {}
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError:
+        return {}
+
+
+def packet_is_already_complete(
+    packet: object,
+    published_briefing: object,
+    now: dt.datetime,
+) -> bool:
+    """Skip retries once today's packet is complete or its session is already published."""
+    if not isinstance(packet, dict):
+        return False
+    validation = packet.get("validation")
+    if (
+        not isinstance(validation, dict)
+        or validation.get("complete") is not True
+        or validation.get("criticalErrors")
+    ):
+        return False
+
+    trading_date = packet.get("tradingDate")
+    if not isinstance(trading_date, str):
+        return False
+    published_date = (
+        published_briefing.get("asOf")
+        if isinstance(published_briefing, dict) else None
+    )
+    if isinstance(published_date, str) and trading_date <= published_date:
+        return True
+
+    generated_at = packet.get("generatedAt")
+    if not isinstance(generated_at, str):
+        return False
+    try:
+        generated = dt.datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if generated.tzinfo is None:
+        generated = generated.replace(tzinfo=dt.timezone.utc)
+    return (
+        generated.astimezone(ZoneInfo("Asia/Shanghai")).date()
+        == now.astimezone(ZoneInfo("Asia/Shanghai")).date()
+    )
+
+
+def write_github_output(name: str, value: str) -> None:
+    output_path = os.getenv("GITHUB_OUTPUT")
+    if output_path:
+        with open(output_path, "a", encoding="utf-8") as handle:
+            handle.write(f"{name}={value}\n")
+
+
 def main() -> int:
-    packet = build_packet()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Build and publish the market briefing packet.")
+    parser.add_argument("--check-only", action="store_true",
+                        help="Check the canonical packet idempotency gate without fetching market data.")
+    parser.add_argument("--force", action="store_true",
+                        help="Force a manual rebuild even when a complete packet already exists.")
+    args = parser.parse_args()
+
+    now = dt.datetime.now(dt.timezone.utc)
+    previous_packet = load_previous_packet()
+    published_briefing = load_json(ROOT / "data" / "daily-market-status.json", {})
+
+    if not args.force and packet_is_already_complete(previous_packet, published_briefing, now):
+        trading_date = previous_packet.get("tradingDate")
+        print(f"Packet already complete for {trading_date}; exiting without market-data requests.")
+        write_github_output("already_complete", "true")
+        write_github_output("packet_ready", "false")
+        return 0
+
+    write_github_output("already_complete", "false")
+    if args.check_only:
+        print("No complete packet exists for today's run; production build is required.")
+        return 0
+
+    market_prices = fetch_close_snapshot()
+    packet = build_packet(
+        now=now,
+        market_prices=market_prices,
+        previous_packet=previous_packet,
+    )
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(packet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if not packet["validation"]["complete"]:
+        write_github_output("packet_ready", "false")
         print("Packet written with validation errors:", packet["validation"]["criticalErrors"])
         return 1
+    write_github_output("packet_ready", "true")
     print(f"Packet ready for {packet['tradingDate']}")
     return 0
 
