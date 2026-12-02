@@ -108,6 +108,21 @@
   margin-bottom: 28px;
 }
 
+.section-title-lockup {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.section-number {
+  flex: 0 0 auto;
+  color: var(--accent-dark);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .section-heading h2 {
   font-family: var(--font-display);
   font-size: clamp(1.62rem, 2.9vw, 2.18rem);
@@ -596,5 +611,31 @@
     grid-template-columns: 1fr;
     gap: 0;
     margin-bottom: 7px;
+  }
+}
+
+
+.numbered-world-notes {
+  margin-top: 30px;
+}
+
+.numbered-world-notes .world-notes-title {
+  margin-bottom: 8px;
+}
+
+.numbered-world-notes .world-notes-title > a {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.6vw, 1.95rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 620px) {
+  .section-title-lockup {
+    gap: 9px;
+  }
+
+  .section-number {
+    font-size: 1rem;
   }
 }
