@@ -1,6 +1,7 @@
 import datetime as dt
 import importlib.util
 from pathlib import Path
+import unittest
 from unittest import mock
 
 
@@ -21,7 +22,7 @@ def yahoo_payload(timestamp, close=100.0):
     }
 
 
-class MarketPacketProductionTests:
+class MarketPacketProductionTests(unittest.TestCase):
     def test_close_snapshot_is_fetched_in_memory_from_three_etfs(self):
         timestamp = int(
             dt.datetime.fromisoformat("2026-12-01T16:00:00-05:00").timestamp()
@@ -124,6 +125,4 @@ class MarketPacketProductionTests:
 
 
 if __name__ == "__main__":
-    import unittest
-
     unittest.main()
