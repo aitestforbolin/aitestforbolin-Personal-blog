@@ -44,12 +44,11 @@ def main() -> int:
         current = status_contract.load_json(args.status, {})
         if isinstance(current, dict) and current.get("runDate") == run_date:
             status_contract.validate_status(current)
-            if current["status"] == "failed":
-                github_output(action="notify_existing_failure", status="failed")
-                print("Today's run is finalized as failed; requesting an alert.")
-                return 0
             github_output(action="none", status=current["status"])
-            print(f"Today's run is already finalized as {current['status']}.")
+            print(
+                f"Today's run is already finalized as {current['status']}; "
+                "no duplicate watchdog alert is needed."
+            )
             return 0
 
         snapshot = status_contract.load_json(args.snapshot, {})
