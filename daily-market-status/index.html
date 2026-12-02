@@ -10,10 +10,10 @@
     />
     <link rel="stylesheet" href="../styles.css?v=20260728-3" />
     <link rel="stylesheet" href="../editorial-refresh.css?v=20260721-1" />
-    <link rel="stylesheet" href="daily-market-status.css?v=20261202-daily" />
+    <link rel="stylesheet" href="daily-market-status.css?v=20261202-reading" />
   <link rel="stylesheet" href="../world-notes/world-notes.css?v=20261113-images">
 </head>
-  <body>
+  <body class="briefing-page-body">
     <header class="site-header">
       <a class="brand" href="../" aria-label="回到首页">
         <span class="brand-mark" aria-hidden="true">B</span>
@@ -35,107 +35,74 @@
 
     <main class="daily-status-page" data-daily-status>
       <header class="status-hero">
-        <p class="eyebrow">Daily Market Brief · Beijing Time</p>
-        <h1>每日市场早报</h1>
-        <div class="status-mast-meta">
-          <span data-page-date>读取交易日…</span>
-          <span class="status-dot" aria-hidden="true"></span>
-          <span data-page-state>正在载入数据</span>
+        <div>
+          <h1>每日市场早报</h1>
+          <div class="status-mast-meta">
+            <span data-page-date>读取交易日…</span>
+            <span data-page-state>正在载入数据</span>
+          </div>
         </div>
         <div class="copy-controls">
-          <button
-            class="copy-body-button"
-            type="button"
-            data-copy-body
-            aria-label="复制每日市场早报正文"
-            disabled
-          >
-            复制正文
-          </button>
-          <button
-            class="copy-body-button"
-            type="button"
-            data-copy-x
-            aria-label="复制适合 X 长帖发布的每日市场早报"
-            disabled
-          >
-            复制 X 文案
-          </button>
+          <button class="copy-body-button" type="button" data-copy-body disabled>复制正文</button>
+          <button class="copy-body-button" type="button" data-copy-x disabled>复制 X 文案</button>
           <span class="copy-body-status" data-copy-status aria-live="polite"></span>
         </div>
       </header>
 
       <section class="status-section" id="us-equities" aria-labelledby="us-equities-title">
-        <div class="section-number" aria-hidden="true">01</div>
-        <div class="section-body">
-          <header class="section-heading">
-            <p class="eyebrow">Equities</p>
-            <h2 id="us-equities-title">｜市场指数与板块</h2>
-            <p class="module-state" data-market-source>Yahoo Finance · 各指数使用当地交易日</p>
-          </header>
+        <header class="section-heading">
+          <h2 id="us-equities-title">市场指数与板块</h2>
+          <p class="briefing-note" data-market-source>Yahoo Finance · 各指数按当地交易日</p>
+        </header>
 
-          <div class="editorial-block first-block">
-            <div class="block-title">
-              <h3>1）三大核心指数</h3>
-              <span>最新完成交易日收盘涨跌</span>
-            </div>
-            <div class="index-line" data-indices aria-live="polite"></div>
+        <div class="core-index-grid" data-indices aria-label="三大核心指数"></div>
+
+        <div class="market-overview">
+          <div class="market-group">
+            <h3 id="other-indices-title">其他指数</h3>
+            <div data-other-indices></div>
+            <p class="briefing-note quote-caption" data-other-dates hidden></p>
           </div>
-
-          <div class="editorial-block">
-            <div class="block-title">
-              <h3>2）其他指数</h3>
-            </div>
-            <div class="index-line" data-other-indices></div>
-          </div>
-
-          <div class="editorial-block">
-            <div class="block-title">
-              <h3>3）细分板块</h3>
-              <span>收盘涨跌｜Yahoo Finance</span>
-            </div>
+          <div class="market-group">
+            <h3>细分板块</h3>
             <div class="sector-groups" data-sectors></div>
           </div>
-
         </div>
       </section>
 
       <section class="status-section" id="macro-assets" aria-labelledby="macro-assets-title">
-        <div class="section-number" aria-hidden="true">02</div>
-        <div class="section-body">
-          <header class="section-heading">
-            <p class="eyebrow">Macro Assets</p>
-            <h2 id="macro-assets-title">｜宏观资产｜最新完成日线</h2>
-            <p class="module-state" data-macro-note>Yahoo Finance · 与各资产上一交易日比较 · BTC 使用 UTC 日线</p>
-          </header>
-          <div class="macro-rows" data-macro></div>
-          <aside class="fed-watch" data-fed-watch hidden></aside>
-        </div>
+        <header class="section-heading">
+          <h2 id="macro-assets-title">宏观资产｜最新完成日线</h2>
+          <p class="briefing-note" data-macro-note>Yahoo Finance · 与各资产上一根完整日线比较</p>
+        </header>
+        <div data-macro></div>
+        <aside class="macro-timing" data-macro-timing hidden></aside>
+        <aside class="fed-watch" data-fed-watch hidden></aside>
       </section>
 
       <section class="status-section" id="view" aria-labelledby="view-title">
-        <div class="section-number" aria-hidden="true">03</div>
-        <div class="section-body">
-          <header class="section-heading">
-            <p class="eyebrow">Interpretation</p>
-            <h2 id="view-title">｜看法和观点</h2>
-          </header>
-          <div class="view-copy" data-view></div>
-          <p class="verdict" data-verdict></p>
-          <div class="source-strip">
-            <span>事实与观点已分开</span>
-            <a href="../markets/index.html">查看旧市场综述归档 →</a>
-          </div>
+        <header class="section-heading">
+          <h2 id="view-title">看法和观点</h2>
+        </header>
+        <div class="view-copy" data-view></div>
+        <p class="verdict" data-verdict></p>
+        <div class="source-strip">
+          <a href="../markets/index.html">查看旧市场综述归档 →</a>
         </div>
       </section>
-    <aside class="world-notes wn-brief" data-world-notes="brief"><a href="../world-notes/" data-wn-link>世界切片 →</a><p class="wn-date" data-wn-date></p><ul class="wn-headlines" data-wn-items></ul></aside>
-</main>
+
+      <aside class="world-notes wn-brief" data-world-notes="brief">
+        <a href="../world-notes/" data-wn-link>世界切片 →</a>
+        <p class="wn-date" data-wn-date></p>
+        <ul class="wn-headlines" data-wn-items></ul>
+      </aside>
+    </main>
 
     <footer class="site-footer">
       <p>© 2026 Bolin Brief · Independent notes from Asia / Shanghai.</p>
     </footer>
     <script src="x-copy.js?v=20261202-daily"></script>
-    <script src="daily-market-status.js?v=20261202-daily"></script>
+    <script src="daily-market-status.js?v=20261202-reading"></script>
   <script src="../world-notes/world-notes.js?v=20261113-images" defer></script>
 </body>
 </html>

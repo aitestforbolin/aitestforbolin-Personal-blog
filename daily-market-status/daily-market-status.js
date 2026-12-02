@@ -7,53 +7,118 @@
   const {number, change, tone, escapeHtml, assetReading} = briefing;
   const query = (selector) => root.querySelector(selector);
 
-  function indexLine(group, markets) {
-    const items = group.map(([id, label]) => {
+  function shortDate(date, reference) {
+    if (!date) return "";
+    const [year, month, day] = date.split("-");
+    return (year === reference?.slice(0, 4) ? "" : year + "年") + Number(month) + "月" + Number(day) + "日";
+  }
+
+  function coreIndices(markets) {
+    return briefing.core.map(([id, label]) => {
       const row = markets.get(id);
       if (!row) return "";
-      return '<span class="pipe-item"><strong>' + escapeHtml(label) + '</strong> ' + number(row.price) +
-        ' <span class="is-' + tone(row.changePercent) + '">' + change(row.changePercent) +
-        '</span><small class="quote-date">' + escapeHtml(row.priceDate) + '</small></span>';
-    }).filter(Boolean);
-    return items.join("") || '<p class="method-note">此期未收录。</p>';
+      return '<article class="core-index"><span class="core-index-name">' + escapeHtml(label) +
+        '</span><div class="core-reading"><strong class="core-price">' + number(row.price) +
+        '</strong><span class="quote-change is-' + tone(row.changePercent) + '">' +
+        change(row.changePercent) + '</span></div></article>';
+    }).join("");
+  }
+
+  function quoteTable(config, rows, headingId, reading, showSymbols = false) {
+    const body = config.map(([id, label]) => {
+      const row = rows.get(id);
+      if (!row) return "";
+      const quote = reading(row);
+      const detail = showSymbols ? [row.provider, row.symbol].filter(Boolean).join(" · ") : "";
+      return '<tr><th scope="row">' + escapeHtml(label) +
+        (detail ? '<small class="quote-symbol">' + escapeHtml(detail) + '</small>' : "") +
+        '</th><td class="quote-value">' + quote.value + '</td><td class="quote-change is-' +
+        quote.direction + '">' + quote.change + '</td></tr>';
+    }).join("");
+    if (!body) return '<p class="briefing-note">此期未收录。</p>';
+    return '<table class="quote-table" aria-labelledby="' + headingId +
+      '"><colgroup><col><col class="quote-col-price"><col class="quote-col-change"></colgroup>' +
+      '<thead><tr><th scope="col">品种</th><th scope="col" class="quote-value">收盘</th>' +
+      '<th scope="col" class="quote-change">日变化</th></tr></thead><tbody>' + body + '</tbody></table>';
   }
 
   function sectorGroups(markets) {
     return briefing.sectors.map(([title, group]) =>
-      '<div class="sector-group"><h4>' + escapeHtml(title) + '</h4><div class="sector-line">' +
+      '<section class="sector-group"><h4>' + escapeHtml(title) + '</h4><dl class="sector-list">' +
       group.map(([id, label]) => {
         const move = markets.get(id)?.changePercent;
-        return '<span class="pipe-item">' + escapeHtml(label) + ' <strong class="is-' +
-          tone(move) + '">' + change(move) + '</strong></span>';
-      }).join("") + '</div></div>'
+        const display = label.match(/（(.+)）$/)?.[1] || label;
+        return '<div class="sector-row"><dt title="' + escapeHtml(id) + '">' +
+          escapeHtml(display) + '</dt><dd class="quote-change is-' + tone(move) + '">' +
+          change(move) + '</dd></div>';
+      }).join("") + '</dl></section>'
     ).join("");
   }
 
-  function macroRows(assets, config, legacy) {
-    return config.map(([id, label]) => {
-      const row = assets.get(id);
-      if (!row) return "";
-      const reading = assetReading(row);
-      const detail = [legacy ? row.provider : null, row.symbol, row.priceDate].filter(Boolean).join(" · ");
-      return '<div class="macro-row"><div><strong class="macro-name">' + escapeHtml(label) +
-        '</strong><small class="quote-date">' + escapeHtml(detail) + '</small></div>' +
-        '<span class="macro-value">' + reading.value + '</span><span class="macro-change is-' +
-        reading.direction + '">' + reading.change + '</span></div>';
-    }).join("");
+  function groupedDates(config, rows, labelFor) {
+    const labels = new Map();
+    for (const [id, name] of config) {
+      const row = rows.get(id);
+      const label = row && labelFor(row);
+      if (!label) continue;
+      if (!labels.has(label)) labels.set(label, []);
+      labels.get(label).push(name);
+    }
+    return [...labels].map(([date, names]) =>
+      labels.size === 1 ? date : date + " " + names.join("、")
+    ).join("；");
+  }
+
+  function utcDailyBoundary(date, reference) {
+    if (!date) return "";
+    const next = new Date(date + "T00:00:00Z");
+    next.setUTCDate(next.getUTCDate() + 1);
+    if (!Number.isFinite(next.getTime())) return "";
+    return shortDate(next.toISOString().slice(0, 10), reference) + " 08:00";
+  }
+
+  function renderMacroTiming(assets, config, asOf) {
+    const timing = query("[data-macro-timing]");
+    const comparisonDays = groupedDates(config, assets, (row) =>
+      row.previousCloseDate && row.priceDate
+        ? shortDate(row.previousCloseDate, asOf) + " → " + shortDate(row.priceDate, asOf)
+        : "");
+    const btc = assets.get("BTCUSD");
+    const btcStart = utcDailyBoundary(btc?.previousCloseDate, asOf);
+    const btcEnd = utcDailyBoundary(btc?.priceDate, asOf);
+    const notes = [
+      comparisonDays && ["对比交易日", comparisonDays],
+      ["5Y、10Y、30Y 美债", "常规交易日约美东 15:00（冬令时为次日北京时间 04:00，夏令时为 03:00），提前收市时按当日实际收盘。"],
+      btcStart && btcEnd && ["比特币", "北京时间 " + btcStart + " → " + btcEnd + "（UTC 日线截止时间）。"],
+      ["美元指数、Brent、黄金", "按 Yahoo 历史日线的收盘值比较。Yahoo 未给出这些收盘值的具体时刻。"],
+    ].filter(Boolean);
+    timing.innerHTML = '<h3>对比时点</h3><dl>' + notes.map(([label, value]) =>
+      '<div><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(value) + '</dd></div>'
+    ).join("") + '</dl>';
+    timing.hidden = false;
   }
 
   function render(snapshot) {
     const {markets, assets, macroConfig, legacy} = briefing.readSnapshot(snapshot);
-    query("[data-page-date]").textContent = "美股交易日 " + snapshot.asOf;
+    query("[data-page-date]").textContent = "美股交易日 " + shortDate(snapshot.asOf, snapshot.asOf);
     query("[data-page-state]").textContent = "发布于 " + briefing.publishedDate(snapshot);
-    query("[data-indices]").innerHTML = indexLine(briefing.core, markets);
-    query("[data-other-indices]").innerHTML = indexLine(briefing.other, markets);
+    query("[data-indices]").innerHTML = coreIndices(markets);
+    query("[data-other-indices]").innerHTML = quoteTable(briefing.other, markets, "other-indices-title", (row) =>
+      ({value: number(row.price), change: change(row.changePercent), direction: tone(row.changePercent)}));
+    const indexDates = groupedDates(briefing.other, markets, (row) => shortDate(row.priceDate, snapshot.asOf));
+    if (indexDates) {
+      const detail = query("[data-other-dates]");
+      detail.textContent = "收盘日期 · " + indexDates;
+      detail.hidden = false;
+    }
     query("[data-sectors]").innerHTML = sectorGroups(markets);
-    query("[data-macro]").innerHTML = macroRows(assets, macroConfig, legacy);
+    query("[data-macro]").innerHTML = quoteTable(macroConfig, assets, "macro-assets-title", assetReading, true);
     if (legacy) {
-      query("#macro-assets-title").textContent = "｜宏观资产｜往期快照";
-      query("[data-macro-note]").textContent = "以下为该期早报刊载的数值和数据日期。";
+      query("#macro-assets-title").textContent = "宏观资产｜往期快照";
+      query("[data-macro-note]").textContent = "按当期早报刊载的数值展示。";
       query("[data-market-source]").textContent = "已发布收盘数据";
+    } else {
+      renderMacroTiming(assets, macroConfig, snapshot.asOf);
     }
 
     const fed = query("[data-fed-watch]");
@@ -65,7 +130,6 @@
       const source = snapshot.fedProbability.source;
       if (source) {
         const detail = document.createElement("small");
-        detail.className = "quote-date";
         detail.textContent = source;
         fed.append(detail);
       }
