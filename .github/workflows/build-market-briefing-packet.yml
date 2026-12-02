@@ -9,6 +9,15 @@ on:
     # 08:00 and 08:15 Beijing time (Tuesday-Saturday).
     - cron: "0,15 0 * * 2-6"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/build_market_briefing_packet.py
+      - tests/test_market_briefing_packet.py
+      - tests/test_market_packet_production.py
+      - tests/test_validate_x_snapshot.py
+      - tests/test_daily_market_status_sectors.py
+      - .github/workflows/build-market-briefing-packet.yml
 
 permissions:
   contents: write
