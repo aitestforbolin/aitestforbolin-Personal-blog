@@ -22,6 +22,19 @@ def yahoo_payload(timestamp, close=100.0):
     }
 
 
+def close_snapshot(day):
+    timestamp = int(
+        dt.datetime.fromisoformat(f"{day}T16:00:00-05:00").timestamp()
+    )
+    return {
+        "symbols": [
+            {"symbol": symbol, "points": [{"timestamp": timestamp, "value": 100.0}]}
+            for symbol in ("SPY.US", "QQQ.US", "DIA.US")
+        ],
+        "errors": {},
+    }
+
+
 class MarketPacketProductionTests(unittest.TestCase):
     def test_close_snapshot_is_fetched_in_memory_from_three_etfs(self):
         timestamp = int(
@@ -66,7 +79,7 @@ class MarketPacketProductionTests(unittest.TestCase):
             )
         )
 
-    def test_same_shanghai_day_complete_packet_skips_retries(self):
+    def test_same_shanghai_day_complete_packet_skips_without_fetching_again(self):
         now = dt.datetime(2026, 12, 2, 0, 30, tzinfo=dt.timezone.utc)
         packet = {
             "tradingDate": "2026-12-01",
@@ -77,8 +90,28 @@ class MarketPacketProductionTests(unittest.TestCase):
             },
             "validation": {"complete": True, "criticalErrors": []},
         }
+        self.assertTrue(MODULE.packet_is_already_complete(packet, now))
+
+    def test_prior_day_packet_skips_when_latest_close_clock_matches(self):
+        now = dt.datetime(2026, 12, 2, 0, 30, tzinfo=dt.timezone.utc)
+        packet = {
+            "tradingDate": "2026-11-30",
+            "generatedAt": "2026-12-01T00:20:00+00:00",
+            "validation": {"complete": True, "criticalErrors": []},
+        }
         self.assertTrue(
-            MODULE.packet_is_already_complete(packet, {"asOf": "2026-11-30"}, now)
+            MODULE.packet_is_already_complete(packet, now, close_snapshot("2026-11-30"))
+        )
+
+    def test_old_packet_does_not_skip_when_a_newer_session_has_closed(self):
+        now = dt.datetime(2026, 12, 2, 0, 30, tzinfo=dt.timezone.utc)
+        packet = {
+            "tradingDate": "2026-11-30",
+            "generatedAt": "2026-12-01T00:20:00+00:00",
+            "validation": {"complete": True, "criticalErrors": []},
+        }
+        self.assertFalse(
+            MODULE.packet_is_already_complete(packet, now, close_snapshot("2026-12-01"))
         )
 
     def test_same_day_packet_without_verified_close_snapshot_does_not_skip(self):
@@ -92,20 +125,7 @@ class MarketPacketProductionTests(unittest.TestCase):
             },
             "validation": {"complete": True, "criticalErrors": []},
         }
-        self.assertFalse(
-            MODULE.packet_is_already_complete(packet, {"asOf": "2026-11-30"}, now)
-        )
-
-    def test_already_published_session_skips_even_on_a_later_calendar_day(self):
-        now = dt.datetime(2026, 12, 2, 0, 30, tzinfo=dt.timezone.utc)
-        packet = {
-            "tradingDate": "2026-11-30",
-            "generatedAt": "2026-12-01T00:20:00+00:00",
-            "validation": {"complete": True, "criticalErrors": []},
-        }
-        self.assertTrue(
-            MODULE.packet_is_already_complete(packet, {"asOf": "2026-11-30"}, now)
-        )
+        self.assertFalse(MODULE.packet_is_already_complete(packet, now))
 
     def test_incomplete_packet_never_triggers_idempotent_exit(self):
         now = dt.datetime(2026, 12, 2, 0, 30, tzinfo=dt.timezone.utc)
@@ -115,18 +135,7 @@ class MarketPacketProductionTests(unittest.TestCase):
             "validation": {"complete": False, "criticalErrors": ["missing_markets:SPX"]},
         }
         self.assertFalse(
-            MODULE.packet_is_already_complete(packet, {"asOf": "2026-11-30"}, now)
-        )
-
-    def test_old_unpublished_packet_does_not_block_a_new_run(self):
-        now = dt.datetime(2026, 12, 2, 0, 30, tzinfo=dt.timezone.utc)
-        packet = {
-            "tradingDate": "2026-11-30",
-            "generatedAt": "2026-12-01T00:20:00+00:00",
-            "validation": {"complete": True, "criticalErrors": []},
-        }
-        self.assertFalse(
-            MODULE.packet_is_already_complete(packet, {"asOf": "2026-11-27"}, now)
+            MODULE.packet_is_already_complete(packet, now, close_snapshot("2026-12-01"))
         )
 
     def test_workflow_uses_nine_quarter_hour_checks_and_no_event_chain(self):
@@ -139,7 +148,9 @@ class MarketPacketProductionTests(unittest.TestCase):
         self.assertIn('cron: "0,15 0 * * 2-6"', workflow)
         self.assertNotIn("workflow_run:", workflow)
         self.assertNotIn("update-market-prices", workflow)
-        self.assertIn("--check-only", workflow)
+        self.assertNotIn("--check-only", workflow)
+        self.assertIn("if: github.event_name == 'push'", workflow)
+        self.assertIn("if: github.event_name != 'push'", workflow)
         self.assertIn("market-briefing-data", workflow)
 
 
