@@ -96,7 +96,7 @@ class RunWatchdogTests(unittest.TestCase):
             self.assertEqual(payload["status"], "failed")
             self.assertEqual(payload["reasonCode"], "status_missing_after_deadline")
 
-    def test_requests_notification_for_existing_failure(self):
+    def test_existing_failure_does_not_request_duplicate_notification(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             status = root / "status.json"
@@ -133,7 +133,8 @@ class RunWatchdogTests(unittest.TestCase):
                 os.environ, {"GITHUB_OUTPUT": str(output)}, clear=False
             ):
                 self.assertEqual(MODULE.main(), 0)
-            self.assertIn("action=notify_existing_failure", output.read_text())
+            self.assertIn("action=none", output.read_text())
+            self.assertNotIn("notify_existing_failure", output.read_text())
 
 
 if __name__ == "__main__":
