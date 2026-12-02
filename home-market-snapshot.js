@@ -17,7 +17,7 @@
   function render(snapshot) {
     const {markets, assets, macroConfig, legacy} = briefing.readSnapshot(snapshot);
     grid.innerHTML = items.map(([id, name, tradingView]) => {
-      const row = markets.get(id) || assets.get(id);
+      const row = assets.get(id) || markets.get(id);
       if (!row) return "";
       if (legacy && id === "US05Y") [name, tradingView] = ["美国 2Y", "TVC:US02Y"];
       if (legacy && id === "GOLD" && row.symbol !== "GC=F") {
