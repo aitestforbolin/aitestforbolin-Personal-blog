@@ -1,27 +1,13 @@
 name: Build market briefing packet
 
 on:
-  workflow_run:
-    workflows:
-      - Update market prices
-      - Finalize daily market briefing
-    types:
-      - completed
   schedule:
-    # 06:35 Asia/Shanghai fallback. The close-ready workflow_run is primary.
-    - cron: "35 22 * * 1-5"
-    # 07:17 Beijing retry, leaving a buffer for GitHub scheduling delays.
-    - cron: "17 23 * * 1-5"
-    # A later retry gives delayed Yahoo daily bars time to settle before 09:00.
-    - cron: "13 0 * * 2-6"
-  push:
-    branches: [main]
-    paths:
-      - scripts/build_market_briefing_packet.py
-      - tests/test_market_briefing_packet.py
-      - scripts/market_packet_trigger.py
-      - tests/test_market_packet_trigger.py
-      - .github/workflows/build-market-briefing-packet.yml
+    # 06:15, 06:30 and 06:45 Beijing time (Tuesday-Saturday).
+    - cron: "15,30,45 22 * * 1-5"
+    # 07:00, 07:15, 07:30 and 07:45 Beijing time (Tuesday-Saturday).
+    - cron: "*/15 23 * * 1-5"
+    # 08:00 and 08:15 Beijing time (Tuesday-Saturday).
+    - cron: "0,15 0 * * 2-6"
   workflow_dispatch:
 
 permissions:
@@ -33,10 +19,6 @@ concurrency:
 
 jobs:
   build-market-briefing-packet:
-    if: >-
-      github.event_name != 'workflow_run' ||
-      github.event.workflow_run.conclusion == 'success' ||
-      github.event.workflow_run.name == 'Finalize daily market briefing'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -44,107 +26,98 @@ jobs:
         with:
           fetch-depth: 0
           ref: main
-      - name: Load the previous canonical packet
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch the canonical packet branch
         run: |
-          git fetch origin market-briefing-data || true
-          if git show-ref --verify --quiet refs/remotes/origin/market-briefing-data; then
-            git show origin/market-briefing-data:data/market-briefing-packet.json \
-              > /tmp/previous-market-briefing-packet.json || true
-          fi
-      - name: Check whether packet recovery is needed
-        id: recovery_gate
-        env:
-          SOURCE_WORKFLOW: ${{ github.event.workflow_run.name }}
-          PREVIOUS_PACKET_PATH: /tmp/previous-market-briefing-packet.json
-        run: |
-          if [ "$SOURCE_WORKFLOW" != "Finalize daily market briefing" ] \
-            || python scripts/market_packet_trigger.py --recovery-request; then
-            echo "proceed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "proceed=false" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Refresh close snapshot for fallback runs
-        if: >-
-          steps.recovery_gate.outputs.proceed == 'true' &&
-          (github.event_name != 'workflow_run' ||
-           github.event.workflow_run.name == 'Finalize daily market briefing')
-        run: python scripts/update_market_prices.py
-      - name: Check completed close snapshot
+          git fetch --no-tags --depth=1 origin market-briefing-data:refs/remotes/origin/market-briefing-data \
+            || echo "No existing market-briefing-data branch; a first packet will be created."
+
+      - name: Check packet idempotency
         id: packet_gate
-        if: steps.recovery_gate.outputs.proceed == 'true'
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          PACKET_RECOVERY: ${{ github.event.workflow_run.name == 'Finalize daily market briefing' }}
-          PREVIOUS_PACKET_PATH: /tmp/previous-market-briefing-packet.json
         run: |
-          if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$EVENT_NAME" = "push" ] \
-            || python scripts/market_packet_trigger.py; then
-            echo "build=true" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "already_complete=false" >> "$GITHUB_OUTPUT"
+            echo "Manual dispatch requested; bypassing the scheduled idempotency gate."
           else
-            echo "build=false" >> "$GITHUB_OUTPUT"
+            python scripts/build_market_briefing_packet.py --check-only
           fi
-      - name: Configure Git identity
-        if: steps.packet_gate.outputs.build == 'true'
+
+      - name: Test packet production
+        if: steps.packet_gate.outputs.already_complete != 'true'
+        run: |
+          python -m unittest tests/test_market_briefing_packet.py -v
+          python -m unittest tests/test_market_packet_production.py -v
+          python -m unittest tests/test_validate_x_snapshot.py -v
+          python -m unittest tests/test_daily_market_status_sectors.py -v
+
+      - name: Build and validate packet
+        id: packet_build
+        if: steps.packet_gate.outputs.already_complete != 'true'
+        continue-on-error: true
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python scripts/build_market_briefing_packet.py --force
+          else
+            python scripts/build_market_briefing_packet.py
+          fi
+
+      - name: Commit packet to market-briefing-data
+        if: steps.packet_build.outputs.packet_ready == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - uses: actions/setup-python@v5
-        if: steps.packet_gate.outputs.build == 'true'
-        with:
-          python-version: "3.12"
-      - name: Test packet builder
-        if: steps.packet_gate.outputs.build == 'true'
-        run: |
-          python -m unittest tests/test_market_briefing_packet.py -v
-          python -m unittest tests/test_market_packet_trigger.py -v
-          python -m unittest tests/test_validate_x_snapshot.py -v
-          python -m unittest tests/test_daily_market_status_sectors.py -v
-      - name: Build packet
-        id: packet_build
-        if: steps.packet_gate.outputs.build == 'true'
-        continue-on-error: true
-        env:
-          PREVIOUS_PACKET_PATH: /tmp/previous-market-briefing-packet.json
-        run: |
+
           for attempt in 1 2 3; do
-            if python scripts/build_market_briefing_packet.py; then exit 0; fi
-            if [ "$attempt" -lt 3 ]; then sleep 20; fi
+            git fetch origin market-briefing-data || true
+            packet_worktree="$(mktemp -d)"
+
+            if git show-ref --verify --quiet refs/remotes/origin/market-briefing-data; then
+              git worktree add --detach "$packet_worktree" origin/market-briefing-data
+            else
+              git worktree add --detach "$packet_worktree" HEAD
+            fi
+
+            cd "$packet_worktree"
+            git switch -C market-briefing-data
+            mkdir -p data
+            cp "$GITHUB_WORKSPACE/data/market-briefing-packet.json" data/market-briefing-packet.json
+
+            if git diff --quiet -- data/market-briefing-packet.json; then
+              echo "Canonical packet is already identical; no commit needed."
+              exit 0
+            fi
+
+            git add data/market-briefing-packet.json
+            git commit -m "Build market briefing packet"
+            if git push origin HEAD:market-briefing-data; then
+              echo "Packet successfully published to market-briefing-data."
+              exit 0
+            fi
+
+            cd "$GITHUB_WORKSPACE"
+            git worktree remove --force "$packet_worktree"
+            echo "Push attempt $attempt failed; refreshing the packet branch."
+            sleep $((attempt * 5))
           done
+
+          echo "Could not publish market briefing packet after 3 attempts."
           exit 1
-      - name: Commit packet
-        if: steps.packet_gate.outputs.build == 'true' && steps.packet_build.outcome == 'success'
-        run: |
-          packet_file="$GITHUB_WORKSPACE/data/market-briefing-packet.json"
-          packet_worktree="$(mktemp -d)"
-          git fetch origin market-briefing-data || true
-          if git show-ref --verify --quiet refs/remotes/origin/market-briefing-data; then
-            git worktree add --detach "$packet_worktree" origin/market-briefing-data
-          else
-            git worktree add --detach "$packet_worktree" HEAD
-          fi
-          cd "$packet_worktree"
-          git switch -C market-briefing-data
-          mkdir -p data
-          cp "$packet_file" data/market-briefing-packet.json
-          if git diff --quiet -- data/market-briefing-packet.json; then
-            echo "Market briefing packet is already current."
-            exit 0
-          fi
-          git add data/market-briefing-packet.json
-          git commit -m "Build market briefing packet"
-          git push origin HEAD:market-briefing-data
+
       - name: Upload failed packet diagnostics
-        if: steps.packet_gate.outputs.build == 'true' && steps.packet_build.outcome == 'failure'
+        if: steps.packet_build.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: market-briefing-packet-failed-${{ github.run_id }}
           path: data/market-briefing-packet.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
+
       - name: Enforce packet validation result
-        if: steps.packet_gate.outputs.build == 'true' && steps.packet_build.outcome == 'failure'
+        if: steps.packet_build.outcome == 'failure'
         run: |
-          echo "The failed attempt was preserved as a diagnostic artifact; canonical packet was not changed."
+          echo "Packet validation failed; the canonical packet branch was not changed."
           exit 1
-
-
