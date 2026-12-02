@@ -71,9 +71,28 @@ class MarketPacketProductionTests(unittest.TestCase):
         packet = {
             "tradingDate": "2026-12-01",
             "generatedAt": "2026-12-02T00:20:00+00:00",
+            "sourceAudit": {
+                "targetSession": {"date": "2026-12-01", "basis": "completed_etf_close_snapshot"},
+                "closeSnapshot": {"date": "2026-12-01", "status": "ok"},
+            },
             "validation": {"complete": True, "criticalErrors": []},
         }
         self.assertTrue(
+            MODULE.packet_is_already_complete(packet, {"asOf": "2026-11-30"}, now)
+        )
+
+    def test_same_day_packet_without_verified_close_snapshot_does_not_skip(self):
+        now = dt.datetime(2026, 12, 2, 0, 30, tzinfo=dt.timezone.utc)
+        packet = {
+            "tradingDate": "2026-12-01",
+            "generatedAt": "2026-12-02T00:20:00+00:00",
+            "sourceAudit": {
+                "targetSession": {"date": "2026-12-01", "basis": "upstream_index_dates"},
+                "closeSnapshot": {"date": None, "status": "unavailable"},
+            },
+            "validation": {"complete": True, "criticalErrors": []},
+        }
+        self.assertFalse(
             MODULE.packet_is_already_complete(packet, {"asOf": "2026-11-30"}, now)
         )
 
