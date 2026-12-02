@@ -1711,10 +1711,10 @@ def load_previous_packet() -> object:
 
 def packet_is_already_complete(
     packet: object,
-    published_briefing: object,
     now: dt.datetime,
+    market_prices: object | None = None,
 ) -> bool:
-    """Skip retries once today's packet is complete or its session is already published."""
+    """Skip only when a complete packet matches today's confirmed completed session."""
     if not isinstance(packet, dict):
         return False
     validation = packet.get("validation")
@@ -1728,39 +1728,39 @@ def packet_is_already_complete(
     trading_date = packet.get("tradingDate")
     if not isinstance(trading_date, str):
         return False
-    published_date = (
-        published_briefing.get("asOf")
-        if isinstance(published_briefing, dict) else None
-    )
-    if isinstance(published_date, str) and trading_date <= published_date:
-        return True
 
     source_audit = packet.get("sourceAudit")
     target_session = source_audit.get("targetSession") if isinstance(source_audit, dict) else None
     close_snapshot = source_audit.get("closeSnapshot") if isinstance(source_audit, dict) else None
-    if not (
+    snapshot_is_verified = (
         isinstance(target_session, dict)
         and target_session.get("date") == trading_date
         and target_session.get("basis") == "completed_etf_close_snapshot"
         and isinstance(close_snapshot, dict)
         and close_snapshot.get("date") == trading_date
         and close_snapshot.get("status") == "ok"
-    ):
-        return False
+    )
 
     generated_at = packet.get("generatedAt")
-    if not isinstance(generated_at, str):
-        return False
-    try:
-        generated = dt.datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
-    except ValueError:
-        return False
-    if generated.tzinfo is None:
-        generated = generated.replace(tzinfo=dt.timezone.utc)
-    return (
-        generated.astimezone(ZoneInfo("Asia/Shanghai")).date()
-        == now.astimezone(ZoneInfo("Asia/Shanghai")).date()
-    )
+    if isinstance(generated_at, str):
+        try:
+            generated = dt.datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
+            if generated.tzinfo is None:
+                generated = generated.replace(tzinfo=dt.timezone.utc)
+            generated_today = (
+                generated.astimezone(ZoneInfo("Asia/Shanghai")).date()
+                == now.astimezone(ZoneInfo("Asia/Shanghai")).date()
+            )
+            if generated_today and snapshot_is_verified:
+                return True
+        except ValueError:
+            pass
+
+    # Across a date boundary or market holiday, compare only the three cheap
+    # Yahoo close clocks. This avoids both stale-session false skips and
+    # unnecessary full packet rebuilds when no new U.S. session has closed.
+    snapshot_date = closed_snapshot_target(market_prices, now) if market_prices else None
+    return snapshot_date is not None and snapshot_date == trading_date
 
 
 def write_github_output(name: str, value: str) -> None:
@@ -1774,29 +1774,26 @@ def main() -> int:
     import argparse
 
     parser = argparse.ArgumentParser(description="Build and publish the market briefing packet.")
-    parser.add_argument("--check-only", action="store_true",
-                        help="Check the canonical packet idempotency gate without fetching market data.")
     parser.add_argument("--force", action="store_true",
                         help="Force a manual rebuild even when a complete packet already exists.")
     args = parser.parse_args()
 
     now = dt.datetime.now(dt.timezone.utc)
     previous_packet = load_previous_packet()
-    published_briefing = load_json(ROOT / "data" / "daily-market-status.json", {})
 
-    if not args.force and packet_is_already_complete(previous_packet, published_briefing, now):
+    if not args.force and packet_is_already_complete(previous_packet, now):
         trading_date = previous_packet.get("tradingDate")
         print(f"Packet already complete for {trading_date}; exiting without market-data requests.")
-        write_github_output("already_complete", "true")
         write_github_output("packet_ready", "false")
         return 0
 
-    write_github_output("already_complete", "false")
-    if args.check_only:
-        print("No complete packet exists for today's run; production build is required.")
+    market_prices = fetch_close_snapshot()
+    if not args.force and packet_is_already_complete(previous_packet, now, market_prices):
+        trading_date = previous_packet.get("tradingDate")
+        print(f"Latest completed session is already covered by packet {trading_date}; exiting.")
+        write_github_output("packet_ready", "false")
         return 0
 
-    market_prices = fetch_close_snapshot()
     packet = build_packet(
         now=now,
         market_prices=market_prices,
