@@ -1735,6 +1735,19 @@ def packet_is_already_complete(
     if isinstance(published_date, str) and trading_date <= published_date:
         return True
 
+    source_audit = packet.get("sourceAudit")
+    target_session = source_audit.get("targetSession") if isinstance(source_audit, dict) else None
+    close_snapshot = source_audit.get("closeSnapshot") if isinstance(source_audit, dict) else None
+    if not (
+        isinstance(target_session, dict)
+        and target_session.get("date") == trading_date
+        and target_session.get("basis") == "completed_etf_close_snapshot"
+        and isinstance(close_snapshot, dict)
+        and close_snapshot.get("date") == trading_date
+        and close_snapshot.get("status") == "ok"
+    ):
+        return False
+
     generated_at = packet.get("generatedAt")
     if not isinstance(generated_at, str):
         return False
