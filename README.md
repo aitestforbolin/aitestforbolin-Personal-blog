@@ -18,7 +18,7 @@
 | 融资追踪与初筛 | `fundraising/`、`fundraising/daily-triage/` | `data/crypto-fundraising.json`、`data/web3-daily-triage.json` |
 | 世界切片 | `world-notes/` | `data/world-notes.json` |
 
-首页行情和早报页读取同一份已发布的静态 `data/daily-market-status.json`。早报 packet 直接从 Yahoo Finance 采集各品种最近已完成的日线。
+首页行情直接订阅 Yahoo Finance 推送，并读取 `home-yahoo-quotes` 分支上的最近可用报价补齐未推送的品种。补充数据由 GitHub Actions 计划每 5 分钟从 Yahoo Finance 采集一次。早报页独立读取 `data/daily-market-status.json`，早报 packet 从 Yahoo Finance 采集各品种最近已完成的日线。
 
 ## 生产链路
 

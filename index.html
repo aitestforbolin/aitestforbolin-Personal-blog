@@ -126,7 +126,7 @@
             <p class="eyebrow">Market Snapshot</p>
             <h2 id="market-prices-title">主要资产价格</h2>
             <p>
-              首页显示已发布早报的行情快照，点击任一资产可在 Yahoo Finance 查看最新报价。
+              行情来自 Yahoo Finance，报价时间为北京时间。点击任一资产可查看 Yahoo 报价页。
             </p>
           </div>
           <a
@@ -140,12 +140,12 @@
         </div>
 
         <div class="market-snapshot" data-market-snapshot aria-busy="true">
-          <div class="market-snapshot-grid" data-market-snapshot-grid aria-live="polite">
-            <p class="market-snapshot-loading">正在读取早报行情…</p>
+          <div class="market-snapshot-grid" data-market-snapshot-grid>
+            <p class="market-snapshot-loading">正在连接 Yahoo Finance…</p>
           </div>
           <div class="market-snapshot-footer">
-            <span data-market-snapshot-status>正在读取</span>
-            <span>仅供研究参考</span>
+            <span data-market-snapshot-status>正在连接</span>
+            <span>部分行情可能延迟</span>
           </div>
         </div>
       </section>
@@ -388,8 +388,7 @@
     <footer class="site-footer">
       <p>© 2026 Bolin Brief · Independent notes from Asia / Shanghai.</p>
     </footer>
-    <script src="daily-market-status/x-copy.js?v=20261202-daily"></script>
-    <script src="home-market-snapshot.js?v=20261202-yahoo"></script>
+    <script type="module" src="home-market-snapshot.js?v=20261202-yahoo-live"></script>
     <script src="home-x-intelligence.js?v=20260918-2"></script>
     <script src="btc-etf-flow-signal.js?v=20260918-home-order-1"></script>
     <script src="tech-events.js?v=20261113-cleanup"></script>

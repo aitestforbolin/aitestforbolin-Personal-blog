@@ -1,52 +1,174 @@
-(function () {
-  "use strict";
+import {markets} from "./home-yahoo-markets.mjs";
 
-  const root = document.querySelector("[data-market-snapshot]");
-  if (!root) return;
-  const {readSnapshot, assetReading, escapeHtml} = globalThis.BolinXCopy;
-  const grid = root.querySelector("[data-market-snapshot-grid]");
-  const status = root.querySelector("[data-market-snapshot-status]");
-  const items = [
-    ["SPX", "S&P 500", "^GSPC"],
-    ["IXIC", "Nasdaq Composite", "^IXIC"],
-    ["US05Y", "美国 5 年期美债收益率", "^FVX"],
-    ["US10Y", "美国 10 年期美债收益率", "^TNX"],
-    ["DXY", "美元指数", "DX-Y.NYB"],
-    ["GOLD", "COMEX 黄金期货", "GC=F"],
-    ["BRENT", "Brent 原油期货", "BZ=F"],
-    ["BTCUSD", "比特币（BTC-USD）", "BTC-USD"],
-  ];
+const root = document.querySelector("[data-market-snapshot]");
+const grid = root.querySelector("[data-market-snapshot-grid]");
+const status = root.querySelector("[data-market-snapshot-status]");
+const latestQuotesUrl = "https://raw.githubusercontent.com/aitestforbolin/aitestforbolin-Personal-blog/home-yahoo-quotes/home-yahoo-quotes.json";
+const streamUrl = "wss://streamer.finance.yahoo.com/?version=2";
+const cards = new Map();
+const quotes = new Map();
+const quoteTime = new Intl.DateTimeFormat("zh-CN", {
+  timeZone: "Asia/Shanghai",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+let connected = false;
 
-  function render(snapshot, statusText) {
-    const {markets, assets} = readSnapshot(snapshot);
-    grid.innerHTML = items.map(([id, name, symbol]) => {
-      const row = assets.get(id) || markets.get(id);
-      // Old issues may carry Treasury rates or spot gold under the same display ID.
-      const quote = (row?.symbol || row?.sourceSymbol) === symbol && Number.isFinite(row.price)
-        ? row
-        : null;
-      const reading = assetReading(quote);
-      const info = [symbol, quote?.priceDate].filter(Boolean).join(" · ");
-      const href = "https://finance.yahoo.com/quote/" + encodeURIComponent(symbol) + "/";
-      return '<a class="market-quote-card" href="' + href + '" target="_blank" rel="noreferrer">' +
-        '<span class="market-quote-primary"><span class="market-quote-heading"><strong>' +
-        escapeHtml(name) + '</strong><small>' + escapeHtml(info) + '</small></span>' +
-        '<span class="market-quote-value">' + reading.value + '</span></span>' +
-        '<span class="market-quote-change is-' + reading.direction + '">' +
-        (quote ? reading.change : "查看报价") + '</span></a>';
-    }).join("");
-    status.textContent = statusText;
-    root.setAttribute("aria-busy", "false");
+grid.replaceChildren(...markets.map(({symbol, name, unit}) => {
+  const link = document.createElement("a");
+  link.className = "market-quote-card";
+  link.href = "https://finance.yahoo.com/quote/" + encodeURIComponent(symbol) + "/";
+  link.target = "_blank";
+  link.rel = "noreferrer";
+  link.innerHTML = '<span class="market-quote-primary"><span class="market-quote-heading"><strong></strong><small></small></span>' +
+    '<span class="market-quote-value">—</span></span><span class="market-quote-change is-flat">查看报价</span>';
+  link.querySelector("strong").textContent = name;
+  const detail = link.querySelector("small");
+  detail.textContent = symbol;
+  cards.set(symbol, {
+    unit,
+    detail,
+    value: link.querySelector(".market-quote-value"),
+    change: link.querySelector(".market-quote-change"),
+  });
+  return link;
+}));
+root.setAttribute("aria-busy", "false");
+
+function updateStatus() {
+  const connection = connected ? "推送已连接" : "正在连接推送";
+  status.textContent = "Yahoo Finance · " + connection + " · " + quotes.size + "/" + markets.length + " 项有报价";
+}
+
+function showQuote(quote, streamed = false) {
+  const card = cards.get(quote.symbol);
+  if (!card || !Number.isFinite(quote.price) || quote.price <= 0 ||
+      !Number.isSafeInteger(quote.time) || quote.time <= 0 || quote.time > 8.64e15) return;
+  const previous = quotes.get(quote.symbol);
+  if (previous && (quote.time < previous.time || (quote.time === previous.time && (!streamed || previous.streamed)))) return;
+  quotes.set(quote.symbol, {time: quote.time, streamed});
+
+  const isYield = card.unit === "yield";
+  const digits = isYield ? 3 : 2;
+  const formatted = quote.price.toLocaleString("en-US", {minimumFractionDigits: digits, maximumFractionDigits: digits});
+  card.value.textContent = (card.unit === "USD" ? "$" : "") + formatted + (isYield ? "%" : "");
+  card.detail.textContent = quote.symbol + " · " + quoteTime.format(quote.time);
+  card.detail.title = (streamed ? "Yahoo Finance 推送" : "Yahoo Finance 最新可用报价") + " · 北京时间";
+  const change = isYield ? quote.changeBp : quote.changePercent;
+  card.change.textContent = Number.isFinite(change)
+    ? (change > 0 ? "+" : "") + change.toFixed(isYield ? 1 : 2) + (isYield ? " bp" : "%")
+    : "—";
+  const direction = change > 0 ? "up" : change < 0 ? "down" : "flat";
+  card.change.className = "market-quote-change is-" + direction;
+}
+
+async function loadAvailableQuotes() {
+  try {
+    const cacheWindow = Math.floor(Date.now() / 60000);
+    const response = await fetch(latestQuotesUrl + "?v=" + cacheWindow, {signal: AbortSignal.timeout(10000)});
+    if (!response.ok) throw new Error("Yahoo quote data unavailable");
+    const {quotes: available} = await response.json();
+    for (const quote of available) showQuote(quote);
+  } catch {
+    // Continue displaying any quotes already received from Yahoo.
+  }
+  updateStatus();
+}
+
+function decodePrice(message) {
+  const envelope = JSON.parse(message);
+  if (envelope.type !== "pricing" || typeof envelope.message !== "string") return null;
+  const bytes = Uint8Array.from(atob(envelope.message), character => character.charCodeAt(0));
+  const view = new DataView(bytes.buffer);
+  const quote = {};
+  let offset = 0;
+
+  function varint() {
+    let value = 0n;
+    for (let shift = 0n; shift < 70n && offset < bytes.length; shift += 7n) {
+      const byte = bytes[offset++];
+      value |= BigInt(byte & 0x7f) << shift;
+      if (!(byte & 0x80)) return value;
+    }
+    throw new Error("Invalid Yahoo quote");
   }
 
-  fetch("data/daily-market-status.json", {cache: "no-cache"})
-    .then((response) => {
-      if (!response.ok) throw new Error("Briefing unavailable");
-      return response.json();
-    })
-    .then((snapshot) => {
-      const date = snapshot.asOf ? " · " + snapshot.asOf : "";
-      render(snapshot, "最新已发布早报快照" + date);
-    })
-    .catch(() => render({}, "早报行情载入失败，可点击资产查看 Yahoo Finance 报价"));
-})();
+  while (offset < bytes.length) {
+    const tag = Number(varint());
+    const field = tag >>> 3;
+    switch (tag & 7) {
+      case 0: {
+        const value = varint();
+        if (field === 3) quote.time = Number((value >> 1n) ^ -(value & 1n));
+        break;
+      }
+      case 1:
+        offset += 8;
+        break;
+      case 2: {
+        const length = Number(varint());
+        if (field === 1) quote.symbol = new TextDecoder().decode(bytes.subarray(offset, offset + length));
+        offset += length;
+        break;
+      }
+      case 5:
+        if (field === 2) quote.price = Number(view.getFloat32(offset, true).toPrecision(7));
+        if (field === 8) quote.changePercent = view.getFloat32(offset, true);
+        if (field === 12) quote.changeBp = view.getFloat32(offset, true) * 100;
+        offset += 4;
+        break;
+      default:
+        throw new Error("Unsupported Yahoo quote field");
+    }
+    if (offset > bytes.length) throw new Error("Truncated Yahoo quote");
+  }
+  return quote;
+}
+
+let retryDelay = 3000;
+function connect() {
+  const socket = new WebSocket(streamUrl);
+  const timeout = window.setTimeout(() => socket.close(), 12000);
+  let heartbeat;
+  const subscribe = () => socket.send(JSON.stringify({subscribe: markets.map(({symbol}) => symbol)}));
+  socket.addEventListener("open", () => {
+    window.clearTimeout(timeout);
+    connected = true;
+    retryDelay = 3000;
+    subscribe();
+    heartbeat = window.setInterval(() => {
+      if (socket.readyState === WebSocket.OPEN) subscribe();
+    }, 15000);
+    updateStatus();
+  });
+  socket.addEventListener("message", ({data}) => {
+    try {
+      const quote = decodePrice(data);
+      if (quote) showQuote(quote, true);
+    } catch {
+      return;
+    }
+    updateStatus();
+  });
+  socket.addEventListener("close", () => {
+    window.clearTimeout(timeout);
+    window.clearInterval(heartbeat);
+    connected = false;
+    updateStatus();
+    window.setTimeout(connect, retryDelay);
+    retryDelay = Math.min(retryDelay * 2, 60000);
+  });
+}
+
+updateStatus();
+loadAvailableQuotes();
+window.setInterval(() => {
+  if (!document.hidden) loadAvailableQuotes();
+}, 60000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) loadAvailableQuotes();
+});
+connect();

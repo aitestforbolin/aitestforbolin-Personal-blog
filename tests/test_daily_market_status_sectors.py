@@ -34,13 +34,19 @@ class DailyMarketStatusSectorTests(unittest.TestCase):
             self.assertIn(f'"{sector}"', copy)
         self.assertIn("briefing.sectors", page)
 
-    def test_market_pages_use_only_the_published_snapshot(self):
-        for path in ("daily-market-status/daily-market-status.js", "home-market-snapshot.js"):
-            source = (ROOT / path).read_text(encoding="utf-8")
-            self.assertIn("data/daily-market-status.json", source)
-            self.assertNotIn("chatgpt.site", source)
-            self.assertNotIn("setInterval", source)
-            self.assertNotIn("localStorage", source)
+    def test_market_briefing_uses_only_the_published_snapshot(self):
+        source = (ROOT / "daily-market-status" / "daily-market-status.js").read_text(encoding="utf-8")
+        self.assertIn("data/daily-market-status.json", source)
+        self.assertNotIn("chatgpt.site", source)
+        self.assertNotIn("setInterval", source)
+        self.assertNotIn("localStorage", source)
+
+    def test_homepage_uses_independent_yahoo_quotes(self):
+        source = (ROOT / "home-market-snapshot.js").read_text(encoding="utf-8")
+        self.assertIn("wss://streamer.finance.yahoo.com/", source)
+        self.assertIn("home-yahoo-quotes.json", source)
+        for dependency in ("daily-market-status", "chatgpt.site", "tradingview.com"):
+            self.assertNotIn(dependency, source)
 
     def test_legacy_market_price_writers_are_removed(self):
         self.assertFalse((ROOT / ".github" / "workflows" / "capture-gold-close-backup.yml").exists())
