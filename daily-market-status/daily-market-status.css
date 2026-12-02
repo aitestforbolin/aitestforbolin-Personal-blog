@@ -118,14 +118,14 @@
   flex: 0 0 auto;
   color: var(--accent-dark);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.18rem;
+  font-size: 1.28rem;
   font-weight: 700;
   line-height: 1;
 }
 
 .section-heading h2 {
   font-family: var(--font-display);
-  font-size: clamp(1.62rem, 2.9vw, 2.18rem);
+  font-size: clamp(1.82rem, 2.45vw, 2.08rem);
   line-height: 1.12;
   letter-spacing: -0.025em;
 }
@@ -133,7 +133,7 @@
 .briefing-note {
   margin: 0;
   color: var(--muted);
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   line-height: 1.55;
 }
 
@@ -155,7 +155,7 @@
 .core-index-name {
   display: block;
   color: var(--muted);
-  font-size: 0.76rem;
+  font-size: 0.86rem;
   font-weight: 700;
 }
 
@@ -170,7 +170,7 @@
 }
 
 .core-price {
-  font-size: clamp(1.28rem, 2.7vw, 1.92rem);
+  font-size: clamp(1.48rem, 2.15vw, 1.82rem);
   font-weight: 760;
   letter-spacing: -0.025em;
 }
@@ -186,7 +186,7 @@
 }
 
 .quote-change {
-  font-size: 0.83rem;
+  font-size: 0.9rem;
   font-weight: 720;
 }
 
@@ -209,9 +209,9 @@
 .market-group h3 {
   margin: 0 0 12px;
   color: #4e4e48;
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.09em;
+  font-size: 0.98rem;
+  font-weight: 760;
+  letter-spacing: 0.025em;
 }
 
 .market-tape {
@@ -230,7 +230,7 @@
   display: block;
   min-height: 2.05em;
   color: var(--muted);
-  font-size: 0.71rem;
+  font-size: 0.82rem;
   font-weight: 650;
   line-height: 1.45;
 }
@@ -246,7 +246,7 @@
 .market-tape-value {
   min-width: 0;
   overflow: hidden;
-  font-size: 0.97rem;
+  font-size: 1.08rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -254,7 +254,7 @@
 
 .market-tape-change {
   flex: 0 0 auto;
-  font-size: 0.76rem;
+  font-size: 0.84rem;
   font-weight: 760;
 }
 
@@ -289,13 +289,13 @@
 .sector-group-heading h4 {
   margin: 0;
   color: var(--text);
-  font-size: 0.92rem;
-  font-weight: 780;
+  font-size: 1.02rem;
+  font-weight: 760;
 }
 
 .sector-average {
   color: var(--muted);
-  font-size: 0.69rem;
+  font-size: 0.78rem;
   white-space: nowrap;
 }
 
@@ -309,8 +309,8 @@
   align-items: center;
   gap: 10px;
   padding: 7px 0;
-  font-size: 0.84rem;
-  line-height: 1.4;
+  font-size: 0.93rem;
+  line-height: 1.45;
 }
 
 .sector-row dt,
@@ -329,6 +329,7 @@
   background: transparent !important;
   text-align: right;
   font-variant-numeric: tabular-nums;
+  font-size: 0.92rem;
   font-weight: 720;
   white-space: nowrap;
 }
@@ -355,7 +356,7 @@
 
 .macro-name {
   min-width: 0;
-  font-size: 0.86rem;
+  font-size: 0.93rem;
   font-weight: 650;
 }
 
@@ -364,14 +365,14 @@
   margin-top: 1px;
   overflow: hidden;
   color: var(--muted);
-  font-size: 0.64rem;
+  font-size: 0.7rem;
   font-weight: 450;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .macro-value {
-  font-size: 0.89rem;
+  font-size: 0.96rem;
   font-weight: 700;
   text-align: right;
   white-space: nowrap;
@@ -379,7 +380,7 @@
 
 .macro-change {
   min-width: 4.8em;
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   font-weight: 760;
   text-align: right;
   white-space: nowrap;
@@ -625,7 +626,7 @@
 
 .numbered-world-notes .world-notes-title > a {
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.6vw, 1.95rem);
+  font-size: clamp(1.82rem, 2.45vw, 2.08rem);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
