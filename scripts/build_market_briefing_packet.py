@@ -8,6 +8,7 @@ import json
 import os
 import socket
 import time
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -36,6 +37,15 @@ REQUIRED_BREADTH = {"SP500", "NASDAQ"}
 CANDIDATES = ["NVDA", "AVGO", "AMD", "MU", "AMAT", "LRCX", "MSFT", "AAPL", "AMZN", "GOOGL", "META"]
 FIXED_ANCHOR_IDS = {"DXY", "BRN1!", "GOLD", "BTCUSDT"}
 TREASURY_IDS = {"US02Y", "US10Y", "US30Y"}
+TREASURY_FIELDS = {
+    "US02Y": ("BC_2YEAR", "2-Year"),
+    "US10Y": ("BC_10YEAR", "10-Year"),
+    "US30Y": ("BC_30YEAR", "30-Year"),
+}
+TREASURY_XML_URL = (
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
+    "?data=daily_treasury_yield_curve&field_tdr_date_value_month="
+)
 MACRO_IDS = FIXED_ANCHOR_IDS | TREASURY_IDS
 SESSION_MARKET_IDS = REQUIRED_MARKETS - MACRO_IDS
 SESSION_YAHOO_SYMBOLS = {
@@ -491,6 +501,89 @@ def treasury_observation_date(trading_date: str) -> str:
     return value.isoformat()
 
 
+def parse_treasury_curve(raw: bytes) -> dict[str, dict[str, float]]:
+    """Parse official Treasury observations without substituting missing dates."""
+    observations = {}
+    for element in ET.fromstring(raw).iter():
+        if element.tag.rsplit("}", 1)[-1] != "properties":
+            continue
+        fields = {child.tag.rsplit("}", 1)[-1]: child.text for child in element}
+        raw_date = fields.get("NEW_DATE")
+        if not raw_date:
+            continue
+        try:
+            day = dt.date.fromisoformat(raw_date[:10]).isoformat()
+        except ValueError:
+            continue
+        for asset_id, (field, _) in TREASURY_FIELDS.items():
+            try:
+                value = finite_number(float(fields.get(field) or "nan"))
+            except (TypeError, ValueError):
+                continue
+            if value is not None:
+                observations.setdefault(day, {})[asset_id] = value
+    return observations
+
+
+def fetch_treasury_month(month: str) -> dict[str, dict[str, float]]:
+    request = Request(TREASURY_XML_URL + month, headers={"User-Agent": "personal-site-market-packet/1.0"})
+    with urlopen(request, timeout=TIMEOUT) as response:
+        return parse_treasury_curve(response.read())
+
+
+def recover_treasury_markets(markets: list[dict], trading_date: str | None) -> dict:
+    """Repair only absent/invalid Treasury rows directly from the official curve."""
+    audit = {"status": "not_needed", "provider": "U.S. Treasury", "urls": [], "recovered": []}
+    if not trading_date:
+        return audit
+    existing = [macro_asset(row, trading_date) for row in markets if row.get("id") in TREASURY_IDS]
+    needed = set(treasury_comparison_issues(existing, trading_date))
+    needed.update(row["id"] for row in existing if not _same_provider(row.get("source"), "U.S. Treasury"))
+    if not needed:
+        return audit
+    target = treasury_observation_date(trading_date)
+    day = dt.date.fromisoformat(target)
+    month = day.strftime("%Y%m")
+    previous_month = (day.replace(day=1) - dt.timedelta(days=1)).strftime("%Y%m")
+    observations: dict[str, dict[str, float]] = {}
+    errors = {}
+    for candidate_month in (month, previous_month):
+        audit["urls"].append(TREASURY_XML_URL + candidate_month)
+        try:
+            for date, values in fetch_treasury_month(candidate_month).items():
+                observations.setdefault(date, {}).update(values)
+        except Exception as exc:
+            errors[candidate_month] = safe_error_details(exc)
+        if all(asset_id in observations.get(target, {}) and any(
+                date < target and asset_id in values for date, values in observations.items()
+                ) for asset_id in needed):
+            break
+    for asset_id in sorted(needed):
+        earlier = sorted(date for date, values in observations.items() if date < target and asset_id in values)
+        if not earlier or asset_id not in observations.get(target, {}):
+            continue
+        previous = earlier[-1]
+        field, tenor = TREASURY_FIELDS[asset_id]
+        points = [
+            {"time": int(dt.datetime.combine(dt.date.fromisoformat(date), dt.time(15, 30),
+                       tzinfo=ZoneInfo("America/New_York")).timestamp() * 1000),
+             "value": observations[date][asset_id]}
+            for date in (previous, target)
+        ]
+        old, new = (point["value"] for point in points)
+        row = {"id": asset_id, "name": f"U.S. Treasury {tenor} Par Yield",
+               "price": new, "previousClose": old, "change": new - old,
+               "changePercent": (new - old) / old * 100 if old else None,
+               "currency": "%", "updatedAt": points[-1]["time"], "source": "U.S. Treasury",
+               "sourceSymbol": field, "status": "ok", "seriesStatus": "complete", "points": points}
+        markets[:] = [item for item in markets if item.get("id") != asset_id] + [row]
+        audit["recovered"].append(asset_id)
+    audit["status"] = "ok" if set(audit["recovered"]) == needed else "partial" if audit["recovered"] else "unavailable"
+    audit["errors"] = errors
+    audit["observationDate"] = target
+    return audit
+
+
 def macro_asset(row: dict, trading_date: str | None) -> dict:
     item = compact_market(row)
     points = row.get("points") if isinstance(row.get("points"), list) else []
@@ -669,16 +762,44 @@ def recover_yahoo_anchor(asset: dict, trading_date: str | None) -> bool:
     if not symbol or not trading_date or not _same_provider(asset.get("source"), "Yahoo Finance"):
         return False
     comparison = asset.get("comparison") if isinstance(asset.get("comparison"), dict) else {}
-    if comparison.get("previous") is not None and comparison.get("current") is not None:
+    def valid_anchor(anchor: object, key: str) -> bool:
+        if not isinstance(anchor, dict) or finite_number(anchor.get("value")) is None:
+            return False
+        date = anchor.get("date")
+        return isinstance(date, str) and (date == trading_date if key == "current" else date < trading_date)
+
+    current_valid = valid_anchor(comparison.get("current"), "current")
+    previous_valid = valid_anchor(comparison.get("previous"), "previous")
+    if current_valid and previous_valid:
         return False
-    url = (
-        "https://query1.finance.yahoo.com/v8/finance/chart/"
-        f"{symbol}?range=5d&interval=5m&includePrePost=true&events=div%2Csplits"
-    )
-    recovered = yahoo_intraday_comparison(fetch_json(url), trading_date)
+    base = "https://query1.finance.yahoo.com/v8/finance/chart/" + quote(symbol, safe="")
+    day = dt.date.fromisoformat(trading_date)
+    start = int(dt.datetime.combine(day - dt.timedelta(days=5), dt.time(), tzinfo=dt.timezone.utc).timestamp())
+    end = int(dt.datetime.combine(day + dt.timedelta(days=1), dt.time(), tzinfo=dt.timezone.utc).timestamp())
+    urls = [
+        base + "?range=5d&interval=5m&includePrePost=true&events=div%2Csplits",
+        base + f"?period1={start}&period2={end}&interval=1m&includePrePost=true",
+    ]
+    recovered = {}
+    last_error = None
+    for url in urls:
+        try:
+            candidate = yahoo_intraday_comparison(fetch_json(url), trading_date)
+        except Exception as exc:
+            last_error = exc
+            continue
+        for key in ("previous", "current"):
+            if valid_anchor(candidate.get(key), key):
+                recovered[key] = candidate[key]
+        if (current_valid or "current" in recovered) and (previous_valid or "previous" in recovered):
+            break
+    if not recovered and last_error is not None:
+        raise last_error
     changed = False
     for key in ("previous", "current"):
-        if comparison.get(key) is None and recovered.get(key) is not None:
+        # A stale current may be yesterday's anchor; use its recovered pair
+        # rather than retaining a previous anchor from two sessions ago.
+        if key in recovered and (not valid_anchor(comparison.get(key), key) or not current_valid):
             comparison[key] = {**recovered[key], "inheritedFrom": "yahoo_intraday_recovery"}
             changed = True
     if changed:
@@ -1197,8 +1318,6 @@ def build_packet(now: dt.datetime | None = None) -> dict:
         }
         critical_errors.append("breadth_api_unavailable")
 
-    market_ids = {str(row.get("id")) for row in markets}
-    missing_markets = sorted(REQUIRED_MARKETS - market_ids)
     index_dates = {
         value for value in (
             market_date(row)
@@ -1213,6 +1332,9 @@ def build_packet(now: dt.datetime | None = None) -> dict:
     source_audit["targetSession"] = {"date": trading_date, "closeSnapshotDate": snapshot_date,
                                    "upstreamIndexDates": sorted(index_dates),
                                    "basis": "completed_etf_close_snapshot" if trading_date == snapshot_date else "upstream_index_dates"}
+    source_audit["treasuryRecovery"] = recover_treasury_markets(markets, trading_date)
+    market_ids = {str(row.get("id")) for row in markets}
+    missing_markets = sorted(REQUIRED_MARKETS - market_ids)
     session_normalization_errors = normalize_session_markets(markets, trading_date)
     session_date_issues = session_market_date_issues(markets, trading_date)
     session_change_validation_issues = [

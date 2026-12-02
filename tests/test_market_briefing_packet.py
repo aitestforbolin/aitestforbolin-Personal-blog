@@ -361,6 +361,47 @@ class MarketBriefingPacketTests(unittest.TestCase):
             self.assertFalse(MODULE.recover_yahoo_anchor(mismatched, "2026-09-01"))
             fetch.assert_not_called()
 
+    def test_recover_stale_non_null_btc_pair_with_explicit_window(self):
+        def payload(rows):
+            return {"chart": {"result": [{
+                "timestamp": [int(dt.datetime.fromisoformat(day + "T16:00:00-05:00").timestamp()) for day, _ in rows],
+                "indicators": {"quote": [{"close": [value for _, value in rows]}]},
+            }]}}
+        item = {"id": "BTCUSDT", "source": "Yahoo Finance", "comparison": {
+            "previous": {"date": "2026-11-29", "value": 90},
+            "current": {"date": "2026-11-30", "value": 100},
+        }}
+        with mock.patch.object(MODULE, "fetch_json", side_effect=[
+            payload([("2026-11-29", 90), ("2026-11-30", 100)]),
+            payload([("2026-11-30", 100), ("2026-12-01", 110)]),
+        ]) as fetch:
+            self.assertTrue(MODULE.recover_yahoo_anchor(item, "2026-12-01"))
+            self.assertIn("interval=1m", fetch.call_args.args[0])
+        self.assertEqual(item["comparison"]["previous"]["date"], "2026-11-30")
+        self.assertEqual(item["comparison"]["current"]["date"], "2026-12-01")
+
+    def test_treasury_recovery_crosses_month_boundary_and_never_relabels(self):
+        xml = b"""<feed xmlns:m="metadata" xmlns:d="data"><entry><m:properties>
+        <d:NEW_DATE>2026-12-01T00:00:00</d:NEW_DATE><d:BC_2YEAR>4.5</d:BC_2YEAR>
+        <d:BC_10YEAR>4.9</d:BC_10YEAR><d:BC_30YEAR>5.2</d:BC_30YEAR>
+        </m:properties></entry></feed>"""
+        current = MODULE.parse_treasury_curve(xml)
+        previous = {"2026-11-30": {"US02Y": 4.4, "US10Y": 4.8, "US30Y": 5.2}}
+        markets = []
+        with mock.patch.object(MODULE, "fetch_treasury_month", side_effect=[current, previous]) as fetch:
+            audit = MODULE.recover_treasury_markets(markets, "2026-12-01")
+        self.assertEqual([call.args[0] for call in fetch.call_args_list], ["202612", "202611"])
+        self.assertEqual(audit["status"], "ok")
+        self.assertEqual(len(markets), 3)
+        assets = [MODULE.macro_asset(row, "2026-12-01") for row in markets]
+        self.assertEqual(MODULE.treasury_comparison_issues(assets, "2026-12-01"), [])
+        self.assertEqual(MODULE.macro_provider_issues(assets), ["BRN1!:missing", "BTCUSDT:missing", "DXY:missing", "GOLD:missing"])
+        with mock.patch.object(MODULE, "fetch_treasury_month", return_value=previous):
+            missing = []
+            audit = MODULE.recover_treasury_markets(missing, "2026-12-01")
+        self.assertEqual(missing, [])
+        self.assertEqual(audit["status"], "unavailable")
+
     def test_delayed_rebuild_reuses_only_same_date_swissquote_latest(self):
         current = [{
             "id": "GOLD", "source": "Swissquote", "price": 101,
