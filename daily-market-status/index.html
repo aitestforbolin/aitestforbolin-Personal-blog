@@ -10,7 +10,7 @@
     />
     <link rel="stylesheet" href="../styles.css?v=20260728-3" />
     <link rel="stylesheet" href="../editorial-refresh.css?v=20260721-1" />
-    <link rel="stylesheet" href="daily-market-status.css?v=20261202-airy" />
+    <link rel="stylesheet" href="daily-market-status.css?v=20261202-numbered" />
   <link rel="stylesheet" href="../world-notes/world-notes.css?v=20261113-images">
 </head>
   <body class="briefing-page-body">
@@ -51,7 +51,10 @@
 
       <section class="status-section" id="us-equities" aria-labelledby="us-equities-title">
         <header class="section-heading">
-          <h2 id="us-equities-title">市场指数与板块</h2>
+          <div class="section-title-lockup">
+            <span class="section-number" aria-hidden="true">1</span>
+            <h2 id="us-equities-title">市场指数与板块</h2>
+          </div>
           <p class="briefing-note" data-market-source>Yahoo Finance · 各指数按当地交易日</p>
         </header>
 
@@ -71,7 +74,10 @@
 
       <section class="status-section" id="macro-assets" aria-labelledby="macro-assets-title">
         <header class="section-heading">
-          <h2 id="macro-assets-title">宏观资产｜最新完成日线</h2>
+          <div class="section-title-lockup">
+            <span class="section-number" aria-hidden="true">2</span>
+            <h2 id="macro-assets-title">宏观资产｜最新完成日线</h2>
+          </div>
           <p class="briefing-note" data-macro-note>Yahoo Finance · 与各资产上一根完整日线比较</p>
         </header>
         <div data-macro></div>
@@ -81,7 +87,10 @@
 
       <section class="status-section" id="view" aria-labelledby="view-title">
         <header class="section-heading">
-          <h2 id="view-title">看法和观点</h2>
+          <div class="section-title-lockup">
+            <span class="section-number" aria-hidden="true">3</span>
+            <h2 id="view-title">看法和观点</h2>
+          </div>
         </header>
         <div class="view-copy" data-view></div>
         <p class="verdict" data-verdict></p>
@@ -90,8 +99,11 @@
         </div>
       </section>
 
-      <aside class="world-notes wn-brief" data-world-notes="brief">
-        <a href="../world-notes/" data-wn-link>世界切片 →</a>
+      <aside class="world-notes wn-brief numbered-world-notes" data-world-notes="brief">
+        <div class="section-title-lockup world-notes-title">
+          <span class="section-number" aria-hidden="true">4</span>
+          <a href="../world-notes/" data-wn-link>世界切片 →</a>
+        </div>
         <p class="wn-date" data-wn-date></p>
         <ul class="wn-headlines" data-wn-items></ul>
       </aside>
