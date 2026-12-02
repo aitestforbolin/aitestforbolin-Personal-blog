@@ -1712,6 +1712,7 @@ def load_previous_packet() -> object:
 def packet_is_already_complete(
     packet: object,
     now: dt.datetime,
+    published_briefing: object | None = None,
     market_prices: object | None = None,
 ) -> bool:
     """Skip only when a complete packet matches today's confirmed completed session."""
@@ -1751,7 +1752,15 @@ def packet_is_already_complete(
                 generated.astimezone(ZoneInfo("Asia/Shanghai")).date()
                 == now.astimezone(ZoneInfo("Asia/Shanghai")).date()
             )
-            if generated_today and snapshot_is_verified:
+            published_date = (
+                published_briefing.get("asOf")
+                if isinstance(published_briefing, dict) else None
+            )
+            if (
+                generated_today
+                and snapshot_is_verified
+                and (not isinstance(published_date, str) or trading_date > published_date)
+            ):
                 return True
         except ValueError:
             pass
@@ -1780,15 +1789,18 @@ def main() -> int:
 
     now = dt.datetime.now(dt.timezone.utc)
     previous_packet = load_previous_packet()
+    published_briefing = load_json(ROOT / "data" / "daily-market-status.json", {})
 
-    if not args.force and packet_is_already_complete(previous_packet, now):
+    if not args.force and packet_is_already_complete(previous_packet, now, published_briefing):
         trading_date = previous_packet.get("tradingDate")
         print(f"Packet already complete for {trading_date}; exiting without market-data requests.")
         write_github_output("packet_ready", "false")
         return 0
 
     market_prices = fetch_close_snapshot()
-    if not args.force and packet_is_already_complete(previous_packet, now, market_prices):
+    if not args.force and packet_is_already_complete(
+        previous_packet, now, published_briefing, market_prices
+    ):
         trading_date = previous_packet.get("tradingDate")
         print(f"Latest completed session is already covered by packet {trading_date}; exiting.")
         write_github_output("packet_ready", "false")
