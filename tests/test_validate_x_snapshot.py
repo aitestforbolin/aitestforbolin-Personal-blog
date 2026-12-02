@@ -6,6 +6,45 @@ from scripts.validate_x_snapshot import (
     SnapshotQualityError,
     validate_snapshot,
 )
+from scripts.build_market_briefing_packet import MACROS, MARKETS
+
+
+def daily_snapshot():
+    markets = [
+        {"id": key, "symbol": symbol, "price": 101.0, "previousClose": 100.0, "changePercent": 1.0,
+         "priceDate": "2026-09-17", "previousCloseDate": "2026-09-16", "changeBasis": "yahoo_daily_closes"}
+        for key, symbol in MARKETS.items()
+    ]
+    macros = []
+    for key, (symbol, unit) in MACROS.items():
+        reading = {"price": 4.1, "previousClose": 4.0, "changeBp": 10.0} if unit == "yield" else {
+            "price": 101.0, "previousClose": 100.0, "changePercent": 1.0,
+        }
+        macros.append({"id": key, "symbol": symbol, "unit": unit, **reading,
+                       "priceDate": "2026-09-17", "previousCloseDate": "2026-09-16",
+                       "changeBasis": "yahoo_daily_closes"})
+    return {"schemaVersion": 4, "asOf": "2026-09-17", "previousTradingDate": "2026-09-16",
+            "publishedAt": "2026-09-18T08:34:00+08:00", "source": "Yahoo Finance",
+            "markets": markets, "macroAssets": macros, "fedProbability": {"previous": 40.1, "current": 39.0},
+            "view": ["市场观点"], "verdict": "昨日属于：验收。"}
+
+
+class DailySnapshotTests(unittest.TestCase):
+    def test_accepts_each_instruments_own_completed_dates(self):
+        snapshot = daily_snapshot()
+        csi = next(row for row in snapshot["markets"] if row["id"] == "CSI300")
+        csi.update(priceDate="2026-09-18", previousCloseDate=None, previousClose=None,
+                   changeBasis="yahoo_regular_quote")
+        btc = next(row for row in snapshot["macroAssets"] if row["id"] == "BTCUSD")
+        btc.update(priceDate="2026-09-16", previousCloseDate="2026-09-15")
+        validate_snapshot(snapshot)
+
+    def test_rejects_missing_assets_and_incorrect_yield_comparison(self):
+        snapshot = daily_snapshot()
+        snapshot["macroAssets"].pop()
+        snapshot["macroAssets"][1]["changeBp"] = 0.1
+        with self.assertRaisesRegex(SnapshotQualityError, "US05Y.*BTCUSD"):
+            validate_snapshot(snapshot)
 
 
 class XSnapshotQualityTests(unittest.TestCase):

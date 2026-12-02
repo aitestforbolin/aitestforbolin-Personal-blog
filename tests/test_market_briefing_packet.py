@@ -42,14 +42,14 @@ def chart(rows, *, zone="America/New_York", starts=None, ends=None, quote=None):
 
 class MarketTests(unittest.TestCase):
     def test_use_the_regular_quote_for_the_matching_daily_close(self):
-        result = chart([("2026-11-30T09:30", 100), ("2026-12-01T09:30", 101.23)],
+        result = chart([("2026-11-30T09:30", 100), ("2026-12-01T09:30", 101.234)],
                        starts="2026-12-02T09:30", ends="2026-12-02T16:00",
-                       quote=("2026-12-01T16:23", 101.23, 1.2))
+                       quote=("2026-12-01T16:23", 101.234, 1.23))
         with patch.object(PACKET, "yahoo_chart", return_value=result):
             row = PACKET.market_row("SPX", instant("2026-12-01T18:00"))
         self.assertEqual(row["priceDate"], "2026-12-01")
         self.assertEqual(row["previousCloseDate"], "2026-11-30")
-        self.assertEqual(row["changePercent"], 1.2)
+        self.assertEqual(row["changePercent"], 1.23)
         self.assertEqual(row["changeBasis"], "yahoo_regular_quote")
 
     def test_ignore_an_in_progress_daily_bar_and_its_quote(self):

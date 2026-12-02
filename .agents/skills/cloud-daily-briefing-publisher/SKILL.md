@@ -1,6 +1,6 @@
 ---
 name: cloud-daily-briefing-publisher
-description: Generate and publish the daily U.S. market briefing from the market briefing packet with source-verified repair of missing or invalid data when needed, preserving the existing production schema, immutable archive, status contract, and downstream X/email finalization workflow.
+description: Publish the daily U.S. market briefing using the Yahoo Finance daily-close packet, verified market research, an immutable archive, and downstream X/email finalization.
 ---
 
 # Cloud Daily Briefing Publisher
@@ -14,12 +14,12 @@ This workflow is intentionally narrow:
 - confirm the target completed U.S. trading session;
 - read the packet and current status; use a complete packet directly or repair only missing/invalid data from verified sources;
 - perform the qualitative research needed to explain the session;
-- generate the briefing in the existing production data structure;
+- generate the schema 4 briefing;
 - atomically publish the current briefing plus immutable archive when a new briefing is ready;
 - otherwise write only the canonical early run status;
 - stop after the briefing commit and leave X publication, final run-status finalization, and email notification to the existing GitHub workflow.
 
-Do not modify the existing business logic, data structure, repository paths, packet validation rules, archive rules, or downstream X/email workflow.
+Follow the schema, repository paths, archive rules, and downstream X/email workflow documented here.
 
 ## Repository and access contract
 
@@ -92,147 +92,49 @@ Then stop. The ChatGPT result should state the reason briefly.
 
 Do not overwrite an already-existing terminal `success` or `no_new_session` status for the same run date with a failure.
 
-## Packet contract: primary data input with targeted repair
+## Packet and daily closes
 
-GitHub Actions continues collecting and generating the canonical packet independently. Read:
+Read `market-briefing-data:data/market-briefing-packet.json` using the GitHub Connector. A usable packet has `schemaVersion: 4`, `source: "Yahoo Finance"`, completed U.S. `tradingDate` and `previousTradingDate`, ISO `generatedAt`, and `validation.complete: true` with an empty `validation.criticalErrors`. Use the latest completed U.S. trading session, regardless of the calendar date in Shanghai.
 
-`market-briefing-data:data/market-briefing-packet.json`
+Copy the 20 `markets` and 7 `macroAssets` rows into the briefing unchanged after checking their instruments, closing dates, numbers and comparison basis. Using the packet as supplied is the normal path.
 
-Check the JSON, target `tradingDate`, `validation.complete`, `validation.criticalErrors`, row-level dates, instrument identities and `sourceAudit` timestamps.
+| Group | IDs and Yahoo symbols |
+| --- | --- |
+| Core U.S. indices | SPX `^GSPC`, IXIC `^IXIC`, DJI `^DJI` |
+| Other indices | VIX `^VIX`, N225 `^N225`, KOSPI `^KS11`, CSI300 `000300.SS`, HSI `^HSI` |
+| Sectors | SOX `^SOX`, XLK, XLY, XLC, XLV, XLU, XLP, XLE, XLI, XLB, XLRE, XLF |
+| Macro assets | DXY `DX-Y.NYB`, US05Y `^FVX`, US10Y `^TNX`, US30Y `^TYX`, BRENT `BZ=F`, GOLD `GC=F`, BTCUSD `BTC-USD` |
 
-### Complete packet: use directly
+Every row contains `id`, `symbol`, `price`, `priceDate`, `previousClose`, `previousCloseDate` and `changeBasis`. Market rows have `changePercent`. Macro rows also carry `unit`. The three yield rows have `changeBp` equal to (current percent yield minus previous percent yield) × 100. Other macro rows have `changePercent`. The core indices and sectors must match the two U.S. sessions. Other indices and macro assets retain their own actual dates. For BTC, use completed Yahoo UTC daily bars, including weekends. Use each asset's own consecutive completed closes. Display Brent and COMEX gold as futures and Bitcoin as BTC-USD.
 
-If the packet matches the latest completed session, is complete, has no critical errors and its required rows pass the data checks, copy its mechanical rows unchanged and proceed to research and writing. Do not recollect good data merely because a newer quote exists: completed-session closes and fixed-time anchors retain their specified observation times.
+Preserve Yahoo's regular-session percent change when the symbol, observation date and price match the daily close. If the matching percentage is unavailable, calculate it from the same Yahoo instrument's two closes. Use `yahoo_regular_quote` or `yahoo_daily_closes` respectively. If Yahoo returns only a verified CSI300 close and its matching regular-session percentage, both previous-close fields may be null. Do not use a partial daily bar or mix dates, markets, currencies or providers.
 
-### Missing, invalid or wrong-session packet: repair within this GPT run
+## Targeted repair
 
-Do not stop merely because the canonical packet is missing, unreadable, stale or incomplete. In the same scheduled GPT run:
+For an absent, old-schema, stale or invalid packet, form an effective packet in memory. Keep valid rows and repair only missing or invalid fields in the same scheduled GPT run. Use Yahoo Finance alone for mechanical prices, yields and their dates. Open the underlying Yahoo source, verify the date and close, and distinguish completed daily values from the newest intraday price. Do not use a search snippet, a different Yahoo instrument or another provider as numeric evidence. Do not update the canonical packet. Do not use a temporary failure-status commit to request another workflow run.
 
-1. Make a working copy called the **effective packet**. Keep the original canonical packet and its validation result unchanged. Record the canonical blob/commit SHA when available, generation time and original errors.
-2. Identify each missing, erroneous, wrong-date or incompatible row/field using `scripts/build_market_briefing_packet.py` and `scripts/validate_x_snapshot.py` as the data contract (read these files on the repair path). Reuse every independently valid target-session row unchanged. An invalid packet does not make all its rows unusable; an old-session packet does not authorize reuse of old-session numbers for the target session.
-3. Actively retrieve only the missing or invalid data through available web research/data tools. Open the underlying source; a search snippet or model memory is not evidence for a numeric field. For a missing/unreadable packet or wrong-session rows, retrieve all required target-session values instead of relabelling old data. GitHub reads/writes still use only the GitHub Connector.
-4. Build complete replacement rows in the same schema, keeping provider, symbol, currency/unit, observation time, target date, previous actual trading date and comparison basis. Only deterministic arithmetic (such as change = close - previous close) may be calculated from verified observations. Never infer a quote, breadth count, timestamp or source identity.
-5. Recheck all effective-packet requirements and the candidate briefing's pre-commit gate before publication. Unresolved required data remains a failure, not an exception to the quality gate.
+Keep the original `packetSha`, `packetGeneratedAt`, `packetTradingDate` and validation errors in the briefing's `sourceAudit` when available. For repairs, record the original issue, replacement values, Yahoo symbol and observation dates, retrieval time and Yahoo URLs in the audit. When any required row remains invalid before the cutoff, write only the canonical failed status, with null publication fields:
 
-Retrieval and comparison rules:
+- `status = "failed"`
+- `stage = "packet"`
+- `reasonCode = "packet_missing"`, `"packet_wrong_session"` or `"packet_invalid"`
+- actual `updatedAt` at `+08:00` and commit prefix `Finalize early market briefing status`
 
-- For the 15 session index/sector rows and candidate stocks, retrieve Yahoo Finance daily history for the same symbols and the target and preceding actual trading sessions. The existing publisher requires `comparisonBasis = "yahoo_daily_history"`; use it only when that history was actually verified. Do not substitute an ETF for an index, a futures contract for a cash index, an intraday quote for a close, or another provider's values under a Yahoo label.
-- For DXY, Brent and BTC fixed comparisons, verify both observations at the required 16:00 America/New_York anchors, accounting for daylight saving time. Preserve the same instrument/provider across the pair. A latest quote or futures settlement is not a replacement for that anchor.
-- For Treasury yields, use U.S. Treasury official daily observations and the previous available official date, including bond-market holidays; preserve their real dates.
-- For breadth, retrieve the same target-session universe and methodology as the packet. A different exchange/universe or an unsupported reconstruction is not a replacement.
-- For gold, preserve the established spot/proxy identity and available comparison contract. An explicitly labelled latest quote is allowed only under the existing gold rule and downstream validator; do not invent a fixed-time pair.
-- FedWatch still requires its separate paired-observation verification. BTC ETF and future-event fields retain their own observation dates; their informational status must not be presented as a current-session data guarantee. Research a required stale or missing event/ETF field when used, without inventing unpublished source data.
+Preserve already-started downstream or terminal outcomes as required above. The watchdog handles missing terminal status.
 
-In the briefing's existing `sourceAudit` fields:
+## Published briefing schema and checks
 
-- keep the original packet SHA, generation time and trading date truthful;
-- record a targeted-repair summary in `fallbackReason`/`note`;
-- add every repair source URL to `evidenceUrls`;
-- describe each repaired row/field, original problem, replacement values, provider/symbol, observation dates/times and retrieval time in `inconsistencies`;
-- use `missingAnchors` truthfully, and disclose approved gold/proxy or source-lag limitations.
+Use `schemaVersion: 4`. Set `asOf` to the packet's U.S. `tradingDate`, copy `previousTradingDate`, and set `publishedAt` to the actual ISO time with `+08:00`. Copy `source`, `markets` and `macroAssets` from the effective packet, and include `fedProbability`, `view`, `verdict` and `sourceAudit`. Use the latest published file to check publication state. The schema here governs new briefings.
 
-The effective packet is a working input for this briefing, not an overwrite of the Actions packet. Do not change the original packet's `validation.complete` flag, write repaired values back to the shared packet branch, or assert that Actions supplied/revalidated model-retrieved values.
-
-Do not use a temporary failure-status commit to request another Actions run as the default repair path. GPT performs targeted retrieval directly. If a newer independently generated canonical packet becomes available, it may be read and checked; do not depend on cron recovery or postpone the work to another GPT invocation.
-
-Complete data retrieval, research, validation and the atomic briefing/archive commit by 09:15 Asia/Shanghai. If the effective packet still cannot satisfy the required checks in time, write only the canonical final failed status, with null publication fields:
-
-- `status = "failed"`;
-- `stage = "packet"`;
-- `reasonCode = "packet_missing"`, `"packet_wrong_session"` or `"packet_invalid"`, as applicable;
-- an actual `updatedAt` in `+08:00`;
-- commit prefix `Finalize early market briefing status`.
-
-Preserve any already-started downstream/terminal result under the idempotency rules. The 09:30 watchdog only creates a failure record and sends an alert when no terminal status exists for the day. It does not resend notifications for an already-recorded failure. Downstream X/email finalization remains unchanged.
-
-## Existing briefing schema is authoritative
-
-Below, **effective packet** means the unchanged canonical packet on the complete path, or its working copy with individually verified repairs on the repair path. Mechanical rows always come from this effective packet; original packet provenance remains distinct from repair provenance.
-
-The current production `main:data/daily-market-status.json` is the schema and formatting contract for the generated briefing. At the start of the run, inspect the packet's `generatedAt` and `sourceAudit` timestamps as well as its `tradingDate`; never silently fall back to an older packet or reuse stale source observations. Qualitative news research must use the latest relevant reporting and official updates available at run time, with publication timestamps checked.
-
-Preserve the existing structure and field semantics. Do not redesign, simplify, rename, remove, or add business fields as part of the scheduled run.
-
-Use the current file only as the structural/template contract and publication-state reference. Do not use stale values from the current file as substitutes for target-session mechanical market data.
-
-The effective packet supplies the target-session numeric/mechanical facts for indices, breadth, sectors, semiconductor index, macro assets, and other packet-covered market fields.
-
-The new immutable archive must be byte-for-byte identical in JSON content to the newly generated current `data/daily-market-status.json`.
-
-## Mechanical data preservation and pre-commit gate
-
-Valid mechanical data must never be summarized, selectively copied, or simplified by the model. Replace missing/invalid fields only through the targeted-repair contract above; preserve all other fields.
-
-For every successful briefing generation:
-
-- build `fallback.markets` by copying the target-session effective-packet rows, preserving every field and value present in the packet;
-- for session assets (`SPX`, `IXIC`, `DJI`, `SOX`, `XLK`, `XLY`, `XLC`, `XLV`, `XLU`, `XLP`, `XLE`, `XLI`, `XLB`, `XLRE`, `XLF`), use the corresponding `effectivePacket.markets` row without dropping fields;
-- for `DXY`, `BTCUSDT`, `BRN1!`, `US02Y`, `US10Y`, `US30Y`, and `GOLD`, use the corresponding `effectivePacket.macroAssets` row without dropping fields;
-- copy `effectivePacket.breadth` into `fallback.breadth` without dropping fields;
-- derive `macro24h` and `macroAnchors` only from the effective packet's verified comparison objects and preserve their timing/provenance fields.
-
-The model may add or update qualitative fields such as `drivers`, `events`, `fedProbability`, `view`, `verdict`, and qualitative source-audit notes. It must not rewrite packet-covered mechanical rows into a shorter shape.
+Apply the checks in `scripts/validate_x_snapshot.py` before publication. Verify all 27 rows, numeric fields, source, instrument identity, dates, changes, and the FedWatch pair. Check that the source rows match the effective packet exactly and that the current file and archive contain identical bytes. Failure of the briefing gate uses `stage = "briefing"` and `reasonCode = "briefing_generation_failed"`.
 
 `fedProbability` is the single structured source of truth for the briefing's FedWatch probability comparison. Populate its `previous` and `current` values from the same cited research observation. Both values must be finite numbers; `null`, blank, non-numeric, NaN, or infinite values are not allowed. If `view` explicitly states a FedWatch before/after probability transition, those numbers must match `fedProbability.previous` and `fedProbability.current` apart from display rounding. Do not independently retype a different FedWatch pair in prose. Do not publish the briefing/archive until both values and their shared observation/source have been verified. A final failure-status-only commit remains permitted. If a reliable paired observation cannot be verified, fail the pre-commit gate and do not publish a partial briefing or archive.
 
-Gold instrument identity must also be preserved. If the packet uses Yahoo `GC=F` / `GC_FUTURES`, treat it as a COMEX gold-futures proxy for XAU/USD and never label it as XAU/USD spot. Only Swissquote/XAU/USD spot data may be labelled as XAU/USD spot.
+## Research and writing
 
-Before publishing the briefing/archive, perform a pre-commit structural check on the candidate briefing:
+Use reliable news and first-party evidence to explain the most important market drivers and the resulting market view. Verify publication times and company claims. Reuters, AP, company filings and regulators are useful for qualitative research. Research a major company event when it helps explain the session. Use the effective packet for mechanical figures and distinguish observations from different trading windows.
 
-1. all 15 session rows exist;
-2. every session row has numeric `price`, `previousClose`, `change`, and `changePercent`;
-3. every session row has `priceDate == asOf`;
-4. every session row has a string `previousCloseDate` earlier than `priceDate`;
-5. every session row has `comparisonBasis == "yahoo_daily_history"`;
-6. the candidate's mechanical values and provenance fields match the effective-packet rows; unchanged rows match the canonical packet and every repair has the source audit required above;
-7. `fedProbability` is an object with finite numeric `previous` and `current` values from the same cited observation;
-8. any explicit FedWatch before/after transition in `view` matches `fedProbability.previous/current`;
-9. gold provider/symbol identity is preserved so a futures proxy cannot be presented as spot;
-10. the current file and archive candidate are identical.
-
-If any check fails, do not commit the briefing or archive. Write only the canonical failed run status with `stage = "briefing"` and `reasonCode = "briefing_generation_failed"`.
-
-This gate is mandatory even when the visible page would still render correctly from live APIs.
-
-## Research contract
-
-Once the effective packet passes all required data checks, treat its market values as the numeric fact source.
-
-Use web research for qualitative interpretation and event/company verification. On the repair path, also retrieve the specific missing/invalid mechanical data under the targeted-repair contract.
-
-Preferred sources:
-
-- Reuters;
-- AP;
-- company announcements / investor relations;
-- regulators and other first-party official sources.
-
-Use qualitative research to:
-
-- explain the main market drivers;
-- verify company-level narratives;
-- identify relevant near-term catalysts/events;
-- form the written market view.
-
-Do not re-collect valid packet-covered mechanical data. Targeted retrieval for missing/invalid fields is explicitly permitted; do not repeatedly retry a failing endpoint or let repair consume the publication deadline.
-
-Skip the old global-news briefing workflow entirely.
-
-## Writing contract
-
-Preserve the established daily market briefing style and current JSON schema.
-
-The field `verdict` beginning with `昨日属于：` must be one naturally readable sentence organized as:
-
-`most important driver → market performance → structural judgment/risk`
-
-Use 2–3 connected clauses rather than a stack of jargon.
-
-The rest of the briefing should remain consistent with the current production structure, including existing driver, event, source-audit, market-view, and supporting fields where present in the current schema.
-
-Do not invent company-specific catalysts. If a move is primarily market/sector driven and no reliable company-specific catalyst is found, say so.
-
-Where qualitative sources and effective-packet values differ because of timing, settlement, proxy, rounding, or methodology, preserve the effective packet as the production numeric source and disclose the meaningful discrepancy in the existing audit structure rather than silently replacing packet values.
+Write the view as the existing short Chinese analysis paragraphs. Begin the single-sentence `verdict` with `昨日属于：` and relate the main driver, the market outcome and the market structure or risk. Write three sections: 市场指数与板块, 宏观资产（最新完成日线）, and 看法和观点. Separate the researched FedWatch comparison from Yahoo prices.
 
 ## Successful publication and immutable archive
 

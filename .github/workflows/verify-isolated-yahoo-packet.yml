@@ -1,4 +1,4 @@
-name: Verify isolated Yahoo packet
+name: Verify isolated Yahoo market briefing
 on:
   push:
     branches: ["codex/market-briefing-yahoo"]
@@ -7,16 +7,64 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Run packet unit tests
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run repository validation
         run: |
-          python3 -m unittest tests/test_market_briefing_packet.py -v
-          python3 -m unittest tests/test_market_packet_production.py -v
-      - name: Collect the live packet without publishing
+          python -m pip install pytest requests pyyaml
+          python -m pytest -q tests
+          node --test tests/test_macro_calendar_frontend.mjs tests/test_x_copy.mjs
+          python scripts/update_tech_company_events.py --validate-only
+          python scripts/merge_macro_calendars.py --validate-only
+      - name: Collect and validate a live daily packet
         run: |
-          status=0
-          python3 scripts/build_market_briefing_packet.py --force || status=$?
-          python3 -m json.tool data/market-briefing-packet.json
-          exit "$status"
+          python scripts/build_market_briefing_packet.py --force
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from tests.test_validate_x_snapshot import daily_snapshot
+
+          packet = json.loads(Path("data/market-briefing-packet.json").read_text())
+          assert packet["validation"]["complete"]
+          doc = daily_snapshot()
+          doc["asOf"] = packet["tradingDate"]
+          doc.update({key: packet[key] for key in ("source", "markets", "macroAssets", "previousTradingDate")})
+          doc["view"] = ["仅验证页面与 X 文案"]
+          doc["verdict"] = "昨日属于：测试样刊。"
+          Path("data/test-daily-briefing.json").write_text(json.dumps(doc, ensure_ascii=False))
+          print(json.dumps(packet, ensure_ascii=False, indent=2))
+          PY
+          python scripts/validate_x_snapshot.py --snapshot data/test-daily-briefing.json
+          python scripts/publish_x_post.py --snapshot data/test-daily-briefing.json --dry-run
+      - name: Render legacy and daily snapshots in Chrome
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 > /tmp/market-briefing-http.log 2>&1 &
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8765/ -o /dev/null
+          chrome() {
+            google-chrome --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=3500 --dump-dom "$1" 2>/dev/null
+          }
+          chrome http://127.0.0.1:8765/daily-market-status/ > /tmp/legacy-briefing.html
+          grep -q '往期快照' /tmp/legacy-briefing.html
+          cp data/test-daily-briefing.json data/daily-market-status.json
+          chrome http://127.0.0.1:8765/daily-market-status/ > /tmp/daily-briefing.html
+          chrome http://127.0.0.1:8765/ > /tmp/briefing-home.html
+          grep -q 'VIX 恐慌指数' /tmp/daily-briefing.html
+          grep -q '沪深300' /tmp/daily-briefing.html
+          grep -q '5 年期美债收益率' /tmp/daily-briefing.html
+          grep -q 'COMEX 黄金期货' /tmp/daily-briefing.html
+          grep -q '已发布的市场早报' /tmp/briefing-home.html
+          grep -q 'Yahoo Finance · 最新早报日线' /tmp/briefing-home.html
+      - name: Check for remaining old API calls
+        run: |
+          if git grep -nEi 'cross.asset.pulse.*chatgpt.site|MARKETS_API_URL|BREADTH_API_URL' -- '*.js' '*.py' '*.html' '*.yml' ':!tests/*' ':!.github/workflows/verify-isolated-yahoo-packet.yml'; then
+            exit 1
+          fi

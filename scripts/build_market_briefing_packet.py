@@ -123,7 +123,7 @@ def market_row(market_id, now):
         price_date == quote_time.date().isoformat()
         and number(quoted_price) and abs(quoted_price - price) <= 0.005
         and number(change)
-        and (calculated is None or abs(change - calculated) <= 0.05)
+        and (calculated is None or abs(change - calculated) <= 0.0055)
     )
     if not verified_quote:
         if calculated is None:

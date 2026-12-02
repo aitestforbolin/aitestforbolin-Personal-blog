@@ -18,7 +18,7 @@
 | 融资追踪与初筛 | `fundraising/`、`fundraising/daily-triage/` | `data/crypto-fundraising.json`、`data/web3-daily-triage.json` |
 | 世界切片 | `world-notes/` | `data/world-notes.json` |
 
-首页行情由 `home-market-snapshot.js` 读取现有行情 API。`scripts/update_market_prices.py` 和 `data/market-prices.json` 则服务后台采样、早报 packet 和宏观简报，两者用途不同。
+首页行情和早报页读取同一份已发布的静态 `data/daily-market-status.json`。早报 packet 直接从 Yahoo Finance 采集各品种最近已完成的日线。
 
 ## 生产链路
 
@@ -37,13 +37,13 @@
 2. 涉及内容发布时遵循对应业务规则，保留当前内容、不可变归档和本次请求的执行回执之间的一致性。
 3. 通过 GitHub Pages 的部署结果核验实际上线；部署任务的事件 SHA 与实际 checkout SHA 可能不同，必要时检查构建日志。
 4. 保留 `market-briefing-data` 分支。其他旧开发分支应先核对提交关系和开放 PR，再清理。
-5. 早报页的“复制正文”和“X 发布”共用一次复制流程；`daily-market-status/x-copy.js` 直接生成长帖，不能再通过改写浏览器剪贴板原型叠加补丁。
+5. 早报页的“复制正文”和“复制 X 文案”共用一次复制流程；`daily-market-status/x-copy.js` 直接生成长帖，不能再通过改写浏览器剪贴板原型叠加补丁。
 
 ## 本地检查
 
 ```bash
 python -m unittest discover -s tests -p 'test_*.py'
-python -m pytest -q tests/test_web3_triage_site.py tests/test_update_market_prices.py
+python -m pytest -q tests/test_web3_triage_site.py tests/test_market_briefing_packet.py
 node --test tests/test_macro_calendar_frontend.mjs tests/test_x_copy.mjs
 python scripts/update_tech_company_events.py --validate-only
 python scripts/merge_macro_calendars.py --validate-only

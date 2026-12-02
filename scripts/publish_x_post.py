@@ -19,6 +19,7 @@ import re
 import secrets
 import sys
 import time
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -26,6 +27,10 @@ from urllib.parse import parse_qsl, quote, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
+try:
+    from scripts.validate_x_snapshot import SCHEMA_VERSION, SnapshotQualityError, validate_snapshot as validate_quality
+except ModuleNotFoundError:
+    from validate_x_snapshot import SCHEMA_VERSION, SnapshotQualityError, validate_snapshot as validate_quality
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SNAPSHOT = ROOT / "data" / "daily-market-status.json"
@@ -37,6 +42,20 @@ MAX_LONGFORM_CHARACTERS = 25_000
 AUTOMATIC_DISCLOSURE = "（本推文自动定时发布）"
 CALENDAR_WINDOW = dt.timedelta(hours=48)
 INDEX_CONFIG = (("SPX", "标普500"), ("IXIC", "纳斯达克"), ("DJI", "道琼斯"))
+OTHER_INDEX_CONFIG = (("VIX", "VIX 恐慌指数"), ("N225", "日经225"), ("KOSPI", "韩国综合指数 KOSPI"),
+                      ("CSI300", "沪深300"), ("HSI", "恒生指数"))
+SECTOR_CONFIG = (
+    ("进攻和成长板块", (("SOX", "SOX（半导体指数）"), ("XLK", "XLK（信息技术）"),
+                       ("XLY", "XLY（可选消费）"), ("XLC", "XLC（通信服务）"))),
+    ("防御板块", (("XLV", "XLV（医疗保健）"), ("XLU", "XLU（公共事业）"), ("XLP", "XLP（必需消费）"))),
+    ("宏观敏感板块", (("XLE", "XLE（能源）"), ("XLI", "XLI（工业）"), ("XLB", "XLB（材料）"),
+                     ("XLRE", "XLRE（房地产）"), ("XLF", "XLF（金融）"))),
+)
+MACRO_CONFIG = (
+    ("DXY", "美元指数"), ("US05Y", "5 年期美债收益率"), ("US10Y", "10 年期美债收益率"),
+    ("US30Y", "30 年期美债收益率"), ("BRENT", "Brent 原油期货"),
+    ("GOLD", "COMEX 黄金期货"), ("BTCUSD", "比特币（BTC-USD）"),
+)
 WEEKDAYS = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
 
@@ -209,6 +228,12 @@ def validate_snapshot(snapshot: dict[str, Any], required_as_of: str | None = Non
     parse_datetime(snapshot.get("publishedAt", ""))
     if required_as_of and required_as_of != as_of:
         raise PublishError(f"Requested asOf {required_as_of} does not match snapshot {as_of}")
+    if snapshot.get("schemaVersion") is not None:
+        try:
+            validate_quality(snapshot)
+        except SnapshotQualityError as error:
+            raise PublishError(str(error)) from error
+        return as_of
 
     markets = market_map(snapshot)
     missing_markets = sorted({item[0] for item in INDEX_CONFIG} - set(markets))
@@ -256,9 +281,58 @@ def validate_snapshot(snapshot: dict[str, Any], required_as_of: str | None = Non
     return as_of
 
 
+def daily_number(number, digits=2):
+    rounded = Decimal(str(number)).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
+    return f"{rounded:,.{digits}f}"
+
+
+def daily_change(number, digits=2, unit="%"):
+    sign = "+" if number > 0 else "−" if number < 0 else ""
+    return f"{sign}{daily_number(abs(number), digits)}{unit}"
+
+
+def daily_post_lines(snapshot):
+    markets = {row["id"]: row for row in snapshot["markets"]}
+    macros = {row["id"]: row for row in snapshot["macroAssets"]}
+    lines = [f"每日市场早报｜{published_date_label(snapshot)}", "", "01｜市场指数与板块"]
+    for heading, group in (("三大核心指数", INDEX_CONFIG), ("其他指数", OTHER_INDEX_CONFIG)):
+        lines.extend(("", f"▍{heading}"))
+        for market_id, label in group:
+            row = markets[market_id]
+            lines.append(f"• {label} {daily_number(row['price'])} "
+                         f"{daily_change(row['changePercent'])}（{row['priceDate']}）")
+    lines.extend(("", "▍细分板块"))
+    for group, items in SECTOR_CONFIG:
+        changes = [f"{label} {daily_change(markets[key]['changePercent'])}" for key, label in items]
+        lines.append(f"• {group}｜" + " · ".join(changes))
+    lines.extend(("", "02｜宏观资产｜最新完成日线"))
+    for key, label in MACRO_CONFIG:
+        row = macros[key]
+        if row["unit"] == "yield":
+            price = daily_number(row["price"], 3) + "%"
+            change = daily_change(row["changeBp"], 1, " bp")
+        else:
+            price = ("$" if row["unit"] == "USD" else "") + daily_number(row["price"])
+            change = daily_change(row["changePercent"])
+        lines.append(f"• {label} {price} {change}（{row['priceDate']}）")
+    fed = snapshot["fedProbability"]
+    unit = str(fed.get("unit") or "%")
+    lines.extend(("", f"FedWatch｜{clean_text(fed.get('label')) or '利率概率'} "
+                       f"{daily_number(fed['previous'], 1)}{unit} → {daily_number(fed['current'], 1)}{unit}",
+                  "", "03｜看法和观点"))
+    for paragraph in snapshot["view"]:
+        if text := clean_text(paragraph):
+            lines.extend(("", text))
+    if verdict := clean_text(snapshot.get("verdict")):
+        lines.extend(("", verdict))
+    return lines
+
+
 def build_x_post(snapshot: dict[str, Any], now: dt.datetime | None = None) -> str:
-    """Build the final approved longform text without changing its content rules."""
+    """Build the longform post from the published briefing."""
     validate_snapshot(snapshot)
+    if snapshot.get("schemaVersion") == SCHEMA_VERSION:
+        return checked_post_text(daily_post_lines(snapshot))
     current = (
         now or parse_datetime(str(snapshot.get("publishedAt") or ""))
     ).astimezone(SHANGHAI)
@@ -356,6 +430,10 @@ def build_x_post(snapshot: dict[str, Any], now: dt.datetime | None = None) -> st
             continue
         lines.extend(("", text))
 
+    return checked_post_text(lines)
+
+
+def checked_post_text(lines):
     result = "\n".join(lines).strip()
     if not result.startswith("每日市场早报｜"):
         raise PublishError("Rendered X text has an invalid title")
