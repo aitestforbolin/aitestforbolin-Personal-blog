@@ -56,7 +56,7 @@ jobs:
           fi
 
       - name: Test packet production
-        if: steps.packet_gate.outputs.already_complete != 'true'
+        if: github.event_name == 'push' || steps.packet_gate.outputs.already_complete != 'true'
         run: |
           python -m unittest tests/test_market_briefing_packet.py -v
           python -m unittest tests/test_market_packet_production.py -v
