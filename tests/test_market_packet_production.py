@@ -92,6 +92,25 @@ class MarketPacketProductionTests(unittest.TestCase):
         }
         self.assertTrue(MODULE.packet_is_already_complete(packet, now))
 
+    def test_main_exits_before_market_fetch_for_todays_complete_packet(self):
+        now = dt.datetime.now(dt.timezone.utc)
+        packet = {
+            "tradingDate": "2026-12-01",
+            "generatedAt": now.isoformat(),
+            "sourceAudit": {
+                "targetSession": {"date": "2026-12-01", "basis": "completed_etf_close_snapshot"},
+                "closeSnapshot": {"date": "2026-12-01", "status": "ok"},
+            },
+            "validation": {"complete": True, "criticalErrors": []},
+        }
+        with (
+            mock.patch.object(MODULE, "load_previous_packet", return_value=packet),
+            mock.patch.object(MODULE, "fetch_close_snapshot") as fetch_snapshot,
+            mock.patch("sys.argv", ["build_market_briefing_packet.py"]),
+        ):
+            self.assertEqual(MODULE.main(), 0)
+        fetch_snapshot.assert_not_called()
+
     def test_prior_day_packet_skips_when_latest_close_clock_matches(self):
         now = dt.datetime(2026, 12, 2, 0, 30, tzinfo=dt.timezone.utc)
         packet = {
