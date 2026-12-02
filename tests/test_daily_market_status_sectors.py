@@ -64,12 +64,15 @@ class DailyMarketStatusSectorTests(unittest.TestCase):
         self.assertIn("liveSessionChangeValid(item)", script)
         self.assertIn("copyButton.disabled = !ready", script)
 
-    def test_delayed_capture_schedule_is_disabled(self):
+    def test_legacy_market_price_writers_are_removed(self):
+        self.assertFalse((ROOT / ".github" / "workflows" / "capture-gold-close-backup.yml").exists())
+        self.assertFalse((ROOT / ".github" / "workflows" / "update-market-prices.yml").exists())
+        self.assertFalse((ROOT / "scripts" / "update_market_prices.py").exists())
         workflow = (
-            ROOT / ".github" / "workflows" / "capture-gold-close-backup.yml"
+            ROOT / ".github" / "workflows" / "build-market-briefing-packet.yml"
         ).read_text(encoding="utf-8")
-        self.assertNotIn("schedule:", workflow)
-        self.assertIn("workflow_dispatch:", workflow)
+        self.assertNotIn("workflow_run:", workflow)
+        self.assertIn('cron: "15,30,45 22 * * 1-5"', workflow)
 
 
 if __name__ == "__main__":
