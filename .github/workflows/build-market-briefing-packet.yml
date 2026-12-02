@@ -9,6 +9,12 @@ on:
     # 08:00 and 08:15 Beijing time (Tuesday-Saturday).
     - cron: "0,15 0 * * 2-6"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Force a rebuild even if a complete packet already exists"
+        required: false
+        default: false
+        type: boolean
   push:
     branches: [main]
     paths:
@@ -57,10 +63,14 @@ jobs:
         id: packet_build
         if: github.event_name != 'push'
         continue-on-error: true
+        env:
+          FORCE_REBUILD: ${{ github.event_name == 'workflow_dispatch' && inputs.force || false }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "$FORCE_REBUILD" = "true" ]; then
+            echo "Manual force rebuild requested."
             python scripts/build_market_briefing_packet.py --force
           else
+            echo "Normal packet production; idempotency check remains enabled."
             python scripts/build_market_briefing_packet.py
           fi
 
