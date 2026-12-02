@@ -43,16 +43,33 @@
   }
 
   function sectorGroups(markets) {
-    return briefing.sectors.map(([title, group]) =>
-      '<section class="sector-group"><h4>' + escapeHtml(title) + '</h4><dl class="sector-list">' +
-      group.map(([id, label]) => {
-        const move = markets.get(id)?.changePercent;
-        const display = label.match(/（(.+)）$/)?.[1] || label;
+    return briefing.sectors.map(([title, group]) => {
+      const rows = group.map(([id, label]) => ({
+        id,
+        label: label.match(/（(.+)）$/)?.[1] || label,
+        move: markets.get(id)?.changePercent,
+      }));
+      const validMoves = rows.map(({move}) => move).filter(Number.isFinite);
+      const average = validMoves.length
+        ? validMoves.reduce((sum, move) => sum + move, 0) / validMoves.length
+        : null;
+      rows.sort((a, b) => {
+        if (!Number.isFinite(a.move)) return Number.isFinite(b.move) ? 1 : 0;
+        if (!Number.isFinite(b.move)) return -1;
+        return b.move - a.move;
+      });
+
+      const items = rows.map(({id, label, move}) => {
+        const prominent = Number.isFinite(move) && Math.abs(move) >= 2 ? " is-prominent" : "";
         return '<div class="sector-row"><dt title="' + escapeHtml(id) + '">' +
-          escapeHtml(display) + '</dt><dd class="quote-change is-' + tone(move) + '">' +
+          escapeHtml(label) + '</dt><dd class="sector-pill is-' + tone(move) + prominent + '">' +
           change(move) + '</dd></div>';
-      }).join("") + '</dl></section>'
-    ).join("");
+      }).join("");
+
+      return '<section class="sector-group"><header class="sector-group-heading"><h4>' +
+        escapeHtml(title) + '</h4><span class="sector-average">均值 ' + change(average) +
+        '</span></header><dl class="sector-list">' + items + '</dl></section>';
+    }).join("");
   }
 
   function groupedDates(config, rows, labelFor) {

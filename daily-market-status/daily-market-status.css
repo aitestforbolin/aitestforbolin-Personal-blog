@@ -112,7 +112,8 @@
   margin-bottom: 26px;
 }
 
-.core-index {
+.core-index,
+.sector-group {
   min-width: 0;
   padding: 13px 16px;
   border: 1px solid var(--line);
@@ -165,12 +166,6 @@
 
 .is-flat {
   color: var(--muted);
-}
-
-.market-overview {
-  display: grid;
-  grid-template-columns: minmax(0, 0.77fr) minmax(0, 1.23fr);
-  gap: 28px;
 }
 
 .market-group h3 {
@@ -242,23 +237,38 @@
   font-weight: 450;
 }
 
+.sector-section {
+  margin-top: 24px;
+}
+
 .sector-groups {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 13px;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: stretch;
+  gap: 12px;
 }
 
-.sector-group {
-  min-width: 0;
+.sector-group-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 5px;
 }
 
-.sector-group h4 {
+.sector-group-heading h4 {
   margin: 0;
-  padding: 4px 0 8px;
-  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.sector-average {
   color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 650;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .sector-list {
@@ -269,16 +279,49 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 0.83rem;
-  line-height: 1.45;
+  font-size: 0.86rem;
+  line-height: 1.4;
 }
 
 .sector-row dt,
 .sector-row dd {
   margin: 0;
+}
+
+.sector-pill {
+  min-width: 5.25em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sector-pill.is-up {
+  background: #edf4ed;
+  color: #246346;
+}
+
+.sector-pill.is-down {
+  background: #f8eeeb;
+  color: #a34233;
+}
+
+.sector-pill.is-up.is-prominent {
+  background: #dcecdf;
+}
+
+.sector-pill.is-down.is-prominent {
+  background: #f3dbd5;
+}
+
+@media (max-width: 720px) {
+  .sector-groups {
+    grid-template-columns: 1fr;
+  }
 }
 
 .macro-timing,
@@ -342,13 +385,6 @@
   font-size: 0.78rem;
 }
 
-@media (max-width: 900px) {
-  .market-overview {
-    grid-template-columns: 1fr;
-    gap: 22px;
-  }
-}
-
 @media (max-width: 560px) {
   .daily-status-page {
     width: calc(100% - 32px);
@@ -404,10 +440,6 @@
     display: none;
   }
 
-  .sector-groups {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
 }
 
 .macro-timing dl {
