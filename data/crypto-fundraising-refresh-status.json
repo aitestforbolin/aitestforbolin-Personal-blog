@@ -3,7 +3,7 @@
   "automation": "web3-daily-triage",
   "runId": "web3-daily-triage:codex-web3-20261202-010016Z-1yuk5u",
   "requestId": "codex-web3-20261202-010016Z-1yuk5u",
-  "result": "in_progress",
+  "result": "success",
   "lineage": {
     "triggerType": "push",
     "triggerSha": "38faa89b35eecd21d23d15ad5ec62ebbbb266875",
@@ -40,7 +40,13 @@
       "commitSha": "4c5319e1ec2505c27df389091552c79ba86554d4"
     },
     "notification": {
-      "status": "not_run"
+      "status": "success",
+      "completedAt": "2026-12-02T09:03:58.305+08:00",
+      "details": {
+        "provider": "Gmail",
+        "messageId": "1a234476053bb39c",
+        "recipient": "laibocszd@gmail.com"
+      }
     }
   }
 }
