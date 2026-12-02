@@ -1,0 +1,22 @@
+name: Verify isolated Yahoo packet
+on:
+  push:
+    branches: ["codex/market-briefing-yahoo"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run packet unit tests
+        run: |
+          python3 -m unittest tests/test_market_briefing_packet.py -v
+          python3 -m unittest tests/test_market_packet_production.py -v
+      - name: Collect the live packet without publishing
+        run: |
+          status=0
+          python3 scripts/build_market_briefing_packet.py --force || status=$?
+          python3 -m json.tool data/market-briefing-packet.json
+          exit "$status"
