@@ -54,6 +54,9 @@ jobs:
           }
           chrome http://127.0.0.1:8765/daily-market-status/ > /tmp/legacy-briefing.html
           grep -q '往期快照' /tmp/legacy-briefing.html
+          chrome http://127.0.0.1:8765/ > /tmp/legacy-home.html
+          grep -q 'Yahoo Finance · GC=F · 2026-11-30' /tmp/legacy-home.html
+          grep -q 'COMEX%3AGC1!' /tmp/legacy-home.html
           cp data/test-daily-briefing.json data/daily-market-status.json
           chrome http://127.0.0.1:8765/daily-market-status/ > /tmp/daily-briefing.html
           chrome http://127.0.0.1:8765/ > /tmp/briefing-home.html
