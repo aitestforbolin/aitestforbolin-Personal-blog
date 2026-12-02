@@ -1,0 +1,75 @@
+name: Verify homepage Yahoo quotes
+on:
+  push:
+    branches: [codex/home-yahoo-live]
+    paths: [.github/workflows/verify-home-yahoo-live.yml]
+permissions:
+  contents: read
+jobs:
+  yahoo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inspect Yahoo chart access and browser-origin streaming
+        run: |
+          npm install --no-save --no-package-lock ws
+          node - <<'NODE'
+          const WebSocket = require('ws');
+          const origin = 'https://aitestforbolin.github.io';
+          const symbols = ['^GSPC', '^IXIC', '^FVX', '^TNX', 'DX-Y.NYB', 'GC=F', 'BZ=F', 'BTC-USD'];
+          async function inspectCharts() {
+            await Promise.all(symbols.map(async (symbol) => {
+              try {
+                const response = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(symbol) + '?range=5d&interval=1d', {
+                  headers: {origin, 'User-Agent': 'Mozilla/5.0'}, signal: AbortSignal.timeout(10000),
+                });
+                const chart = (await response.json()).chart;
+                const result = chart.result?.[0];
+                const meta = result?.meta;
+                console.log('chart', symbol, response.status, response.headers.get('access-control-allow-origin'), meta?.regularMarketPrice, meta?.regularMarketTime, meta?.chartPreviousClose, meta?.previousClose, result?.indicators?.quote?.[0]?.close, chart.error?.code);
+              } catch (error) {
+                console.log('chart failure', symbol, error.message);
+              }
+            }));
+          }
+          async function inspectStream() {
+            const socket = new WebSocket('wss://streamer.finance.yahoo.com/?version=2', {origin, handshakeTimeout: 10000});
+            const seen = new Set();
+            const subscribe = () => socket.send(JSON.stringify({subscribe: symbols}));
+            let heartbeat;
+            socket.on('open', () => {
+              console.log('socket connected');
+              subscribe();
+              heartbeat = setInterval(subscribe, 15000);
+            });
+            socket.on('unexpected-response', (_, response) => console.log('socket response', response.statusCode));
+            socket.on('message', buffer => {
+              const text = buffer.toString();
+              let payload;
+              try {
+                const envelope = JSON.parse(text);
+                payload = envelope.message ?? envelope.data;
+              } catch {
+                payload = text;
+              }
+              if (typeof payload !== 'string') return;
+              const data = Buffer.from(payload, 'base64');
+              if (data[0] !== 10) return;
+              const symbol = data.subarray(2, 2 + data[1]).toString();
+              if (seen.has(symbol)) return;
+              seen.add(symbol);
+              console.log('socket quote', symbol, JSON.stringify(text.slice(0, 300)));
+            });
+            socket.on('error', error => console.log('socket failure', error.message));
+            await new Promise(resolve => {
+              const timeout = setTimeout(() => { socket.terminate(); resolve(); }, 27000);
+              socket.on('close', () => { clearTimeout(timeout); resolve(); });
+            });
+            clearInterval(heartbeat);
+            console.log('socket received', [...seen]);
+          }
+          Promise.all([inspectCharts(), inspectStream()]);
+          NODE
