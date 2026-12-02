@@ -1,86 +1,118 @@
 (function (global) {
   "use strict";
 
-  const TIMEZONE = "Asia/Shanghai";
-  const WINDOW_MS = 48 * 60 * 60 * 1000;
+  const core = [["SPX", "标普500"], ["IXIC", "纳斯达克"], ["DJI", "道琼斯"]];
+  const other = [
+    ["VIX", "VIX 恐慌指数"], ["N225", "日经225"], ["KOSPI", "韩国综合指数 KOSPI"],
+    ["CSI300", "沪深300"], ["HSI", "恒生指数"],
+  ];
+  const sectors = [
+    ["进攻和成长板块", [["SOX", "SOX（半导体指数）"], ["XLK", "XLK（信息技术）"], ["XLY", "XLY（可选消费）"], ["XLC", "XLC（通信服务）"]]],
+    ["防御板块", [["XLV", "XLV（医疗保健）"], ["XLU", "XLU（公共事业）"], ["XLP", "XLP（必需消费）"]]],
+    ["宏观敏感板块", [["XLE", "XLE（能源）"], ["XLI", "XLI（工业）"], ["XLB", "XLB（材料）"], ["XLRE", "XLRE（房地产）"], ["XLF", "XLF（金融）"]]],
+  ];
+  const macros = [
+    ["DXY", "美元指数"], ["US05Y", "5 年期美债收益率"], ["US10Y", "10 年期美债收益率"],
+    ["US30Y", "30 年期美债收益率"], ["BRENT", "Brent 原油期货"],
+    ["GOLD", "COMEX 黄金期货"], ["BTCUSD", "比特币（BTC-USD）"],
+  ];
+  const number = (value, digits = 2) => Number.isFinite(value)
+    ? value.toLocaleString("en-US", {minimumFractionDigits: digits, maximumFractionDigits: digits})
+    : "暂无";
+  const change = (value, digits = 2, suffix = "%") => Number.isFinite(value)
+    ? (value > 0 ? "+" : value < 0 ? "−" : "") + number(Math.abs(value), digits) + suffix
+    : "暂无";
+  const tone = (value) => value > 0 ? "up" : value < 0 ? "down" : "flat";
   const clean = (text) => String(text || "").replace(/\s+/g, " ").trim();
+  const byId = (rows) => new Map(rows.map((row) => [row.id, row]));
 
-  function conciseDriverReason(text) {
-    const source = clean(text).replace(/^公司给出的/, "").replace(/^公司/, "");
-    if (!source) return "";
-    const sentence = source.split(/[。！？!?]/).find(Boolean) || source;
-    const clauses = sentence.split(/[，；]/).map(clean).filter(Boolean)
-      .filter((clause) => !/股价创|单日最大涨幅|直接推动|成为标普.*涨幅|成为.*涨幅个股/.test(clause));
-    if (!clauses.length) return sentence.replace(/[，；。\s]+$/, "") + "。";
-    const picked = [];
-    let length = 0;
-    for (const clause of clauses) {
-      const next = length + clause.length + (picked.length ? 1 : 0);
-      if ((picked.length >= 2 && next > 88) || picked.length >= 3 || (picked.length && next > 96)) break;
-      picked.push(clause);
-      length = next;
+  function escapeHtml(value) {
+    return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+  }
+
+  function dateInET(timestamp) {
+    if (!Number.isFinite(timestamp)) return "";
+    return new Intl.DateTimeFormat("sv-SE", {timeZone: "America/New_York",
+      year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date(timestamp));
+  }
+
+  function readSnapshot(snapshot) {
+    if (snapshot.schemaVersion === 4) {
+      return {markets: byId(snapshot.markets), assets: byId(snapshot.macroAssets), macroConfig: macros};
     }
-    if (picked.length === 1 && clauses.length > 1 && length < 42) picked.push(clauses[1]);
-    return picked.join("，").replace(/[，；。\s]+$/, "") + "。";
+    // Preserve the source and the observation dates of the already-published issue.
+    const keys = new Map([["US02Y", "US05Y"], ["BRN1!", "BRENT"], ["BTCUSDT", "BTCUSD"]]);
+    const assets = new Map((snapshot.macroAnchors || []).map((row) => {
+      const id = keys.get(row.id) || row.id;
+      const unit = row.id.startsWith("US") ? "yield" : row.id === "DXY" ? "index" : "USD";
+      const price = row.anchor ?? row.latest;
+      const comparable = Number.isFinite(row.previous) && Number.isFinite(row.anchor);
+      const changeBp = comparable && unit === "yield" ? (price - row.previous) * 100 : null;
+      const changePercent = comparable && row.previous ? (price / row.previous - 1) * 100 : null;
+      return [id, {price, unit, changeBp, changePercent, symbol: row.symbol, provider: row.provider,
+        priceDate: dateInET(row.anchor == null ? row.latestTime : row.anchorObservedAt ?? row.anchorTime)}];
+    }));
+    const macroConfig = macros.map(([id, label]) => [id, id === "US05Y" ? "2 年期美债收益率"
+      : id === "GOLD" && assets.get(id)?.symbol !== "GC=F" ? "黄金现货（XAU/USD）" : label]);
+    return {markets: byId(snapshot.fallback?.markets || []), assets, macroConfig, legacy: true};
   }
 
-  function formatMacroLine(line) {
-    return String(line).replace(
-      /^(📉|📈|—)(.+?)(?:：)?\s*([+−-]?\d[\d,.]*%?)\s*→\s*([+−-]?\d[\d,.]*%?)\s*$/u,
-      (_, icon, label, from, to) => `${icon}${label.trim()}： ${from} → ${to}`
-    );
+  function assetReading(row) {
+    if (!row || !Number.isFinite(row.price)) return {value: "暂无", change: "暂无", direction: "flat"};
+    if (row.unit === "yield") {
+      return {value: number(row.price, 3) + "%", change: change(row.changeBp, 1, " bp"), direction: tone(row.changeBp)};
+    }
+    return {value: (row.unit === "USD" ? "$" : "") + number(row.price),
+      change: change(row.changePercent), direction: tone(row.changePercent)};
   }
 
-  function formatBreadthLine(line) {
-    const match = String(line).match(/^•\s*(标普500|Nasdaq交易所)：涨([\d,]+)｜跌([\d,]+)｜平([\d,]+)｜([\d.]+)%上涨$/);
-    if (!match) return line;
-    const [, label, up, down, flat, percent] = match;
-    return `· ${label}：${percent}%上涨（涨${up}｜跌${down}｜平${flat}）`;
+  function publishedDate(snapshot) {
+    const time = Date.parse(snapshot.publishedAt);
+    return Number.isFinite(time)
+      ? new Intl.DateTimeFormat("zh-CN", {timeZone: "Asia/Shanghai", year: "numeric", month: "long", day: "numeric"}).format(time)
+      : snapshot.asOf;
   }
 
-  function calendarLines(events, now) {
-    const dayFormat = new Intl.DateTimeFormat("zh-CN", {timeZone: TIMEZONE, month: "long", day: "numeric"});
-    const weekFormat = new Intl.DateTimeFormat("zh-CN", {timeZone: TIMEZONE, weekday: "short"});
-    const clockFormat = new Intl.DateTimeFormat("zh-CN", {timeZone: TIMEZONE, hour: "2-digit", minute: "2-digit", hour12: false});
-    const today = dayFormat.format(now);
-    const selected = (events || []).map((event) => ({...event, time: new Date(event.startAt).getTime()}))
-      .filter((event) => Number.isFinite(event.time) && event.time > now && event.time <= now + WINDOW_MS)
-      .sort((a, b) => a.time - b.time);
-    if (!selected.length) return ["未来48小时暂无重点事件。"];
-    const lines = [];
-    let previousDay = "";
-    for (const event of selected) {
-      const day = dayFormat.format(event.time);
-      if (day !== previousDay) {
-        lines.push("", `${day === today ? "（今晚）" : ""}${day}｜${weekFormat.format(event.time)}`);
-        previousDay = day;
+  function fedLine(fed) {
+    if (!fed || !Number.isFinite(fed.previous) || !Number.isFinite(fed.current)) return "";
+    const unit = fed.unit || "%";
+    return "FedWatch｜" + (clean(fed.label) || "利率概率") + " " + number(fed.previous, 1) +
+      unit + " → " + number(fed.current, 1) + unit;
+  }
+
+  function build(snapshot) {
+    const {markets, assets, macroConfig, legacy} = readSnapshot(snapshot);
+    const lines = ["每日市场早报｜" + publishedDate(snapshot), "", "01｜市场指数与板块"];
+    for (const [title, group] of [["三大核心指数", core], ["其他指数", other]]) {
+      const available = group.filter(([id]) => markets.has(id));
+      if (!available.length) continue;
+      lines.push("", "▍" + title);
+      for (const [id, label] of available) {
+        const row = markets.get(id);
+        lines.push("• " + label + " " + number(row.price) + " " + change(row.changePercent) + "（" + row.priceDate + "）");
       }
-      lines.push(`· ${clockFormat.format(event.time)}｜${event.name}`);
     }
-    return lines;
-  }
-
-  function build(input) {
-    const now = Number(input.now ?? Date.now());
-    const lines = [input.title, "", "01｜美股", "", "▍三大核心指数", ...(input.indexLines || []),
-      "", "▍市场宽度", ...(input.breadthLines || []).map(formatBreadthLine)];
-    if (input.drivers?.length) {
-      lines.push("", "▍核心个股驱动", "");
-      for (const driver of input.drivers) {
-        lines.push(`· ${driver.name}（${driver.ticker}）：${driver.change}`);
-        const reason = conciseDriverReason(driver.reason);
-        if (reason) lines.push(reason);
-        lines.push("");
-      }
+    lines.push("", "▍细分板块");
+    for (const [group, items] of sectors) {
+      const readings = items.map(([id, label]) => label + " " + change(markets.get(id)?.changePercent));
+      lines.push("• " + group + "｜" + readings.join(" · "));
     }
-    lines.push("", "02｜宏观资产数据（美股交易时段变化）", "", ...(input.macroLines || []).map(formatMacroLine),
-      "", "03｜日历、事件", ...calendarLines(input.events, now));
-    const view = (input.view || []).map(clean).filter(Boolean).filter((paragraph) => !/跨资产/.test(paragraph));
-    if (view.length || input.verdict) {
-      lines.push("", "04｜看法和观点");
-      for (const paragraph of view.length ? view : [clean(input.verdict)]) lines.push("", paragraph);
+    lines.push("", legacy ? "02｜宏观资产｜往期快照" : "02｜宏观资产｜最新完成日线");
+    for (const [id, label] of macroConfig) {
+      const row = assets.get(id);
+      if (!row) continue;
+      const reading = assetReading(row);
+      const date = row.priceDate ? "（" + row.priceDate + "）" : "";
+      lines.push("• " + label + " " + reading.value + " " + reading.change + date);
     }
-    return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    const fed = fedLine(snapshot.fedProbability);
+    if (fed) lines.push("", fed);
+    lines.push("", "03｜看法和观点");
+    for (const paragraph of [...(snapshot.view || []), snapshot.verdict].map(clean).filter(Boolean)) {
+      lines.push("", paragraph);
+    }
+    return lines.join("\n").trim();
   }
 
   async function copy(text, environment = global) {
@@ -112,5 +144,6 @@
     }
   }
 
-  global.BolinXCopy = Object.freeze({build, copy, conciseDriverReason, formatMacroLine});
+  global.BolinXCopy = Object.freeze({build, copy, readSnapshot, assetReading, number, change, tone,
+    escapeHtml, publishedDate, fedLine, core, other, sectors});
 })(globalThis);

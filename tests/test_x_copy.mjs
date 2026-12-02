@@ -1,39 +1,46 @@
 import assert from "node:assert/strict";
+import {spawnSync} from "node:child_process";
 import fs from "node:fs";
 import test from "node:test";
+import {fileURLToPath} from "node:url";
 await import("../daily-market-status/x-copy.js");
 
-const {build, copy} = globalThis.BolinXCopy;
-const fixture = JSON.parse(fs.readFileSync(new URL("fixtures/x-copy-long-post.json", import.meta.url), "utf8"));
+const {build, copy, readSnapshot} = globalThis.BolinXCopy;
+const cwd = fileURLToPath(new URL("..", import.meta.url));
+const python = spawnSync("python3", ["-c", [
+  "import json",
+  "from tests.test_validate_x_snapshot import daily_snapshot",
+  "from scripts.publish_x_post import build_x_post",
+  "snapshot = daily_snapshot()",
+  "snapshot['markets'][3].update(changePercent=-12.295, previousClose=101, price=88.58205)",
+  "print(json.dumps([snapshot, build_x_post(snapshot)]))",
+].join("\n")], {cwd, encoding: "utf8"});
+assert.equal(python.status, 0, python.stderr);
+const [snapshot, expected] = JSON.parse(python.stdout);
 
-test("direct long post preserves the final output of all three retired formatters", () => {
-  assert.equal(build(fixture.input), fixture.expected);
+test("browser copy matches Python automatic publication for daily close data", () => {
+  assert.equal(build(snapshot), expected);
+  assert.match(expected, /其他指数[\s\S]*VIX 恐慌指数 88.58 −12.30%/);
+  assert.match(expected, /5 年期美债收益率 4.100% \+10.0 bp/);
+  assert.match(expected, /COMEX 黄金期货/);
+  assert.match(expected, /比特币（BTC-USD）/);
+  assert.doesNotMatch(expected, /市场宽度|核心个股驱动|日历、事件|锚点|BTC ETF/);
 });
 
-test("long analysis paragraphs remain complete without thread splitting or counters", () => {
+test("copy retains complete market analysis", () => {
   const paragraph = "这是需要完整保留的研究判断，不能因为短帖字数限制而截断。".repeat(40);
-  const text = build({...fixture.input, view: [paragraph]});
+  const text = build({...snapshot, view: [paragraph]});
   assert.ok(text.includes(paragraph));
   assert.doesNotMatch(text, /──────────|\n\d+\/\d+(?:\n|$)/);
 });
 
-test("48-hour calendar handles the Beijing year boundary, sorting and expired events", () => {
-  const text = build({...fixture.input, now: Date.parse("2026-12-31T20:00:00+08:00"), events: [
-    {name: "明年事件", startAt: "2027-01-01T21:30:00+08:00"},
-    {name: "今晚事件", startAt: "2026-12-31T21:30:00+08:00"},
-    {name: "已经发生", startAt: "2026-12-31T19:30:00+08:00"},
-    {name: "超出窗口", startAt: "2027-01-02T20:01:00+08:00"},
-  ]});
-  assert.match(text, /（今晚）12月31日/);
-  assert.match(text, /1月1日/);
-  assert.ok(text.indexOf("今晚事件") < text.indexOf("明年事件"));
-  assert.doesNotMatch(text, /已经发生|超出窗口/);
-});
-
-test("empty calendar and unverified gold anchors retain their explicit notices", () => {
-  const text = build({...fixture.input, events: []});
-  assert.match(text, /未来48小时暂无重点事件。/);
-  assert.match(text, /黄金 最新 4,000.00（锚点缺失/);
+test("older snapshot keeps instrument labels and its historical data", () => {
+  const legacy = JSON.parse(fs.readFileSync(new URL("../tests/fixtures/x-publisher-approved-snapshot.json", import.meta.url)));
+  const old = readSnapshot(legacy);
+  assert.equal(old.legacy, true);
+  assert.equal(old.macroConfig.find(([key]) => key === "US05Y")[1], "2 年期美债收益率");
+  assert.equal(old.macroConfig.find(([key]) => key === "GOLD")[1], "黄金现货（XAU/USD）");
+  assert.match(build(legacy), /宏观资产｜往期快照/);
 });
 
 function fallbackEnvironment(success = true) {
@@ -52,8 +59,8 @@ test("native copying writes the supplied body once without changing clipboard me
   const writes = [];
   const writeText = async (text) => writes.push(text);
   environment.navigator.clipboard = {writeText};
-  await copy("普通正文保持原样\n04｜看法和观点", environment);
-  assert.deepEqual(writes, ["普通正文保持原样\n04｜看法和观点"]);
+  await copy("普通正文保持原样\n03｜看法和观点", environment);
+  assert.deepEqual(writes, ["普通正文保持原样\n03｜看法和观点"]);
   assert.deepEqual(calls, []);
   assert.equal(environment.navigator.clipboard.writeText, writeText);
 });

@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""Block X publication when the daily market briefing contains missing display data.
-
-The X renderer turns missing numeric values into an em dash. An automatic post must
-never publish placeholders such as "—%" or "涨—". Gold may use an explicitly
-labelled latest quote when the fixed 16:00 ET comparison anchor is unavailable.
-"""
+"""Validate a daily market briefing before automated X publication."""
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import math
+import re
 import sys
 from pathlib import Path
 from typing import Any
 
+try:
+    from scripts.build_market_briefing_packet import CORE, MACROS, MARKETS, SCHEMA_VERSION, SECTORS, SOURCE, number
+except ModuleNotFoundError:
+    from build_market_briefing_packet import CORE, MACROS, MARKETS, SCHEMA_VERSION, SECTORS, SOURCE, number
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SNAPSHOT = ROOT / "data" / "daily-market-status.json"
@@ -97,8 +98,8 @@ def validate_market_change(
         errors.append(f"{market_id}: unverified previousClose basis")
 
 
-def validate_snapshot(snapshot: dict[str, Any]) -> None:
-    errors: list[str] = []
+def validate_legacy_quotes(errors, snapshot):
+    """Allow manual validation of previously published snapshots."""
     markets = keyed_rows(snapshot.get("fallback", {}).get("markets"))
     breadth = keyed_rows(snapshot.get("fallback", {}).get("breadth"))
     anchors = keyed_rows(snapshot.get("macroAnchors"))
@@ -149,6 +150,73 @@ def validate_snapshot(snapshot: dict[str, Any]) -> None:
         if not has_comparison and finite_number(gold.get("latest")) is None:
             errors.append("GOLD: missing fixed anchor and latest quote")
 
+def valid_date(value):
+    try:
+        return dt.date.fromisoformat(value).isoformat() == value
+    except (ValueError, TypeError):
+        return False
+
+
+def validate_daily_quotes(errors, snapshot):
+    as_of, previous_session = snapshot.get("asOf"), snapshot.get("previousTradingDate")
+    if not valid_date(as_of) or not valid_date(previous_session) or previous_session >= as_of:
+        errors.append("Invalid U.S. trading session dates")
+    if snapshot.get("source") != SOURCE:
+        errors.append("Daily snapshot source must be Yahoo Finance")
+    for field, expected in (("markets", MARKETS), ("macroAssets", {key: spec[0] for key, spec in MACROS.items()})):
+        rows = snapshot.get(field)
+        by_id = keyed_rows(rows)
+        if not isinstance(rows, list) or len(rows) != len(expected) or set(by_id) != set(expected):
+            errors.append(f"{field}: incomplete, duplicate or unexpected instruments")
+        for market_id, symbol in expected.items():
+            row = by_id.get(market_id)
+            if not row:
+                errors.append(f"{market_id}: missing row")
+                continue
+            if row.get("symbol") != symbol:
+                errors.append(f"{market_id}: Yahoo symbol must be {symbol}")
+            date, previous_date = row.get("priceDate"), row.get("previousCloseDate")
+            price, previous = row.get("price"), row.get("previousClose")
+            basis = row.get("changeBasis")
+            if not valid_date(date):
+                errors.append(f"{market_id}: invalid priceDate")
+                continue
+            if market_id in CORE or market_id in SECTORS:
+                if (date, previous_date) != (as_of, previous_session):
+                    errors.append(f"{market_id}: wrong U.S. close dates")
+            if field == "macroAssets" and row.get("unit") != MACROS[market_id][1]:
+                errors.append(f"{market_id}: wrong unit")
+            if not number(price) or (field == "markets" and price <= 0):
+                errors.append(f"{market_id}: invalid daily close")
+                continue
+            is_yield = market_id in MACROS and MACROS[market_id][1] == "yield"
+            change = row.get("changeBp" if is_yield else "changePercent")
+            if not number(change) or basis not in {"yahoo_daily_closes", "yahoo_regular_quote"}:
+                errors.append(f"{market_id}: missing verified daily change")
+                continue
+            if market_id == "CSI300" and previous_date is None and previous is None and basis == "yahoo_regular_quote":
+                continue
+            if not valid_date(previous_date) or previous_date >= date or not number(previous):
+                errors.append(f"{market_id}: missing earlier completed close")
+                continue
+            if not is_yield and not previous:
+                errors.append(f"{market_id}: previous close cannot be zero")
+                continue
+            expected_change = (price - previous) * 100 if is_yield else (price / previous - 1) * 100
+            tolerance = 0.0055 if basis == "yahoo_regular_quote" else 0.00001
+            if abs(expected_change - change) > tolerance:
+                errors.append(f"{market_id}: daily change does not match its closing prices")
+
+
+def validate_snapshot(snapshot: dict[str, Any]) -> None:
+    errors = []
+    if snapshot.get("schemaVersion") == SCHEMA_VERSION:
+        validate_daily_quotes(errors, snapshot)
+    elif snapshot.get("schemaVersion") is None:
+        validate_legacy_quotes(errors, snapshot)
+    else:
+        errors.append("Unsupported briefing schema")
+
     fed = snapshot.get("fedProbability")
     if not isinstance(fed, dict):
         errors.append("fedProbability: missing object")
@@ -170,7 +238,7 @@ def validate_snapshot(snapshot: dict[str, Any]) -> None:
                     continue
                 percentages = [
                     float(value)
-                    for value in __import__("re").findall(r"(\d+(?:\.\d+)?)\s*%", tail)
+                    for value in re.findall(r"(\d+(?:\.\d+)?)\s*%", tail)
                 ]
                 if len(percentages) >= 2 and (
                     abs(percentages[0] - previous) > 0.05
