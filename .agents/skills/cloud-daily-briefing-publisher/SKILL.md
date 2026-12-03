@@ -1,210 +1,73 @@
 ---
 name: cloud-daily-briefing-publisher
-description: Publish the daily U.S. market briefing using the Yahoo Finance market-session packet, verified market research, an immutable archive, and website-only status/email finalization while X publication is paused.
+description: Produce and publish an evidence-led daily U.S. market briefing from the validated Yahoo Finance packet.
 ---
 
 # Cloud Daily Briefing Publisher
 
-## Goal
+## Red lines
+- Use the GitHub Connector for every repository read and write; never use local Git, CLI or another write path.
+- Never overwrite an existing daily archive or a same-run terminal status.
+- Fail fast on a missing, stale, wrong-session or invalid packet; never browse Yahoo pages to repair market data.
+- Commit the current briefing and immutable archive atomically by 09:15 Asia/Shanghai.
+- X is paused; after the atomic briefing-and-archive commit, stop and leave status finalization and email notification to downstream GitHub Actions.
 
-Generate the daily market briefing for the latest complete U.S. trading session and publish it to `aitestforbolin/aitestforbolin-Personal-blog` on `main`.
+## Run
+- Use Asia/Shanghai for run dates and target the latest fully completed U.S. trading session.
+- Read main:data/daily-market-status.json, main:data/run-status.json and market-briefing-data:data/market-briefing-packet.json.
+- Compare the target session with the published asOf. If no new session exists, do not change the briefing or archive.
+- Before writing no_new_session, preserve a same-run status with the same runDate and asOf if it has a briefingCommit, a downstream stage, or terminal success/no_new_session; stop unchanged.
+- Otherwise write schemaVersion=1, current Shanghai runDate, target asOf, status=no_new_session, stage=done, null briefingCommit/xPostId/xPostUrl, reasonCode=market_closed or already_current, and actual ISO +08:00 updatedAt.
+- Set runDate to the current Shanghai calendar date and asOf to the target completed U.S. trading date.
+- Do not replace an existing success or no_new_session status for the same run date with failed.
+- Use commit message prefix: Finalize early market briefing status.
 
-This workflow is intentionally narrow:
+## Packet and market data
+- Require packet schemaVersion=8, source=Yahoo Finance, the target tradingDate and previousTradingDate, timezone-aware generatedAt, validation.complete=true and empty validation.criticalErrors.
+- Require exactly 16 market rows and 7 macroAssets rows with the expected IDs, Yahoo symbols and units.
+- Confirm packet.tradingDate is the latest completed U.S. session and previousTradingDate is its preceding completed session.
+- The 16 core-index and sector rows retain completed U.S. daily-close comparisons; their dates must match tradingDate and previousTradingDate.
+- Validate each market symbol, price, previous close, change and comparison basis against the packet; do not introduce another numeric provider.
+- The 7 macroAssets are interval-only: each row contains id, symbol, unit and session, with no daily close, previous close, daily date or daily percentage fields.
+- Use Yahoo 5-minute observations within the U.S. equity-session target of 09:30–16:00 ET. Prefer the first usable opening observation from 09:30–10:00 ET and the last usable close from 15:30–15:55 ET; retain actual startAt/endAt and bar labels.
+- Calculate session.changePercent=(endPrice/startPrice-1)*100. For Treasury yields also calculate session.changeBp=(endPrice-startPrice)*100 and display both bp and relative percentage.
+- An available macro session must use the Yahoo 5-minute basis and contain valid endpoint prices, timestamps and change values.
+- If an asset has no usable session data, keep its row with session.available=false and a reason; never substitute daily data. One unavailable asset does not block the other six; if no macro session is available, the packet is invalid.
+- Keep packet SHA, generatedAt, tradingDate and criticalErrors in sourceAudit. Do not change the canonical packet.
+- On packet failure, write only status=failed, stage=packet, reasonCode=packet_missing, packet_wrong_session or packet_invalid, null publication fields and actual +08:00 updatedAt; use the required status commit prefix, then stop.
 
-- confirm the target completed U.S. trading session;
-- read the packet and current status; use a complete packet directly or repair only missing/invalid data from verified sources;
-- perform the qualitative research needed to explain the session;
-- generate the schema 4 briefing;
-- atomically publish the current briefing plus immutable archive when a new briefing is ready;
-- otherwise write only the canonical early run status;
-- stop after the briefing commit and leave website-only run-status finalization and email notification to the existing GitHub workflow; X publication is temporarily paused.
-
-Follow the schema, repository paths, archive rules, and downstream X/email workflow documented here.
-
-## Repository and access contract
-
-Repository: `aitestforbolin/aitestforbolin-Personal-blog`
-
-Production branch: `main`
-
-Packet branch: `market-briefing-data`
-
-Required files:
-
-- `main:data/daily-market-status.json`
-- `main:data/run-status.json`
-- `market-briefing-data:data/market-briefing-packet.json`
-
-Successful briefing publication writes:
-
-- `main:data/daily-market-status.json`
-- `main:data/daily-market-status/archive/YYYY-MM-DD.json`
-
-All repository reads and writes must use the GitHub Connector. Do not use local Git, shell Git, CLI, direct unauthenticated GitHub writes, or any other GitHub write path.
-
-When an atomic commit is required, use the GitHub Connector's Git Data operations so the current briefing and archive are committed together.
-
-## Time and target session
-
-Use `Asia/Shanghai` for the scheduled run and run-date interpretation.
-
-The scheduled production task runs once per U.S. trading day, Tuesday through Saturday, at 08:30 Asia/Shanghai. There are no 10:00 or 11:00 scheduled retries. The website briefing and archive must be committed by 09:15 Asia/Shanghai; website-only status finalization and the normal email notification must complete by 09:30 Asia/Shanghai. X publication is temporarily paused by `X_PUBLISHING_PAUSED: "true"` in `.github/workflows/publish-x-manual.yml`; while paused, the downstream workflow validates the website briefing, records a website-only success status with `reasonCode = "x_publication_paused"`, and sends the normal email notification without creating an X Post. The 09:25 X publish cutoff is inactive during the pause. When X publication is deliberately resumed, set the workflow flag to `"false"` and restore the normal X-specific deadline and status contract. Use the latest complete U.S. trading session and the latest valid packet available at execution time.
-
-Determine the latest complete U.S. trading session. Compare it with the currently published `data/daily-market-status.json`.
-
-If there is no unpublished new complete trading session, do not generate another briefing and do not alter the existing briefing/archive.
-
-## No-new-session status
-
-Before writing a no-new-session status, read the existing `main:data/run-status.json`.
-
-If the existing status has the same `runDate` as the current Asia/Shanghai calendar date and the same `asOf` as the target trading session, and any of the following is true:
-
-- `briefingCommit` is non-null;
-- `stage` is a downstream stage such as `x` or `email`;
-- `status` is already `success` or `no_new_session`;
-
-then treat this as a repeated execution of an already-started or completed daily run. Do not modify `data/run-status.json`, do not alter the briefing or archive, and stop. Preserve the existing downstream/final status exactly as-is.
-
-This idempotency guard exists only to prevent a repeated/manual rerun from overwriting a real downstream result such as `x_publish_failed`. A failed status with `stage = "packet"` and no `briefingCommit` does not authorize later scheduled retries. Complete any targeted repair within the current production run before its publication cutoff.
-
-When there is no unpublished new complete trading session and the idempotency guard above does not apply, update only `main:data/run-status.json`:
-
-- `schemaVersion = 1`
-- `runDate` = current calendar date in Asia/Shanghai
-- `asOf` = current latest complete U.S. trading session
-- `status = "no_new_session"`
-- `stage = "done"`
-- `briefingCommit = null`
-- `xPostId = null`
-- `xPostUrl = null`
-- `reasonCode = "already_current"`
-
-If it can be clearly determined that the U.S. market was closed because of a weekend or market holiday, use `reasonCode = "market_closed"` instead.
-
-`updatedAt` must be an ISO timestamp with `+08:00`.
-
-The commit message must start with:
-
-`Finalize early market briefing status`
-
-Then stop. The ChatGPT result should state the reason briefly.
-
-Do not overwrite an already-existing terminal `success` or `no_new_session` status for the same run date with a failure.
-
-## Packet and comparison windows
-
-Read `market-briefing-data:data/market-briefing-packet.json` using the GitHub Connector. A usable packet has `schemaVersion: 9`, `source: "Yahoo Finance"`, completed U.S. `tradingDate` and `previousTradingDate`, ISO `generatedAt`, and `validation.complete: true` with an empty `validation.criticalErrors`. Use the latest completed U.S. trading session, regardless of the calendar date in Shanghai.
-
-Copy the 16 `markets` and 7 `macroAssets` rows into the briefing unchanged after checking their instruments and comparison basis. Using the packet as supplied is the normal path.
-
-| Group | IDs and Yahoo symbols |
-| --- | --- |
-| Core indices | SPX `^GSPC`, IXIC `^IXIC`, DJI `^DJI`, VIX `^VIX` |
-| Sectors | SOX `^SOX`, XLK, XLY, XLC, XLV, XLU, XLP, XLE, XLI, XLB, XLRE, XLF |
-| Macro assets | DXY `DX-Y.NYB`, US05Y `^FVX`, US10Y `^TNX`, US30Y `^TYX`, BRENT `BZ=F`, GOLD `GC=F`, BTCUSD `BTC-USD` |
-
-Core indices and sectors retain daily-close comparisons: Yahoo Finance daily prices, previous closes, and percentage changes must match the same two completed U.S. trading sessions. This daily rule applies only to the 16 market rows.
-
-Macro assets are interval-only. Each row contains only `id`, `symbol`, `unit` and `session`; do not request, calculate, validate, copy or display macro daily closes, previous closes, daily dates or daily percentage changes. Use Yahoo Finance 5-minute bars within the U.S. equity session. Choose the first usable opening observation from 09:30–10:00 ET (prefer the bar open; if unavailable, use that bar's close and record its actual close time). Choose the last usable bar close from 15:30–15:55 ET. This accommodates sparse CBOE Treasury-yield quotes while keeping both observations inside the U.S. session. Record the actual observation timestamps and bar labels in `startAt`, `endAt`, `startBar` and `endBar`; never claim a fallback observation occurred at a different time. The session object also includes `startPrice`, `endPrice`, `changePercent`, `changeBasis: "yahoo_5m_us_equity_session"` and `interval: "5m"`. For Treasury yields also include `changeBp = (endPrice - startPrice) * 100`. Calculate every percentage as `(endPrice / startPrice - 1) * 100`. Display the session end price and interval change only. For Treasury yields show both basis-point and relative-percent changes.
-
-If an asset's exact session bars are unavailable, keep its row with `session.available: false` and a reason. Do not substitute daily data. One unavailable macro asset does not block the other six; the packet is complete when at least one macro interval is available and all 16 market rows pass their existing daily checks. If no macro interval is available, fail the packet. Convert using `America/New_York` for daylight-saving changes. On early-close days, mark a macro session unavailable unless the endpoints are explicitly adjusted to the official shortened session.
-## Targeted repair
-
-For an absent, old-schema, stale or invalid packet, form an effective packet in memory. Keep valid rows and repair only missing or invalid fields in the same scheduled GPT run. Use Yahoo Finance alone for mechanical prices and changes. Validate core indices and sectors against completed daily closes; validate macro assets only against their exact 5-minute session endpoints. Do not use a search snippet, a different Yahoo instrument or another provider as numeric evidence. Do not update the canonical packet. Do not use a temporary failure-status commit to request another workflow run.
-
-Keep the original `packetSha`, `packetGeneratedAt`, `packetTradingDate` and validation errors in the briefing's `sourceAudit` when available. For repairs, record the original issue, replacement values, Yahoo symbol and observation dates, retrieval time and Yahoo URLs in the audit. When any required row remains invalid before the cutoff, write only the canonical failed status, with null publication fields:
-
-- `status = "failed"`
-- `stage = "packet"`
-- `reasonCode = "packet_missing"`, `"packet_wrong_session"` or `"packet_invalid"`
-- actual `updatedAt` at `+08:00` and commit prefix `Finalize early market briefing status`
-
-Preserve already-started downstream or terminal outcomes as required above. The watchdog handles missing terminal status.
-
-## Published briefing schema and checks
-
-Use `schemaVersion: 5` for the published briefing (the input packet uses schema version 9). Set `asOf` to the packet's U.S. `tradingDate`, copy `previousTradingDate`, and set `publishedAt` to the actual ISO time with `+08:00`. Copy `source`, `markets` and interval-only `macroAssets` from the effective packet, and include `view`, `verdict` and `sourceAudit`. Do not include FedWatch data or a FedWatch section in new briefings. Use the latest published file to check publication state. The schema here governs new briefings.
-
-Apply the checks in `scripts/validate_x_snapshot.py` before publication. Verify all 23 rows, source and instrument identity; verify daily dates and changes only for the 16 market rows, and verify interval endpoints, interval percentages and Treasury basis-point changes for the 7 macro rows. Check that the source rows match the effective packet exactly and that the current file and archive contain identical bytes.
-
-Failure of the briefing gate uses `stage = "briefing"` and `reasonCode = "briefing_generation_failed"`.
 ## Research and writing
+### Research
+- Read the full packet first. Identify the largest moves, breaks of important levels and cross-asset divergences; list 3–5 questions that need explanation.
+- Make 2–3 focused searches; use the full calendar date, including year, in each query.
+- Search 1: full date + major indices + leading/lagging key stocks for the closing recap; prioritize Reuters, AP, CNBC and Yahoo Finance.
+- Search 2: full date + macro data, interest rates and Federal Reserve context.
+- Search 3: investigate only unresolved moves that matter.
+- Open and read original articles, not search snippets. Verify publication dates, event timing, company catalysts and reported market direction.
+- Record at least 2–3 independent source URLs in sourceAudit.evidenceUrls; prefer first-party evidence for company and policy claims, and do not count syndicated copies as independent sources.
+- Reconcile news with market data. If directions conflict, check dates and observation periods first; never copy an unsupported attribution.
+- Internally distill the main driver, leading/lagging sector catalysts, rate context, market breadth/volume, after-hours moves and 2–3 key events in the next 1–3 days with exact dates. Do not publish this working list verbatim.
 
-Use reliable news and first-party evidence to explain the most important market drivers and the resulting market view. Verify publication times and company claims. Reuters, AP, company filings and regulators are useful for qualitative research. Research a major company event when it helps explain the session. Use the effective packet for mechanical figures and distinguish observations from different trading windows.
+### Three-paragraph view
+- Write exactly three Chinese paragraphs in view, using these prefixes.
+- 市场指数与板块：lead with the main market theme, then explain its verified cause; discuss only the 2–3 most important sectors. Name an individual stock only with its specific verified catalyst.
+- 宏观资产（美股时段）：lead with the most important macro signal, such as a Treasury basis-point move or key level; explain the data or expectations behind it and connect it to U.S. equities.
+- 看法和观点：give one qualitative judgment, interpret one anomaly or divergence, then name 2–3 specific events to watch over the next 1–3 days with dates.
+- Every sentence must add information that cannot be obtained from the quote table alone; delete sentences that merely repeat prices or percentages.
+- Use only the most relevant numbers, normally 1–2 decimal places; do not list every instrument.
+- Never expose Packet, schema, JSON, window, validation or other internal engineering terms in the published Chinese copy.
+- Do not state unsupported causal claims or unverified FedWatch probabilities.
+- If there is no single major new catalyst, say plainly: 无单一重大新增催化，由仓位轮动/观望某项即将公布的数据驱动。 Do not invent a catalyst.
+- Write verdict as one sentence, at most 60 Chinese characters: 昨日属于：[主因]的一天，[市场结果]，[下一个风险或关口]。 Do not repeat the 看法和观点 paragraph.
 
-Write the view as the existing short Chinese analysis paragraphs. Begin the single-sentence `verdict` with `昨日属于：` and relate the main driver, the market outcome and the market structure or risk. Write three sections: 市场指数与板块, 宏观资产（最新完成日线）, and 看法和观点. Keep the market commentary grounded in the verified market data and cited news sources; do not add an unverified FedWatch probability.
-
-## Successful publication and immutable archive
-
-Only when:
-
-- a new complete U.S. trading session exists;
-- the effective packet passes all required data checks, with verified repair provenance when applicable; and
-- the briefing is complete,
-
-generate both:
-
-- `main:data/daily-market-status.json`
-- `main:data/daily-market-status/archive/YYYY-MM-DD.json`
-
-Before publishing, confirm that the target archive does not already exist.
-
-Never overwrite an existing archive.
-
-Do not create blank, duplicate, speculative, or partially generated briefings.
-
-The current file and archive must contain the same finalized briefing content.
-
-The atomic website commit must complete no later than 09:15 Asia/Shanghai. Do not publish a partial or stale briefing after this cutoff and describe it as on time.
-
-Publish both in one atomic commit through the GitHub Connector Git Data API, then confirm the commit succeeded.
-
-## Handoff while X publication is paused
-
-After the successful atomic briefing commit, stop immediately.
-
-Do not:
-
-- wait for or inspect GitHub Actions;
-- read `data/x-publish-log.json`;
-- publish to X directly;
-- create or modify `data/x-publish-request.json`;
-- invoke the X publisher manually;
-- send Gmail/iCloud email directly;
-- write `data/run-status.json` again after the successful briefing commit.
-
-The existing GitHub workflow named `Finalize daily market briefing` still runs after a new briefing commit. While `X_PUBLISHING_PAUSED` is `"true"`, it must validate the briefing but skip every X publishing action, including automatic snapshot publication, manual publish requests, and workflow_dispatch publication. It then records a successful website-only run status (`reasonCode = "x_publication_paused"`, with null X Post fields), commits that status, and sends the normal email notification.
-
-Do not report X publication as attempted, successful, or failed during this pause. Do not resume X automatically. Resumption requires an explicit user decision and changing the workflow pause flag back to `"false"`.
-
-The briefing task must not duplicate or compete with the downstream workflow.
-
-## Briefing-generation or commit failure
-
-If writing/generation or the briefing commit unexpectedly fails, and it is still safe to commit only the canonical status file, update only `main:data/run-status.json`:
-
-- `status = "failed"`
-- `stage = "briefing"` with `reasonCode = "briefing_generation_failed"`, or
-- `stage = "commit"` with `reasonCode = "briefing_commit_failed"`.
-
-The commit message must start with:
-
-`Finalize early market briefing status`
-
-This is a terminal failure for the current daily run and triggers the existing failure notification. There is no later 10:00 or 11:00 scheduled retry. Do not publish a stale, partial, or late briefing to make the run appear successful. Never overwrite an existing archive or a real downstream/final status.
-
-Do not replace an existing `success` or `no_new_session` terminal status for the same run date with `failed`.
-
-If even the status file cannot be safely committed, do not attempt an alternate GitHub write path. Report the failure in ChatGPT; the existing 09:30 watchdog handles missing terminal status.
-
-## Final ChatGPT response
-
-Keep the scheduled-task result short.
-
-State only:
-
-- the target trading session; and
-- whether the briefing commit succeeded, or the specific reason it was not published / failed.
-
-Do not report X or email as successful or failed unless that downstream workflow has actually completed; this scheduled task normally stops before that stage.
+## Publish and failure
+- Publish schemaVersion=5 with asOf, previousTradingDate, publishedAt, source, markets, macroAssets, view, verdict and sourceAudit.
+- Set asOf and previousTradingDate from the packet; set publishedAt to the actual ISO timestamp with +08:00.
+- Copy all 23 source rows unchanged from the packet, preserving explicit macro-session unavailability.
+- Run scripts/validate_x_snapshot.py. Confirm the target archive does not exist.
+- Atomically commit identical finalized content to main:data/daily-market-status.json and main:data/daily-market-status/archive/YYYY-MM-DD.json.
+- Never publish partial, stale or late content; never overwrite an archive or same-run terminal status.
+- Set briefing_generation_failed and do not publish only if source/data reconciliation remains contradictory after checking dates, or no reliable closing-market recap can be found after the focused searches.
+- A day without a single major catalyst is not a failure.
+- For generation failure, write only status=failed, stage=briefing, reasonCode=briefing_generation_failed; for commit failure use stage=commit and reasonCode=briefing_commit_failed.
+- Use commit message prefix: Finalize early market briefing status. Keep the scheduled-task response short: state the target trading date and whether the briefing commit succeeded or the specific failure reason.

@@ -56,7 +56,7 @@
     }).join("");
   }
 
-  function macroGrid(config, rows) {
+  function macroGrid(config, rows, intervalOnly) {
     const items = config.map(([id, label]) => {
       const row = rows.get(id);
       if (!row) return "";
@@ -130,13 +130,14 @@
     query("[data-page-state]").textContent = (previewMode ? "预览版 · " : "发布于 ") + briefing.publishedDate(snapshot);
     query("[data-indices]").innerHTML = coreIndices(markets);
     query("[data-sectors]").innerHTML = sectorGroups(markets);
-    query("[data-macro]").innerHTML = macroGrid(macroConfig, assets);
+    query("[data-macro]").innerHTML = macroGrid(macroConfig, assets, intervalOnly);
 
     if (legacy) {
       query("#macro-assets-title").textContent = "宏观资产｜往期快照";
       query("[data-macro-note]").textContent = "按当期早报刊载的数值展示。";
       query("[data-market-source]").textContent = "已发布收盘数据";
     } else {
+      if (intervalOnly) query("#macro-assets-title").textContent = "宏观资产价格（美股时段）";
       renderMacroTiming(assets, macroConfig, snapshot.asOf);
     }
 
