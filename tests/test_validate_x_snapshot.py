@@ -91,6 +91,15 @@ class IntervalMacroSnapshotTests(unittest.TestCase):
         row["session"]["changeBp"] = 5.0
         validate_snapshot(snapshot)
 
+    def test_sparse_treasury_interval_with_later_start_and_earlier_end_passes(self):
+        snapshot = interval_snapshot()
+        row = snapshot["macroAssets"][1]
+        row["session"]["startAt"] = "2026-09-17T09:50:00-04:00"
+        row["session"]["endAt"] = "2026-09-17T15:55:00-04:00"
+        row["session"]["startBar"] = "09:50 open"
+        row["session"]["endBar"] = "15:50 close"
+        validate_snapshot(snapshot)
+
     def test_unavailable_asset_is_explicit_and_does_not_use_daily_fallback(self):
         snapshot = interval_snapshot()
         snapshot["macroAssets"][-1]["session"] = {

@@ -341,20 +341,25 @@ def validate_macro_sessions(errors, snapshot):
             start_et, end_et = start_at.astimezone(eastern), end_at.astimezone(eastern)
             if start_et.date().isoformat() != as_of or end_et.date().isoformat() != as_of:
                 raise ValueError("session dates do not match snapshot")
-            start_bar_times = {
-                "09:30 open": dt.time(9, 30),
-                "09:30 close": dt.time(9, 35),
-                "09:35 open": dt.time(9, 35),
-            }
-            end_bar_times = {
-                "15:55 close": dt.time(16, 0),
-                "15:50 close": dt.time(15, 55),
-            }
-            expected_start = start_bar_times.get(session.get("startBar"))
-            expected_end = end_bar_times.get(session.get("endBar"))
-            if expected_start is None or start_et.time().replace(tzinfo=None) != expected_start:
+            start_parts = str(session.get("startBar", "")).split()
+            end_parts = str(session.get("endBar", "")).split()
+            if len(start_parts) != 2 or start_parts[1] not in {"open", "close"}:
+                raise ValueError("invalid opening bar label")
+            if len(end_parts) != 2 or end_parts[1] != "close":
+                raise ValueError("invalid closing bar label")
+            start_bar_time = dt.time.fromisoformat(start_parts[0])
+            end_bar_time = dt.time.fromisoformat(end_parts[0])
+            if start_bar_time.minute % 5 or not (dt.time(9, 30) <= start_bar_time <= dt.time(10, 0)):
+                raise ValueError("opening bar must be within 09:30–10:00 ET")
+            if end_bar_time.minute % 5 or not (dt.time(15, 30) <= end_bar_time <= dt.time(15, 55)):
+                raise ValueError("closing bar must be within 15:30–15:55 ET")
+            expected_start = dt.datetime.combine(start_et.date(), start_bar_time, eastern)
+            if start_parts[1] == "close":
+                expected_start += dt.timedelta(minutes=5)
+            expected_end = dt.datetime.combine(end_et.date(), end_bar_time, eastern) + dt.timedelta(minutes=5)
+            if start_et != expected_start:
                 raise ValueError("session start time does not match its Yahoo bar")
-            if expected_end is None or end_et.time().replace(tzinfo=None) != expected_end:
+            if end_et != expected_end:
                 raise ValueError("session end time does not match its Yahoo bar")
             if end_at <= start_at:
                 raise ValueError("session end must follow session start")

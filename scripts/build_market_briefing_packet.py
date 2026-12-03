@@ -22,7 +22,7 @@ OUTPUT = ROOT / "data" / "market-briefing-packet.json"
 ET = ZoneInfo("America/New_York")
 UTC = dt.timezone.utc
 SCHEMA_VERSION = 5
-PACKET_SCHEMA_VERSION = 8
+PACKET_SCHEMA_VERSION = 9
 SOURCE = "Yahoo Finance"
 
 CORE = {"SPX": "^GSPC", "IXIC": "^IXIC", "DJI": "^DJI", "VIX": "^VIX"}
@@ -89,38 +89,43 @@ def macro_session_row(market_id, trading_date):
         if stamp.date().isoformat() == trading_date:
             bars[stamp.strftime("%H:%M")] = {"open": opening, "close": closing}
 
-    start_options = (
-        ("09:30", "open", session_start),
-        ("09:30", "close", session_start + dt.timedelta(minutes=5)),
-        ("09:35", "open", session_start + dt.timedelta(minutes=5)),
-    )
     start_price = start_at = start_bar = None
-    for bar_time, field, observed_at in start_options:
-        bar = bars.get(bar_time)
-        if bar and number(bar.get(field)):
-            start_price = float(bar[field])
-            start_at = observed_at
-            start_bar = f"{bar_time} {field}"
+    start_candidates = sorted(
+        (bar_time, bar) for bar_time, bar in bars.items()
+        if "09:30" <= bar_time <= "10:00"
+    )
+    for bar_time, bar in start_candidates:
+        bar_at = dt.datetime.combine(session_start.date(), dt.time.fromisoformat(bar_time), ET)
+        if number(bar.get("open")):
+            start_price = float(bar["open"])
+            start_at = bar_at
+            start_bar = f"{bar_time} open"
+            break
+        if number(bar.get("close")):
+            start_price = float(bar["close"])
+            start_at = bar_at + dt.timedelta(minutes=5)
+            start_bar = f"{bar_time} close"
             break
 
-    end_options = (
-        ("15:55", session_end),
-        ("15:50", session_end - dt.timedelta(minutes=5)),
-    )
     end_price = end_at = end_bar = None
-    for bar_time, observed_at in end_options:
-        bar = bars.get(bar_time)
-        if bar and number(bar.get("close")):
+    end_candidates = sorted(
+        (bar_time, bar) for bar_time, bar in bars.items()
+        if "15:30" <= bar_time <= "15:55"
+    )
+    for bar_time, bar in reversed(end_candidates):
+        if number(bar.get("close")):
             end_price = float(bar["close"])
-            end_at = observed_at
+            end_at = dt.datetime.combine(session_end.date(), dt.time.fromisoformat(bar_time), ET) + dt.timedelta(minutes=5)
             end_bar = f"{bar_time} close"
             break
 
     if start_price is None or end_price is None:
         raise ValueError(
-            f"{symbol}: missing usable opening observation (09:30–09:35) "
-            "or closing observation (15:55–16:00)"
+            f"{symbol}: no usable 5-minute opening observation in 09:30–10:00 ET "
+            "or closing observation in 15:30–16:00 ET"
         )
+    if end_at <= start_at:
+        raise ValueError(f"{symbol}: session end observation does not follow start observation")
     if start_price <= 0 or end_price <= 0:
         raise ValueError(f"{symbol}: non-positive U.S. session observation")
 

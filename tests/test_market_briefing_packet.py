@@ -84,6 +84,17 @@ class MarketTests(unittest.TestCase):
         self.assertEqual(row["session"]["endAt"], "2026-12-02T15:55:00-05:00")
         self.assertEqual(row["session"]["endBar"], "15:50 close")
 
+    def test_sparse_treasury_quotes_use_actual_0950_and_1550_observations(self):
+        result = chart([("2026-12-02T09:50", 4.0), ("2026-12-02T15:50", 4.05)])
+        with patch.object(PACKET, "yahoo_chart", return_value=result):
+            row = PACKET.macro_asset_row("US05Y", "2026-12-02")
+        session = row["session"]
+        self.assertTrue(session["available"])
+        self.assertEqual(session["startAt"], "2026-12-02T09:50:00-05:00")
+        self.assertEqual(session["endAt"], "2026-12-02T15:55:00-05:00")
+        self.assertEqual(session["startBar"], "09:50 open")
+        self.assertEqual(session["endBar"], "15:50 close")
+
     def test_macro_assets_use_only_intraday_session_data(self):
         result = chart([("2026-12-02T09:30", 100.0), ("2026-12-02T15:55", 102.0)])
         with patch.object(PACKET, "yahoo_chart", return_value=result) as fetch:
@@ -124,11 +135,11 @@ class MacroTests(unittest.TestCase):
         self.assertEqual(row["unit"], "yield")
 
     def test_missing_session_bar_is_marked_unavailable_without_daily_fallback(self):
-        result = chart([("2026-12-02T09:30", 100.0), ("2026-12-02T15:45", 101.0)])
+        result = chart([("2026-12-02T09:30", 100.0), ("2026-12-02T15:25", 101.0)])
         with patch.object(PACKET, "yahoo_chart", return_value=result):
             row = PACKET.macro_asset_row("GOLD", "2026-12-02")
         self.assertFalse(row["session"]["available"])
-        self.assertIn("missing usable opening observation", row["session"]["reason"])
+        self.assertIn("no usable 5-minute opening observation", row["session"]["reason"])
         self.assertNotIn("price", row)
         self.assertNotIn("changePercent", row)
 
