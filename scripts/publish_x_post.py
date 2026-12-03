@@ -300,7 +300,7 @@ def daily_post_lines(snapshot):
     for group, items in SECTOR_CONFIG:
         changes = [f"{label} {daily_change(markets[key]['changePercent'])}" for key, label in items]
         lines.append(f"• {group}｜" + " · ".join(changes))
-    lines.extend(("", "02｜宏观资产｜美股交易时段区间"))
+    lines.extend(("", "02｜宏观资产（美股时段）"))
     for key, label in MACRO_CONFIG:
         row = macros[key]
         session = row["session"]
