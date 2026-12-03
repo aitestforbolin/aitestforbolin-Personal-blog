@@ -19,7 +19,7 @@ Do not publish a partial, stale, duplicate, or late briefing; no later retry run
 If no new complete U.S. session exists, preserve the briefing and archive and write only the no-new-session status when the idempotency guard permits it.
 
 ## Packet contract
-A usable packet has `schemaVersion: 10`, `source: "Yahoo Finance"`, valid `tradingDate` and `previousTradingDate`, `generatedAt`, and `validation.complete: true` with no critical errors.
+The packet contract is schemaVersion=10; the published briefing contract is schemaVersion=5. A usable packet has `schemaVersion: 10`, `source: "Yahoo Finance"`, valid `tradingDate` and `previousTradingDate`, `generatedAt`, and `validation.complete: true` with no critical errors.
 Use the packet's latest completed U.S. trading session, regardless of the Shanghai calendar date.
 Copy the 16 `markets` rows and 7 `macroAssets` rows from the packet; do not rebuild valid rows.
 
