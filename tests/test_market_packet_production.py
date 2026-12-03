@@ -57,7 +57,7 @@ class ProductionTests(unittest.TestCase):
         self.assertEqual(len(packet["markets"]), 16)
         self.assertEqual(len(packet["macroAssets"]), 7)
         self.assertEqual(len({r["symbol"] for r in packet["markets"] + packet["macroAssets"]}), 23)
-        self.assertEqual(packet["schemaVersion"], 9)
+        self.assertEqual(packet["schemaVersion"], 10)
         for row in packet["macroAssets"]:
             self.assertEqual(set(row), {"id", "symbol", "unit", "session"})
             self.assertTrue(row["session"]["available"])
