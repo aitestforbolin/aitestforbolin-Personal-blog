@@ -300,20 +300,23 @@ def daily_post_lines(snapshot):
     for group, items in SECTOR_CONFIG:
         changes = [f"{label} {daily_change(markets[key]['changePercent'])}" for key, label in items]
         lines.append(f"• {group}｜" + " · ".join(changes))
-    lines.extend(("", "02｜宏观资产｜最新完成日线"))
+    lines.extend(("", "02｜宏观资产｜美股交易时段区间"))
     for key, label in MACRO_CONFIG:
         row = macros[key]
+        session = row["session"]
+        if session.get("available") is not True:
+            lines.append(f"• {label} 暂无 区间数据暂无")
+            continue
+        price = session["endPrice"]
+        movement = session["changePercent"]
         if row["unit"] == "yield":
-            price = daily_number(row["price"], 3) + "%"
-            movement = row.get("changePercent")
-            if not isinstance(movement, (int, float)):
-                previous = row.get("previousClose")
-                movement = (row["price"] / previous - 1) * 100 if previous else None
-            change = daily_change(movement)
+            value = daily_number(price, 3) + "%"
+            basis_points = daily_change(session["changeBp"], 2, " bp")
+            change = basis_points + " · " + daily_change(movement)
         else:
-            price = ("$" if row["unit"] == "USD" else "") + daily_number(row["price"])
-            change = daily_change(row["changePercent"])
-        lines.append(f"• {label} {price} {change}（{row['priceDate']}）")
+            value = ("$" if row["unit"] == "USD" else "") + daily_number(price)
+            change = daily_change(movement)
+        lines.append(f"• {label} {value} {change}")
     lines.extend(("", "03｜看法和观点"))
     for paragraph in snapshot["view"]:
         if text := clean_text(paragraph):
@@ -321,6 +324,7 @@ def daily_post_lines(snapshot):
     if verdict := clean_text(snapshot.get("verdict")):
         lines.extend(("", verdict))
     return lines
+
 
 
 def build_x_post(snapshot: dict[str, Any], now: dt.datetime | None = None) -> str:

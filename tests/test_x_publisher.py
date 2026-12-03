@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tests.test_validate_x_snapshot import daily_snapshot
+from tests.test_validate_x_snapshot import interval_snapshot
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,12 +44,12 @@ class XPublisherTests(unittest.TestCase):
         )
 
     def test_daily_renderer_uses_four_core_indices_and_percentage_changes(self):
-        text = MODULE.build_x_post(daily_snapshot())
+        text = MODULE.build_x_post(interval_snapshot())
         self.assertIn("▍核心指数", text)
         self.assertIn("• 标普500 101.00 +1.00%（2026-09-17）", text)
         self.assertIn("• VIX 恐慌指数 101.00 +1.00%（2026-09-17）", text)
-        self.assertIn("• 5 年期美债收益率 4.100% +2.50%（2026-09-17）", text)
-        self.assertIn("• COMEX 黄金期货 $101.00 +1.00%（2026-09-17）", text)
+        self.assertIn("• 5 年期美债收益率 4.050% +5.00 bp · +1.25%", text)
+        self.assertIn("• COMEX 黄金期货 $101.00 +1.00%", text)
         for removed in ("日经225", "韩国综合指数", "沪深300", "恒生指数", "其他指数", " bp",
                         "固定锚点", "市场宽度", "BTC ETF", "核心个股驱动", "日历、事件"):
             self.assertNotIn(removed, text)
