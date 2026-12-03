@@ -307,12 +307,21 @@
   font-weight: 650;
 }
 
-/* Two quiet reading columns. Each value stays tied to its own asset. */
+/* A single editorial list with enough vertical breathing room. */
 .macro-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(28px, 5vw, 62px);
-  row-gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 780px;
+  row-gap: 0;
+}
+
+.macro-row {
+  padding: 11px 0;
+  border-bottom: 1px solid #e9e7e1;
+}
+
+.macro-row:last-child {
+  border-bottom: 0;
 }
 
 .macro-row {
