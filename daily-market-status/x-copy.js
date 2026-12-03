@@ -57,15 +57,22 @@
 
   function assetReading(row) {
     if (!row || !Number.isFinite(row.price)) return {value: "暂无", change: "暂无", direction: "flat"};
-    if (row.unit === "yield") {
-      const movement = Number.isFinite(row.changePercent)
-        ? row.changePercent
-        : Number.isFinite(row.previousClose) && row.previousClose !== 0
-          ? (row.price / row.previousClose - 1) * 100 : null;
-      return {value: number(row.price, 3) + "%", change: change(movement), direction: tone(movement)};
+    const session = row.session;
+    if (!session || session.available !== true) {
+      return {value: number(row.price, row.unit === "yield" ? 3 : 2) + (row.unit === "yield" ? "%" : ""),
+        change: "区间数据暂无", direction: "flat"};
     }
-    return {value: (row.unit === "USD" ? "$" : "") + number(row.price),
-      change: change(row.changePercent), direction: tone(row.changePercent)};
+    const price = session.endPrice;
+    const movement = session.changePercent;
+    if (row.unit === "yield") {
+      const bp = session.changeBp;
+      const detail = Number.isFinite(bp) ? (bp > 0 ? "+" : bp < 0 ? "−" : "") +
+        number(Math.abs(bp), 2) + " bp · " : "";
+      return {value: number(price, 3) + "%", change: detail + change(movement),
+        direction: tone(movement)};
+    }
+    return {value: (row.unit === "USD" ? "$" : "") + number(price),
+      change: change(movement), direction: tone(movement)};
   }
 
   function publishedDate(snapshot) {
