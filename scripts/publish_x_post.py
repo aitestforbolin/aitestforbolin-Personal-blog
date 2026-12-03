@@ -54,8 +54,8 @@ SECTOR_CONFIG = (
 )
 MACRO_CONFIG = (
     ("DXY", "美元指数"), ("US05Y", "5 年期美债收益率"), ("US10Y", "10 年期美债收益率"),
-    ("US30Y", "30 年期美债收益率"), ("BRENT", "Brent 原油期货"),
-    ("GOLD", "COMEX 黄金期货"), ("BTCUSD", "比特币（BTC-USD）"),
+    ("US30Y", "30 年期美债收益率"), ("GOLD", "COMEX 黄金期货"),
+    ("BTCUSD", "比特币（BTC-USD）"), ("BRENT", "Brent 原油期货"),
 )
 WEEKDAYS = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
