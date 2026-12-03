@@ -342,46 +342,48 @@ def validate_macro_sessions(errors, snapshot):
             if start_et.date().isoformat() != as_of or end_et.date().isoformat() != as_of:
                 raise ValueError("session dates do not match snapshot")
             interval = session.get("interval")
-            if interval not in {"5m", "30m"}:
-                raise ValueError("macro interval must be Yahoo 5m or 30m")
-            expected_interval = "30m" if unit == "yield" else "5m"
-            if interval != expected_interval:
-                raise ValueError(f"{market_id}: wrong Yahoo intraday interval")
             start_parts = str(session.get("startBar", "")).split()
             end_parts = str(session.get("endBar", "")).split()
-            if len(start_parts) != 2 or start_parts[1] not in {"open", "close"}:
-                raise ValueError("invalid opening bar label")
-            if len(end_parts) != 2 or end_parts[1] != "close":
-                raise ValueError("invalid closing bar label")
-            start_bar_time = dt.time.fromisoformat(start_parts[0])
-            end_bar_time = dt.time.fromisoformat(end_parts[0])
-            if not (dt.time(9, 30) <= start_bar_time <= dt.time(10, 0)):
-                raise ValueError("opening observation must be within 09:30–10:00 ET")
-            if not (dt.time(15, 30) <= end_bar_time <= dt.time(16, 0)):
-                raise ValueError("closing observation must be within 15:30–16:00 ET")
-            if interval == "30m":
-                if start_parts[1] != "close":
-                    raise ValueError("Treasury yield observations must use Yahoo 30-minute closes")
-                expected_start = dt.datetime.combine(start_et.date(), start_bar_time, eastern)
-                expected_end = dt.datetime.combine(end_et.date(), end_bar_time, eastern)
+            if unit == "yield":
+                if interval != "session_quote":
+                    raise ValueError("Treasury yields must use Yahoo regular-session quote endpoints")
+                if session.get("startBar") != "regularMarketOpen" or session.get("endBar") != "regularMarketPrice":
+                    raise ValueError("Treasury quote endpoints must be regularMarketOpen and regularMarketPrice")
+                if start_et.time().replace(tzinfo=None) != dt.time(9, 30):
+                    raise ValueError("Treasury session must start at 09:30 ET")
+                if not (dt.time(15, 30) <= end_et.time().replace(tzinfo=None) <= dt.time(16, 5)):
+                    raise ValueError("Treasury final quote must be within 15:30–16:05 ET")
             else:
-                if start_bar_time.minute % 5 or end_bar_time.minute % 5 or end_bar_time > dt.time(15, 55):
-                    raise ValueError("5-minute bars must align to the final U.S. session window")
+                if interval != "5m":
+                    raise ValueError("non-yield macro assets must use Yahoo 5-minute bars")
+                if len(start_parts) != 2 or start_parts[1] not in {"open", "close"}:
+                    raise ValueError("invalid opening bar label")
+                if len(end_parts) != 2 or end_parts[1] != "close":
+                    raise ValueError("invalid closing bar label")
+                start_bar_time = dt.time.fromisoformat(start_parts[0])
+                end_bar_time = dt.time.fromisoformat(end_parts[0])
+                if not (dt.time(9, 30) <= start_bar_time <= dt.time(10, 0)):
+                    raise ValueError("opening observation must be within 09:30–10:00 ET")
+                if not (dt.time(15, 30) <= end_bar_time <= dt.time(15, 55)):
+                    raise ValueError("closing observation must be within 15:30–15:55 ET")
+                if start_bar_time.minute % 5 or end_bar_time.minute % 5:
+                    raise ValueError("5-minute bars must align to five-minute boundaries")
                 expected_start = dt.datetime.combine(start_et.date(), start_bar_time, eastern)
                 if start_parts[1] == "close":
                     expected_start += dt.timedelta(minutes=5)
                 expected_end = dt.datetime.combine(end_et.date(), end_bar_time, eastern) + dt.timedelta(minutes=5)
-            if start_et != expected_start:
-                raise ValueError("session start time does not match its Yahoo bar")
-            if end_et != expected_end:
-                raise ValueError("session end time does not match its Yahoo bar")
+                if start_et != expected_start:
+                    raise ValueError("session start time does not match its Yahoo bar")
+                if end_et != expected_end:
+                    raise ValueError("session end time does not match its Yahoo bar")
             if end_at <= start_at:
                 raise ValueError("session end must follow session start")
         except (TypeError, ValueError, OverflowError) as error:
             errors.append(f"{market_id}: invalid U.S. session timestamps ({error})")
 
-        if session.get("changeBasis") != "yahoo_intraday_us_equity_session":
-            errors.append(f"{market_id}: unverified Yahoo intraday session basis")
+        expected_basis = "yahoo_regular_quote_session" if unit == "yield" else "yahoo_intraday_us_equity_session"
+        if session.get("changeBasis") != expected_basis:
+            errors.append(f"{market_id}: unverified Yahoo session basis")
 
         start_price = finite_number(session.get("startPrice"))
         end_price = finite_number(session.get("endPrice"))

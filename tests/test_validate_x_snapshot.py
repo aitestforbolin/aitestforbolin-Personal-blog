@@ -36,15 +36,15 @@ def interval_snapshot():
         start, end = (4.0, 4.05) if unit == "yield" else (100.0, 101.0)
         session = {
             "available": True,
-            "startAt": "2026-09-17T09:50:00-04:00" if unit == "yield" else "2026-09-17T09:30:00-04:00",
-            "endAt": "2026-09-17T15:50:00-04:00" if unit == "yield" else "2026-09-17T16:00:00-04:00",
+            "startAt": "2026-09-17T09:30:00-04:00",
+            "endAt": "2026-09-17T15:59:55-04:00" if unit == "yield" else "2026-09-17T16:00:00-04:00",
             "startPrice": start,
             "endPrice": end,
             "changePercent": round((end / start - 1) * 100, 6),
-            "changeBasis": "yahoo_intraday_us_equity_session",
-            "interval": "30m" if unit == "yield" else "5m",
-            "startBar": "09:50 close" if unit == "yield" else "09:30 open",
-            "endBar": "15:50 close" if unit == "yield" else "15:55 close",
+            "changeBasis": "yahoo_regular_quote_session" if unit == "yield" else "yahoo_intraday_us_equity_session",
+            "interval": "session_quote" if unit == "yield" else "5m",
+            "startBar": "regularMarketOpen" if unit == "yield" else "09:30 open",
+            "endBar": "regularMarketPrice" if unit == "yield" else "15:55 close",
         }
         if unit == "yield":
             session["changeBp"] = round((end - start) * 100, 4)
@@ -80,25 +80,18 @@ class IntervalMacroSnapshotTests(unittest.TestCase):
         with self.assertRaisesRegex(SnapshotQualityError, "US05Y: basis-point change"):
             validate_snapshot(snapshot)
 
-    def test_treasury_session_start_can_use_the_0930_bar_close(self):
+    def test_treasury_quote_session_uses_regular_open_and_actual_final_quote(self):
         snapshot = interval_snapshot()
         row = snapshot["macroAssets"][1]
-        row["session"]["startAt"] = "2026-09-17T09:30:00-04:00"
-        row["session"]["startBar"] = "09:30 close"
-        row["session"]["startPrice"] = 4.0
-        row["session"]["endPrice"] = 4.05
-        row["session"]["changePercent"] = 1.25
-        row["session"]["changeBp"] = 5.0
+        row["session"]["endAt"] = "2026-09-17T15:50:00-04:00"
         validate_snapshot(snapshot)
 
-    def test_sparse_treasury_interval_with_later_start_and_earlier_end_passes(self):
+    def test_treasury_quote_time_must_remain_inside_the_session_close_window(self):
         snapshot = interval_snapshot()
         row = snapshot["macroAssets"][1]
-        row["session"]["startAt"] = "2026-09-17T09:50:00-04:00"
-        row["session"]["endAt"] = "2026-09-17T15:50:00-04:00"
-        row["session"]["startBar"] = "09:50 close"
-        row["session"]["endBar"] = "15:50 close"
-        validate_snapshot(snapshot)
+        row["session"]["endAt"] = "2026-09-17T15:20:00-04:00"
+        with self.assertRaisesRegex(SnapshotQualityError, "15:30–16:05"):
+            validate_snapshot(snapshot)
 
     def test_unavailable_asset_is_explicit_and_does_not_use_daily_fallback(self):
         snapshot = interval_snapshot()

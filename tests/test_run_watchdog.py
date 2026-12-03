@@ -44,7 +44,7 @@ class RunWatchdogTests(unittest.TestCase):
         self.assertGreaterEqual(len(skill.splitlines()), 70)
         self.assertLessEqual(len(skill.splitlines()), 90)
         self.assertIn("2–3 focused searches", skill)
-        self.assertIn("schemaVersion: 11", skill)
+        self.assertIn("schemaVersion: 12", skill)
         self.assertIn("schemaVersion: 5", skill)
         self.assertIn("interval-only", skill)
         self.assertIn("session.changeBp", skill)

@@ -22,7 +22,7 @@ OUTPUT = ROOT / "data" / "market-briefing-packet.json"
 ET = ZoneInfo("America/New_York")
 UTC = dt.timezone.utc
 SCHEMA_VERSION = 5
-PACKET_SCHEMA_VERSION = 11
+PACKET_SCHEMA_VERSION = 12
 SOURCE = "Yahoo Finance"
 
 CORE = {"SPX": "^GSPC", "IXIC": "^IXIC", "DJI": "^DJI", "VIX": "^VIX"}
@@ -69,20 +69,45 @@ def chart_closes(result):
 
 
 def macro_session_row(market_id, trading_date):
-    """Measure a macro instrument over the regular U.S. equity session."""
+    """Measure macro instruments from the U.S. regular-session opening to its final quote."""
     symbol, unit = MACROS[market_id]
     session_start = dt.datetime.combine(dt.date.fromisoformat(trading_date), dt.time(9, 30), ET)
+
+    if unit == "yield":
+        # Yahoo's CBOE yield-index intraday chart bars are not consistently exposed
+        # by the chart endpoint. Use Yahoo's own regular-session open and last quote,
+        # never the previous daily close or daily percentage change.
+        result = yahoo_chart(symbol, "1d", range="5d")
+        meta = result.get("meta") or {}
+        zone = ZoneInfo(meta["exchangeTimezoneName"])
+        quote_time = dt.datetime.fromtimestamp(meta["regularMarketTime"], zone)
+        start_price = meta.get("regularMarketOpen")
+        end_price = meta.get("regularMarketPrice")
+        if quote_time.date().isoformat() != trading_date:
+            raise ValueError(f"{symbol}: latest Yahoo quote does not belong to the target U.S. session")
+        if not (dt.time(15, 30) <= quote_time.time() <= dt.time(16, 5)):
+            raise ValueError(f"{symbol}: Yahoo final quote is outside the 15:30–16:05 ET close window")
+        if not number(start_price) or not number(end_price) or start_price <= 0 or end_price <= 0:
+            raise ValueError(f"{symbol}: Yahoo regular-session open or final quote is unavailable")
+        row = {
+            "startAt": session_start.isoformat(), "endAt": quote_time.isoformat(),
+            "startPrice": float(start_price), "endPrice": float(end_price),
+            "changePercent": round((end_price / start_price - 1) * 100, 6),
+            "changeBasis": "yahoo_regular_quote_session", "interval": "session_quote",
+            "startBar": "regularMarketOpen", "endBar": "regularMarketPrice",
+        }
+        row["changeBp"] = round((end_price - start_price) * 100, 4)
+        return row
+
     session_end = dt.datetime.combine(dt.date.fromisoformat(trading_date), dt.time(16, 0), ET)
-    interval = "30m" if unit == "yield" else "5m"
-    bar_minutes = 1 if interval == "1m" else 5
-    result = yahoo_chart(symbol, interval,
+    result = yahoo_chart(symbol, "5m",
                          period1=int((session_start - dt.timedelta(minutes=5)).timestamp()),
                          period2=int((session_end + dt.timedelta(minutes=5)).timestamp()))
     timestamps = result.get("timestamp") or []
     quote = result.get("indicators", {}).get("quote", [{}])[0]
     opens, closes = quote.get("open") or [], quote.get("close") or []
     if len(timestamps) != len(opens) or len(timestamps) != len(closes):
-        raise ValueError(f"{symbol}: Yahoo timestamps and 5-minute bars differ in length")
+        raise ValueError(f"{symbol}: Yahoo timestamps and intraday bars differ in length")
     bars = {}
     for ts, opening, closing in zip(timestamps, opens, closes):
         if not number(ts):
@@ -96,39 +121,28 @@ def macro_session_row(market_id, trading_date):
         (bar_time, bar) for bar_time, bar in bars.items()
         if "09:30" <= bar_time <= "10:00"
     )
-    if unit == "yield":
-        for bar_time, bar in start_candidates:
-            if number(bar.get("close")):
-                start_price = float(bar["close"])
-                start_at = dt.datetime.combine(session_start.date(), dt.time.fromisoformat(bar_time), ET)
-                start_bar = f"{bar_time} close"
-                break
-    else:
-        for bar_time, bar in start_candidates:
-            bar_at = dt.datetime.combine(session_start.date(), dt.time.fromisoformat(bar_time), ET)
-            if number(bar.get("open")):
-                start_price = float(bar["open"])
-                start_at = bar_at
-                start_bar = f"{bar_time} open"
-                break
-            if number(bar.get("close")):
-                start_price = float(bar["close"])
-                start_at = bar_at + dt.timedelta(minutes=5)
-                start_bar = f"{bar_time} close"
-                break
+    for bar_time, bar in start_candidates:
+        bar_at = dt.datetime.combine(session_start.date(), dt.time.fromisoformat(bar_time), ET)
+        if number(bar.get("open")):
+            start_price = float(bar["open"])
+            start_at = bar_at
+            start_bar = f"{bar_time} open"
+            break
+        if number(bar.get("close")):
+            start_price = float(bar["close"])
+            start_at = bar_at + dt.timedelta(minutes=5)
+            start_bar = f"{bar_time} close"
+            break
 
     end_price = end_at = end_bar = None
-    end_limit = "16:00" if unit == "yield" else "15:55"
     end_candidates = sorted(
         (bar_time, bar) for bar_time, bar in bars.items()
-        if "15:30" <= bar_time <= end_limit
+        if "15:30" <= bar_time <= "15:55"
     )
     for bar_time, bar in reversed(end_candidates):
         if number(bar.get("close")):
             end_price = float(bar["close"])
-            end_at = dt.datetime.combine(session_end.date(), dt.time.fromisoformat(bar_time), ET)
-            if unit != "yield":
-                end_at += dt.timedelta(minutes=5)
+            end_at = dt.datetime.combine(session_end.date(), dt.time.fromisoformat(bar_time), ET) + dt.timedelta(minutes=5)
             end_bar = f"{bar_time} close"
             break
 
@@ -142,16 +156,13 @@ def macro_session_row(market_id, trading_date):
     if start_price <= 0 or end_price <= 0:
         raise ValueError(f"{symbol}: non-positive U.S. session observation")
 
-    row = {
+    return {
         "startAt": start_at.isoformat(), "endAt": end_at.isoformat(),
         "startPrice": start_price, "endPrice": end_price,
         "changePercent": round((end_price / start_price - 1) * 100, 6),
-        "changeBasis": "yahoo_intraday_us_equity_session", "interval": interval,
+        "changeBasis": "yahoo_intraday_us_equity_session", "interval": "5m",
         "startBar": start_bar, "endBar": end_bar,
     }
-    if unit == "yield":
-        row["changeBp"] = round((end_price - start_price) * 100, 4)
-    return row
 
 
 
