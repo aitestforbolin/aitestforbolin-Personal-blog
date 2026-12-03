@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 9,
-  "generatedAt": "2026-12-03T06:30:38.999398+00:00",
+  "schemaVersion": 10,
+  "generatedAt": "2026-12-03T06:42:14.829683+00:00",
   "source": "Yahoo Finance",
   "tradingDate": "2026-12-02",
   "previousTradingDate": "2026-12-01",
@@ -178,7 +178,7 @@
         "startPrice": 104.77400207519531,
         "endPrice": 104.84300231933594,
         "changePercent": 0.065856,
-        "changeBasis": "yahoo_5m_us_equity_session",
+        "changeBasis": "yahoo_intraday_us_equity_session",
         "interval": "5m",
         "startBar": "09:30 open",
         "endBar": "15:55 close"
@@ -190,7 +190,7 @@
       "unit": "yield",
       "session": {
         "available": false,
-        "reason": "^FVX: no usable 5-minute opening observation in 09:30–10:00 ET or closing observation in 15:30–16:00 ET"
+        "reason": "^FVX: no usable intraday opening observation in 09:30–10:00 ET or closing observation in 15:30–16:00 ET"
       }
     },
     {
@@ -199,7 +199,7 @@
       "unit": "yield",
       "session": {
         "available": false,
-        "reason": "^TNX: no usable 5-minute opening observation in 09:30–10:00 ET or closing observation in 15:30–16:00 ET"
+        "reason": "^TNX: no usable intraday opening observation in 09:30–10:00 ET or closing observation in 15:30–16:00 ET"
       }
     },
     {
@@ -208,7 +208,7 @@
       "unit": "yield",
       "session": {
         "available": false,
-        "reason": "^TYX: no usable 5-minute opening observation in 09:30–10:00 ET or closing observation in 15:30–16:00 ET"
+        "reason": "^TYX: no usable intraday opening observation in 09:30–10:00 ET or closing observation in 15:30–16:00 ET"
       }
     },
     {
@@ -222,7 +222,7 @@
         "startPrice": 93.08999633789062,
         "endPrice": 92.9000015258789,
         "changePercent": -0.204098,
-        "changeBasis": "yahoo_5m_us_equity_session",
+        "changeBasis": "yahoo_intraday_us_equity_session",
         "interval": "5m",
         "startBar": "09:30 open",
         "endBar": "15:55 close"
@@ -236,10 +236,10 @@
         "available": true,
         "startAt": "2026-12-02T09:30:00-05:00",
         "endAt": "2026-12-02T16:00:00-05:00",
-        "startPrice": 3672.0,
+        "startPrice": 3672.199951171875,
         "endPrice": 3688.0,
-        "changePercent": 0.43573,
-        "changeBasis": "yahoo_5m_us_equity_session",
+        "changePercent": 0.430261,
+        "changeBasis": "yahoo_intraday_us_equity_session",
         "interval": "5m",
         "startBar": "09:30 open",
         "endBar": "15:55 close"
@@ -253,10 +253,10 @@
         "available": true,
         "startAt": "2026-12-02T09:30:00-05:00",
         "endAt": "2026-12-02T16:00:00-05:00",
-        "startPrice": 59418.1484375,
-        "endPrice": 59575.28125,
-        "changePercent": 0.264453,
-        "changeBasis": "yahoo_5m_us_equity_session",
+        "startPrice": 59397.87890625,
+        "endPrice": 59575.23828125,
+        "changePercent": 0.298595,
+        "changeBasis": "yahoo_intraday_us_equity_session",
         "interval": "5m",
         "startBar": "09:30 open",
         "endBar": "15:55 close"
