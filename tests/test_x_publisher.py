@@ -46,6 +46,7 @@ class XPublisherTests(unittest.TestCase):
     def test_interval_renderer_uses_four_core_indices_and_session_macro_ranges(self):
         text = MODULE.build_x_post(interval_snapshot())
         self.assertIn("▍核心指数", text)
+        self.assertIn("02｜宏观资产（美股时段）", text)
         self.assertIn("• 标普500 101.00 +1.00%（2026-09-17）", text)
         self.assertIn("• VIX 恐慌指数 101.00 +1.00%（2026-09-17）", text)
         self.assertIn("• 5 年期美债收益率 4.050% +5.00 bp · +1.25%", text)
