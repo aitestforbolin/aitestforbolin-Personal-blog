@@ -35,8 +35,8 @@ def macro(market_id, available=True):
             "changePercent": round((end / start - 1) * 100, 6),
             "changeBasis": "yahoo_5m_us_equity_session",
             "interval": "5m",
-            "startBar": "09:30",
-            "endBar": "15:55",
+            "startBar": "09:30 open",
+            "endBar": "15:55 close",
         }
         if unit == "yield":
             session["changeBp"] = round((end - start) * 100, 4)
@@ -57,14 +57,14 @@ class ProductionTests(unittest.TestCase):
         self.assertEqual(len(packet["markets"]), 16)
         self.assertEqual(len(packet["macroAssets"]), 7)
         self.assertEqual(len({r["symbol"] for r in packet["markets"] + packet["macroAssets"]}), 23)
-        self.assertEqual(packet["schemaVersion"], 7)
+        self.assertEqual(packet["schemaVersion"], 8)
         for row in packet["macroAssets"]:
             self.assertEqual(set(row), {"id", "symbol", "unit", "session"})
             self.assertTrue(row["session"]["available"])
 
     def test_old_packet_schema_or_stale_session_cannot_skip(self):
         packet = make_packet()
-        self.assertFalse(PACKET.packet_is_already_complete({**packet, "schemaVersion": 6}, PREVIOUS, DATE))
+        self.assertFalse(PACKET.packet_is_already_complete({**packet, "schemaVersion": 7}, PREVIOUS, DATE))
         self.assertFalse(PACKET.packet_is_already_complete(packet, DATE, "2026-12-02"))
         self.assertTrue(PACKET.packet_is_already_complete(packet, PREVIOUS, DATE))
 

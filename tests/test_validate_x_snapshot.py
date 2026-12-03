@@ -43,8 +43,8 @@ def interval_snapshot():
             "changePercent": round((end / start - 1) * 100, 6),
             "changeBasis": "yahoo_5m_us_equity_session",
             "interval": "5m",
-            "startBar": "09:30",
-            "endBar": "15:55",
+            "startBar": "09:30 open",
+            "endBar": "15:55 close",
         }
         if unit == "yield":
             session["changeBp"] = round((end - start) * 100, 4)
@@ -79,6 +79,17 @@ class IntervalMacroSnapshotTests(unittest.TestCase):
         snapshot["macroAssets"][1]["session"]["changeBp"] = 0.1
         with self.assertRaisesRegex(SnapshotQualityError, "US05Y: basis-point change"):
             validate_snapshot(snapshot)
+
+    def test_treasury_session_start_can_use_the_0930_bar_close(self):
+        snapshot = interval_snapshot()
+        row = snapshot["macroAssets"][1]
+        row["session"]["startAt"] = "2026-09-17T09:35:00-04:00"
+        row["session"]["startBar"] = "09:30 close"
+        row["session"]["startPrice"] = 4.0
+        row["session"]["endPrice"] = 4.05
+        row["session"]["changePercent"] = 1.25
+        row["session"]["changeBp"] = 5.0
+        validate_snapshot(snapshot)
 
     def test_unavailable_asset_is_explicit_and_does_not_use_daily_fallback(self):
         snapshot = interval_snapshot()

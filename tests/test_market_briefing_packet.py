@@ -65,6 +65,16 @@ class MarketTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "does not match"):
                 PACKET.market_row("SPX", instant("2026-12-02T14:24"))
 
+    def test_treasury_uses_first_available_close_when_0930_open_is_missing(self):
+        result = chart([("2026-12-02T09:30", 4.0), ("2026-12-02T15:55", 4.05)])
+        result["indicators"]["quote"][0]["open"][0] = None
+        with patch.object(PACKET, "yahoo_chart", return_value=result):
+            row = PACKET.macro_asset_row("US05Y", "2026-12-02")
+        self.assertTrue(row["session"]["available"])
+        self.assertEqual(row["session"]["startPrice"], 4.0)
+        self.assertEqual(row["session"]["startAt"], "2026-12-02T09:35:00-05:00")
+        self.assertEqual(row["session"]["startBar"], "09:30 close")
+
     def test_macro_assets_use_only_intraday_session_data(self):
         result = chart([("2026-12-02T09:30", 100.0), ("2026-12-02T15:55", 102.0)])
         with patch.object(PACKET, "yahoo_chart", return_value=result) as fetch:
@@ -88,6 +98,10 @@ class MarketTests(unittest.TestCase):
         self.assertEqual(session["endPrice"], 102.0)
         self.assertEqual(session["changePercent"], 2.0)
         self.assertEqual(session["changeBasis"], "yahoo_5m_us_equity_session")
+        self.assertEqual(session["startAt"], "2026-12-02T09:30:00-05:00")
+        self.assertEqual(session["endAt"], "2026-12-02T16:00:00-05:00")
+        self.assertEqual(session["startBar"], "09:30 open")
+        self.assertEqual(session["endBar"], "15:55 close")
         fetch.assert_called_once()
 
 

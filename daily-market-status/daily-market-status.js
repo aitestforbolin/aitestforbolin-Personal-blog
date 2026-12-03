@@ -98,15 +98,22 @@
     const timing = query("[data-macro-timing]");
     const rows = config.map(([id, label]) => ({label, row: assets.get(id)}));
     const available = rows.filter(({row}) => row?.session?.available === true);
-    const start = available[0]?.row.session.startAt;
-    const end = available[0]?.row.session.endAt;
-    const sameWindow = available.length > 0 && available.every(({row}) =>
-      row.session.startAt === start && row.session.endAt === end);
+    const windows = new Map();
+    for (const {label, row} of available) {
+      const start = row.session.startAt;
+      const end = row.session.endAt;
+      const key = start.slice(11, 16) + " → " + end.slice(11, 16);
+      if (!windows.has(key)) windows.set(key, []);
+      windows.get(key).push(label);
+    }
+    const windowNote = windows.size === 1
+      ? "美东 " + [...windows.keys()][0] + "（北京时间 " +
+        new Intl.DateTimeFormat("zh-CN", {timeZone:"Asia/Shanghai", hour:"2-digit", minute:"2-digit", hour12:false}).format(new Date(available[0].row.session.startAt)) +
+        " → " + new Intl.DateTimeFormat("zh-CN", {timeZone:"Asia/Shanghai", hour:"2-digit", minute:"2-digit", hour12:false}).format(new Date(available[0].row.session.endAt)) + "）。"
+      : [...windows].map(([window, labels]) => "美东 " + window + "（" + labels.join("、") + "）").join("；");
     const notes = [
-      sameWindow && ["统一观察窗口", "美东 " + start.slice(11, 16) + " → " + end.slice(11, 16) +
-        "（北京时间 " + new Intl.DateTimeFormat("zh-CN", {timeZone:"Asia/Shanghai", hour:"2-digit", minute:"2-digit", hour12:false}).format(new Date(start)) +
-        " → " + new Intl.DateTimeFormat("zh-CN", {timeZone:"Asia/Shanghai", hour:"2-digit", minute:"2-digit", hour12:false}).format(new Date(end)) + "）。"],
-      ["采样方式", "Yahoo Finance 5分钟K线：09:30开盘价至15:55 K线收盘价，代表16:00收盘观察值。"],
+      windows.size > 0 && [windows.size === 1 ? "统一观察窗口" : "实际观察窗口", windowNote],
+      ["采样方式", "Yahoo Finance 5分钟K线：优先使用09:30开盘与15:55收盘；个别品种缺值时采用相邻5分钟有效点，并记录实际观察时间。"],
       ["数据完整性", available.length + "/" + config.length + " 项资产取得完整区间数据；其余项目不以日线涨跌幅代替。"],
       ["美债收益率", "同时显示收益率变化（基点）及相对百分比变化。"],
     ].filter(Boolean);
@@ -115,6 +122,7 @@
         escapeHtml(value) + '</dd></div>').join("") + '</dl></div></details>';
     timing.hidden = false;
   }
+
 
   function render(snapshot) {
     const {markets, assets, macroConfig, legacy, intervalOnly} = briefing.readSnapshot(snapshot);

@@ -22,7 +22,7 @@ OUTPUT = ROOT / "data" / "market-briefing-packet.json"
 ET = ZoneInfo("America/New_York")
 UTC = dt.timezone.utc
 SCHEMA_VERSION = 5
-PACKET_SCHEMA_VERSION = 7
+PACKET_SCHEMA_VERSION = 8
 SOURCE = "Yahoo Finance"
 
 CORE = {"SPX": "^GSPC", "IXIC": "^IXIC", "DJI": "^DJI", "VIX": "^VIX"}
@@ -71,10 +71,11 @@ def chart_closes(result):
 def macro_session_row(market_id, trading_date):
     """Measure a macro instrument over the regular U.S. equity session."""
     symbol, unit = MACROS[market_id]
-    start = dt.datetime.combine(dt.date.fromisoformat(trading_date), dt.time(9, 30), ET)
-    end = dt.datetime.combine(dt.date.fromisoformat(trading_date), dt.time(16, 0), ET)
-    result = yahoo_chart(symbol, "5m", period1=int((start - dt.timedelta(minutes=5)).timestamp()),
-                         period2=int((end + dt.timedelta(minutes=5)).timestamp()))
+    session_start = dt.datetime.combine(dt.date.fromisoformat(trading_date), dt.time(9, 30), ET)
+    session_end = dt.datetime.combine(dt.date.fromisoformat(trading_date), dt.time(16, 0), ET)
+    result = yahoo_chart(symbol, "5m",
+                         period1=int((session_start - dt.timedelta(minutes=5)).timestamp()),
+                         period2=int((session_end + dt.timedelta(minutes=5)).timestamp()))
     timestamps = result.get("timestamp") or []
     quote = result.get("indicators", {}).get("quote", [{}])[0]
     opens, closes = quote.get("open") or [], quote.get("close") or []
@@ -87,22 +88,53 @@ def macro_session_row(market_id, trading_date):
         stamp = dt.datetime.fromtimestamp(ts, ET)
         if stamp.date().isoformat() == trading_date:
             bars[stamp.strftime("%H:%M")] = {"open": opening, "close": closing}
-    first, last = bars.get("09:30"), bars.get("15:55")
-    if not first or not last or not number(first["open"]) or not number(last["close"]):
-        raise ValueError(f"{symbol}: missing exact 09:30 open or 15:55 close 5-minute bar")
-    start_price, end_price = float(first["open"]), float(last["close"])
+
+    start_options = (
+        ("09:30", "open", session_start),
+        ("09:30", "close", session_start + dt.timedelta(minutes=5)),
+        ("09:35", "open", session_start + dt.timedelta(minutes=5)),
+    )
+    start_price = start_at = start_bar = None
+    for bar_time, field, observed_at in start_options:
+        bar = bars.get(bar_time)
+        if bar and number(bar.get(field)):
+            start_price = float(bar[field])
+            start_at = observed_at
+            start_bar = f"{bar_time} {field}"
+            break
+
+    end_options = (
+        ("15:55", session_end),
+        ("15:50", session_end - dt.timedelta(minutes=5)),
+    )
+    end_price = end_at = end_bar = None
+    for bar_time, observed_at in end_options:
+        bar = bars.get(bar_time)
+        if bar and number(bar.get("close")):
+            end_price = float(bar["close"])
+            end_at = observed_at
+            end_bar = f"{bar_time} close"
+            break
+
+    if start_price is None or end_price is None:
+        raise ValueError(
+            f"{symbol}: missing usable opening observation (09:30–09:35) "
+            "or closing observation (15:55–16:00)"
+        )
     if start_price <= 0 or end_price <= 0:
         raise ValueError(f"{symbol}: non-positive U.S. session observation")
+
     row = {
-        "startAt": start.isoformat(), "endAt": end.isoformat(),
+        "startAt": start_at.isoformat(), "endAt": end_at.isoformat(),
         "startPrice": start_price, "endPrice": end_price,
         "changePercent": round((end_price / start_price - 1) * 100, 6),
         "changeBasis": "yahoo_5m_us_equity_session", "interval": "5m",
-        "startBar": "09:30", "endBar": "15:55",
+        "startBar": start_bar, "endBar": end_bar,
     }
     if unit == "yield":
         row["changeBp"] = round((end_price - start_price) * 100, 4)
     return row
+
 
 
 def macro_asset_row(market_id, trading_date):

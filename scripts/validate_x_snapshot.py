@@ -341,19 +341,28 @@ def validate_macro_sessions(errors, snapshot):
             start_et, end_et = start_at.astimezone(eastern), end_at.astimezone(eastern)
             if start_et.date().isoformat() != as_of or end_et.date().isoformat() != as_of:
                 raise ValueError("session dates do not match snapshot")
-            if start_et.time().replace(tzinfo=None) != dt.time(9, 30):
-                raise ValueError("session must start at 09:30 ET")
-            if end_et.time().replace(tzinfo=None) != dt.time(16, 0):
-                raise ValueError("session must end at 16:00 ET")
+            start_bar_times = {
+                "09:30 open": dt.time(9, 30),
+                "09:30 close": dt.time(9, 35),
+                "09:35 open": dt.time(9, 35),
+            }
+            end_bar_times = {
+                "15:55 close": dt.time(16, 0),
+                "15:50 close": dt.time(15, 55),
+            }
+            expected_start = start_bar_times.get(session.get("startBar"))
+            expected_end = end_bar_times.get(session.get("endBar"))
+            if expected_start is None or start_et.time().replace(tzinfo=None) != expected_start:
+                raise ValueError("session start time does not match its Yahoo bar")
+            if expected_end is None or end_et.time().replace(tzinfo=None) != expected_end:
+                raise ValueError("session end time does not match its Yahoo bar")
             if end_at <= start_at:
                 raise ValueError("session end must follow session start")
         except (TypeError, ValueError, OverflowError) as error:
             errors.append(f"{market_id}: invalid U.S. session timestamps ({error})")
 
         if (session.get("changeBasis") != "yahoo_5m_us_equity_session"
-                or session.get("interval") != "5m"
-                or session.get("startBar") != "09:30"
-                or session.get("endBar") != "15:55"):
+                or session.get("interval") != "5m"):
             errors.append(f"{market_id}: unverified 5-minute session basis")
 
         start_price = finite_number(session.get("startPrice"))
