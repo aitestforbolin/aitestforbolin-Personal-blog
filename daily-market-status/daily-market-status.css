@@ -165,10 +165,10 @@
   text-align: right;
 }
 
-/* The only shaded numeric block: the three headline indexes. */
+/* The headline index group, including VIX. */
 .core-index-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 34px;
 }
@@ -227,73 +227,6 @@
   color: var(--brief-muted);
 }
 
-.market-group {
-  margin-top: 30px;
-}
-
-.market-group h3 {
-  margin: 0 0 14px;
-  color: var(--brief-ink);
-  font-size: var(--brief-group-size);
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-}
-
-/* Three easy-to-read columns instead of five cramped horizontal quotations. */
-.market-tape {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px 36px;
-  padding: 3px 0 0;
-}
-
-.market-tape-item {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-  gap: 3px;
-}
-
-.market-tape-name {
-  display: block;
-  color: var(--brief-muted);
-  font-size: 14px;
-  font-weight: 450;
-  line-height: 1.45;
-}
-
-.market-tape-reading {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-}
-
-.market-tape-value {
-  display: block;
-  min-width: 0;
-  color: var(--brief-ink);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-  overflow-wrap: anywhere;
-}
-
-.market-tape-change {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.35;
-  white-space: nowrap;
-}
-
-.quote-caption {
-  margin-top: 15px;
-  color: #89867e;
-}
 
 .sector-section {
   margin-top: 36px;
@@ -595,6 +528,10 @@
     text-align: left;
   }
 
+  .core-index-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .sector-groups {
     gap: 20px;
   }
@@ -666,15 +603,6 @@
     font-size: 25px;
   }
 
-  .market-group {
-    margin-top: 25px;
-  }
-
-  .market-tape {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 23px 22px;
-  }
-
   .sector-section {
     margin-top: 33px;
   }
@@ -704,11 +632,6 @@
 }
 
 @media (max-width: 360px) {
-  .market-tape {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
   .macro-value {
     font-size: 16px;
   }

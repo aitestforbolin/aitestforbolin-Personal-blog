@@ -41,7 +41,11 @@ def chart(rows, *, zone="America/New_York", starts=None, ends=None, quote=None):
 
 
 class MarketTests(unittest.TestCase):
-    def test_use_the_regular_quote_for_the_matching_daily_close(self):
+    def test_core_contains_vix_and_excludes_asian_indices(self):
+        self.assertEqual(set(PACKET.CORE), {"SPX", "IXIC", "DJI", "VIX"})
+        self.assertFalse({"N225", "KOSPI", "CSI300", "HSI"} & set(PACKET.MARKETS))
+
+    def test_use_yahoo_regular_quote_for_the_matching_core_close(self):
         result = chart([("2026-11-30T09:30", 100), ("2026-12-01T09:30", 101.234)],
                        starts="2026-12-02T09:30", ends="2026-12-02T16:00",
                        quote=("2026-12-01T16:23", 101.234, 1.23))
@@ -52,37 +56,25 @@ class MarketTests(unittest.TestCase):
         self.assertEqual(row["changePercent"], 1.23)
         self.assertEqual(row["changeBasis"], "yahoo_regular_quote")
 
-    def test_ignore_an_in_progress_daily_bar_and_its_quote(self):
+    def test_core_quote_must_match_the_completed_close(self):
         result = chart([("2026-11-30T09:30", 100), ("2026-12-01T09:30", 110),
                         ("2026-12-02T09:30", 180)],
                        starts="2026-12-02T09:30", ends="2026-12-02T16:00",
                        quote=("2026-12-02T14:23", 180, 63.64))
         with patch.object(PACKET, "yahoo_chart", return_value=result):
-            row = PACKET.market_row("SPX", instant("2026-12-02T14:24"))
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                PACKET.market_row("SPX", instant("2026-12-02T14:24"))
+
+    def test_dxy_uses_consecutive_completed_daily_closes(self):
+        result = chart([("2026-11-30T09:00", 100), ("2026-12-01T09:00", 110),
+                        ("2026-12-02T09:00", 180)],
+                       starts="2026-12-02T09:00", ends="2026-12-02T16:00",
+                       quote=("2026-12-02T14:23", 180, 63.64))
+        with patch.object(PACKET, "yahoo_chart", return_value=result):
+            row = PACKET.market_row("DXY", instant("2026-12-02T14:24"))
         self.assertEqual(row["priceDate"], "2026-12-01")
         self.assertEqual(row["changePercent"], 10.0)
         self.assertEqual(row["changeBasis"], "yahoo_daily_closes")
-
-    def test_csi300_can_use_one_confirmed_close_and_yahoos_change(self):
-        zone = "Asia/Shanghai"
-        result = chart([("2026-12-02T15:00:25", 4076.092041)],
-                       zone=zone, starts="2026-12-02T09:30", ends="2026-12-02T15:00",
-                       quote=("2026-12-02T15:00:25", 4076.092, -0.1513))
-        with patch.object(PACKET, "yahoo_chart", return_value=result):
-            row = PACKET.market_row("CSI300", instant("2026-12-02T15:22", zone))
-        self.assertEqual(row["priceDate"], "2026-12-02")
-        self.assertIsNone(row["previousCloseDate"])
-        self.assertEqual(row["changePercent"], -0.1513)
-
-    def test_kospi_waits_for_the_1530_close_when_yahoo_marks_1500(self):
-        zone = "Asia/Seoul"
-        result = chart([("2026-11-30T09:00", 100), ("2026-12-01T09:00", 110),
-                        ("2026-12-02T09:00", 120)],
-                       zone=zone, starts="2026-12-02T09:00", ends="2026-12-02T15:00",
-                       quote=("2026-12-02T15:11", 120, 9.09))
-        with patch.object(PACKET, "yahoo_chart", return_value=result):
-            row = PACKET.market_row("KOSPI", instant("2026-12-02T15:12", zone))
-        self.assertEqual(row["priceDate"], "2026-12-01")
 
 
 class MacroTests(unittest.TestCase):
@@ -97,7 +89,7 @@ class MacroTests(unittest.TestCase):
         self.assertEqual(row["priceDate"], "2026-11-29")
         fetch.assert_called_once_with("BTC-USD", "1d", range="1mo")
 
-    def test_us_yield_changes_are_basis_points_after_the_yahoo_session_ends(self):
+    def test_us_yields_use_yahoos_regular_session_percentage(self):
         result = chart([("2026-11-30T09:00", 4.756), ("2026-12-01T09:00", 4.887)],
                        starts="2026-12-01T09:00", ends="2026-12-01T15:00",
                        quote=("2026-12-01T14:59:55", 4.887, 2.754))
@@ -105,7 +97,8 @@ class MacroTests(unittest.TestCase):
             row = PACKET.market_row("US05Y", instant("2026-12-01T17:15"))
         self.assertEqual(row["priceDate"], "2026-12-01")
         self.assertEqual(row["unit"], "yield")
-        self.assertEqual(row["changeBp"], 13.1)
+        self.assertEqual(row["changePercent"], 2.754)
+        self.assertNotIn("changeBp", row)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,7 @@ class DailyMarketStatusSectorTests(unittest.TestCase):
         rows = payload["markets"] if payload.get("schemaVersion") == 4 else payload["fallback"]["markets"]
         ids = {row["id"] for row in rows}
         self.assertTrue(STANDARD_SECTORS | {"SOX"} <= ids)
+        self.assertIn("VIX", ids)
 
     def test_page_and_copy_share_complete_sector_groups(self):
         folder = ROOT / "daily-market-status"
@@ -33,6 +34,12 @@ class DailyMarketStatusSectorTests(unittest.TestCase):
         for sector in STANDARD_SECTORS | {"SOX"}:
             self.assertIn(f'"{sector}"', copy)
         self.assertIn("briefing.sectors", page)
+        self.assertIn('"VIX", "VIX 恐慌指数"', copy)
+        for obsolete in ("N225", "KOSPI", "CSI300", "HSI", "日经225", "恒生指数", "沪深300"):
+            self.assertNotIn(obsolete, copy)
+        html = (folder / "index.html").read_text(encoding="utf-8")
+        self.assertIn('aria-label="核心指数"', html)
+        self.assertNotIn("其他指数", html)
 
     def test_market_briefing_uses_only_the_published_snapshot(self):
         source = (ROOT / "daily-market-status" / "daily-market-status.js").read_text(encoding="utf-8")
@@ -56,7 +63,9 @@ class DailyMarketStatusSectorTests(unittest.TestCase):
             ROOT / ".github" / "workflows" / "build-market-briefing-packet.yml"
         ).read_text(encoding="utf-8")
         self.assertNotIn("workflow_run:", workflow)
-        self.assertIn('cron: "15,30,45 22 * * 1-5"', workflow)
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("push:", workflow)
+        self.assertNotIn("schedule:", workflow)
 
 
 if __name__ == "__main__":

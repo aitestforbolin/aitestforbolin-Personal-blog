@@ -24,20 +24,6 @@
     }).join("");
   }
 
-  function marketTape(config, rows, headingId) {
-    const items = config.map(([id, label]) => {
-      const row = rows.get(id);
-      if (!row) return "";
-      return '<article class="market-tape-item" role="listitem"><span class="market-tape-name">' +
-        escapeHtml(label) + '</span><div class="market-tape-reading"><strong class="market-tape-value">' +
-        number(row.price) + '</strong><span class="market-tape-change is-' + tone(row.changePercent) + '">' +
-        change(row.changePercent) + '</span></div></article>';
-    }).join("");
-
-    if (!items) return '<p class="briefing-note">此期未收录。</p>';
-    return '<div class="market-tape" role="list" aria-labelledby="' + headingId + '">' + items + '</div>';
-  }
-
   function sectorGroups(markets) {
     return briefing.sectors.map(([title, group]) => {
       const rows = group.map(([id, label]) => ({
@@ -134,15 +120,6 @@
     query("[data-page-date]").textContent = "美股交易日 " + shortDate(snapshot.asOf, snapshot.asOf);
     query("[data-page-state]").textContent = "发布于 " + briefing.publishedDate(snapshot);
     query("[data-indices]").innerHTML = coreIndices(markets);
-    query("[data-other-indices]").innerHTML = marketTape(briefing.other, markets, "other-indices-title");
-
-    const indexDates = groupedDates(briefing.other, markets, (row) => shortDate(row.priceDate, snapshot.asOf));
-    if (indexDates) {
-      const detail = query("[data-other-dates]");
-      detail.textContent = "收盘日期 · " + indexDates;
-      detail.hidden = false;
-    }
-
     query("[data-sectors]").innerHTML = sectorGroups(markets);
     query("[data-macro]").innerHTML = macroGrid(macroConfig, assets);
 

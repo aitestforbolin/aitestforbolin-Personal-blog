@@ -1,10 +1,8 @@
 (function (global) {
   "use strict";
 
-  const core = [["SPX", "标普500"], ["IXIC", "纳斯达克"], ["DJI", "道琼斯"]];
-  const other = [
-    ["VIX", "VIX 恐慌指数"], ["N225", "日经225"], ["KOSPI", "韩国综合指数 KOSPI"],
-    ["CSI300", "沪深300"], ["HSI", "恒生指数"],
+  const core = [
+    ["SPX", "标普500"], ["IXIC", "纳斯达克"], ["DJI", "道琼斯"], ["VIX", "VIX 恐慌指数"],
   ];
   const sectors = [
     ["进攻和成长板块", [["SOX", "SOX（半导体指数）"], ["XLK", "XLK（信息技术）"], ["XLY", "XLY（可选消费）"], ["XLC", "XLC（通信服务）"]]],
@@ -61,7 +59,10 @@
   function assetReading(row) {
     if (!row || !Number.isFinite(row.price)) return {value: "暂无", change: "暂无", direction: "flat"};
     if (row.unit === "yield") {
-      return {value: number(row.price, 3) + "%", change: change(row.changeBp, 1, " bp"), direction: tone(row.changeBp)};
+      const movement = Number.isFinite(row.changePercent) ? row.changePercent : row.changeBp;
+      const displayedChange = Number.isFinite(row.changePercent)
+        ? change(row.changePercent) : change(row.changeBp, 1, " bp");
+      return {value: number(row.price, 3) + "%", change: displayedChange, direction: tone(movement)};
     }
     return {value: (row.unit === "USD" ? "$" : "") + number(row.price),
       change: change(row.changePercent), direction: tone(row.changePercent)};
@@ -84,7 +85,7 @@
   function build(snapshot) {
     const {markets, assets, macroConfig, legacy} = readSnapshot(snapshot);
     const lines = ["每日市场早报｜" + publishedDate(snapshot), "", "01｜市场指数与板块"];
-    for (const [title, group] of [["三大核心指数", core], ["其他指数", other]]) {
+    for (const [title, group] of [["核心指数", core]]) {
       const available = group.filter(([id]) => markets.has(id));
       if (!available.length) continue;
       lines.push("", "▍" + title);
@@ -145,5 +146,5 @@
   }
 
   global.BolinXCopy = Object.freeze({build, copy, readSnapshot, assetReading, number, change, tone,
-    escapeHtml, publishedDate, fedLine, core, other, sectors});
+    escapeHtml, publishedDate, fedLine, core, sectors});
 })(globalThis);

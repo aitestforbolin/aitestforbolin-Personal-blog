@@ -94,20 +94,20 @@ Do not overwrite an already-existing terminal `success` or `no_new_session` stat
 
 ## Packet and daily closes
 
-Read `market-briefing-data:data/market-briefing-packet.json` using the GitHub Connector. A usable packet has `schemaVersion: 4`, `source: "Yahoo Finance"`, completed U.S. `tradingDate` and `previousTradingDate`, ISO `generatedAt`, and `validation.complete: true` with an empty `validation.criticalErrors`. Use the latest completed U.S. trading session, regardless of the calendar date in Shanghai.
+Read `market-briefing-data:data/market-briefing-packet.json` using the GitHub Connector. A usable packet has `schemaVersion: 5`, `source: "Yahoo Finance"`, completed U.S. `tradingDate` and `previousTradingDate`, ISO `generatedAt`, and `validation.complete: true` with an empty `validation.criticalErrors`. Use the latest completed U.S. trading session, regardless of the calendar date in Shanghai.
 
-Copy the 20 `markets` and 7 `macroAssets` rows into the briefing unchanged after checking their instruments, closing dates, numbers and comparison basis. Using the packet as supplied is the normal path.
+Copy the 16 `markets` and 7 `macroAssets` rows into the briefing unchanged after checking their instruments, closing dates, numbers and comparison basis. Using the packet as supplied is the normal path.
 
 | Group | IDs and Yahoo symbols |
 | --- | --- |
 | Core U.S. indices | SPX `^GSPC`, IXIC `^IXIC`, DJI `^DJI` |
-| Other indices | VIX `^VIX`, N225 `^N225`, KOSPI `^KS11`, CSI300 `000300.SS`, HSI `^HSI` |
+| Core indices | SPX `^GSPC`, IXIC `^IXIC`, DJI `^DJI`, VIX `^VIX` |
 | Sectors | SOX `^SOX`, XLK, XLY, XLC, XLV, XLU, XLP, XLE, XLI, XLB, XLRE, XLF |
 | Macro assets | DXY `DX-Y.NYB`, US05Y `^FVX`, US10Y `^TNX`, US30Y `^TYX`, BRENT `BZ=F`, GOLD `GC=F`, BTCUSD `BTC-USD` |
 
-Every row contains `id`, `symbol`, `price`, `priceDate`, `previousClose`, `previousCloseDate` and `changeBasis`. Market rows have `changePercent`. Macro rows also carry `unit`. The three yield rows have `changeBp` equal to (current percent yield minus previous percent yield) × 100. Other macro rows have `changePercent`. The core indices and sectors must match the two U.S. sessions. Other indices and macro assets retain their own actual dates. For BTC, use completed Yahoo UTC daily bars, including weekends. Use each asset's own consecutive completed closes. Display Brent and COMEX gold as futures and Bitcoin as BTC-USD.
+Every row contains `id`, `symbol`, `price`, `priceDate`, `previousClose`, `previousCloseDate` and `changeBasis`. All market and macro rows carry `changePercent`; macro rows also carry `unit`. Core indices (including VIX) and sectors must match the two U.S. sessions. Macro assets retain their own actual dates. For BTC, use completed Yahoo UTC daily bars, including weekends. Use each asset's own consecutive completed closes. Display Brent and COMEX gold as futures and Bitcoin as BTC-USD. Treasury yields use Yahoo's regular-session percentage change; do not calculate or display basis-point changes.
 
-Preserve Yahoo's regular-session percent change when the symbol, observation date and price match the daily close. If the matching percentage is unavailable, calculate it from the same Yahoo instrument's two closes. Use `yahoo_regular_quote` or `yahoo_daily_closes` respectively. If Yahoo returns only a verified CSI300 close and its matching regular-session percentage, both previous-close fields may be null. Do not use a partial daily bar or mix dates, markets, currencies or providers.
+Use Yahoo's regular-session percentage change for the core indices, sectors and Treasury yields only when the symbol, observation date and quote price match the completed daily close; otherwise fail validation. Use `yahoo_regular_quote` for these rows. Calculate DXY, Brent, COMEX gold and BTC percentage changes from their own consecutive completed Yahoo daily closes, using `yahoo_daily_closes`. Do not use a partial daily bar or mix dates, markets, currencies or providers.
 
 ## Targeted repair
 
@@ -124,9 +124,9 @@ Preserve already-started downstream or terminal outcomes as required above. The 
 
 ## Published briefing schema and checks
 
-Use `schemaVersion: 4`. Set `asOf` to the packet's U.S. `tradingDate`, copy `previousTradingDate`, and set `publishedAt` to the actual ISO time with `+08:00`. Copy `source`, `markets` and `macroAssets` from the effective packet, and include `fedProbability`, `view`, `verdict` and `sourceAudit`. Use the latest published file to check publication state. The schema here governs new briefings.
+Use `schemaVersion: 4` for the published briefing (the input packet uses schema version 5). Set `asOf` to the packet's U.S. `tradingDate`, copy `previousTradingDate`, and set `publishedAt` to the actual ISO time with `+08:00`. Copy `source`, `markets` and `macroAssets` from the effective packet, and include `fedProbability`, `view`, `verdict` and `sourceAudit`. Use the latest published file to check publication state. The schema here governs new briefings.
 
-Apply the checks in `scripts/validate_x_snapshot.py` before publication. Verify all 27 rows, numeric fields, source, instrument identity, dates, changes, and the FedWatch pair. Check that the source rows match the effective packet exactly and that the current file and archive contain identical bytes. Failure of the briefing gate uses `stage = "briefing"` and `reasonCode = "briefing_generation_failed"`.
+Apply the checks in `scripts/validate_x_snapshot.py` before publication. Verify all 23 rows, numeric fields, source, instrument identity, dates, changes, and the FedWatch pair. Check that the source rows match the effective packet exactly and that the current file and archive contain identical bytes. Failure of the briefing gate uses `stage = "briefing"` and `reasonCode = "briefing_generation_failed"`.
 
 `fedProbability` is the single structured source of truth for the briefing's FedWatch probability comparison. Populate its `previous` and `current` values from the same cited research observation. Both values must be finite numbers; `null`, blank, non-numeric, NaN, or infinite values are not allowed. If `view` explicitly states a FedWatch before/after probability transition, those numbers must match `fedProbability.previous` and `fedProbability.current` apart from display rounding. Do not independently retype a different FedWatch pair in prose. Do not publish the briefing/archive until both values and their shared observation/source have been verified. A final failure-status-only commit remains permitted. If a reliable paired observation cannot be verified, fail the pre-commit gate and do not publish a partial briefing or archive.
 

@@ -17,7 +17,7 @@ def daily_snapshot():
     ]
     macros = []
     for key, (symbol, unit) in MACROS.items():
-        reading = {"price": 4.1, "previousClose": 4.0, "changeBp": 10.0} if unit == "yield" else {
+        reading = {"price": 4.1, "previousClose": 4.0, "changePercent": 2.5} if unit == "yield" else {
             "price": 101.0, "previousClose": 100.0, "changePercent": 1.0,
         }
         macros.append({"id": key, "symbol": symbol, "unit": unit, **reading,
@@ -30,11 +30,8 @@ def daily_snapshot():
 
 
 class DailySnapshotTests(unittest.TestCase):
-    def test_accepts_each_instruments_own_completed_dates(self):
+    def test_accepts_macro_assets_with_their_own_completed_dates(self):
         snapshot = daily_snapshot()
-        csi = next(row for row in snapshot["markets"] if row["id"] == "CSI300")
-        csi.update(priceDate="2026-09-18", previousCloseDate=None, previousClose=None,
-                   changeBasis="yahoo_regular_quote")
         btc = next(row for row in snapshot["macroAssets"] if row["id"] == "BTCUSD")
         btc.update(priceDate="2026-09-16", previousCloseDate="2026-09-15")
         validate_snapshot(snapshot)
@@ -42,7 +39,7 @@ class DailySnapshotTests(unittest.TestCase):
     def test_rejects_missing_assets_and_incorrect_yield_comparison(self):
         snapshot = daily_snapshot()
         snapshot["macroAssets"].pop()
-        snapshot["macroAssets"][1]["changeBp"] = 0.1
+        snapshot["macroAssets"][1]["changePercent"] = 0.1
         with self.assertRaisesRegex(SnapshotQualityError, "US05Y.*BTCUSD"):
             validate_snapshot(snapshot)
 

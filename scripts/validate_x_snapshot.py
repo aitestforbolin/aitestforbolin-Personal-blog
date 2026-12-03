@@ -19,9 +19,15 @@ except ModuleNotFoundError:
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SNAPSHOT = ROOT / "data" / "daily-market-status.json"
-REQUIRED_INDEXES = ("SPX", "IXIC", "DJI")
+LEGACY_ASIAN_MARKETS = {
+    "N225": "^N225",
+    "KOSPI": "^KS11",
+    "CSI300": "000300.SS",
+    "HSI": "^HSI",
+}
+REQUIRED_INDEXES = ("SPX", "IXIC", "DJI", "VIX")
 REQUIRED_SESSION_MARKETS = (
-    "SPX", "IXIC", "DJI", "SOX",
+    "SPX", "IXIC", "DJI", "VIX", "SOX",
     "XLK", "XLY", "XLC", "XLV", "XLU", "XLP",
     "XLE", "XLI", "XLB", "XLRE", "XLF",
 )
@@ -163,12 +169,21 @@ def validate_daily_quotes(errors, snapshot):
         errors.append("Invalid U.S. trading session dates")
     if snapshot.get("source") != SOURCE:
         errors.append("Daily snapshot source must be Yahoo Finance")
+
+    legacy_market_snapshot = False
     for field, expected in (("markets", MARKETS), ("macroAssets", {key: spec[0] for key, spec in MACROS.items()})):
         rows = snapshot.get(field)
         by_id = keyed_rows(rows)
-        if not isinstance(rows, list) or len(rows) != len(expected) or set(by_id) != set(expected):
+        actual_ids = set(by_id)
+        expected_ids = set(expected)
+        if field == "markets" and actual_ids == expected_ids | set(LEGACY_ASIAN_MARKETS):
+            legacy_market_snapshot = True
+        valid_ids = actual_ids == expected_ids or (field == "markets" and legacy_market_snapshot)
+        if not isinstance(rows, list) or len(rows) != len(by_id) or not valid_ids:
             errors.append(f"{field}: incomplete, duplicate or unexpected instruments")
-        for market_id, symbol in expected.items():
+
+        instruments = {**expected, **(LEGACY_ASIAN_MARKETS if legacy_market_snapshot and field == "markets" else {})}
+        for market_id, symbol in instruments.items():
             row = by_id.get(market_id)
             if not row:
                 errors.append(f"{market_id}: missing row")
@@ -189,20 +204,32 @@ def validate_daily_quotes(errors, snapshot):
             if not number(price) or (field == "markets" and price <= 0):
                 errors.append(f"{market_id}: invalid daily close")
                 continue
-            is_yield = market_id in MACROS and MACROS[market_id][1] == "yield"
-            change = row.get("changeBp" if is_yield else "changePercent")
+
+            legacy_yield = (
+                field == "macroAssets" and legacy_market_snapshot
+                and MACROS[market_id][1] == "yield"
+                and not number(row.get("changePercent")) and number(row.get("changeBp"))
+            )
+            change = row.get("changeBp") if legacy_yield else row.get("changePercent")
             if not number(change) or basis not in {"yahoo_daily_closes", "yahoo_regular_quote"}:
-                errors.append(f"{market_id}: missing verified daily change")
+                errors.append(f"{market_id}: missing verified daily percentage change")
                 continue
-            if market_id == "CSI300" and previous_date is None and previous is None and basis == "yahoo_regular_quote":
+
+            if (legacy_market_snapshot and market_id == "CSI300"
+                    and previous_date is None and previous is None
+                    and basis == "yahoo_regular_quote"):
                 continue
             if not valid_date(previous_date) or previous_date >= date or not number(previous):
                 errors.append(f"{market_id}: missing earlier completed close")
                 continue
-            if not is_yield and not previous:
-                errors.append(f"{market_id}: previous close cannot be zero")
+            if previous <= 0:
+                errors.append(f"{market_id}: previous close cannot be zero or negative")
                 continue
-            expected_change = (price - previous) * 100 if is_yield else (price / previous - 1) * 100
+
+            expected_change = (
+                (price - previous) * 100
+                if legacy_yield else (price / previous - 1) * 100
+            )
             tolerance = 0.0055 if basis == "yahoo_regular_quote" else 0.00001
             if abs(expected_change - change) > tolerance:
                 errors.append(f"{market_id}: daily change does not match its closing prices")
