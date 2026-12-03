@@ -142,8 +142,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.briefing-page-body .section-heading h2,
-.briefing-page-body .numbered-world-notes .world-notes-title > a {
+.briefing-page-body .section-heading h2 {
   margin: 0;
   font-family: var(--font-site) !important;
   font-size: var(--brief-section-size);
@@ -487,43 +486,6 @@
   font-size: 13px;
 }
 
-.briefing-page-body .numbered-world-notes {
-  margin-top: 24px;
-  padding: 34px 0 44px;
-  border: 0;
-}
-
-.numbered-world-notes .world-notes-title {
-  margin-bottom: 15px;
-}
-
-.briefing-page-body .numbered-world-notes .world-notes-title > a {
-  color: var(--brief-ink);
-}
-
-.briefing-page-body .numbered-world-notes .wn-headlines {
-  max-width: 780px;
-  padding: 0;
-}
-
-.briefing-page-body .numbered-world-notes .wn-headlines li {
-  padding-left: 21px;
-}
-
-.briefing-page-body .numbered-world-notes .wn-headlines li + li {
-  border-top: 0;
-}
-
-.briefing-page-body .numbered-world-notes .wn-headlines li::before {
-  top: 11px;
-}
-
-.briefing-page-body .numbered-world-notes .wn-headlines a {
-  padding: 10px 0;
-  font-size: 16px;
-  line-height: 1.75;
-}
-
 @media (max-width: 820px) {
   .section-heading {
     flex-wrap: wrap;
@@ -575,8 +537,7 @@
     margin-bottom: 20px;
   }
 
-  .briefing-page-body .section-heading h2,
-  .briefing-page-body .numbered-world-notes .world-notes-title > a {
+  .briefing-page-body .section-heading h2 {
     font-size: 23px;
   }
 
@@ -635,9 +596,6 @@
     margin-bottom: 9px;
   }
 
-  .briefing-page-body .numbered-world-notes {
-    padding-top: 25px;
-  }
 }
 
 @media (max-width: 360px) {
@@ -857,45 +815,6 @@
   margin-top: 20px;
 }
 
-/* World notes remain a separate, unnumbered reading link. */
-.supplementary-world-notes {
-  margin-top: 14px;
-  padding: 30px 0 42px;
-  border-top: 1px solid #e8e5dd;
-}
-
-.supplementary-world-notes .world-notes-title {
-  margin-bottom: 14px;
-}
-
-.supplementary-world-notes .world-notes-title > a {
-  color: var(--brief-ink);
-  font-family: var(--font-site) !important;
-  font-size: 21px;
-  font-weight: 650;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
-}
-
-.supplementary-world-notes .wn-headlines {
-  max-width: 820px;
-  padding: 0;
-}
-
-.supplementary-world-notes .wn-headlines li {
-  padding-left: 21px;
-}
-
-.supplementary-world-notes .wn-headlines li + li {
-  border-top: 0;
-}
-
-.supplementary-world-notes .wn-headlines a {
-  padding: 9px 0;
-  font-size: 15px;
-  line-height: 1.7;
-}
-
 @media (max-width: 820px) {
   .daily-status-page {
     width: min(100% - 40px, 720px);
@@ -995,9 +914,6 @@
     font-size: 15px;
   }
 
-  .supplementary-world-notes {
-    padding-top: 24px;
-  }
 }
 
 
