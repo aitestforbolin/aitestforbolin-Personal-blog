@@ -10,10 +10,11 @@ description: Produce and publish an evidence-led daily U.S. market briefing from
 - Never overwrite an existing daily archive or a same-run terminal status.
 - Fail fast on a missing, stale, wrong-session or invalid packet; never browse Yahoo pages to repair market data.
 - Commit the current briefing and immutable archive atomically by 09:15 Asia/Shanghai.
-- X is paused; after the atomic briefing-and-archive commit, stop and leave status finalization and email notification to downstream GitHub Actions.
+- X is paused; after the atomic briefing-and-archive commit, stop immediately; downstream GitHub Actions records website-only success with reasonCode = "x_publication_paused" and handles email notification.
 
 ## Run
 - Use Asia/Shanghai for run dates and target the latest fully completed U.S. trading session.
+- Run once on each U.S. trading day at 08:30 Asia/Shanghai.
 - Read main:data/daily-market-status.json, main:data/run-status.json and market-briefing-data:data/market-briefing-packet.json.
 - Compare the target session with the published asOf. If no new session exists, do not change the briefing or archive.
 - Before writing no_new_session, preserve a same-run status with the same runDate and asOf if it has a briefingCommit, a downstream stage, or terminal success/no_new_session; stop unchanged.
