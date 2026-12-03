@@ -22,12 +22,21 @@ test("browser copy matches Python automatic publication for interval-only macro 
   assert.equal(build(snapshot), expected);
   assert.match(expected, /核心指数[\s\S]*VIX 恐慌指数 88.58 −12.30%/);
   assert.match(expected, /5 年期美债收益率 4.050% \+5.00 bp · \+1.25%/);
+  assert.match(expected, /02｜宏观资产（美股时段）/);
   assert.doesNotMatch(expected, /日经225|韩国综合指数|沪深300|恒生指数|其他指数/);
   assert.match(expected, /COMEX 黄金期货/);
   assert.match(expected, /比特币（BTC-USD）/);
   assert.match(expected, / bp/);
   assert.doesNotMatch(expected, /FedWatch|加息概率/);
   assert.doesNotMatch(expected, /市场宽度|核心个股驱动|日历、事件|锚点|BTC ETF/);
+});
+
+test("unavailable macro session is shown without daily fallback", () => {
+  const unavailable = {...snapshot, macroAssets: snapshot.macroAssets.map((row) =>
+    row.id === "US05Y" ? {...row, session: {available: false, reason: "missing session bar"}} : row)};
+  const text = build(unavailable);
+  assert.match(text, /5 年期美债收益率 暂无 区间数据暂无/);
+  assert.doesNotMatch(text, /5 年期美债收益率 4\.050%/);
 });
 
 test("copy retains complete market analysis", () => {
