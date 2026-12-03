@@ -33,3 +33,10 @@ class AssemblyTests(unittest.TestCase):
         result = assemble(self.comment, packet)
         self.assertEqual(result["markets"][0], row)
         self.assertFalse(result["macroAssets"][0]["session"]["available"])
+
+    def test_previous_date_difference_does_not_hide_current_quotes(self):
+        row = {"id": "SPX", "symbol": "^GSPC", "price": 100,
+               "priceDate": self.comment["asOf"], "previousCloseDate": "2026-11-30",
+               "changePercent": 1.23}
+        result = assemble(self.comment, {"tradingDate": self.comment["asOf"], "markets": [row]})
+        self.assertEqual(result["markets"][0], row)

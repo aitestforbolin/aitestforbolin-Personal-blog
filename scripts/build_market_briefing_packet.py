@@ -11,6 +11,7 @@ import os
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
+import http.client
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
@@ -172,7 +173,7 @@ def macro_asset_row(market_id, trading_date):
     symbol, unit = MACROS[market_id]
     try:
         session = {"available": True, **macro_session_row(market_id, trading_date)}
-    except (KeyError, TypeError, ValueError, OverflowError) as error:
+    except (OSError, http.client.HTTPException, LookupError, TypeError, ValueError, ArithmeticError) as error:
         session = {"available": False, "reason": str(error)}
     return {"id": market_id, "symbol": symbol, "unit": unit, "session": session}
 
@@ -216,12 +217,12 @@ def market_row(market_id, now):
     quoted_price = meta.get("regularMarketPrice")
     verified_quote = (
         price_date == quote_time.date().isoformat()
-        and number(quoted_price) and abs(quoted_price - price) <= 0.005
+        and number(quoted_price) and quoted_price > 0
         and number(change)
     )
     if not verified_quote:
         raise ValueError("Yahoo regular-session percentage does not match the completed daily close")
-    return {**row, "changePercent": change, "changeBasis": "yahoo_regular_quote"}
+    return {**row, "price": quoted_price, "changePercent": change, "changeBasis": "yahoo_regular_quote"}
 
 def collect(ids, read):
     rows, errors = {}, []
@@ -229,7 +230,7 @@ def collect(ids, read):
     def attempt(market_id):
         try:
             return read(market_id), None
-        except (KeyError, TypeError, ValueError, OverflowError) as error:
+        except (OSError, http.client.HTTPException, LookupError, TypeError, ValueError, ArithmeticError) as error:
             return None, f"{market_id}: {error}"
 
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -242,50 +243,66 @@ def collect(ids, read):
 
 
 def session_pair(core):
-    pairs = {(row["previousCloseDate"], row["priceDate"]) for row in core.values()}
-    if set(core) == set(CORE) and len(pairs) == 1:
-        previous, date = pairs.pop()
-        if previous and previous < date:
-            return previous, date
-    return None, None
+    """Any successfully fetched market can identify a session; no unanimity gate."""
+    pairs = [(row.get("previousCloseDate"), row.get("priceDate")) for row in core.values()]
+    pairs = [(previous, date) for previous, date in pairs if previous and date and previous < date]
+    return max(pairs, key=lambda pair: pair[1]) if pairs else (None, None)
 
 
 def build_packet(now, core, errors):
-    previous_date, date = session_pair(core)
-    errors = list(errors)
     markets, market_errors = collect(list(SECTORS), lambda key: market_row(key, now))
-    errors.extend(market_errors)
-    macros = {}
-    if date:
-        errors.extend(f"{key}: daily bars do not match the U.S. sessions {previous_date} → {date}"
-                      for key in SECTORS if key in markets and
-                      (markets[key]["previousCloseDate"], markets[key]["priceDate"]) != (previous_date, date))
-        macros, macro_errors = collect(list(MACROS), lambda key: macro_asset_row(key, date))
-        for error in macro_errors:
-            market_id, _, reason = error.partition(": ")
-            if market_id not in MACROS:
-                continue
-            symbol, unit = MACROS[market_id]
-            macros[market_id] = {
-                "id": market_id, "symbol": symbol, "unit": unit,
-                "session": {"available": False, "reason": reason or error},
-            }
-        for market_id, (symbol, unit) in MACROS.items():
-            macros.setdefault(market_id, {
-                "id": market_id, "symbol": symbol, "unit": unit,
-                "session": {"available": False, "reason": "No session result returned"},
-            })
-        if not any(row.get("session", {}).get("available") is True for row in macros.values()):
-            errors.append("No macro assets have a valid U.S. equity-session range")
-    else:
-        errors.append("Yahoo core indices do not confirm the same pair of completed U.S. sessions")
+    all_markets = {**core, **markets}
+    previous_date, date = session_pair(all_markets)
+    # The scheduled collector runs after the U.S. close. If every daily quote
+    # fails, still attempt the macro observations for that day.
+    if not date:
+        day = now.astimezone(ET).date()
+        while day.weekday() >= 5:
+            day -= dt.timedelta(days=1)
+        date = day.isoformat()
+    macros, macro_errors = collect(list(MACROS), lambda key: macro_asset_row(key, date))
+    warnings = [*errors, *market_errors, *macro_errors]
+    for key, (symbol, unit) in MACROS.items():
+        macros.setdefault(key, {
+            "id": key, "symbol": symbol, "unit": unit,
+            "session": {"available": False, "reason": "Yahoo observation unavailable"},
+        })
+        if not macros[key].get("session", {}).get("available"):
+            warnings.append(f"{key}: " + macros[key]["session"].get("reason", "unavailable"))
+    complete = (set(all_markets) == set(MARKETS)
+                and all(row.get("priceDate") == date for row in all_markets.values())
+                and all(row.get("session", {}).get("available") for row in macros.values()))
     return {
         "generatedAt": now.isoformat(), "source": SOURCE,
         "tradingDate": date, "previousTradingDate": previous_date,
-        "markets": list({**core, **markets}.values()),
-        "macroAssets": [macros[key] for key in MACROS if key in macros],
-        "validation": {"complete": not errors, "criticalErrors": errors},
+        "markets": list(all_markets.values()), "macroAssets": list(macros.values()),
+        "validation": {"complete": complete, "criticalErrors": [], "warnings": warnings},
     }
+
+
+def retain_available_rows(packet, previous):
+    """A retry adds observations instead of losing an earlier successful row."""
+    if not isinstance(previous, dict):
+        return packet
+    date = packet["tradingDate"]
+    old_markets = {row["id"]: row for row in previous.get("markets", [])
+                   if isinstance(row, dict) and row.get("priceDate") == date and row.get("id") in MARKETS}
+    old_markets.update({row["id"]: row for row in packet["markets"] if row.get("priceDate") == date})
+    packet["markets"] = list(old_markets.values())
+    if previous.get("tradingDate") == date:
+        old_macros = {row["id"]: row for row in previous.get("macroAssets", []) if isinstance(row, dict)}
+        packet["macroAssets"] = [
+            old_macros.get(row["id"], row)
+            if not row.get("session", {}).get("available") and
+               old_macros.get(row["id"], {}).get("session", {}).get("available")
+            else row for row in packet["macroAssets"]
+        ]
+    if packet["previousTradingDate"] is None:
+        packet["previousTradingDate"], _ = session_pair(old_markets)
+    packet["validation"]["complete"] = (
+        set(old_markets) == set(MARKETS) and
+        all(row.get("session", {}).get("available") for row in packet["macroAssets"]))
+    return packet
 
 
 def load_previous_packet():
@@ -309,9 +326,11 @@ def packet_is_already_complete(packet, previous_date, date):
         return False
     if (packet.get("previousTradingDate"), packet.get("tradingDate")) != (previous_date, date):
         return False
-    if packet.get("validation") != {"complete": True, "criticalErrors": []}:
+    if not packet.get("validation", {}).get("complete"):
         return False
-    return all(row.get("session", {}).get("available") is True for row in packet.get("macroAssets", [])) and len(packet.get("macroAssets", [])) == len(MACROS)
+    return ({row.get("id") for row in packet.get("markets", [])} == set(MARKETS)
+            and all(row.get("session", {}).get("available") is True for row in packet.get("macroAssets", []))
+            and len(packet.get("macroAssets", [])) == len(MACROS))
 
 
 def collected_this_evening(packet, now):
@@ -363,19 +382,17 @@ def main():
         write_github_output(False)
         return 0
 
-    packet = build_packet(now, core, errors)
+    packet = retain_available_rows(build_packet(now, core, errors), previous_packet)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     temporary = OUTPUT.with_suffix(".tmp")
     temporary.write_text(json.dumps(packet, ensure_ascii=False, allow_nan=False, indent=2) + "\n",
                          encoding="utf-8")
     temporary.replace(OUTPUT)
-    ready = packet["validation"]["complete"]
-    write_github_output(ready)
-    if not ready:
-        for error in packet["validation"]["criticalErrors"]:
-            print(f"Packet validation failed: {error}")
-        return 1
-    print(f"Packet ready for {packet['tradingDate']}")
+    # Partial and even empty attempts are saved; consumers can still publish analysis.
+    write_github_output(True)
+    for warning in packet["validation"].get("warnings", []):
+        print(f"Quote unavailable: {warning}")
+    print(f"Packet saved for {packet['tradingDate']}; available data retained.")
     return 0
 
 

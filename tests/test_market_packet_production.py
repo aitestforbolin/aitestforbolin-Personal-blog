@@ -100,18 +100,38 @@ class ProductionTests(unittest.TestCase):
             return macro(key, available=key != "US05Y")
 
         packet = make_packet(read_macro)
-        self.assertTrue(packet["validation"]["complete"])
+        self.assertFalse(packet["validation"]["complete"])
+        self.assertEqual(packet["validation"]["criticalErrors"], [])
         row = next(row for row in packet["macroAssets"] if row["id"] == "US05Y")
         self.assertFalse(row["session"]["available"])
         self.assertIn("reason", row["session"])
         self.assertNotIn("price", row)
         self.assertNotIn("previousClose", row)
 
-    def test_all_missing_macro_sessions_fail_the_packet(self):
+    def test_all_missing_macro_sessions_do_not_block_available_markets(self):
         packet = make_packet(lambda key: macro(key, available=False))
         self.assertFalse(packet["validation"]["complete"])
-        self.assertIn("No macro assets have a valid U.S. equity-session range",
-                      packet["validation"]["criticalErrors"])
+        self.assertEqual(packet["validation"]["criticalErrors"], [])
+        self.assertEqual(len(packet["markets"]), 16)
+
+
+    def test_missing_core_still_collects_sectors_and_macros(self):
+        with patch.object(PACKET, "market_row", side_effect=lambda key, now: market(key)), patch.object(
+            PACKET, "macro_asset_row", side_effect=lambda key, day: macro(key)
+        ) as read_macro:
+            packet = PACKET.build_packet(NOW, {"SPX": market("SPX")}, ["VIX unavailable"])
+        self.assertEqual(packet["tradingDate"], DATE)
+        self.assertEqual(len(packet["markets"]), 13)
+        self.assertEqual(read_macro.call_count, 7)
+        self.assertEqual(packet["validation"]["criticalErrors"], [])
+
+    def test_retry_retains_earlier_successes(self):
+        previous = make_packet()
+        current = make_packet(lambda key: macro(key, available=False))
+        current["markets"] = []
+        result = PACKET.retain_available_rows(current, previous)
+        self.assertEqual(len(result["markets"]), 16)
+        self.assertTrue(all(row["session"]["available"] for row in result["macroAssets"]))
 
     def test_workflow_runs_tests_and_builds_packet_on_main_push(self):
         workflow = Path(__file__).resolve().parents[1] / ".github/workflows/build-market-briefing-packet.yml"

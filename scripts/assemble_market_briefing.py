@@ -14,10 +14,10 @@ def assemble(comment, packet):
     if not isinstance(comment["view"], list) or not comment["view"]:
         raise ValueError("Commentary is missing")
     # Never attach stale quotes, even when the old packet was marked complete.
-    usable = isinstance(packet, dict) and packet.get("source") == "Yahoo Finance" and packet.get("tradingDate") == date and packet.get("previousTradingDate") == previous
+    usable = isinstance(packet, dict) and packet.get("tradingDate") == date
     markets = packet.get("markets", []) if usable else []
     macros = packet.get("macroAssets", []) if usable else []
-    markets = [row for row in markets if row.get("priceDate") == date and row.get("previousCloseDate") == previous]
+    markets = [row for row in markets if row.get("priceDate") == date]
     from build_market_briefing_packet import CORE, SECTORS, MACROS
     by_id = {row["id"]: row for row in markets}
     market_rows = [by_id.get(key, {"id": key, "symbol": symbol, "price": None, "changePercent": None}) for key, symbol in {**CORE, **SECTORS}.items()]
@@ -36,9 +36,6 @@ def main():
     # Structural filename protection only, not a review of the generated article.
     date = dt.date.fromisoformat(comment["asOf"]).isoformat()
     archive = ROOT / "data/daily-market-status/archive" / (date + ".json")
-    if archive.exists():
-        print("Archive already exists; leaving published content unchanged.")
-        return
     try:
         result = subprocess.run(["git", "show", "origin/market-briefing-data:data/market-briefing-packet.json"],
                                 cwd=ROOT, capture_output=True, text=True, check=True)

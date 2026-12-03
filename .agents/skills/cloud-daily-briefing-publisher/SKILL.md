@@ -48,5 +48,5 @@ description: Research daily U.S. market commentary; the publisher merges Yahoo q
 - Do not copy markets or macroAssets. The GitHub publisher reads the canonical packet itself and merges usable target-session rows into the existing website format.
 - No numeric packet problem cancels commentary. The publisher displays missing prices as unavailable.
 - The publisher saves current and archive together, records result and emails it; no post-publication content review.
-- Never overwrite an existing archive; repeated submissions for the same session are handled by the publisher.
+- Re-running a session may replace its current briefing and archive. Partial quotes never block publication.
 - If research or submission itself fails, record failed status in data/run-status.json with actual runDate, asOf, stage and reasonCode, using commit prefix "Finalize early market briefing status". This triggers the existing failure-mail path.
