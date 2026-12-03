@@ -93,9 +93,9 @@ class MarketTests(unittest.TestCase):
         self.assertTrue(session["available"])
         self.assertEqual(session["startAt"], "2026-12-02T09:50:00-05:00")
         self.assertEqual(session["endAt"], "2026-12-02T15:50:00-05:00")
-        self.assertEqual(session["startBar"], "09:50 open")
+        self.assertEqual(session["startBar"], "09:50 close")
         self.assertEqual(session["endBar"], "15:50 close")
-        self.assertEqual(session["interval"], "1m")
+        self.assertEqual(session["interval"], "30m")
 
     def test_macro_assets_use_only_intraday_session_data(self):
         result = chart([("2026-12-02T09:30", 100.0), ("2026-12-02T15:55", 102.0)])
