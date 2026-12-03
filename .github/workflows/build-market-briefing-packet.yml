@@ -1,13 +1,7 @@
 name: Build market briefing packet
 
 on:
-  schedule:
-    # 06:15, 06:30 and 06:45 Beijing time (Tuesday-Saturday).
-    - cron: "15,30,45 22 * * 1-5"
-    # 07:00, 07:15, 07:30 and 07:45 Beijing time (Tuesday-Saturday).
-    - cron: "*/15 23 * * 1-5"
-    # 08:00 and 08:15 Beijing time (Tuesday-Saturday).
-    - cron: "0,15 0 * * 2-6"
+  # Production runs are scheduled by Cloudflare via workflow_dispatch.
   workflow_dispatch:
     inputs:
       force:
