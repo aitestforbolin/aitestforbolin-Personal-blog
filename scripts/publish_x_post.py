@@ -342,7 +342,7 @@ def build_x_post(snapshot: dict[str, Any], now: dt.datetime | None = None) -> st
     ).astimezone(SHANGHAI)
     markets = market_map(snapshot)
     anchors = macro_anchor_map(snapshot)
-    lines = [f"每日市场早报｜{published_date_label(snapshot)}", "", "01｜美股", "", "▍核心指数"]
+    lines = [f"每日市场早报｜{published_date_label(snapshot)}", "", "01｜美股", "", "▍三大核心指数"]
 
     for market_id, label in LEGACY_INDEX_CONFIG:
         lines.append(f"• {label}：{format_percent(markets[market_id].get('changePercent'))}")
