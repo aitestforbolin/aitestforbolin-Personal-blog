@@ -58,7 +58,7 @@
   function assetReading(row) {
     if (!row || !Number.isFinite(row.price)) return {value: "暂无", change: "暂无", direction: "flat"};
     const session = row.session;
-    if (!session || session.available !== true) {
+    if (session && session.available !== true) {
       return {value: number(row.price, row.unit === "yield" ? 3 : 2) + (row.unit === "yield" ? "%" : ""),
         change: "区间数据暂无", direction: "flat"};
     }
