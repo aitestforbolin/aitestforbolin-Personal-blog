@@ -68,11 +68,11 @@ class ProductionTests(unittest.TestCase):
         self.assertFalse(PACKET.packet_is_already_complete(packet, DATE, "2026-12-02"))
         self.assertTrue(PACKET.packet_is_already_complete(packet, PREVIOUS, DATE))
 
-    def test_duplicate_guard_checks_only_packet_level_contract(self):
+    def test_duplicate_guard_retries_incomplete_macro_coverage(self):
         packet = make_packet()
         packet["markets"] = []
         packet["macroAssets"] = []
-        self.assertTrue(PACKET.packet_is_already_complete(packet, PREVIOUS, DATE))
+        self.assertFalse(PACKET.packet_is_already_complete(packet, PREVIOUS, DATE))
 
     def test_repeat_run_for_current_session_skips_before_yahoo_requests(self):
         self.assertTrue(PACKET.can_skip_before_fetching(make_packet(), instant("2026-12-01T18:30")))

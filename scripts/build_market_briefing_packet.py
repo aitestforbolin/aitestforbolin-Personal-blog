@@ -80,7 +80,7 @@ def macro_session_row(market_id, trading_date):
         result = yahoo_chart(symbol, "1d", range="5d")
         meta = result.get("meta") or {}
         zone = ZoneInfo(meta["exchangeTimezoneName"])
-        quote_time = dt.datetime.fromtimestamp(meta["regularMarketTime"], zone)
+        quote_time = dt.datetime.fromtimestamp(meta["regularMarketTime"], ET)
         start_price = meta.get("regularMarketOpen")
         end_price = meta.get("regularMarketPrice")
         if quote_time.date().isoformat() != trading_date:
@@ -89,6 +89,9 @@ def macro_session_row(market_id, trading_date):
             raise ValueError(f"{symbol}: Yahoo final quote is outside the 15:30–16:05 ET close window")
         if not number(start_price) or not number(end_price) or start_price <= 0 or end_price <= 0:
             raise ValueError(f"{symbol}: Yahoo regular-session open or final quote is unavailable")
+        regular_start = dt.datetime.fromtimestamp(meta["currentTradingPeriod"]["regular"]["start"], ET)
+        if regular_start != session_start:
+            raise ValueError(f"{symbol}: Yahoo regular-session open is not verified at 09:30 ET")
         row = {
             "startAt": session_start.isoformat(), "endAt": quote_time.isoformat(),
             "startPrice": float(start_price), "endPrice": float(end_price),
@@ -310,7 +313,7 @@ def packet_is_already_complete(packet, previous_date, date):
         return False
     if packet.get("validation") != {"complete": True, "criticalErrors": []}:
         return False
-    return True
+    return all(row.get("session", {}).get("available") is True for row in packet.get("macroAssets", [])) and len(packet.get("macroAssets", [])) == len(MACROS)
 
 
 def collected_this_evening(packet, now):
