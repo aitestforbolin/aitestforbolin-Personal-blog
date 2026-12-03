@@ -68,6 +68,41 @@ def chart_closes(result):
             if number(ts) and number(close)}
 
 
+def macro_session_row(market_id, trading_date):
+    """Measure a macro instrument over the regular U.S. equity session."""
+    symbol, unit = MACROS[market_id]
+    start = dt.datetime.combine(dt.date.fromisoformat(trading_date), dt.time(9, 30), ET)
+    end = dt.datetime.combine(dt.date.fromisoformat(trading_date), dt.time(16, 0), ET)
+    result = yahoo_chart(symbol, "5m", period1=int((start - dt.timedelta(minutes=5)).timestamp()),
+                         period2=int((end + dt.timedelta(minutes=5)).timestamp()))
+    timestamps = result.get("timestamp") or []
+    quote = result.get("indicators", {}).get("quote", [{}])[0]
+    opens, closes = quote.get("open") or [], quote.get("close") or []
+    bars = {}
+    for ts, opening, closing in zip(timestamps, opens, closes):
+        if not number(ts):
+            continue
+        stamp = dt.datetime.fromtimestamp(ts, ET)
+        if stamp.date().isoformat() == trading_date:
+            bars[stamp.strftime("%H:%M")] = {"open": opening, "close": closing}
+    first, last = bars.get("09:30"), bars.get("15:55")
+    if not first or not last or not number(first["open"]) or not number(last["close"]):
+        raise ValueError(f"{symbol}: missing exact 09:30 open or 15:55 close 5-minute bar")
+    start_price, end_price = float(first["open"]), float(last["close"])
+    if start_price <= 0 or end_price <= 0:
+        raise ValueError(f"{symbol}: non-positive U.S. session observation")
+    row = {
+        "startAt": start.isoformat(), "endAt": end.isoformat(),
+        "startPrice": start_price, "endPrice": end_price,
+        "changePercent": round((end_price / start_price - 1) * 100, 6),
+        "changeBasis": "yahoo_5m_us_equity_session", "interval": "5m",
+        "startBar": "09:30", "endBar": "15:55",
+    }
+    if unit == "yield":
+        row["changeBp"] = round((end_price - start_price) * 100, 4)
+    return row
+
+
 def market_row(market_id, now):
     macro = MACROS.get(market_id)
     symbol, unit = macro if macro else (MARKETS[market_id], None)
