@@ -649,3 +649,353 @@
     font-size: 15px;
   }
 }
+
+
+/* Four-section editorial layout · 2026-12-03 */
+.daily-status-page {
+  width: min(1060px, calc(100% - 56px));
+}
+
+.status-section {
+  padding: 42px 0 48px;
+}
+
+.status-section + .status-section {
+  padding-top: 44px;
+  border-top: 1px solid #e8e5dd;
+}
+
+.section-heading {
+  margin-bottom: 26px;
+}
+
+.briefing-page-body .section-heading h2 {
+  font-size: 27px;
+  letter-spacing: -0.025em;
+}
+
+.section-title-lockup {
+  gap: 15px;
+}
+
+.section-number {
+  flex-basis: 28px;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+.briefing-note {
+  font-size: 13px;
+}
+
+/* 01 — Market indices */
+.core-index-grid {
+  gap: 16px;
+  margin-bottom: 0;
+}
+
+.core-index {
+  min-height: 126px;
+  padding: 21px 22px 20px;
+  border: 1px solid #e8e5dd;
+  border-radius: 10px;
+  background: #f6f5f0;
+}
+
+.core-index-name {
+  font-size: 14px;
+}
+
+.core-price {
+  font-size: 27px;
+}
+
+.quote-change {
+  font-size: 14px;
+}
+
+/* 02 — US sector groups */
+.sector-groups {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.sector-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  padding: 22px 22px 18px;
+  border: 1px solid #e8e5dd;
+  border-radius: 10px;
+  background: #f8f7f3;
+}
+
+.sector-group-heading {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e9e6de;
+}
+
+.sector-group-heading h4 {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.sector-average {
+  flex: 0 0 auto;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.sector-list {
+  flex: 1;
+}
+
+.sector-row {
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid #eeece6;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.sector-row:last-child {
+  border-bottom: 0;
+}
+
+.sector-row dt {
+  color: #454640;
+}
+
+.sector-pill {
+  min-width: 4.5em;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* 03 — Macro asset cards */
+.macro-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+  max-width: none;
+}
+
+.macro-row {
+  min-height: 94px;
+  padding: 17px 19px;
+  border: 1px solid #e8e5dd;
+  border-radius: 9px;
+  background: #f8f7f3;
+}
+
+.macro-row:last-child {
+  border-bottom: 1px solid #e8e5dd;
+}
+
+.macro-name {
+  font-size: 15px;
+  font-weight: 550;
+}
+
+.macro-symbol {
+  margin-top: 5px;
+  font-size: 12px;
+}
+
+.macro-value {
+  font-size: 19px;
+  font-weight: 650;
+}
+
+.macro-change {
+  margin-top: 3px;
+  font-size: 13px;
+}
+
+.macro-timing {
+  margin-top: 20px;
+}
+
+.macro-timing-body,
+.fed-watch {
+  max-width: none;
+}
+
+.fed-watch {
+  margin-top: 14px;
+  padding: 16px 19px;
+  border: 1px solid #e8e5dd;
+  border-radius: 9px;
+  background: #f4f2ec;
+}
+
+/* 04 — Commentary */
+.view-copy {
+  max-width: 820px;
+  gap: 18px;
+  font-size: 16px;
+  line-height: 1.95;
+}
+
+.verdict {
+  max-width: 820px;
+  margin-top: 28px;
+  padding: 19px 22px;
+  border-left: 3px solid #b8aa91;
+  border-radius: 0 8px 8px 0;
+  background: #f3f0e9;
+  font-weight: 550;
+}
+
+.source-strip {
+  margin-top: 20px;
+}
+
+/* World notes remain a separate, unnumbered reading link. */
+.supplementary-world-notes {
+  margin-top: 14px;
+  padding: 30px 0 42px;
+  border-top: 1px solid #e8e5dd;
+}
+
+.supplementary-world-notes .world-notes-title {
+  margin-bottom: 14px;
+}
+
+.supplementary-world-notes .world-notes-title > a {
+  color: var(--brief-ink);
+  font-family: var(--font-site) !important;
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.supplementary-world-notes .wn-headlines {
+  max-width: 820px;
+  padding: 0;
+}
+
+.supplementary-world-notes .wn-headlines li {
+  padding-left: 21px;
+}
+
+.supplementary-world-notes .wn-headlines li + li {
+  border-top: 0;
+}
+
+.supplementary-world-notes .wn-headlines a {
+  padding: 9px 0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+@media (max-width: 820px) {
+  .daily-status-page {
+    width: min(100% - 40px, 720px);
+  }
+
+  .sector-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .macro-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .daily-status-page {
+    width: calc(100% - 32px);
+  }
+
+  .status-section,
+  .status-section + .status-section {
+    padding: 30px 0 36px;
+  }
+
+  .section-heading {
+    margin-bottom: 20px;
+  }
+
+  .briefing-page-body .section-heading h2 {
+    font-size: 23px;
+  }
+
+  .section-title-lockup {
+    gap: 10px;
+  }
+
+  .section-number {
+    flex-basis: 22px;
+    font-size: 12px;
+  }
+
+  .core-index-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .core-index {
+    min-height: 108px;
+    padding: 15px 14px;
+  }
+
+  .core-price {
+    font-size: 22px;
+  }
+
+  .quote-change {
+    font-size: 13px;
+  }
+
+  .sector-groups {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .sector-group {
+    padding: 18px 18px 14px;
+  }
+
+  .sector-group-heading {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+  }
+
+  .sector-row {
+    padding: 8px 0;
+  }
+
+  .macro-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .macro-row {
+    min-height: 82px;
+    padding: 14px 16px;
+  }
+
+  .view-copy {
+    font-size: 15px;
+    line-height: 1.9;
+  }
+
+  .verdict {
+    margin-top: 22px;
+    padding: 16px 17px;
+    font-size: 15px;
+  }
+
+  .supplementary-world-notes {
+    padding-top: 24px;
+  }
+}
