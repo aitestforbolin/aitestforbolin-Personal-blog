@@ -21,9 +21,8 @@ def api(url, token, method="GET"):
 def deploy(repository, token, commit, timeout=600):
     base = f"https://api.github.com/repos/{repository}"
     result = api(base + "/pages/builds", token, "POST")
-    build_url = result.get("url") or base + "/pages/builds/latest"
-    if not build_url.startswith(base + "/pages/builds/"):
-        raise RuntimeError("Unexpected Pages build URL")
+    # GitHub may return a repository-ID URL; poll the documented named endpoint.
+    build_url = base + "/pages/builds/latest"
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         build = api(build_url, token)
