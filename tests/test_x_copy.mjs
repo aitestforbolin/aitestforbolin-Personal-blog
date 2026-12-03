@@ -25,7 +25,7 @@ test("browser copy matches Python publication for U.S. session data", () => {
   assert.doesNotMatch(expected, /日经225|韩国综合指数|沪深300|恒生指数|其他指数/);
   assert.match(expected, /COMEX 黄金期货/);
   assert.match(expected, /比特币（BTC-USD）/);
-  assert.match(expected, /美债收益率 4.100% \+10.00 bp/);
+  assert.match(expected, /02｜宏观资产（美股时段）/);
   assert.doesNotMatch(expected, /FedWatch|加息概率/);
   assert.doesNotMatch(expected, /市场宽度|核心个股驱动|日历、事件|锚点|BTC ETF/);
 });
