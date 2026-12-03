@@ -34,7 +34,7 @@ def macro_session(market_id):
         "endBar": "15:55",
     }
     if unit == "yield":
-        row["changeBp"] = 10.0
+        row["changeBp"] = 100.0
     return row
 
 
