@@ -118,7 +118,7 @@
       const readings = items.map(([id, label]) => label + " " + change(markets.get(id)?.changePercent));
       lines.push("• " + group + "｜" + readings.join(" · "));
     }
-    lines.push("", intervalOnly ? "02｜宏观资产｜美股交易时段区间" : legacy ? "02｜宏观资产｜往期快照" : "02｜宏观资产｜最新完成日线");
+    lines.push("", intervalOnly ? "02｜宏观资产（美股时段）" : legacy ? "02｜宏观资产｜往期快照" : "02｜宏观资产｜最新完成日线");
     for (const [id, label] of macroConfig) {
       const row = assets.get(id);
       if (!row) continue;
