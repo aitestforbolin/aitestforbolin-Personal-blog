@@ -6,12 +6,12 @@
     <title>每日市场早报 | Bolin Brief</title>
     <meta
       name="description"
-      content="每日市场指数、行业板块、宏观资产日线和市场观点。"
+      content="每日市场指数、美股细分板块、宏观资产价格和市场观点。"
     />
     <link rel="stylesheet" href="../styles.css?v=20260728-3" />
     <link rel="stylesheet" href="../editorial-refresh.css?v=20260721-1" />
     <link rel="stylesheet" href="../world-notes/world-notes.css?v=20261113-images" />
-    <link rel="stylesheet" href="daily-market-status.css?v=20261203-macro-single-column" />
+    <link rel="stylesheet" href="daily-market-status.css?v=20261203-four-sections-1" />
   </head>
   <body class="briefing-page-body">
     <header class="site-header">
@@ -52,26 +52,30 @@
       <section class="status-section" id="us-equities" aria-labelledby="us-equities-title">
         <header class="section-heading">
           <div class="section-title-lockup">
-            <span class="section-number" aria-hidden="true">1</span>
-            <h2 id="us-equities-title">市场指数与板块</h2>
+            <span class="section-number" aria-hidden="true">01</span>
+            <h2 id="us-equities-title">市场指数</h2>
           </div>
           <p class="briefing-note" data-market-source>Yahoo Finance · 各指数按当地交易日</p>
         </header>
-
         <div class="core-index-grid" data-indices aria-label="核心指数"></div>
+      </section>
 
-
-        <section class="market-group sector-section" aria-labelledby="sector-title">
-          <h3 id="sector-title">细分板块</h3>
-          <div class="sector-groups" data-sectors></div>
-        </section>
+      <section class="status-section" id="us-sectors" aria-labelledby="us-sectors-title">
+        <header class="section-heading">
+          <div class="section-title-lockup">
+            <span class="section-number" aria-hidden="true">02</span>
+            <h2 id="us-sectors-title">美股细分板块</h2>
+          </div>
+          <p class="briefing-note">按行业分组 · 展示各板块日涨跌幅</p>
+        </header>
+        <div class="sector-groups" data-sectors></div>
       </section>
 
       <section class="status-section" id="macro-assets" aria-labelledby="macro-assets-title">
         <header class="section-heading">
           <div class="section-title-lockup">
-            <span class="section-number" aria-hidden="true">2</span>
-            <h2 id="macro-assets-title">宏观资产</h2>
+            <span class="section-number" aria-hidden="true">03</span>
+            <h2 id="macro-assets-title">宏观资产价格</h2>
           </div>
           <p class="briefing-note" data-macro-note>Yahoo Finance · 最新完成日线，与上一根完整日线比较</p>
         </header>
@@ -83,7 +87,7 @@
       <section class="status-section" id="view" aria-labelledby="view-title">
         <header class="section-heading">
           <div class="section-title-lockup">
-            <span class="section-number" aria-hidden="true">3</span>
+            <span class="section-number" aria-hidden="true">04</span>
             <h2 id="view-title">看法和观点</h2>
           </div>
         </header>
@@ -94,9 +98,8 @@
         </div>
       </section>
 
-      <aside class="world-notes wn-brief numbered-world-notes" data-world-notes="brief">
+      <aside class="world-notes wn-brief supplementary-world-notes" data-world-notes="brief">
         <div class="section-title-lockup world-notes-title">
-          <span class="section-number" aria-hidden="true">4</span>
           <a href="../world-notes/" data-wn-link>世界切片 →</a>
         </div>
         <p class="wn-date" data-wn-date></p>
@@ -112,4 +115,3 @@
     <script src="../world-notes/world-notes.js?v=20261113-images" defer></script>
   </body>
 </html>
-
