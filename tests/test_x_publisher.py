@@ -48,9 +48,9 @@ class XPublisherTests(unittest.TestCase):
         self.assertIn("▍核心指数", text)
         self.assertIn("• 标普500 101.00 +1.00%（2026-09-17）", text)
         self.assertIn("• VIX 恐慌指数 101.00 +1.00%（2026-09-17）", text)
-        self.assertIn("• 5 年期美债收益率 4.100% +2.50%（2026-09-17）", text)
+        self.assertIn("• 5 年期美债收益率 4.100% +10.00 bp · +2.50%（2026-09-17）", text)
         self.assertIn("• COMEX 黄金期货 $101.00 +1.00%（2026-09-17）", text)
-        for removed in ("日经225", "韩国综合指数", "沪深300", "恒生指数", "其他指数", " bp",
+        for removed in ("日经225", "韩国综合指数", "沪深300", "恒生指数", "其他指数",
                         "固定锚点", "市场宽度", "BTC ETF", "核心个股驱动", "日历、事件"):
             self.assertNotIn(removed, text)
 
