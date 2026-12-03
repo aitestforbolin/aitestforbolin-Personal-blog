@@ -20,59 +20,24 @@ SPEC.loader.exec_module(MODULE)
 
 class RunWatchdogTests(unittest.TestCase):
     def test_daily_run_and_watchdog_use_separate_deadlines(self):
-        workflow = (ROOT / ".github" / "workflows" / "publish-x-manual.yml").read_text(
-            encoding="utf-8"
-        )
-        skill = (ROOT / ".agents" / "skills" / "cloud-daily-briefing-publisher" / "SKILL.md").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn('cron: "30 1 * * 2-6"', workflow)
-        self.assertNotIn('cron: "30 3 * * 2-6"', workflow)
+        workflow = (ROOT / ".github/workflows/publish-x-manual.yml").read_text()
+        skill = (ROOT / ".agents/skills/cloud-daily-briefing-publisher/SKILL.md").read_text()
+        self.assertNotIn("validate_x_snapshot.py", workflow)
         self.assertIn("08:30 Asia/Shanghai", skill)
-        self.assertIn("09:15", skill)
-        self.assertIn("Fail fast", skill)
-        self.assertIn("stage=packet", skill)
-        self.assertIn("Finalize early market briefing status", skill)
-        self.assertNotIn("There are no 10:00 or 11:00 scheduled retries", skill)
-        self.assertNotIn("09:25 X publish cutoff", skill)
-        self.assertNotIn("Targeted repair", skill)
+        self.assertIn("NEVER prevent research and writing", skill)
+        self.assertIn("Do not read the previous briefing", skill)
 
     def test_daily_briefing_skill_is_compact_and_research_focused(self):
-        skill = (ROOT / ".agents" / "skills" / "cloud-daily-briefing-publisher" / "SKILL.md").read_text(
-            encoding="utf-8"
-        )
-        self.assertGreaterEqual(len(skill.splitlines()), 70)
-        self.assertLessEqual(len(skill.splitlines()), 90)
-        self.assertIn("2–3 focused searches", skill)
-        self.assertIn("schemaVersion: 12", skill)
-        self.assertIn("schemaVersion: 5", skill)
-        self.assertIn("interval-only", skill)
-        self.assertIn("session.changeBp", skill)
-        self.assertIn("sourceAudit.evidenceUrls", skill)
-        self.assertIn("Search 1:", skill)
-        self.assertIn("Search 2:", skill)
-        self.assertIn("Search 3:", skill)
-        self.assertIn("at least 2–3 independent source URLs", skill)
-        self.assertIn("Every sentence must add information", skill)
-        self.assertIn("Do not state unsupported causal claims", skill)
-        self.assertIn("市场指数与板块", skill)
-        self.assertIn("宏观资产（美股时段）", skill)
-        self.assertIn("看法和观点", skill)
-        self.assertIn("昨日属于：[主因]的一天", skill)
-        self.assertNotIn("Targeted repair", skill)
+        skill = (ROOT / ".agents/skills/cloud-daily-briefing-publisher/SKILL.md").read_text()
+        for phrase in ("2–3 focused searches", "Search 1:", "Search 2:", "Search 3:", "市场指数与板块", "宏观资产（美股时段）", "看法和观点", "market-briefing-commentary.json"):
+            self.assertIn(phrase, skill)
 
     def test_daily_x_publication_pause_is_explicit_and_website_only(self):
-        workflow = (ROOT / ".github" / "workflows" / "publish-x-manual.yml").read_text(
-            encoding="utf-8"
-        )
-        skill = (ROOT / ".agents" / "skills" / "cloud-daily-briefing-publisher" / "SKILL.md").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn('X_PUBLISHING_PAUSED: "true"', workflow)
-        self.assertIn("steps.gate.outputs.x_paused != 'true'", workflow)
-        self.assertIn('reasonCode = "x_publication_paused"', skill)
-        self.assertIn("downstream GitHub Actions", skill)
-        self.assertIn("email notification", skill)
+        workflow = (ROOT / ".github/workflows/publish-x-manual.yml").read_text()
+        self.assertNotIn("publish_x_post.py", workflow)
+        self.assertNotIn("data/x-publish-request.json", workflow)
+        self.assertIn("assemble_market_briefing.py", workflow)
+        self.assertIn("send_gmail_notification.py", workflow)
 
     def test_keeps_valid_status_for_today(self):
         with tempfile.TemporaryDirectory() as directory:

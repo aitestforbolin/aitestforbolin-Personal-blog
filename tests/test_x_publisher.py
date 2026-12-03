@@ -137,26 +137,13 @@ class XPublisherTests(unittest.TestCase):
         self.assertNotIn("平—", nasdaq_line)
 
     def test_workflow_only_automates_completed_snapshot_updates(self):
-        workflow = (ROOT / ".github" / "workflows" / "publish-x-manual.yml").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn("  push:\n    branches:\n      - main\n    paths:", workflow)
-        self.assertIn("      - data/daily-market-status.json", workflow)
-        self.assertIn("  workflow_dispatch:", workflow)
-        self.assertIn("          fetch-depth: 0\n          ref: main", workflow)
-        self.assertIn("          ref: main", workflow)
-        self.assertIn("      - data/x-publish-request.json", workflow)
-        self.assertIn("python scripts/read_x_publish_request.py", workflow)
-        self.assertIn("PUBLISH_MODE: ${{ steps.gate.outputs.publish_mode }}", workflow)
-        self.assertIn("INPUT_AS_OF: ${{ steps.gate.outputs.input_as_of }}", workflow)
+        workflow = (ROOT / ".github/workflows/publish-x-manual.yml").read_text()
+        self.assertIn("- data/market-briefing-commentary.json", workflow)
+        self.assertNotIn("- data/daily-market-status.json", workflow)
         self.assertIn("git diff-tree --root", workflow)
-        self.assertIn("grep -Fx 'data/daily-market-status.json'", workflow)
-        self.assertIn("grep -Fx 'data/x-publish-request.json'", workflow)
-        self.assertNotIn("rg -x", workflow)
         self.assertIn("steps.gate.outputs.publish == 'true'", workflow)
-        self.assertIn("steps.gate.outputs.record == 'true'", workflow)
-        self.assertIn("BRIEFING_SOURCE_COMMIT", workflow)
-        self.assertNotIn("contains(github.event.head_commit.modified", workflow)
+        self.assertIn("Publish website-only market briefing", workflow)
+        self.assertNotIn("publish_x_post.py", workflow)
 
     def test_as_of_mismatch_stops_before_api(self):
         with tempfile.TemporaryDirectory() as directory:
