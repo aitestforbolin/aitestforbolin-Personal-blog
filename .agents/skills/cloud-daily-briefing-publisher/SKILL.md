@@ -100,7 +100,6 @@ Copy the 16 `markets` and 7 `macroAssets` rows into the briefing unchanged after
 
 | Group | IDs and Yahoo symbols |
 | --- | --- |
-| Core U.S. indices | SPX `^GSPC`, IXIC `^IXIC`, DJI `^DJI` |
 | Core indices | SPX `^GSPC`, IXIC `^IXIC`, DJI `^DJI`, VIX `^VIX` |
 | Sectors | SOX `^SOX`, XLK, XLY, XLC, XLV, XLU, XLP, XLE, XLI, XLB, XLRE, XLF |
 | Macro assets | DXY `DX-Y.NYB`, US05Y `^FVX`, US10Y `^TNX`, US30Y `^TYX`, BRENT `BZ=F`, GOLD `GC=F`, BTCUSD `BTC-USD` |
