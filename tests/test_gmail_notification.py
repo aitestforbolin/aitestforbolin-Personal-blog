@@ -109,6 +109,22 @@ class GmailNotificationTests(unittest.TestCase):
         self.assertIn("全部成功", str(message["Subject"]))
         self.assertIn("https://x.com/i/web/status/123", message.get_content())
 
+    def test_website_only_success_message_does_not_claim_x_was_published(self):
+        message = MODULE.build_message(
+            {
+                "status": "success",
+                "runDate": "2026-09-16",
+                "asOf": "2026-09-15",
+                "reasonCode": "x_publication_paused",
+            },
+            "https://github.com/example/actions/runs/1",
+            "from@example.com",
+            "to@example.com",
+        )
+        self.assertIn("X 暂停", str(message["Subject"]))
+        self.assertIn("未发布到 X", message.get_content())
+        self.assertNotIn("X 发布成功", message.get_content())
+
     def test_no_new_session_and_failure_have_distinct_messages(self):
         no_new = MODULE.build_message(
             {
