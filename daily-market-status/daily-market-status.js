@@ -104,7 +104,7 @@
     const btcEnd = utcDailyBoundary(btc?.priceDate, asOf);
     const notes = [
       comparisonDays && ["对比交易日", comparisonDays],
-      ["5Y、10Y、30Y 美债", "常规交易日约美东 15:00（冬令时为次日北京时间 04:00，夏令时为 03:00），提前收市时按当日实际收盘。"],
+      ["5Y、10Y、30Y 美债", "常规交易日约美东 15:00（冬令时为次日北京时间 04:00，夏令时为 03:00），提前收市时按当日实际收盘；涨跌幅使用 Yahoo 自带百分比，不换算基点。"],
       btcStart && btcEnd && ["比特币", "北京时间 " + btcStart + " → " + btcEnd + "（UTC 日线截止时间）。"],
       ["美元指数、Brent、黄金", "按 Yahoo 历史日线的收盘值比较。Yahoo 未给出这些收盘值的具体时刻。"],
     ].filter(Boolean);
