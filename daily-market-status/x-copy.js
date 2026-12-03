@@ -55,24 +55,31 @@
     return {markets: byId(snapshot.fallback?.markets || []), assets, macroConfig, legacy: true};
   }
 
-  function assetReading(row) {
-    if (!row || !Number.isFinite(row.price)) return {value: "暂无", change: "暂无", direction: "flat"};
+  function assetReading(row, legacy = false) {
+    if (!row) return {value: "不可用", change: "区间数据暂无", direction: "flat"};
+    if (legacy) {
+      if (!Number.isFinite(row.price)) return {value: "不可用", change: "区间数据暂无", direction: "flat"};
+      if (row.unit === "yield") {
+        return {value: number(row.price, 3) + "%", change: change(row.changePercent),
+          direction: tone(row.changePercent)};
+      }
+      return {value: (row.unit === "USD" ? "$" : "") + number(row.price),
+        change: change(row.changePercent), direction: tone(row.changePercent)};
+    }
     const session = row.session;
-    if (session && session.available !== true) {
-      return {value: number(row.price, row.unit === "yield" ? 3 : 2) + (row.unit === "yield" ? "%" : ""),
-        change: "区间数据暂无", direction: "flat"};
+    if (session?.available !== true || !Number.isFinite(session.endPrice) ||
+        !Number.isFinite(session.changePercent) ||
+        (row.unit === "yield" && !Number.isFinite(session.changeBp))) {
+      return {value: "不可用", change: "区间数据暂无", direction: "flat"};
     }
-    const price = session?.endPrice ?? row.price;
-    const movement = session?.changePercent ?? row.changePercent;
     if (row.unit === "yield") {
-      const bp = session?.changeBp ?? row.changeBp;
-      const detail = Number.isFinite(bp) ? (bp > 0 ? "+" : bp < 0 ? "−" : "") +
-        number(Math.abs(bp), 2) + " bp · " : "";
-      return {value: number(price, 3) + "%", change: detail + change(movement),
-        direction: tone(movement)};
+      const detail = (session.changeBp > 0 ? "+" : session.changeBp < 0 ? "−" : "") +
+        number(Math.abs(session.changeBp), 2) + " bp · ";
+      return {value: number(session.endPrice, 3) + "%",
+        change: detail + change(session.changePercent), direction: tone(session.changePercent)};
     }
-    return {value: (row.unit === "USD" ? "$" : "") + number(price),
-      change: change(movement), direction: tone(movement)};
+    return {value: (row.unit === "USD" ? "$" : "") + number(session.endPrice),
+      change: change(session.changePercent), direction: tone(session.changePercent)};
   }
 
   function publishedDate(snapshot) {
@@ -99,12 +106,13 @@
       const readings = items.map(([id, label]) => label + " " + change(markets.get(id)?.changePercent));
       lines.push("• " + group + "｜" + readings.join(" · "));
     }
-    lines.push("", legacy ? "02｜宏观资产｜往期快照" : "02｜宏观资产｜最新完成日线");
+    lines.push("", legacy ? "02｜宏观资产｜往期快照" : "02｜宏观资产（美股时段）");
     for (const [id, label] of macroConfig) {
       const row = assets.get(id);
       if (!row) continue;
-      const reading = assetReading(row);
-      const date = row.priceDate ? "（" + row.priceDate + "）" : "";
+      const reading = assetReading(row, legacy);
+      const dateValue = row.session?.startAt?.slice(0, 10) || (legacy ? row.priceDate : "");
+      const date = dateValue ? "（" + dateValue + "）" : "";
       lines.push("• " + label + " " + reading.value + " " + reading.change + date);
     }
     lines.push("", "03｜看法和观点");
