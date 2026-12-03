@@ -1,6 +1,6 @@
 ---
 name: cloud-daily-briefing-publisher
-description: Publish the daily U.S. market briefing using the Yahoo Finance daily-close packet, verified market research, an immutable archive, and website-only status/email finalization while X publication is paused.
+description: Publish the daily U.S. market briefing using the Yahoo Finance market-session packet, verified market research, an immutable archive, and website-only status/email finalization while X publication is paused.
 ---
 
 # Cloud Daily Briefing Publisher
@@ -92,11 +92,11 @@ Then stop. The ChatGPT result should state the reason briefly.
 
 Do not overwrite an already-existing terminal `success` or `no_new_session` status for the same run date with a failure.
 
-## Packet and daily closes
+## Packet and comparison windows
 
-Read `market-briefing-data:data/market-briefing-packet.json` using the GitHub Connector. A usable packet has `schemaVersion: 6`, `source: "Yahoo Finance"`, completed U.S. `tradingDate` and `previousTradingDate`, ISO `generatedAt`, and `validation.complete: true` with an empty `validation.criticalErrors`. Use the latest completed U.S. trading session, regardless of the calendar date in Shanghai.
+Read `market-briefing-data:data/market-briefing-packet.json` using the GitHub Connector. A usable packet has `schemaVersion: 7`, `source: "Yahoo Finance"`, completed U.S. `tradingDate` and `previousTradingDate`, ISO `generatedAt`, and `validation.complete: true` with an empty `validation.criticalErrors`. Use the latest completed U.S. trading session, regardless of the calendar date in Shanghai.
 
-Copy the 16 `markets` and 7 `macroAssets` rows into the briefing unchanged after checking their instruments, closing dates, numbers and comparison basis. Using the packet as supplied is the normal path.
+Copy the 16 `markets` and 7 `macroAssets` rows into the briefing unchanged after checking their instruments and comparison basis. Using the packet as supplied is the normal path.
 
 | Group | IDs and Yahoo symbols |
 | --- | --- |
@@ -104,13 +104,14 @@ Copy the 16 `markets` and 7 `macroAssets` rows into the briefing unchanged after
 | Sectors | SOX `^SOX`, XLK, XLY, XLC, XLV, XLU, XLP, XLE, XLI, XLB, XLRE, XLF |
 | Macro assets | DXY `DX-Y.NYB`, US05Y `^FVX`, US10Y `^TNX`, US30Y `^TYX`, BRENT `BZ=F`, GOLD `GC=F`, BTCUSD `BTC-USD` |
 
-Every row contains `id`, `symbol`, `price`, `priceDate`, `previousClose`, `previousCloseDate` and `changeBasis`. All market and macro rows carry `changePercent`; macro rows also carry `unit`. Core indices (including VIX) and sectors must match the two U.S. sessions. Macro assets retain their own actual dates. For BTC, use completed Yahoo UTC daily bars, including weekends. Use each asset's own consecutive completed closes. Display Brent and COMEX gold as futures and Bitcoin as BTC-USD. Each macro asset also contains `session`, calculated from Yahoo Finance 5-minute bars: 09:30 ET bar open to 15:55 ET bar close (16:00 ET endpoint). The session object includes startAt, endAt, startPrice, endPrice, changePercent, changeBasis `yahoo_5m_us_equity_session`, interval `5m`, startBar `09:30`, endBar `15:55`; Treasury yields additionally include changeBp = (endPrice - startPrice) * 100. If exact bars are unavailable, session.available is false with a reason; never substitute daily percentage changes. Macro cards display session end price and session change only; unavailable changes display `区间数据暂无`. For Treasury yields show basis-point and relative-percent changes. Convert using America/New_York for daylight-saving changes. On early-close days, mark the session unavailable unless the endpoints are explicitly adjusted to the official shortened session.
+Core indices and sectors retain daily-close comparisons: Yahoo Finance daily prices, previous closes, and percentage changes must match the same two completed U.S. trading sessions. This daily rule applies only to the 16 market rows.
 
-Use Yahoo's regular-session percentage change for the core indices, sectors and Treasury yields only when the symbol, observation date and quote price match the completed daily close; otherwise fail validation. Use `yahoo_regular_quote` for these rows. Calculate DXY, Brent, COMEX gold and BTC percentage changes from their own consecutive completed Yahoo daily closes, using `yahoo_daily_closes`. Do not use a partial daily bar or mix dates, markets, currencies or providers.
+Macro assets are interval-only. Each row contains only `id`, `symbol`, `unit` and `session`; do not request, calculate, validate, copy or display macro daily closes, previous closes, daily dates or daily percentage changes. All seven macro assets use Yahoo Finance 5-minute bars over the same U.S. equity-session window: 09:30 ET bar open to 15:55 ET bar close (the 16:00 ET endpoint). The session object includes `startAt`, `endAt`, `startPrice`, `endPrice`, `changePercent`, `changeBasis: "yahoo_5m_us_equity_session"`, `interval: "5m"`, `startBar: "09:30"`, and `endBar: "15:55"`. For Treasury yields also include `changeBp = (endPrice - startPrice) * 100`. Calculate every percentage as `(endPrice / startPrice - 1) * 100`. Display the session end price and interval change only. For Treasury yields show both basis-point and relative-percent changes.
 
+If an asset's exact session bars are unavailable, keep its row with `session.available: false` and a reason. Do not substitute daily data. One unavailable macro asset does not block the other six; the packet is complete when at least one macro interval is available and all 16 market rows pass their existing daily checks. If no macro interval is available, fail the packet. Convert using `America/New_York` for daylight-saving changes. On early-close days, mark a macro session unavailable unless the endpoints are explicitly adjusted to the official shortened session.
 ## Targeted repair
 
-For an absent, old-schema, stale or invalid packet, form an effective packet in memory. Keep valid rows and repair only missing or invalid fields in the same scheduled GPT run. Use Yahoo Finance alone for mechanical prices, yields and their dates. Open the underlying Yahoo source, verify the date and close, and distinguish completed daily values from the newest intraday price. Do not use a search snippet, a different Yahoo instrument or another provider as numeric evidence. Do not update the canonical packet. Do not use a temporary failure-status commit to request another workflow run.
+For an absent, old-schema, stale or invalid packet, form an effective packet in memory. Keep valid rows and repair only missing or invalid fields in the same scheduled GPT run. Use Yahoo Finance alone for mechanical prices and changes. Validate core indices and sectors against completed daily closes; validate macro assets only against their exact 5-minute session endpoints. Do not use a search snippet, a different Yahoo instrument or another provider as numeric evidence. Do not update the canonical packet. Do not use a temporary failure-status commit to request another workflow run.
 
 Keep the original `packetSha`, `packetGeneratedAt`, `packetTradingDate` and validation errors in the briefing's `sourceAudit` when available. For repairs, record the original issue, replacement values, Yahoo symbol and observation dates, retrieval time and Yahoo URLs in the audit. When any required row remains invalid before the cutoff, write only the canonical failed status, with null publication fields:
 
@@ -123,10 +124,11 @@ Preserve already-started downstream or terminal outcomes as required above. The 
 
 ## Published briefing schema and checks
 
-Use `schemaVersion: 4` for the published briefing (the input packet uses schema version 6). Set `asOf` to the packet's U.S. `tradingDate`, copy `previousTradingDate`, and set `publishedAt` to the actual ISO time with `+08:00`. Copy `source`, `markets` and `macroAssets` from the effective packet, and include `view`, `verdict` and `sourceAudit`. Do not include FedWatch data or a FedWatch section in new briefings. Use the latest published file to check publication state. The schema here governs new briefings.
+Use `schemaVersion: 5` for the published briefing (the input packet uses schema version 7). Set `asOf` to the packet's U.S. `tradingDate`, copy `previousTradingDate`, and set `publishedAt` to the actual ISO time with `+08:00`. Copy `source`, `markets` and interval-only `macroAssets` from the effective packet, and include `view`, `verdict` and `sourceAudit`. Do not include FedWatch data or a FedWatch section in new briefings. Use the latest published file to check publication state. The schema here governs new briefings.
 
-Apply the checks in `scripts/validate_x_snapshot.py` before publication. Verify all 23 rows, numeric fields, source, instrument identity, dates and changes. Check that the source rows match the effective packet exactly and that the current file and archive contain identical bytes. Failure of the briefing gate uses `stage = "briefing"` and `reasonCode = "briefing_generation_failed"`.
+Apply the checks in `scripts/validate_x_snapshot.py` before publication. Verify all 23 rows, source and instrument identity; verify daily dates and changes only for the 16 market rows, and verify interval endpoints, interval percentages and Treasury basis-point changes for the 7 macro rows. Check that the source rows match the effective packet exactly and that the current file and archive contain identical bytes.
 
+Failure of the briefing gate uses `stage = "briefing"` and `reasonCode = "briefing_generation_failed"`.
 ## Research and writing
 
 Use reliable news and first-party evidence to explain the most important market drivers and the resulting market view. Verify publication times and company claims. Reuters, AP, company filings and regulators are useful for qualitative research. Research a major company event when it helps explain the session. Use the effective packet for mechanical figures and distinguish observations from different trading windows.

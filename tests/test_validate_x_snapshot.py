@@ -6,7 +6,7 @@ from scripts.validate_x_snapshot import (
     SnapshotQualityError,
     validate_snapshot,
 )
-from scripts.build_market_briefing_packet import MACROS, MARKETS
+from scripts.build_market_briefing_packet import MACROS, MARKETS, SCHEMA_VERSION
 
 
 def daily_snapshot():
@@ -27,6 +27,71 @@ def daily_snapshot():
             "publishedAt": "2026-09-18T08:34:00+08:00", "source": "Yahoo Finance",
             "markets": markets, "macroAssets": macros,
             "view": ["市场观点"], "verdict": "昨日属于：验收。"}
+
+def interval_snapshot():
+    snapshot = daily_snapshot()
+    snapshot["schemaVersion"] = SCHEMA_VERSION
+    macro_rows = []
+    for key, (symbol, unit) in MACROS.items():
+        start, end = (4.0, 4.05) if unit == "yield" else (100.0, 101.0)
+        session = {
+            "available": True,
+            "startAt": "2026-09-17T09:30:00-04:00",
+            "endAt": "2026-09-17T16:00:00-04:00",
+            "startPrice": start,
+            "endPrice": end,
+            "changePercent": round((end / start - 1) * 100, 6),
+            "changeBasis": "yahoo_5m_us_equity_session",
+            "interval": "5m",
+            "startBar": "09:30",
+            "endBar": "15:55",
+        }
+        if unit == "yield":
+            session["changeBp"] = round((end - start) * 100, 4)
+        macro_rows.append({"id": key, "symbol": symbol, "unit": unit, "session": session})
+    snapshot["macroAssets"] = macro_rows
+    return snapshot
+
+
+class IntervalMacroSnapshotTests(unittest.TestCase):
+    def test_interval_only_macro_snapshot_passes_without_daily_prices(self):
+        snapshot = interval_snapshot()
+        validate_snapshot(snapshot)
+        for row in snapshot["macroAssets"]:
+            self.assertNotIn("price", row)
+            self.assertNotIn("previousClose", row)
+            self.assertNotIn("changePercent", row)
+
+    def test_missing_macro_interval_row_is_blocked(self):
+        snapshot = interval_snapshot()
+        snapshot["macroAssets"].pop()
+        with self.assertRaisesRegex(SnapshotQualityError, "macroAssets: incomplete"):
+            validate_snapshot(snapshot)
+
+    def test_incorrect_interval_percentage_is_blocked(self):
+        snapshot = interval_snapshot()
+        snapshot["macroAssets"][0]["session"]["changePercent"] = 0.1
+        with self.assertRaisesRegex(SnapshotQualityError, "DXY: session percentage"):
+            validate_snapshot(snapshot)
+
+    def test_incorrect_treasury_basis_points_are_blocked(self):
+        snapshot = interval_snapshot()
+        snapshot["macroAssets"][1]["session"]["changeBp"] = 0.1
+        with self.assertRaisesRegex(SnapshotQualityError, "US05Y: basis-point change"):
+            validate_snapshot(snapshot)
+
+    def test_unavailable_asset_is_explicit_and_does_not_use_daily_fallback(self):
+        snapshot = interval_snapshot()
+        snapshot["macroAssets"][-1]["session"] = {
+            "available": False, "reason": "Yahoo 5-minute bars unavailable"
+        }
+        validate_snapshot(snapshot)
+
+    def test_obsolete_daily_macro_fields_are_rejected(self):
+        snapshot = interval_snapshot()
+        snapshot["macroAssets"][0]["price"] = 101.0
+        with self.assertRaisesRegex(SnapshotQualityError, "DXY: obsolete daily macro fields"):
+            validate_snapshot(snapshot)
 
 
 class DailySnapshotTests(unittest.TestCase):

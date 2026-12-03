@@ -21,8 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "market-briefing-packet.json"
 ET = ZoneInfo("America/New_York")
 UTC = dt.timezone.utc
-SCHEMA_VERSION = 4
-PACKET_SCHEMA_VERSION = 6
+SCHEMA_VERSION = 5
+PACKET_SCHEMA_VERSION = 7
 SOURCE = "Yahoo Finance"
 
 CORE = {"SPX": "^GSPC", "IXIC": "^IXIC", "DJI": "^DJI", "VIX": "^VIX"}
@@ -78,6 +78,8 @@ def macro_session_row(market_id, trading_date):
     timestamps = result.get("timestamp") or []
     quote = result.get("indicators", {}).get("quote", [{}])[0]
     opens, closes = quote.get("open") or [], quote.get("close") or []
+    if len(timestamps) != len(opens) or len(timestamps) != len(closes):
+        raise ValueError(f"{symbol}: Yahoo timestamps and 5-minute bars differ in length")
     bars = {}
     for ts, opening, closing in zip(timestamps, opens, closes):
         if not number(ts):
@@ -103,9 +105,19 @@ def macro_session_row(market_id, trading_date):
     return row
 
 
+def macro_asset_row(market_id, trading_date):
+    """Return one macro asset using only its U.S. equity-session range."""
+    symbol, unit = MACROS[market_id]
+    try:
+        session = {"available": True, **macro_session_row(market_id, trading_date)}
+    except (KeyError, TypeError, ValueError, OverflowError) as error:
+        session = {"available": False, "reason": str(error)}
+    return {"id": market_id, "symbol": symbol, "unit": unit, "session": session}
+
+
 def market_row(market_id, now):
-    macro = MACROS.get(market_id)
-    symbol, unit = macro if macro else (MARKETS[market_id], None)
+    """Read daily close data for U.S. indices and sectors only."""
+    symbol = MARKETS[market_id]
     result = yahoo_chart(symbol, "1d", range="1mo")
     meta = result["meta"]
     zone = ZoneInfo(meta["exchangeTimezoneName"])
@@ -138,28 +150,16 @@ def market_row(market_id, now):
         raise ValueError("Yahoo returned a non-positive close or has no preceding completed daily bar")
     row = {"id": market_id, "symbol": symbol, "priceDate": price_date, "price": price,
            "previousCloseDate": prior_date, "previousClose": prior}
-    if symbol == "BTC-USD" and price_date != (now.astimezone(UTC).date() - dt.timedelta(days=1)).isoformat():
-        raise ValueError("Yahoo has not returned the latest completed UTC daily bar")
-
-    # Core indices, sectors and Treasury yields use Yahoo's regular-session percentage.
-    if not macro or unit == "yield":
-        change = meta.get("regularMarketChangePercent")
-        quoted_price = meta.get("regularMarketPrice")
-        verified_quote = (
-            price_date == quote_time.date().isoformat()
-            and number(quoted_price) and abs(quoted_price - price) <= 0.005
-            and number(change)
-        )
-        if not verified_quote:
-            raise ValueError("Yahoo regular-session percentage does not match the completed daily close")
-        return {**row, "changePercent": change, "changeBasis": "yahoo_regular_quote",
-                **({"unit": unit} if macro else {})}
-
-    # DXY, energy, gold and Bitcoin use consecutive completed Yahoo daily closes.
-    calculated = round((price / prior - 1) * 100, 6)
-    return {**row, "changePercent": calculated, "changeBasis": "yahoo_daily_closes",
-            "unit": unit}
-
+    change = meta.get("regularMarketChangePercent")
+    quoted_price = meta.get("regularMarketPrice")
+    verified_quote = (
+        price_date == quote_time.date().isoformat()
+        and number(quoted_price) and abs(quoted_price - price) <= 0.005
+        and number(change)
+    )
+    if not verified_quote:
+        raise ValueError("Yahoo regular-session percentage does not match the completed daily close")
+    return {**row, "changePercent": change, "changeBasis": "yahoo_regular_quote"}
 
 def collect(ids, read):
     rows, errors = {}, []
@@ -198,22 +198,27 @@ def build_packet(now, core, errors):
         errors.extend(f"{key}: daily bars do not match the U.S. sessions {previous_date} → {date}"
                       for key in SECTORS if key in markets and
                       (markets[key]["previousCloseDate"], markets[key]["priceDate"]) != (previous_date, date))
-        macros, macro_errors = collect(MACROS, lambda key: market_row(key, now))
-        errors.extend(macro_errors)
-        if not macro_errors:
-            session_rows, session_errors = collect(MACROS, lambda key: macro_session_row(key, date))
-            for key, session in session_rows.items():
-                macros[key]["session"] = {"available": True, **session}
-            for error in session_errors:
-                market_id, _, reason = error.partition(": ")
-                if market_id in macros:
-                    macros[market_id]["session"] = {"available": False, "reason": reason}
+        macros, macro_errors = collect(list(MACROS), lambda key: macro_asset_row(key, date))
+        for market_id, error in macro_errors:
+            symbol, unit = MACROS[market_id]
+            macros[market_id] = {
+                "id": market_id, "symbol": symbol, "unit": unit,
+                "session": {"available": False, "reason": error},
+            }
+        for market_id, (symbol, unit) in MACROS.items():
+            macros.setdefault(market_id, {
+                "id": market_id, "symbol": symbol, "unit": unit,
+                "session": {"available": False, "reason": "No session result returned"},
+            })
+        if not any(row.get("session", {}).get("available") is True for row in macros.values()):
+            errors.append("No macro assets have a valid U.S. equity-session range")
     else:
         errors.append("Yahoo core indices do not confirm the same pair of completed U.S. sessions")
     return {
         "schemaVersion": PACKET_SCHEMA_VERSION, "generatedAt": now.isoformat(), "source": SOURCE,
         "tradingDate": date, "previousTradingDate": previous_date,
-        "markets": list({**core, **markets}.values()), "macroAssets": list(macros.values()),
+        "markets": list({**core, **markets}.values()),
+        "macroAssets": [macros[key] for key in MACROS if key in macros],
         "validation": {"complete": not errors, "criticalErrors": errors},
     }
 

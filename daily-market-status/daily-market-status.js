@@ -60,7 +60,7 @@
     const items = config.map(([id, label]) => {
       const row = rows.get(id);
       if (!row) return "";
-      const reading = assetReading(row);
+      const reading = assetReading(row, intervalOnly);
       const detail = [row.provider, row.symbol].filter(Boolean).join(" · ");
       return '<article class="macro-row"><div class="macro-name">' + escapeHtml(label) +
         (detail ? '<small class="macro-symbol">' + escapeHtml(detail) + '</small>' : "") +
@@ -117,7 +117,7 @@
   }
 
   function render(snapshot) {
-    const {markets, assets, macroConfig, legacy} = briefing.readSnapshot(snapshot);
+    const {markets, assets, macroConfig, legacy, intervalOnly} = briefing.readSnapshot(snapshot);
     query("[data-page-date]").textContent = "美股交易日 " + shortDate(snapshot.asOf, snapshot.asOf);
     query("[data-page-state]").textContent = (previewMode ? "预览版 · " : "发布于 ") + briefing.publishedDate(snapshot);
     query("[data-indices]").innerHTML = coreIndices(markets);

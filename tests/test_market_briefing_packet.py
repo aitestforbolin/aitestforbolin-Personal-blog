@@ -65,16 +65,20 @@ class MarketTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "does not match"):
                 PACKET.market_row("SPX", instant("2026-12-02T14:24"))
 
-    def test_dxy_uses_consecutive_completed_daily_closes(self):
-        result = chart([("2026-11-30T09:00", 100), ("2026-12-01T09:00", 110),
-                        ("2026-12-02T09:00", 180)],
-                       starts="2026-12-02T09:00", ends="2026-12-02T16:00",
-                       quote=("2026-12-02T14:23", 180, 63.64))
-        with patch.object(PACKET, "yahoo_chart", return_value=result):
-            row = PACKET.market_row("DXY", instant("2026-12-02T14:24"))
-        self.assertEqual(row["priceDate"], "2026-12-01")
-        self.assertEqual(row["changePercent"], 10.0)
-        self.assertEqual(row["changeBasis"], "yahoo_daily_closes")
+    def test_macro_assets_use_only_intraday_session_data(self):
+        result = chart([("2026-12-02T09:30", 100.0), ("2026-12-02T15:55", 102.0)])
+        with patch.object(PACKET, "yahoo_chart", return_value=result) as fetch:
+            row = PACKET.macro_asset_row("DXY", "2026-12-02")
+        self.assertEqual(row["id"], "DXY")
+        self.assertEqual(row["session"]["startPrice"], 100.0)
+        self.assertEqual(row["session"]["endPrice"], 102.0)
+        self.assertEqual(row["session"]["changePercent"], 2.0)
+        self.assertNotIn("priceDate", row)
+        self.assertNotIn("previousClose", row)
+        self.assertNotIn("changePercent", row)
+        fetch.assert_called_once()
+        self.assertEqual(fetch.call_args.args[0], "DX-Y.NYB")
+        self.assertEqual(fetch.call_args.args[1], "5m")
 
     def test_macro_session_uses_0930_open_and_1555_close(self):
         result = chart([("2026-12-02T09:30", 100.0), ("2026-12-02T15:55", 102.0)])
@@ -88,27 +92,39 @@ class MarketTests(unittest.TestCase):
 
 
 class MacroTests(unittest.TestCase):
-    def test_btc_uses_completed_utc_days_not_us_trading_days(self):
-        result = chart([("2026-11-28T00:00", 100), ("2026-11-29T00:00", 106),
-                        ("2026-11-30T00:00", 999)],
-                       zone="UTC", starts="2026-11-30T00:00", ends="2026-11-30T23:59",
-                       quote=("2026-11-30T00:10", 999, 842.4))
-        with patch.object(PACKET, "yahoo_chart", return_value=result) as fetch:
-            row = PACKET.market_row("BTCUSD", instant("2026-11-30T00:15", "UTC"))
-        self.assertEqual((row["previousClose"], row["price"], row["changePercent"]), (100, 106, 6))
-        self.assertEqual(row["priceDate"], "2026-11-29")
-        fetch.assert_called_once_with("BTC-USD", "1d", range="1mo")
-
-    def test_us_yields_use_yahoos_regular_session_percentage(self):
-        result = chart([("2026-11-30T09:00", 4.756), ("2026-12-01T09:00", 4.887)],
-                       starts="2026-12-01T09:00", ends="2026-12-01T15:00",
-                       quote=("2026-12-01T14:59:55", 4.887, 2.754))
+    def test_treasury_session_includes_basis_point_change(self):
+        result = chart([("2026-12-02T09:30", 4.0), ("2026-12-02T15:55", 4.05)])
         with patch.object(PACKET, "yahoo_chart", return_value=result):
-            row = PACKET.market_row("US05Y", instant("2026-12-01T17:15"))
-        self.assertEqual(row["priceDate"], "2026-12-01")
+            row = PACKET.macro_asset_row("US05Y", "2026-12-02")
+        self.assertEqual(row["session"]["changePercent"], 1.25)
+        self.assertEqual(row["session"]["changeBp"], 5.0)
         self.assertEqual(row["unit"], "yield")
-        self.assertEqual(row["changePercent"], 2.754)
-        self.assertNotIn("changeBp", row)
+
+    def test_missing_session_bar_is_marked_unavailable_without_daily_fallback(self):
+        result = chart([("2026-12-02T09:30", 100.0), ("2026-12-02T15:50", 101.0)])
+        with patch.object(PACKET, "yahoo_chart", return_value=result):
+            row = PACKET.macro_asset_row("GOLD", "2026-12-02")
+        self.assertFalse(row["session"]["available"])
+        self.assertIn("missing exact 09:30 open or 15:55 close", row["session"]["reason"])
+        self.assertNotIn("price", row)
+        self.assertNotIn("changePercent", row)
+
+    def test_treasury_session_includes_basis_point_change(self):
+        result = chart([("2026-12-02T09:30", 4.0), ("2026-12-02T15:55", 4.05)])
+        with patch.object(PACKET, "yahoo_chart", return_value=result):
+            row = PACKET.macro_asset_row("US05Y", "2026-12-02")
+        self.assertEqual(row["session"]["changePercent"], 1.25)
+        self.assertEqual(row["session"]["changeBp"], 5.0)
+        self.assertEqual(row["unit"], "yield")
+
+    def test_missing_session_bar_is_marked_unavailable_without_daily_fallback(self):
+        result = chart([("2026-12-02T09:30", 100.0), ("2026-12-02T15:50", 101.0)])
+        with patch.object(PACKET, "yahoo_chart", return_value=result):
+            row = PACKET.macro_asset_row("GOLD", "2026-12-02")
+        self.assertFalse(row["session"]["available"])
+        self.assertIn("missing exact 09:30 open or 15:55 close", row["session"]["reason"])
+        self.assertNotIn("price", row)
+        self.assertNotIn("changePercent", row)
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ import json
 import math
 import sys
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from typing import Any
 
 try:
@@ -162,7 +163,7 @@ def valid_date(value):
         return False
 
 
-def validate_daily_quotes(errors, snapshot):
+def validate_legacy_daily_quotes(errors, snapshot):
     as_of, previous_session = snapshot.get("asOf"), snapshot.get("previousTradingDate")
     if not valid_date(as_of) or not valid_date(previous_session) or previous_session >= as_of:
         errors.append("Invalid U.S. trading session dates")
@@ -234,10 +235,160 @@ def validate_daily_quotes(errors, snapshot):
                 errors.append(f"{market_id}: daily change does not match its closing prices")
 
 
+
+def validate_daily_quotes(errors, snapshot):
+    """Validate daily close comparisons for U.S. indices and sectors only."""
+    as_of, previous_session = snapshot.get("asOf"), snapshot.get("previousTradingDate")
+    if not valid_date(as_of) or not valid_date(previous_session) or previous_session >= as_of:
+        errors.append("Invalid U.S. trading session dates")
+    if snapshot.get("source") != SOURCE:
+        errors.append("Daily snapshot source must be Yahoo Finance")
+
+    rows = snapshot.get("markets")
+    by_id = keyed_rows(rows)
+    actual_ids = set(by_id)
+    expected_ids = set(MARKETS)
+    legacy_market_snapshot = actual_ids == expected_ids | set(LEGACY_ASIAN_MARKETS)
+    if not isinstance(rows, list) or len(rows) != len(by_id) or not (
+        actual_ids == expected_ids or legacy_market_snapshot
+    ):
+        errors.append("markets: incomplete, duplicate or unexpected instruments")
+
+    instruments = {**MARKETS, **(LEGACY_ASIAN_MARKETS if legacy_market_snapshot else {})}
+    for market_id, symbol in instruments.items():
+        row = by_id.get(market_id)
+        if not row:
+            errors.append(f"{market_id}: missing row")
+            continue
+        if row.get("symbol") != symbol:
+            errors.append(f"{market_id}: Yahoo symbol must be {symbol}")
+        date, previous_date = row.get("priceDate"), row.get("previousCloseDate")
+        price, previous, change = row.get("price"), row.get("previousClose"), row.get("changePercent")
+        basis = row.get("changeBasis")
+        if not valid_date(date):
+            errors.append(f"{market_id}: invalid priceDate")
+            continue
+        if market_id in CORE or market_id in SECTORS:
+            if (date, previous_date) != (as_of, previous_session):
+                errors.append(f"{market_id}: wrong U.S. close dates")
+        if not number(price) or price <= 0:
+            errors.append(f"{market_id}: invalid daily close")
+            continue
+        if not number(change) or basis not in {"yahoo_daily_closes", "yahoo_regular_quote"}:
+            errors.append(f"{market_id}: missing verified daily percentage change")
+            continue
+        if (legacy_market_snapshot and market_id == "CSI300"
+                and previous_date is None and row.get("previousClose") is None
+                and basis == "yahoo_regular_quote"):
+            continue
+        if not valid_date(previous_date) or previous_date >= date or not number(previous):
+            errors.append(f"{market_id}: missing earlier completed close")
+            continue
+        if previous <= 0:
+            errors.append(f"{market_id}: previous close cannot be zero or negative")
+            continue
+        expected_change = (price / previous - 1) * 100
+        tolerance = 0.0055 if basis == "yahoo_regular_quote" else 0.00001
+        if abs(expected_change - change) > tolerance:
+            errors.append(f"{market_id}: daily change does not match its closing prices")
+
+
+def validate_macro_sessions(errors, snapshot):
+    """Validate interval-only macro rows; no macro daily-close fields are accepted."""
+    as_of = snapshot.get("asOf")
+    expected = {key: (symbol, unit) for key, (symbol, unit) in MACROS.items()}
+    rows = snapshot.get("macroAssets")
+    by_id = keyed_rows(rows)
+    if not isinstance(rows, list) or len(rows) != len(by_id) or set(by_id) != set(expected):
+        errors.append("macroAssets: incomplete, duplicate or unexpected instruments")
+
+    available_count = 0
+    eastern = ZoneInfo("America/New_York")
+    for market_id, (symbol, unit) in expected.items():
+        row = by_id.get(market_id)
+        if not row:
+            errors.append(f"{market_id}: missing macro row")
+            continue
+        if row.get("symbol") != symbol:
+            errors.append(f"{market_id}: Yahoo symbol must be {symbol}")
+        if row.get("unit") != unit:
+            errors.append(f"{market_id}: wrong unit")
+        obsolete = [field for field in (
+            "price", "priceDate", "previousClose", "previousCloseDate", "changePercent", "changeBasis"
+        ) if field in row]
+        if obsolete:
+            errors.append(f"{market_id}: obsolete daily macro fields {', '.join(obsolete)}")
+
+        session = row.get("session")
+        if not isinstance(session, dict):
+            errors.append(f"{market_id}: missing session object")
+            continue
+        available = session.get("available")
+        if available is False:
+            if not isinstance(session.get("reason"), str) or not session["reason"].strip():
+                errors.append(f"{market_id}: unavailable session must include a reason")
+            continue
+        if available is not True:
+            errors.append(f"{market_id}: session.available must be true or false")
+            continue
+
+        available_count += 1
+        try:
+            start_at = dt.datetime.fromisoformat(session.get("startAt", ""))
+            end_at = dt.datetime.fromisoformat(session.get("endAt", ""))
+            if start_at.tzinfo is None or end_at.tzinfo is None:
+                raise ValueError("timestamps must include timezone offsets")
+            start_et, end_et = start_at.astimezone(eastern), end_at.astimezone(eastern)
+            if start_et.date().isoformat() != as_of or end_et.date().isoformat() != as_of:
+                raise ValueError("session dates do not match snapshot")
+            if start_et.time().replace(tzinfo=None) != dt.time(9, 30):
+                raise ValueError("session must start at 09:30 ET")
+            if end_et.time().replace(tzinfo=None) != dt.time(16, 0):
+                raise ValueError("session must end at 16:00 ET")
+            if end_at <= start_at:
+                raise ValueError("session end must follow session start")
+        except (TypeError, ValueError, OverflowError) as error:
+            errors.append(f"{market_id}: invalid U.S. session timestamps ({error})")
+
+        if (session.get("changeBasis") != "yahoo_5m_us_equity_session"
+                or session.get("interval") != "5m"
+                or session.get("startBar") != "09:30"
+                or session.get("endBar") != "15:55"):
+            errors.append(f"{market_id}: unverified 5-minute session basis")
+
+        start_price = finite_number(session.get("startPrice"))
+        end_price = finite_number(session.get("endPrice"))
+        change_percent = finite_number(session.get("changePercent"))
+        if start_price is None or end_price is None or change_percent is None:
+            errors.append(f"{market_id}: missing numeric session prices or percentage change")
+            continue
+        if start_price <= 0 or end_price <= 0:
+            errors.append(f"{market_id}: session prices must be positive")
+            continue
+        expected_percent = (end_price / start_price - 1) * 100
+        if abs(expected_percent - change_percent) > 0.00001:
+            errors.append(f"{market_id}: session percentage does not match its endpoints")
+
+        if unit == "yield":
+            change_bp = finite_number(session.get("changeBp"))
+            expected_bp = (end_price - start_price) * 100
+            if change_bp is None or abs(expected_bp - change_bp) > 0.0001:
+                errors.append(f"{market_id}: basis-point change does not match its endpoints")
+        elif "changeBp" in session:
+            errors.append(f"{market_id}: non-yield asset must not contain changeBp")
+
+    if available_count == 0:
+        errors.append("macroAssets: no valid U.S. equity-session ranges")
+
+
+
 def validate_snapshot(snapshot: dict[str, Any]) -> None:
     errors = []
     if snapshot.get("schemaVersion") == SCHEMA_VERSION:
         validate_daily_quotes(errors, snapshot)
+        validate_macro_sessions(errors, snapshot)
+    elif snapshot.get("schemaVersion") == 4:
+        validate_legacy_daily_quotes(errors, snapshot)
     elif snapshot.get("schemaVersion") is None:
         validate_legacy_quotes(errors, snapshot)
     else:
