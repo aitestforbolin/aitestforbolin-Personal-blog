@@ -94,9 +94,9 @@ class IntervalMacroSnapshotTests(unittest.TestCase):
     def test_sparse_treasury_interval_with_later_start_and_earlier_end_passes(self):
         snapshot = interval_snapshot()
         row = snapshot["macroAssets"][1]
-        row["session"]["startAt"] = "2026-09-17T09:50:00-04:00"
+        row["session"]["startAt"] = "2026-09-17T09:51:00-04:00"
         row["session"]["endAt"] = "2026-09-17T15:51:00-04:00"
-        row["session"]["startBar"] = "09:50 open"
+        row["session"]["startBar"] = "09:50 close"
         row["session"]["endBar"] = "15:50 close"
         validate_snapshot(snapshot)
 
