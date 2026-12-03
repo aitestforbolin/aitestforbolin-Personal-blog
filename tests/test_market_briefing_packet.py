@@ -22,7 +22,7 @@ def instant(value, zone="America/New_York"):
 def chart(rows, *, zone="America/New_York", starts=None, ends=None, quote=None):
     data = {
         "timestamp": [int(instant(stamp, zone).timestamp()) for stamp, _ in rows],
-        "indicators": {"quote": [{"close": [value for _, value in rows]}]},
+        "indicators": {"quote": [{"close": [value for _, value in rows], "open": [value for _, value in rows]}]},
     }
     if quote:
         data["meta"] = {
@@ -75,6 +75,16 @@ class MarketTests(unittest.TestCase):
         self.assertEqual(row["priceDate"], "2026-12-01")
         self.assertEqual(row["changePercent"], 10.0)
         self.assertEqual(row["changeBasis"], "yahoo_daily_closes")
+
+    def test_macro_session_uses_0930_open_and_1555_close(self):
+        result = chart([("2026-12-02T09:30", 100.0), ("2026-12-02T15:55", 102.0)])
+        with patch.object(PACKET, "yahoo_chart", return_value=result) as fetch:
+            session = PACKET.macro_session_row("DXY", "2026-12-02")
+        self.assertEqual(session["startPrice"], 100.0)
+        self.assertEqual(session["endPrice"], 102.0)
+        self.assertEqual(session["changePercent"], 2.0)
+        self.assertEqual(session["changeBasis"], "yahoo_5m_us_equity_session")
+        fetch.assert_called_once()
 
 
 class MacroTests(unittest.TestCase):
