@@ -121,8 +121,8 @@ def validate_status(payload: object) -> None:
     if stage not in STAGES:
         raise RunStatusError(f"unsupported stage: {stage}")
     if status == "success":
-        if stage != "done" or reason is not None:
-            raise RunStatusError("success requires stage=done and reasonCode=null")
+        if stage != "done":
+            raise RunStatusError("success requires stage=done")
         if not payload.get("asOf"):
             raise RunStatusError("success requires asOf")
         commit = str(payload.get("briefingCommit") or "")
@@ -130,8 +130,14 @@ def validate_status(payload: object) -> None:
         post_url = str(payload.get("xPostUrl") or "")
         if not SHA_PATTERN.fullmatch(commit):
             raise RunStatusError("success requires a full 40-character briefingCommit")
-        if not POST_ID_PATTERN.fullmatch(post_id) or not post_url.startswith("https://x.com/"):
-            raise RunStatusError("success requires a confirmed X Post ID and URL")
+        if reason == "x_publication_paused":
+            if post_id or post_url:
+                raise RunStatusError("website-only success while X is paused cannot contain an X Post")
+        else:
+            if reason is not None:
+                raise RunStatusError("success reasonCode must be null unless X publication is paused")
+            if not POST_ID_PATTERN.fullmatch(post_id) or not post_url.startswith("https://x.com/"):
+                raise RunStatusError("success requires a confirmed X Post ID and URL")
     elif status == "no_new_session":
         if stage != "done" or not reason:
             raise RunStatusError("no_new_session requires stage=done and a reasonCode")
