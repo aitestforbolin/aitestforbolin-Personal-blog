@@ -56,11 +56,11 @@
     }).join("");
   }
 
-  function macroGrid(config, rows, intervalOnly) {
+  function macroGrid(config, rows) {
     const items = config.map(([id, label]) => {
       const row = rows.get(id);
       if (!row) return "";
-      const reading = assetReading(row, intervalOnly);
+      const reading = assetReading(row);
       const detail = [row.provider, row.symbol].filter(Boolean).join(" · ");
       return '<article class="macro-row"><div class="macro-name">' + escapeHtml(label) +
         (detail ? '<small class="macro-symbol">' + escapeHtml(detail) + '</small>' : "") +
@@ -125,21 +125,15 @@
 
 
   function render(snapshot) {
-    const {markets, assets, macroConfig, legacy, intervalOnly} = briefing.readSnapshot(snapshot);
+    const {markets, assets, macroConfig} = briefing.readSnapshot(snapshot);
     query("[data-page-date]").textContent = "美股交易日 " + shortDate(snapshot.asOf, snapshot.asOf);
     query("[data-page-state]").textContent = (previewMode ? "预览版 · " : "发布于 ") + briefing.publishedDate(snapshot);
     query("[data-indices]").innerHTML = coreIndices(markets);
     query("[data-sectors]").innerHTML = sectorGroups(markets);
-    query("[data-macro]").innerHTML = macroGrid(macroConfig, assets, intervalOnly);
+    query("[data-macro]").innerHTML = macroGrid(macroConfig, assets);
 
-    if (legacy) {
-      query("#macro-assets-title").textContent = "宏观资产｜往期快照";
-      query("[data-macro-note]").textContent = "按当期早报刊载的数值展示。";
-      query("[data-market-source]").textContent = "已发布收盘数据";
-    } else {
-      if (intervalOnly) query("#macro-assets-title").textContent = "宏观资产价格（美股时段）";
-      renderMacroTiming(assets, macroConfig, snapshot.asOf);
-    }
+    query("#macro-assets-title").textContent = "宏观资产价格（美股时段）";
+    renderMacroTiming(assets, macroConfig, snapshot.asOf);
 
     query("[data-view]").innerHTML = (snapshot.view || []).map((text) =>
       "<p>" + escapeHtml(text) + "</p>").join("");

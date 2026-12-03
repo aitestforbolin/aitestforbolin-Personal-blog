@@ -93,7 +93,6 @@ def build_status(
     now: dt.datetime,
 ) -> dict[str, Any]:
     payload = {
-        "schemaVersion": 1,
         "runDate": run_date,
         "asOf": as_of,
         "status": status,
@@ -109,8 +108,8 @@ def build_status(
 
 
 def validate_status(payload: object) -> None:
-    if not isinstance(payload, dict) or payload.get("schemaVersion") != 1:
-        raise RunStatusError("run status schemaVersion must be 1")
+    if not isinstance(payload, dict):
+        raise RunStatusError("run status must be an object")
     iso_date(payload.get("runDate"), "runDate")
     iso_date(payload.get("asOf"), "asOf", optional=True)
     status = payload.get("status")

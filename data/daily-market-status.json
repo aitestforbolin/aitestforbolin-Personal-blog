@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 4,
   "asOf": "2026-12-02",
   "previousTradingDate": "2026-12-01",
+  "publishedAt": "2026-12-03T08:36:51+08:00",
   "source": "Yahoo Finance",
   "markets": [
     {
@@ -18,7 +18,7 @@
       "id": "IXIC",
       "symbol": "^IXIC",
       "priceDate": "2026-12-02",
-      "price": 24689.01171875,
+      "price": 24689.009765625,
       "previousCloseDate": "2026-12-01",
       "previousClose": 24800.05078125,
       "changePercent": -0.448,
@@ -45,50 +45,10 @@
       "changeBasis": "yahoo_regular_quote"
     },
     {
-      "id": "N225",
-      "symbol": "^N225",
-      "priceDate": "2026-12-01",
-      "price": 60355.8515625,
-      "previousCloseDate": "2026-11-30",
-      "previousClose": 60070.75,
-      "changePercent": 0.47461,
-      "changeBasis": "yahoo_daily_closes"
-    },
-    {
-      "id": "KOSPI",
-      "symbol": "^KS11",
-      "priceDate": "2026-12-01",
-      "price": 5284.580078125,
-      "previousCloseDate": "2026-11-30",
-      "previousClose": 5221.169921875,
-      "changePercent": 1.214482,
-      "changeBasis": "yahoo_daily_closes"
-    },
-    {
-      "id": "CSI300",
-      "symbol": "000300.SS",
-      "priceDate": "2026-12-02",
-      "price": 4076.092041015625,
-      "previousCloseDate": null,
-      "previousClose": null,
-      "changePercent": -0.1513,
-      "changeBasis": "yahoo_regular_quote"
-    },
-    {
-      "id": "HSI",
-      "symbol": "^HSI",
-      "priceDate": "2026-12-01",
-      "price": 22800.890625,
-      "previousCloseDate": "2026-11-30",
-      "previousClose": 22902.4296875,
-      "changePercent": -0.443355,
-      "changeBasis": "yahoo_daily_closes"
-    },
-    {
       "id": "SOX",
       "symbol": "^SOX",
       "priceDate": "2026-12-02",
-      "price": 9626.7978515625,
+      "price": 9626.7998046875,
       "previousCloseDate": "2026-12-01",
       "previousClose": 9883.1904296875,
       "changePercent": -2.594,
@@ -209,79 +169,97 @@
     {
       "id": "DXY",
       "symbol": "DX-Y.NYB",
-      "priceDate": "2026-12-01",
-      "price": 104.72000122070312,
-      "previousCloseDate": "2026-11-30",
-      "previousClose": 104.38999938964844,
-      "changePercent": 0.316124,
-      "changeBasis": "yahoo_daily_closes",
-      "unit": "index"
+      "unit": "index",
+      "session": {
+        "available": true,
+        "startAt": "2026-12-02T09:30:00-05:00",
+        "endAt": "2026-12-02T16:00:00-05:00",
+        "startPrice": 104.77400207519531,
+        "endPrice": 104.84300231933594,
+        "changePercent": 0.065856,
+        "changeBasis": "yahoo_intraday_us_equity_session",
+        "interval": "5m",
+        "startBar": "09:30 open",
+        "endBar": "15:55 close"
+      }
     },
     {
       "id": "US05Y",
       "symbol": "^FVX",
-      "priceDate": "2026-12-01",
-      "price": 4.88700008392334,
-      "previousCloseDate": "2026-11-30",
-      "previousClose": 4.75600004196167,
       "unit": "yield",
-      "changeBp": 13.100004,
-      "changeBasis": "yahoo_daily_closes"
+      "session": {
+        "available": false,
+        "reason": "^FVX: Yahoo final quote is outside the 15:30–16:05 ET close window"
+      }
     },
     {
       "id": "US10Y",
       "symbol": "^TNX",
-      "priceDate": "2026-12-01",
-      "price": 5.053999900817871,
-      "previousCloseDate": "2026-11-30",
-      "previousClose": 4.922999858856201,
       "unit": "yield",
-      "changeBp": 13.100004,
-      "changeBasis": "yahoo_daily_closes"
+      "session": {
+        "available": false,
+        "reason": "^TNX: Yahoo final quote is outside the 15:30–16:05 ET close window"
+      }
     },
     {
       "id": "US30Y",
       "symbol": "^TYX",
-      "priceDate": "2026-12-01",
-      "price": 5.414999961853027,
-      "previousCloseDate": "2026-11-30",
-      "previousClose": 5.301000118255615,
       "unit": "yield",
-      "changeBp": 11.399984,
-      "changeBasis": "yahoo_daily_closes"
+      "session": {
+        "available": false,
+        "reason": "^TYX: Yahoo final quote is outside the 15:30–16:05 ET close window"
+      }
     },
     {
       "id": "BRENT",
       "symbol": "BZ=F",
-      "priceDate": "2026-12-01",
-      "price": 94.79000091552734,
-      "previousCloseDate": "2026-11-30",
-      "previousClose": 95.66000366210938,
-      "changePercent": -0.909474,
-      "changeBasis": "yahoo_daily_closes",
-      "unit": "USD"
+      "unit": "USD",
+      "session": {
+        "available": true,
+        "startAt": "2026-12-02T09:30:00-05:00",
+        "endAt": "2026-12-02T16:00:00-05:00",
+        "startPrice": 93.08999633789062,
+        "endPrice": 92.9000015258789,
+        "changePercent": -0.204098,
+        "changeBasis": "yahoo_intraday_us_equity_session",
+        "interval": "5m",
+        "startBar": "09:30 open",
+        "endBar": "15:55 close"
+      }
     },
     {
       "id": "GOLD",
       "symbol": "GC=F",
-      "priceDate": "2026-12-01",
-      "price": 3627.699951171875,
-      "previousCloseDate": "2026-11-30",
-      "previousClose": 3665.800048828125,
-      "changePercent": -1.039339,
-      "changeBasis": "yahoo_daily_closes",
-      "unit": "USD"
+      "unit": "USD",
+      "session": {
+        "available": true,
+        "startAt": "2026-12-02T09:30:00-05:00",
+        "endAt": "2026-12-02T16:00:00-05:00",
+        "startPrice": 3672.199951171875,
+        "endPrice": 3688,
+        "changePercent": 0.430261,
+        "changeBasis": "yahoo_intraday_us_equity_session",
+        "interval": "5m",
+        "startBar": "09:30 open",
+        "endBar": "15:55 close"
+      }
     },
     {
       "id": "BTCUSD",
       "symbol": "BTC-USD",
-      "priceDate": "2026-12-01",
-      "price": 59621.58203125,
-      "previousCloseDate": "2026-11-30",
-      "previousClose": 59535.66015625,
-      "changePercent": 0.14432,
-      "changeBasis": "yahoo_daily_closes",
-      "unit": "USD"
+      "unit": "USD",
+      "session": {
+        "available": true,
+        "startAt": "2026-12-02T09:30:00-05:00",
+        "endAt": "2026-12-02T16:00:00-05:00",
+        "startPrice": 59397.87890625,
+        "endPrice": 59575.23828125,
+        "changePercent": 0.298595,
+        "changeBasis": "yahoo_intraday_us_equity_session",
+        "interval": "5m",
+        "startBar": "09:30 open",
+        "endBar": "15:55 close"
+      }
     }
   ],
   "view": [
@@ -292,12 +270,11 @@
   "verdict": "昨日属于：英伟达下跌压制科技与芯片股，标普近乎收平而道指在多数股票上涨及防御板块支撑下走强，利率继续上行仍是成长股的主要风险。",
   "sourceAudit": {
     "packetSha": "2f2d98df3f3e4e4cc6acd4bf323c6007b4b17230",
-    "packetGeneratedAt": "2026-12-02T22:07:47.936382+00:00",
+    "packetGeneratedAt": "2026-12-03T07:56:04.515055+00:00",
     "packetTradingDate": "2026-12-02",
     "packetCriticalErrors": [],
     "evidenceUrls": [
       "https://apnews.com/article/wall-street-stocks-dow-nasdaq-c1173ba9d2de1ad739902e9b68c62b5e"
     ]
-  },
-  "publishedAt": "2026-12-03T08:36:51+08:00"
+  }
 }

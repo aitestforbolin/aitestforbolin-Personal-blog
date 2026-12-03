@@ -46,13 +46,13 @@ test("copy retains complete market analysis", () => {
   assert.doesNotMatch(text, /──────────|\n\d+\/\d+(?:\n|$)/);
 });
 
-test("older snapshot keeps instrument labels and its historical data", () => {
-  const legacy = JSON.parse(fs.readFileSync(new URL("../tests/fixtures/x-publisher-approved-snapshot.json", import.meta.url)));
-  const old = readSnapshot(legacy);
-  assert.equal(old.legacy, true);
-  assert.equal(old.macroConfig.find(([key]) => key === "US05Y")[1], "2 年期美债收益率");
-  assert.equal(old.macroConfig.find(([key]) => key === "GOLD")[1], "黄金现货（XAU/USD）");
-  assert.match(build(legacy), /宏观资产｜往期快照/);
+test("current snapshot needs no format version and never falls back to daily macro data", () => {
+  const current = {...snapshot};
+  delete current.schemaVersion;
+  assert.equal(readSnapshot(current).markets.get("SPX").price, snapshot.markets[0].price);
+  assert.match(build(current), /宏观资产（美股时段）/);
+  const missing = {...current, macroAssets: [{id: "US05Y", unit: "yield", price: 9, changePercent: 99}]};
+  assert.match(build(missing), /5 年期美债收益率 暂无 区间数据暂无/);
 });
 
 function fallbackEnvironment(success = true) {

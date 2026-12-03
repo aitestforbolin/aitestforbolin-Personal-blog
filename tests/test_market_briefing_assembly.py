@@ -18,7 +18,7 @@ class AssemblyTests(unittest.TestCase):
         self.assertIsNone(result["markets"][0]["price"])
 
     def test_stale_packet_is_never_presented_as_current(self):
-        result = assemble(self.comment, {"schemaVersion": 12, "source": "Yahoo Finance",
+        result = assemble(self.comment, {"source": "Yahoo Finance",
             "tradingDate": "2026-12-01", "previousTradingDate": "2026-11-30",
             "markets": [{"id": "SPX", "price": 999}]})
         self.assertIsNone(result["markets"][0]["price"])
@@ -28,7 +28,7 @@ class AssemblyTests(unittest.TestCase):
         row = {"id": "SPX", "symbol": "^GSPC", "price": 100,
             "priceDate": "2026-12-02", "previousCloseDate": "2026-12-01",
             "changePercent": 1.23}
-        packet = {"schemaVersion": 12, "source": "Yahoo Finance",
+        packet = {"source": "Yahoo Finance",
             "tradingDate": "2026-12-02", "previousTradingDate": "2026-12-01", "markets": [row]}
         result = assemble(self.comment, packet)
         self.assertEqual(result["markets"][0], row)

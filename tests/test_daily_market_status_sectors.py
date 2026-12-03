@@ -22,7 +22,7 @@ STANDARD_SECTORS = {
 class DailyMarketStatusSectorTests(unittest.TestCase):
     def test_published_data_contains_all_standard_sectors(self):
         payload = json.loads((ROOT / "data" / "daily-market-status.json").read_text(encoding="utf-8"))
-        rows = payload["markets"] if payload.get("schemaVersion") == 4 else payload["fallback"]["markets"]
+        rows = payload["markets"]
         ids = {row["id"] for row in rows}
         self.assertTrue(STANDARD_SECTORS | {"SOX"} <= ids)
         self.assertIn("VIX", ids)

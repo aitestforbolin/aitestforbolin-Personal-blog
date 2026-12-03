@@ -14,7 +14,7 @@ def assemble(comment, packet):
     if not isinstance(comment["view"], list) or not comment["view"]:
         raise ValueError("Commentary is missing")
     # Never attach stale quotes, even when the old packet was marked complete.
-    usable = isinstance(packet, dict) and packet.get("schemaVersion") == 12 and packet.get("source") == "Yahoo Finance" and packet.get("tradingDate") == date and packet.get("previousTradingDate") == previous
+    usable = isinstance(packet, dict) and packet.get("source") == "Yahoo Finance" and packet.get("tradingDate") == date and packet.get("previousTradingDate") == previous
     markets = packet.get("markets", []) if usable else []
     macros = packet.get("macroAssets", []) if usable else []
     markets = [row for row in markets if row.get("priceDate") == date and row.get("previousCloseDate") == previous]
@@ -26,7 +26,7 @@ def assemble(comment, packet):
     audit = dict(comment.get("sourceAudit", {}))
     audit.update({"packetAvailable": usable, "packetGeneratedAt": packet.get("generatedAt") if usable else None,
                   "criticalErrors": packet.get("validation", {}).get("criticalErrors", []) if usable else ["Target-session packet unavailable"]})
-    return {"schemaVersion": 5, "asOf": date, "previousTradingDate": previous,
+    return {"asOf": date, "previousTradingDate": previous,
             "publishedAt": comment["publishedAt"], "source": "Yahoo Finance",
             "markets": market_rows, "macroAssets": macro_rows,
             "view": comment["view"], "verdict": comment.get("verdict", ""), "sourceAudit": audit}
@@ -51,7 +51,7 @@ def main():
     archive.write_text(body)
     (ROOT / "data/daily-market-status.json").write_text(body)
     now = dt.datetime.now(ZoneInfo("Asia/Shanghai"))
-    status = {"schemaVersion": 1, "runDate": now.date().isoformat(), "asOf": date,
+    status = {"runDate": now.date().isoformat(), "asOf": date,
               "status": "success", "stage": "done", "reasonCode": "x_publication_paused",
               "briefingCommit": None, "xPostId": None, "xPostUrl": None, "updatedAt": now.isoformat()}
     (ROOT / "data/run-status.json").write_text(json.dumps(status, indent=2) + "\n")

@@ -42,8 +42,9 @@ description: Research daily U.S. market commentary; the publisher merges Yahoo q
 
 
 ## Submit commentary only
+- Do not add format-version fields or version-based branches. Use the single documented field layout.
 - Commit only data/market-briefing-commentary.json, using GitHub Connector.
-- Fields: schemaVersion=1, asOf=target U.S. session YYYY-MM-DD, previousTradingDate=preceding session, publishedAt=actual ISO +08:00, view=the three paragraphs, verdict=one sentence, sourceAudit={evidenceUrls:[verified source URLs]}.
+- Fields: asOf=target U.S. session YYYY-MM-DD, previousTradingDate=preceding session, publishedAt=actual ISO +08:00, view=the three paragraphs, verdict=one sentence, sourceAudit={evidenceUrls:[verified source URLs]}.
 - Do not copy markets or macroAssets. The GitHub publisher reads the canonical packet itself and merges usable target-session rows into the existing website format.
 - No numeric packet problem cancels commentary. The publisher displays missing prices as unavailable.
 - The publisher saves current and archive together, records result and emails it; no post-publication content review.

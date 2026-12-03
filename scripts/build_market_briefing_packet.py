@@ -21,8 +21,6 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "market-briefing-packet.json"
 ET = ZoneInfo("America/New_York")
 UTC = dt.timezone.utc
-SCHEMA_VERSION = 5
-PACKET_SCHEMA_VERSION = 12
 SOURCE = "Yahoo Finance"
 
 CORE = {"SPX": "^GSPC", "IXIC": "^IXIC", "DJI": "^DJI", "VIX": "^VIX"}
@@ -282,7 +280,7 @@ def build_packet(now, core, errors):
     else:
         errors.append("Yahoo core indices do not confirm the same pair of completed U.S. sessions")
     return {
-        "schemaVersion": PACKET_SCHEMA_VERSION, "generatedAt": now.isoformat(), "source": SOURCE,
+        "generatedAt": now.isoformat(), "source": SOURCE,
         "tradingDate": date, "previousTradingDate": previous_date,
         "markets": list({**core, **markets}.values()),
         "macroAssets": [macros[key] for key in MACROS if key in macros],
@@ -307,7 +305,7 @@ def load_previous_packet():
 def packet_is_already_complete(packet, previous_date, date):
     if not isinstance(packet, dict) or not previous_date or not date:
         return False
-    if packet.get("schemaVersion") != PACKET_SCHEMA_VERSION or packet.get("source") != SOURCE:
+    if packet.get("source") != SOURCE:
         return False
     if (packet.get("previousTradingDate"), packet.get("tradingDate")) != (previous_date, date):
         return False

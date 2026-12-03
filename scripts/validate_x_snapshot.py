@@ -13,9 +13,9 @@ from zoneinfo import ZoneInfo
 from typing import Any
 
 try:
-    from scripts.build_market_briefing_packet import CORE, MACROS, MARKETS, SCHEMA_VERSION, SECTORS, SOURCE, number
+    from scripts.build_market_briefing_packet import CORE, MACROS, MARKETS, SECTORS, SOURCE, number
 except ModuleNotFoundError:
-    from build_market_briefing_packet import CORE, MACROS, MARKETS, SCHEMA_VERSION, SECTORS, SOURCE, number
+    from build_market_briefing_packet import CORE, MACROS, MARKETS, SECTORS, SOURCE, number
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SNAPSHOT = ROOT / "data" / "daily-market-status.json"
@@ -413,15 +413,13 @@ def validate_macro_sessions(errors, snapshot):
 
 def validate_snapshot(snapshot: dict[str, Any]) -> None:
     errors = []
-    if snapshot.get("schemaVersion") == SCHEMA_VERSION:
+    if any("session" in row for row in snapshot.get("macroAssets", [])):
         validate_daily_quotes(errors, snapshot)
         validate_macro_sessions(errors, snapshot)
-    elif snapshot.get("schemaVersion") == 4:
+    elif "markets" in snapshot and "macroAssets" in snapshot:
         validate_legacy_daily_quotes(errors, snapshot)
-    elif snapshot.get("schemaVersion") is None:
-        validate_legacy_quotes(errors, snapshot)
     else:
-        errors.append("Unsupported briefing schema")
+        validate_legacy_quotes(errors, snapshot)
 
     if not snapshot.get("view"):
         errors.append("view: empty")

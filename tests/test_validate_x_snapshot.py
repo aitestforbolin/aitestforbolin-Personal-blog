@@ -6,7 +6,7 @@ from scripts.validate_x_snapshot import (
     SnapshotQualityError,
     validate_snapshot,
 )
-from scripts.build_market_briefing_packet import MACROS, MARKETS, SCHEMA_VERSION
+from scripts.build_market_briefing_packet import MACROS, MARKETS
 
 
 def daily_snapshot():
@@ -23,14 +23,13 @@ def daily_snapshot():
         macros.append({"id": key, "symbol": symbol, "unit": unit, **reading,
                        "priceDate": "2026-09-17", "previousCloseDate": "2026-09-16",
                        "changeBasis": "yahoo_daily_closes"})
-    return {"schemaVersion": 4, "asOf": "2026-09-17", "previousTradingDate": "2026-09-16",
+    return {"asOf": "2026-09-17", "previousTradingDate": "2026-09-16",
             "publishedAt": "2026-09-18T08:34:00+08:00", "source": "Yahoo Finance",
             "markets": markets, "macroAssets": macros,
             "view": ["市场观点"], "verdict": "昨日属于：验收。"}
 
 def interval_snapshot():
     snapshot = daily_snapshot()
-    snapshot["schemaVersion"] = SCHEMA_VERSION
     macro_rows = []
     for key, (symbol, unit) in MACROS.items():
         start, end = (4.0, 4.05) if unit == "yield" else (100.0, 101.0)

@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 4,
   "asOf": "2026-12-02",
   "previousTradingDate": "2026-12-01",
+  "publishedAt": "2026-12-03T11:38:00+08:00",
   "source": "Yahoo Finance",
   "markets": [
     {
@@ -18,7 +18,7 @@
       "id": "IXIC",
       "symbol": "^IXIC",
       "priceDate": "2026-12-02",
-      "price": 24689.01171875,
+      "price": 24689.009765625,
       "previousCloseDate": "2026-12-01",
       "previousClose": 24800.05078125,
       "changePercent": -0.448,
@@ -48,7 +48,7 @@
       "id": "SOX",
       "symbol": "^SOX",
       "priceDate": "2026-12-02",
-      "price": 9626.7978515625,
+      "price": 9626.7998046875,
       "previousCloseDate": "2026-12-01",
       "previousClose": 9883.1904296875,
       "changePercent": -2.594,
@@ -170,78 +170,96 @@
       "id": "DXY",
       "symbol": "DX-Y.NYB",
       "unit": "index",
-      "priceDate": "2026-12-02",
-      "previousCloseDate": "2026-12-01",
-      "price": 104.85,
-      "previousClose": 104.72,
-      "changePercent": 0.124141,
-      "changeBasis": "yahoo_daily_closes"
+      "session": {
+        "available": true,
+        "startAt": "2026-12-02T09:30:00-05:00",
+        "endAt": "2026-12-02T16:00:00-05:00",
+        "startPrice": 104.77400207519531,
+        "endPrice": 104.84300231933594,
+        "changePercent": 0.065856,
+        "changeBasis": "yahoo_intraday_us_equity_session",
+        "interval": "5m",
+        "startBar": "09:30 open",
+        "endBar": "15:55 close"
+      }
     },
     {
       "id": "US05Y",
       "symbol": "^FVX",
       "unit": "yield",
-      "priceDate": "2026-12-02",
-      "previousCloseDate": "2026-12-01",
-      "price": 4.919,
-      "previousClose": 4.887,
-      "changePercent": 0.65,
-      "changeBasis": "yahoo_regular_quote"
+      "session": {
+        "available": false,
+        "reason": "^FVX: Yahoo final quote is outside the 15:30–16:05 ET close window"
+      }
     },
     {
       "id": "US10Y",
       "symbol": "^TNX",
       "unit": "yield",
-      "priceDate": "2026-12-02",
-      "previousCloseDate": "2026-12-01",
-      "price": 5.076,
-      "previousClose": 5.054,
-      "changePercent": 0.44,
-      "changeBasis": "yahoo_regular_quote"
+      "session": {
+        "available": false,
+        "reason": "^TNX: Yahoo final quote is outside the 15:30–16:05 ET close window"
+      }
     },
     {
       "id": "US30Y",
       "symbol": "^TYX",
       "unit": "yield",
-      "priceDate": "2026-12-02",
-      "previousCloseDate": "2026-12-01",
-      "price": 5.425,
-      "previousClose": 5.414,
-      "changePercent": 0.2,
-      "changeBasis": "yahoo_regular_quote"
-    },
-    {
-      "id": "GOLD",
-      "symbol": "GC=F",
-      "unit": "USD",
-      "priceDate": "2026-12-02",
-      "previousCloseDate": "2026-12-01",
-      "price": 3669.4,
-      "previousClose": 3627.7,
-      "changePercent": 1.149489,
-      "changeBasis": "yahoo_daily_closes"
-    },
-    {
-      "id": "BTCUSD",
-      "symbol": "BTC-USD",
-      "unit": "USD",
-      "priceDate": "2026-12-02",
-      "previousCloseDate": "2026-12-01",
-      "price": 59642.2,
-      "previousClose": 59621.58,
-      "changePercent": 0.034585,
-      "changeBasis": "yahoo_daily_closes"
+      "session": {
+        "available": false,
+        "reason": "^TYX: Yahoo final quote is outside the 15:30–16:05 ET close window"
+      }
     },
     {
       "id": "BRENT",
       "symbol": "BZ=F",
       "unit": "USD",
-      "priceDate": "2026-12-02",
-      "previousCloseDate": "2026-12-01",
-      "price": 93,
-      "previousClose": 94.79,
-      "changePercent": -1.888385,
-      "changeBasis": "yahoo_daily_closes"
+      "session": {
+        "available": true,
+        "startAt": "2026-12-02T09:30:00-05:00",
+        "endAt": "2026-12-02T16:00:00-05:00",
+        "startPrice": 93.08999633789062,
+        "endPrice": 92.9000015258789,
+        "changePercent": -0.204098,
+        "changeBasis": "yahoo_intraday_us_equity_session",
+        "interval": "5m",
+        "startBar": "09:30 open",
+        "endBar": "15:55 close"
+      }
+    },
+    {
+      "id": "GOLD",
+      "symbol": "GC=F",
+      "unit": "USD",
+      "session": {
+        "available": true,
+        "startAt": "2026-12-02T09:30:00-05:00",
+        "endAt": "2026-12-02T16:00:00-05:00",
+        "startPrice": 3672.199951171875,
+        "endPrice": 3688,
+        "changePercent": 0.430261,
+        "changeBasis": "yahoo_intraday_us_equity_session",
+        "interval": "5m",
+        "startBar": "09:30 open",
+        "endBar": "15:55 close"
+      }
+    },
+    {
+      "id": "BTCUSD",
+      "symbol": "BTC-USD",
+      "unit": "USD",
+      "session": {
+        "available": true,
+        "startAt": "2026-12-02T09:30:00-05:00",
+        "endAt": "2026-12-02T16:00:00-05:00",
+        "startPrice": 59397.87890625,
+        "endPrice": 59575.23828125,
+        "changePercent": 0.298595,
+        "changeBasis": "yahoo_intraday_us_equity_session",
+        "interval": "5m",
+        "startBar": "09:30 open",
+        "endBar": "15:55 close"
+      }
     }
   ],
   "view": [
@@ -252,7 +270,7 @@
   "verdict": "昨日属于：科技权重股回落拖累纳指和芯片板块，但多数标普成分股上涨、道指走强且 VIX 回落，显示市场以结构性轮动为主；美债收益率上行仍是成长股需要面对的主要约束。",
   "sourceAudit": {
     "packetSha": "2f2d98df3f3e4e4cc6acd4bf323c6007b4b17230",
-    "packetGeneratedAt": "2026-12-02T22:07:47.936382+00:00",
+    "packetGeneratedAt": "2026-12-03T07:56:04.515055+00:00",
     "packetTradingDate": "2026-12-02",
     "packetSchemaVersion": 4,
     "packetCriticalErrors": [],
@@ -270,6 +288,5 @@
       "https://finance.yahoo.com/quote/BTC-USD/history/",
       "https://apnews.com/article/c1173ba9d2de1ad739902e9b68c62b5e"
     ]
-  },
-  "publishedAt": "2026-12-03T11:38:00+08:00"
+  }
 }

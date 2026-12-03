@@ -28,9 +28,9 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 try:
-    from scripts.validate_x_snapshot import SCHEMA_VERSION, SnapshotQualityError, validate_snapshot as validate_quality
+    from scripts.validate_x_snapshot import SnapshotQualityError, validate_snapshot as validate_quality
 except ModuleNotFoundError:
-    from validate_x_snapshot import SCHEMA_VERSION, SnapshotQualityError, validate_snapshot as validate_quality
+    from validate_x_snapshot import SnapshotQualityError, validate_snapshot as validate_quality
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SNAPSHOT = ROOT / "data" / "daily-market-status.json"
@@ -229,7 +229,7 @@ def validate_snapshot(snapshot: dict[str, Any], required_as_of: str | None = Non
     parse_datetime(snapshot.get("publishedAt", ""))
     if required_as_of and required_as_of != as_of:
         raise PublishError(f"Requested asOf {required_as_of} does not match snapshot {as_of}")
-    if snapshot.get("schemaVersion") is not None:
+    if "markets" in snapshot and "macroAssets" in snapshot:
         try:
             validate_quality(snapshot)
         except SnapshotQualityError as error:
@@ -330,7 +330,7 @@ def daily_post_lines(snapshot):
 def build_x_post(snapshot: dict[str, Any], now: dt.datetime | None = None) -> str:
     """Build the longform post from the published briefing."""
     validate_snapshot(snapshot)
-    if snapshot.get("schemaVersion") == SCHEMA_VERSION:
+    if any("session" in row for row in snapshot.get("macroAssets", [])):
         return checked_post_text(daily_post_lines(snapshot))
     current = (
         now or parse_datetime(str(snapshot.get("publishedAt") or ""))
