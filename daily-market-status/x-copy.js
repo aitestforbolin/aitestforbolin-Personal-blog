@@ -75,13 +75,6 @@
       : snapshot.asOf;
   }
 
-  function fedLine(fed) {
-    if (!fed || !Number.isFinite(fed.previous) || !Number.isFinite(fed.current)) return "";
-    const unit = fed.unit || "%";
-    return "FedWatch｜" + (clean(fed.label) || "利率概率") + " " + number(fed.previous, 1) +
-      unit + " → " + number(fed.current, 1) + unit;
-  }
-
   function build(snapshot) {
     const {markets, assets, macroConfig, legacy} = readSnapshot(snapshot);
     const lines = ["每日市场早报｜" + publishedDate(snapshot), "", "01｜市场指数与板块"];
@@ -107,8 +100,6 @@
       const date = row.priceDate ? "（" + row.priceDate + "）" : "";
       lines.push("• " + label + " " + reading.value + " " + reading.change + date);
     }
-    const fed = fedLine(snapshot.fedProbability);
-    if (fed) lines.push("", fed);
     lines.push("", "03｜看法和观点");
     for (const paragraph of [...(snapshot.view || []), snapshot.verdict].map(clean).filter(Boolean)) {
       lines.push("", paragraph);
@@ -146,5 +137,5 @@
   }
 
   global.BolinXCopy = Object.freeze({build, copy, readSnapshot, assetReading, number, change, tone,
-    escapeHtml, publishedDate, fedLine, core, sectors});
+    escapeHtml, publishedDate, core, sectors});
 })(globalThis);
