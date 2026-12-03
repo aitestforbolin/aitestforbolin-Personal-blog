@@ -198,16 +198,21 @@ def build_packet(now, core, errors):
         errors.extend(f"{key}: daily bars do not match the U.S. sessions {previous_date} → {date}"
                       for key in SECTORS if key in markets and
                       (markets[key]["previousCloseDate"], markets[key]["priceDate"]) != (previous_date, date))
-        macros, macro_errors = collect(MACROS, lambda key: market_row(key, now))
-        errors.extend(macro_errors)
-        if not macro_errors:
-            session_rows, session_errors = collect(MACROS, lambda key: macro_session_row(key, date))
-            for key, session in session_rows.items():
-                macros[key]["session"] = {"available": True, **session}
-            for error in session_errors:
-                market_id, _, reason = error.partition(": ")
-                if market_id in macros:
-                    macros[market_id]["session"] = {"available": False, "reason": reason}
+        session_rows, session_errors = collect(MACROS, lambda key: macro_session_row(key, date))
+        unavailable = {
+            market_id: reason
+            for market_id, _, reason in (error.partition(": ") for error in session_errors)
+        }
+        for market_id, (symbol, unit) in MACROS.items():
+            row = {"id": market_id, "symbol": symbol, "unit": unit}
+            if market_id in session_rows:
+                row["session"] = {"available": True, **session_rows[market_id]}
+            else:
+                row["session"] = {
+                    "available": False,
+                    "reason": unavailable.get(market_id, "Yahoo session data unavailable"),
+                }
+            macros[market_id] = row
     else:
         errors.append("Yahoo core indices do not confirm the same pair of completed U.S. sessions")
     return {
