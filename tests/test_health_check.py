@@ -23,11 +23,19 @@ class HealthCheckTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(obj), encoding="utf-8")
 
-    def market(self):
+    def market(self, website_only=False):
         payload = {"asOf": "2026-09-22"}
         self.put("data/daily-market-status.json", payload)
         self.put("data/daily-market-status/archive/2026-09-22.json", payload)
-        self.put("data/run-status.json", {"runDate": "2026-09-23", "status": "success", "asOf": "2026-09-22", "briefingCommit": "a" * 40, "xPostId": "123"})
+        self.put("data/run-status.json", {
+            "runDate": "2026-09-23",
+            "status": "success",
+            "asOf": "2026-09-22",
+            "briefingCommit": "a" * 40,
+            "xPostId": None if website_only else "123",
+            "xPostUrl": None if website_only else "https://x.com/i/web/status/123",
+            "reasonCode": "x_publication_paused" if website_only else None,
+        })
 
     def web3(self, payload_status="success", receipt_status="success"):
         self.put("data/crypto-fundraising-trigger.json", {"requestId": "web3-20260923-01", "scheduledAt": "2026-09-23T06:00:00Z"})
@@ -35,6 +43,12 @@ class HealthCheckTests(unittest.TestCase):
         payload = {"runDate": "2026-09-23", "executionLineage": {"requestId": "web3-20260923-01", "triggerSha": "abc"}, "executionStatus": {"publication": payload_status}}
         self.put("data/web3-daily-triage.json", payload)
         self.put("data/web3-daily-triage/archive/2026-09-23.json", payload)
+
+    def test_website_only_success_is_valid_while_x_is_paused(self):
+        self.market(website_only=True)
+        checked, issues = check(self.root, self.now)
+        self.assertIn("market briefing", checked)
+        self.assertFalse(issues)
 
     def test_known_web3_mismatch_is_found(self):
         self.market()
