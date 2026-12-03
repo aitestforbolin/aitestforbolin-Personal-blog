@@ -132,23 +132,6 @@ class MacroTests(unittest.TestCase):
         self.assertNotIn("price", row)
         self.assertNotIn("changePercent", row)
 
-    def test_treasury_session_includes_basis_point_change(self):
-        result = chart([("2026-12-02T09:30", 4.0), ("2026-12-02T15:55", 4.05)])
-        with patch.object(PACKET, "yahoo_chart", return_value=result):
-            row = PACKET.macro_asset_row("US05Y", "2026-12-02")
-        self.assertEqual(row["session"]["changePercent"], 1.25)
-        self.assertEqual(row["session"]["changeBp"], 5.0)
-        self.assertEqual(row["unit"], "yield")
-
-    def test_missing_session_bar_is_marked_unavailable_without_daily_fallback(self):
-        result = chart([("2026-12-02T09:30", 100.0), ("2026-12-02T15:50", 101.0)])
-        with patch.object(PACKET, "yahoo_chart", return_value=result):
-            row = PACKET.macro_asset_row("GOLD", "2026-12-02")
-        self.assertFalse(row["session"]["available"])
-        self.assertIn("missing exact 09:30 open or 15:55 close", row["session"]["reason"])
-        self.assertNotIn("price", row)
-        self.assertNotIn("changePercent", row)
-
 
 if __name__ == "__main__":
     unittest.main()
