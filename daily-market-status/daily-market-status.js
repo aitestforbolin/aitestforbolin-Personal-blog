@@ -96,20 +96,20 @@
 
   function renderMacroTiming(assets, config, asOf) {
     const timing = query("[data-macro-timing]");
-    const comparisonDays = groupedDates(config, assets, (row) =>
-      row.previousCloseDate && row.priceDate
-        ? shortDate(row.previousCloseDate, asOf) + " → " + shortDate(row.priceDate, asOf)
-        : "");
-    const btc = assets.get("BTCUSD");
-    const btcStart = utcDailyBoundary(btc?.previousCloseDate, asOf);
-    const btcEnd = utcDailyBoundary(btc?.priceDate, asOf);
+    const rows = config.map(([id, label]) => ({label, row: assets.get(id)}));
+    const available = rows.filter(({row}) => row?.session?.available === true);
+    const start = available[0]?.row.session.startAt;
+    const end = available[0]?.row.session.endAt;
+    const sameWindow = available.length > 0 && available.every(({row}) =>
+      row.session.startAt === start && row.session.endAt === end);
     const notes = [
-      comparisonDays && ["对比交易日", comparisonDays],
-      ["5Y、10Y、30Y 美债", "常规交易日约美东 15:00（冬令时为次日北京时间 04:00，夏令时为 03:00），提前收市时按当日实际收盘；涨跌幅使用 Yahoo 自带百分比，不换算基点。"],
-      btcStart && btcEnd && ["比特币", "北京时间 " + btcStart + " → " + btcEnd + "（UTC 日线截止时间）。"],
-      ["美元指数、Brent、黄金", "按 Yahoo 历史日线的收盘值比较。Yahoo 未给出这些收盘值的具体时刻。"],
+      sameWindow && ["统一观察窗口", "美东 " + start.slice(11, 16) + " → " + end.slice(11, 16) +
+        "（北京时间 " + new Intl.DateTimeFormat("zh-CN", {timeZone:"Asia/Shanghai", hour:"2-digit", minute:"2-digit", hour12:false}).format(new Date(start)) +
+        " → " + new Intl.DateTimeFormat("zh-CN", {timeZone:"Asia/Shanghai", hour:"2-digit", minute:"2-digit", hour12:false}).format(new Date(end)) + "）。"],
+      ["采样方式", "Yahoo Finance 5分钟K线：09:30开盘价至15:55 K线收盘价，代表16:00收盘观察值。"],
+      ["数据完整性", available.length + "/" + config.length + " 项资产取得完整区间数据；其余项目不以日线涨跌幅代替。"],
+      ["美债收益率", "同时显示收益率变化（基点）及相对百分比变化。"],
     ].filter(Boolean);
-
     timing.innerHTML = '<details><summary>数据口径与对比时点</summary><div class="macro-timing-body"><dl>' +
       notes.map(([label, value]) => '<div><dt>' + escapeHtml(label) + '</dt><dd>' +
         escapeHtml(value) + '</dd></div>').join("") + '</dl></div></details>';
