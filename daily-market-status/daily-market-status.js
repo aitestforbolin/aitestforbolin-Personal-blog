@@ -56,7 +56,7 @@
     }).join("");
   }
 
-  function macroGrid(config, rows) {
+  function macroGrid(config, rows, intervalOnly) {
     const items = config.map(([id, label]) => {
       const row = rows.get(id);
       if (!row) return "";
@@ -130,7 +130,7 @@
     query("[data-page-state]").textContent = (previewMode ? "预览版 · " : "发布于 ") + briefing.publishedDate(snapshot);
     query("[data-indices]").innerHTML = coreIndices(markets);
     query("[data-sectors]").innerHTML = sectorGroups(markets);
-    query("[data-macro]").innerHTML = macroGrid(macroConfig, assets);
+    query("[data-macro]").innerHTML = macroGrid(macroConfig, assets, intervalOnly);
 
     if (legacy) {
       query("#macro-assets-title").textContent = "宏观资产｜往期快照";
