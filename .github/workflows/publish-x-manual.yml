@@ -26,6 +26,10 @@ on:
 permissions:
   contents: write
 
+# Temporary kill switch: keep website publication active but block every X Post.
+env:
+  X_PUBLISHING_PAUSED: "true"
+
 concurrency:
   group: x-daily-market-publisher
   cancel-in-progress: false
@@ -49,6 +53,12 @@ jobs:
       - name: Detect briefing snapshot change
         id: gate
         run: |
+          if [ "$X_PUBLISHING_PAUSED" = "true" ]; then
+            echo "x_paused=true" >> "$GITHUB_OUTPUT"
+            echo "X publication is temporarily paused; website-only finalization remains enabled."
+          else
+            echo "x_paused=false" >> "$GITHUB_OUTPUT"
+          fi
           briefing_commit="$(git log -1 --format=%H -- data/daily-market-status.json)"
           echo "briefing_commit=$briefing_commit" >> "$GITHUB_OUTPUT"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
@@ -80,7 +90,7 @@ jobs:
             echo "publish=false" >> "$GITHUB_OUTPUT"
             echo "record=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Validate X publication data completeness
+      - name: Validate briefing data completeness
         id: validate
         if: steps.gate.outputs.publish == 'true'
         run: |
@@ -89,7 +99,8 @@ jobs:
       - name: Enforce automatic X publication cutoff
         if: >-
           steps.gate.outputs.publish == 'true' &&
-          steps.gate.outputs.publish_mode == 'automatic'
+          steps.gate.outputs.publish_mode == 'automatic' &&
+          steps.gate.outputs.x_paused != 'true'
         run: |
           python - <<'PY'
           import datetime as dt
@@ -104,7 +115,7 @@ jobs:
           PY
       - name: Render, deduplicate, and publish
         id: publish
-        if: steps.gate.outputs.publish == 'true'
+        if: steps.gate.outputs.publish == 'true' && steps.gate.outputs.x_paused != 'true'
         env:
           X_API_KEY: ${{ secrets.X_API_KEY }}
           X_API_SECRET: ${{ secrets.X_API_SECRET }}
@@ -124,10 +135,11 @@ jobs:
             args+=(--dry-run)
           fi
           python scripts/publish_x_post.py "${args[@]}"
-      - name: Finalize canonical run status
+      - name: Finalize canonical run status from X result
         id: finalize
         if: >-
-          always() && steps.gate.outputs.record == 'true'
+          always() && steps.gate.outputs.record == 'true' &&
+          steps.gate.outputs.x_paused != 'true'
         env:
           VALIDATE_OUTCOME: ${{ steps.validate.outcome }}
           PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
@@ -139,11 +151,41 @@ jobs:
             --publish-outcome "$PUBLISH_OUTCOME" \
             --publish-status "$PUBLISH_STATUS" \
             --briefing-commit "${{ steps.gate.outputs.briefing_commit }}"
+      - name: Finalize website-only success while X is paused
+        id: finalize_paused
+        if: >-
+          always() && steps.gate.outputs.record == 'true' &&
+          steps.gate.outputs.x_paused == 'true' &&
+          steps.validate.outcome == 'success'
+        run: |
+          as_of="$(python -c 'import json; print(json.load(open("data/daily-market-status.json", encoding="utf-8"))["asOf"])')"
+          python scripts/finalize_run_status.py \
+            --status success \
+            --stage done \
+            --as-of "$as_of" \
+            --briefing-commit "${{ steps.gate.outputs.briefing_commit }}" \
+            --reason-code x_publication_paused
+      - name: Record briefing validation failure while X is paused
+        id: finalize_paused_failure
+        if: >-
+          always() && steps.gate.outputs.record == 'true' &&
+          steps.gate.outputs.x_paused == 'true' &&
+          steps.validate.outcome != 'success'
+        run: |
+          as_of="$(python -c 'import json; print(json.load(open("data/daily-market-status.json", encoding="utf-8"))["asOf"])')"
+          python scripts/finalize_run_status.py \
+            --status failed \
+            --stage briefing \
+            --as-of "$as_of" \
+            --briefing-commit "${{ steps.gate.outputs.briefing_commit }}" \
+            --reason-code briefing_validation_failed
       - name: Record X ledger and canonical run status
         id: record
         if: >-
           always() && steps.gate.outputs.record == 'true' &&
-          steps.finalize.outcome == 'success'
+          (steps.finalize.outcome == 'success' ||
+           steps.finalize_paused.outcome == 'success' ||
+           steps.finalize_paused_failure.outcome == 'success')
         continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
@@ -153,7 +195,7 @@ jobs:
             echo "Run status and X ledger are already current."
             exit 0
           fi
-          git commit -m "Finalize market briefing run for ${{ steps.finalize.outputs.as_of }}"
+          git commit -m "Finalize market briefing run for ${{ steps.finalize.outputs.as_of || steps.finalize_paused.outputs.as_of || steps.finalize_paused_failure.outputs.as_of }}"
           for attempt in 1 2 3; do
             if git push origin HEAD:main; then
               exit 0
@@ -171,13 +213,15 @@ jobs:
           python scripts/finalize_run_status.py \
             --status failed \
             --stage commit \
-            --as-of "${{ steps.finalize.outputs.as_of }}" \
+            --as-of "${{ steps.finalize.outputs.as_of || steps.finalize_paused.outputs.as_of || steps.finalize_paused_failure.outputs.as_of }}" \
             --reason-code run_status_commit_failed
       - name: Notify final daily briefing status via iCloud Mail
         id: notify
         if: >-
           always() && steps.gate.outputs.record == 'true' &&
-          steps.finalize.outcome == 'success'
+          (steps.finalize.outcome == 'success' ||
+           steps.finalize_paused.outcome == 'success' ||
+           steps.finalize_paused_failure.outcome == 'success')
         env:
           ICLOUD_SMTP_USER: ${{ secrets.ICLOUD_SMTP_USER }}
           ICLOUD_APP_PASSWORD: ${{ secrets.ICLOUD_APP_PASSWORD }}
@@ -190,6 +234,7 @@ jobs:
         if: >-
           always() && steps.gate.outputs.record == 'true' &&
           (steps.finalize.outputs.status == 'failed' ||
+           steps.finalize_paused_failure.outputs.status == 'failed' ||
            steps.record.outcome == 'failure' ||
            steps.notify.outcome == 'failure')
         run: exit 1
