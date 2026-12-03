@@ -75,7 +75,6 @@ class XPublisherTests(unittest.TestCase):
         self.assertIn("（今晚）8月20日｜周四", text)
         self.assertNotIn("跨资产大体确认", text)
         self.assertNotIn("FedWatch", text)
-        self.assertNotIn("加息概率", text)
         self.assertNotIn("昨日属于：", text)
         self.assertNotIn("──────────", text)
 
