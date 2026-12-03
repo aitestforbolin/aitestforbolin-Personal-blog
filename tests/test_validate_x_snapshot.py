@@ -17,30 +17,57 @@ def daily_snapshot():
     ]
     macros = []
     for key, (symbol, unit) in MACROS.items():
-        reading = {"price": 4.1, "previousClose": 4.0, "changePercent": 2.5} if unit == "yield" else {
-            "price": 101.0, "previousClose": 100.0, "changePercent": 1.0,
+        start_price, end_price = (4.0, 4.1) if unit == "yield" else (100.0, 101.0)
+        session = {
+            "available": True,
+            "startAt": "2026-09-17T09:30:00-04:00",
+            "endAt": "2026-09-17T16:00:00-04:00",
+            "startPrice": start_price,
+            "endPrice": end_price,
+            "changePercent": round((end_price / start_price - 1) * 100, 6),
+            "changeBasis": "yahoo_5m_us_equity_session",
+            "interval": "5m",
+            "startBar": "09:30",
+            "endBar": "15:55",
         }
-        macros.append({"id": key, "symbol": symbol, "unit": unit, **reading,
-                       "priceDate": "2026-09-17", "previousCloseDate": "2026-09-16",
-                       "changeBasis": "yahoo_daily_closes"})
+        if unit == "yield":
+            session["changeBp"] = round((end_price - start_price) * 100, 4)
+        macros.append({"id": key, "symbol": symbol, "unit": unit, "session": session})
     return {"schemaVersion": 4, "asOf": "2026-09-17", "previousTradingDate": "2026-09-16",
             "publishedAt": "2026-09-18T08:34:00+08:00", "source": "Yahoo Finance",
             "markets": markets, "macroAssets": macros,
-            "view": ["市场观点"], "verdict": "昨日属于：验收。"}
+            "view": ["市场指数与板块：市场主线。", "宏观资产（美股时段）：利率背景。", "看法和观点：独立判断。"],
+            "verdict": "昨日属于：催化的一天，市场分化，关注利率。"}
 
 
 class DailySnapshotTests(unittest.TestCase):
-    def test_accepts_macro_assets_with_their_own_completed_dates(self):
+    def test_macro_assets_are_validated_by_us_session_not_daily_closes(self):
         snapshot = daily_snapshot()
-        btc = next(row for row in snapshot["macroAssets"] if row["id"] == "BTCUSD")
-        btc.update(priceDate="2026-09-16", previousCloseDate="2026-09-15")
+        for row in snapshot["macroAssets"]:
+            self.assertNotIn("price", row)
+            self.assertNotIn("changePercent", row)
         validate_snapshot(snapshot)
+
+    def test_unavailable_macro_session_is_allowed_without_daily_fallback(self):
+        snapshot = daily_snapshot()
+        row = next(row for row in snapshot["macroAssets"] if row["id"] == "US05Y")
+        row["session"] = {"available": False, "reason": "missing exact 15:55 bar"}
+        validate_snapshot(snapshot)
+
+    def test_rejects_wrong_session_window_and_treasury_basis_points(self):
+        snapshot = daily_snapshot()
+        us05y = next(row for row in snapshot["macroAssets"] if row["id"] == "US05Y")
+        us05y["session"]["changeBp"] = 99.0
+        us10y = next(row for row in snapshot["macroAssets"] if row["id"] == "US10Y")
+        us10y["session"]["endAt"] = "2026-09-17T15:55:00-04:00"
+        with self.assertRaisesRegex(SnapshotQualityError, "US10Y.*09:30 to 16:00"):
+            validate_snapshot(snapshot)
 
     def test_rejects_missing_assets_and_incorrect_yield_comparison(self):
         snapshot = daily_snapshot()
         snapshot["macroAssets"].pop()
-        snapshot["macroAssets"][1]["changePercent"] = 0.1
-        with self.assertRaisesRegex(SnapshotQualityError, "US05Y.*BTCUSD"):
+        snapshot["macroAssets"][1]["session"]["changeBp"] = 0.1
+        with self.assertRaisesRegex(SnapshotQualityError, "macroAssets.*BTCUSD|US05Y.*basis-point"):
             validate_snapshot(snapshot)
 
 
