@@ -5,9 +5,12 @@ on:
     paths:
       - data/market-briefing-commentary.json
       - data/run-status.json
+      - .github/workflows/publish-x-manual.yml
+      - scripts/deploy_market_briefing.py
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
 concurrency:
   group: market-commentary-publisher
   cancel-in-progress: false
@@ -15,7 +18,7 @@ jobs:
   publish:
     if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'Publish website-only market briefing')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,6 +32,9 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] || git diff-tree --root --no-commit-id --name-only -r "$GITHUB_SHA" | grep -Fxq data/market-briefing-commentary.json; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+          if git diff-tree --root --no-commit-id --name-only -r "$GITHUB_SHA" | grep -Eq '^(\.github/workflows/publish-x-manual\.yml|scripts/deploy_market_briefing\.py)$'; then
+            echo "deploy_only=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Read available canonical quotes
         if: steps.gate.outputs.publish == 'true'
@@ -51,12 +57,18 @@ jobs:
             git rebase origin/main || exit 1
           done
           exit 1
+      - name: Deploy updated website
+        id: deploy
+        if: steps.gate.outputs.publish == 'true' || steps.gate.outputs.deploy_only == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/deploy_market_briefing.py
       - name: Record publication failure
         if: failure() && steps.gate.outputs.publish == 'true'
         run: |
-          python scripts/finalize_run_status.py --status failed --stage commit --as-of "$(python -c 'import json; print(json.load(open("data/market-briefing-commentary.json"))["asOf"])')" --reason-code briefing_commit_failed
+          python scripts/finalize_run_status.py --status failed --stage "${{ steps.deploy.outcome == 'failure' && 'deploy' || 'commit' }}" --as-of "$(python -c 'import json; print(json.load(open("data/market-briefing-commentary.json"))["asOf"])')" --reason-code "${{ steps.deploy.outcome == 'failure' && 'website_deploy_failed' || 'briefing_commit_failed' }}"
       - name: Send result email
-        if: always()
+        if: always() && (steps.gate.outputs.publish == 'true' || steps.gate.outputs.deploy_only != 'true')
         env:
           ICLOUD_SMTP_USER: ${{ secrets.ICLOUD_SMTP_USER }}
           ICLOUD_APP_PASSWORD: ${{ secrets.ICLOUD_APP_PASSWORD }}

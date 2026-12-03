@@ -19,7 +19,7 @@ DEFAULT_SNAPSHOT = ROOT / "data" / "daily-market-status.json"
 DEFAULT_X_LOG = ROOT / "data" / "x-publish-log.json"
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 TERMINAL_STATUSES = {"success", "no_new_session", "failed"}
-STAGES = {"packet", "briefing", "commit", "x", "done"}
+STAGES = {"packet", "briefing", "commit", "deploy", "x", "done"}
 SHA_PATTERN = re.compile(r"[0-9a-f]{40}")
 POST_ID_PATTERN = re.compile(r"\d{1,25}")
 
