@@ -46,9 +46,8 @@
       const unit = row.id.startsWith("US") ? "yield" : row.id === "DXY" ? "index" : "USD";
       const price = row.anchor ?? row.latest;
       const comparable = Number.isFinite(row.previous) && Number.isFinite(row.anchor);
-      const changeBp = comparable && unit === "yield" ? (price - row.previous) * 100 : null;
       const changePercent = comparable && row.previous ? (price / row.previous - 1) * 100 : null;
-      return [id, {price, unit, changeBp, changePercent, symbol: row.symbol, provider: row.provider,
+      return [id, {price, unit, changePercent, symbol: row.symbol, provider: row.provider,
         priceDate: dateInET(row.anchor == null ? row.latestTime : row.anchorObservedAt ?? row.anchorTime)}];
     }));
     const macroConfig = macros.map(([id, label]) => [id, id === "US05Y" ? "2 年期美债收益率"
