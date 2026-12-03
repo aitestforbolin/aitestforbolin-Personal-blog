@@ -199,11 +199,14 @@ def build_packet(now, core, errors):
                       for key in SECTORS if key in markets and
                       (markets[key]["previousCloseDate"], markets[key]["priceDate"]) != (previous_date, date))
         macros, macro_errors = collect(list(MACROS), lambda key: macro_asset_row(key, date))
-        for market_id, error in macro_errors:
+        for error in macro_errors:
+            market_id, _, reason = error.partition(": ")
+            if market_id not in MACROS:
+                continue
             symbol, unit = MACROS[market_id]
             macros[market_id] = {
                 "id": market_id, "symbol": symbol, "unit": unit,
-                "session": {"available": False, "reason": error},
+                "session": {"available": False, "reason": reason or error},
             }
         for market_id, (symbol, unit) in MACROS.items():
             macros.setdefault(market_id, {

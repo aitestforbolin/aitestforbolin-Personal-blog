@@ -45,7 +45,7 @@ def macro(market_id, available=True):
 
 def make_packet(macro_reader=macro):
     with patch.object(PACKET, "market_row", side_effect=lambda market_id, now: market(market_id)), patch.object(
-        PACKET, "macro_asset_row", side_effect=macro_reader
+        PACKET, "macro_asset_row", side_effect=lambda market_id, trading_date: macro_reader(market_id)
     ):
         return PACKET.build_packet(NOW, {key: market(key) for key in PACKET.CORE}, [])
 
