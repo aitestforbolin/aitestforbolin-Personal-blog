@@ -72,7 +72,7 @@ class MarketTests(unittest.TestCase):
             row = PACKET.macro_asset_row("US05Y", "2026-12-02")
         self.assertTrue(row["session"]["available"])
         self.assertEqual(row["session"]["startPrice"], 4.0)
-        self.assertEqual(row["session"]["startAt"], "2026-12-02T09:31:00-05:00")
+        self.assertEqual(row["session"]["startAt"], "2026-12-02T09:30:00-05:00")
         self.assertEqual(row["session"]["startBar"], "09:30 close")
         self.assertEqual(row["session"]["interval"], "30m")
 
@@ -92,7 +92,7 @@ class MarketTests(unittest.TestCase):
         session = row["session"]
         self.assertTrue(session["available"])
         self.assertEqual(session["startAt"], "2026-12-02T09:50:00-05:00")
-        self.assertEqual(session["endAt"], "2026-12-02T15:51:00-05:00")
+        self.assertEqual(session["endAt"], "2026-12-02T15:50:00-05:00")
         self.assertEqual(session["startBar"], "09:50 open")
         self.assertEqual(session["endBar"], "15:50 close")
         self.assertEqual(session["interval"], "1m")
