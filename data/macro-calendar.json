@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T15:13:26+00:00",
+  "generatedAt": "2026-12-03T15:34:35+00:00",
   "timezone": "Asia/Shanghai",
-  "status": "healthy",
+  "status": "partial",
   "failedSources": [],
   "health": {
     "US": {
-      "status": "healthy",
+      "status": "partial",
       "primarySource": "Forex Factory",
       "fomcValidation": "Federal Reserve"
     }
@@ -41,7 +41,7 @@
       "actualStatus": "complete",
       "actualMissing": [],
       "actualLastCheckedAt": "2026-12-01T23:49:32-05:00",
-      "retrievedAt": "2026-12-03T15:13:26+00:00",
+      "retrievedAt": "2026-12-03T15:34:35+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "released",
       "legacy": {
@@ -115,7 +115,7 @@
       "actualStatus": "complete",
       "actualMissing": [],
       "actualLastCheckedAt": "2026-12-01T23:49:32-05:00",
-      "retrievedAt": "2026-12-03T15:13:26+00:00",
+      "retrievedAt": "2026-12-03T15:34:35+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "released",
       "legacy": {
@@ -186,12 +186,12 @@
         }
       ],
       "releasedAt": null,
-      "actualStatus": "pending",
+      "actualStatus": "overdue",
       "actualMissing": [
         "ISM服务业PMI"
       ],
-      "actualLastCheckedAt": "2026-12-03T10:13:09-05:00",
-      "retrievedAt": "2026-12-03T15:13:26+00:00",
+      "actualLastCheckedAt": "2026-12-03T10:34:19-05:00",
+      "retrievedAt": "2026-12-03T15:34:35+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "scheduled",
       "legacy": {
@@ -225,13 +225,13 @@
         "release_status": "scheduled",
         "forecast": "ISM服务业PMI 54.6",
         "previous": "ISM服务业PMI 54.5",
-        "actual_last_checked_at": "2026-12-03T10:13:09-05:00",
+        "actual_last_checked_at": "2026-12-03T10:34:19-05:00",
         "actual_check_status": "source_unavailable",
         "calendar_status": "healthy",
         "actual_missing": [
           "ISM服务业PMI"
         ],
-        "actual_status": "pending"
+        "actual_status": "overdue"
       }
     },
     {
@@ -284,7 +284,7 @@
         "失业率"
       ],
       "actualLastCheckedAt": null,
-      "retrievedAt": "2026-12-03T15:13:26+00:00",
+      "retrievedAt": "2026-12-03T15:34:35+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "scheduled",
       "legacy": {
@@ -385,7 +385,7 @@
         "通胀预期初值"
       ],
       "actualLastCheckedAt": null,
-      "retrievedAt": "2026-12-03T15:13:26+00:00",
+      "retrievedAt": "2026-12-03T15:34:35+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "scheduled",
       "legacy": {
