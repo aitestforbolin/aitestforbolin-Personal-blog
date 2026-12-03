@@ -41,7 +41,7 @@ class ProductionTests(unittest.TestCase):
         self.assertEqual(len(packet["markets"]), 16)
         self.assertEqual(len(packet["macroAssets"]), 7)
         self.assertEqual(len({r["symbol"] for r in packet["markets"] + packet["macroAssets"]}), 23)
-        self.assertEqual(packet["schemaVersion"], 5)
+        self.assertEqual(packet["schemaVersion"], 6)
 
     def test_old_packet_schema_or_stale_session_cannot_skip(self):
         packet = make_packet()
