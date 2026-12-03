@@ -6,6 +6,7 @@
   const briefing = globalThis.BolinXCopy;
   const {number, change, tone, escapeHtml, assetReading} = briefing;
   const query = (selector) => root.querySelector(selector);
+  const previewMode = new URLSearchParams(window.location.search).get("preview") === "1";
 
   function shortDate(date, reference) {
     if (!date) return "";
@@ -118,7 +119,7 @@
   function render(snapshot) {
     const {markets, assets, macroConfig, legacy} = briefing.readSnapshot(snapshot);
     query("[data-page-date]").textContent = "美股交易日 " + shortDate(snapshot.asOf, snapshot.asOf);
-    query("[data-page-state]").textContent = "发布于 " + briefing.publishedDate(snapshot);
+    query("[data-page-state]").textContent = (previewMode ? "预览版 · " : "发布于 ") + briefing.publishedDate(snapshot);
     query("[data-indices]").innerHTML = coreIndices(markets);
     query("[data-sectors]").innerHTML = sectorGroups(markets);
     query("[data-macro]").innerHTML = macroGrid(macroConfig, assets);
@@ -167,7 +168,7 @@
     }
   }
 
-  fetch("../data/daily-market-status.json", {cache: "no-cache"})
+  fetch(previewMode ? "../data/daily-market-status-preview.json" : "../data/daily-market-status.json", {cache: "no-cache"})
     .then((response) => {
       if (!response.ok) throw new Error("Briefing unavailable");
       return response.json();
