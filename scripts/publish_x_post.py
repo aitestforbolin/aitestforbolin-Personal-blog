@@ -300,20 +300,31 @@ def daily_post_lines(snapshot):
     for group, items in SECTOR_CONFIG:
         changes = [f"{label} {daily_change(markets[key]['changePercent'])}" for key, label in items]
         lines.append(f"• {group}｜" + " · ".join(changes))
-    lines.extend(("", "02｜宏观资产｜最新完成日线"))
+    lines.extend(("", "02｜宏观资产（美股时段）"))
     for key, label in MACRO_CONFIG:
         row = macros[key]
+        session = row.get("session") or {}
+        if session.get("available") is not True:
+            lines.append(f"• {label} 不可用 区间数据暂无")
+            continue
+        price_value = session.get("endPrice")
+        movement = session.get("changePercent")
+        if not isinstance(price_value, (int, float)) or not isinstance(movement, (int, float)):
+            lines.append(f"• {label} 不可用 区间数据暂无")
+            continue
         if row["unit"] == "yield":
-            price = daily_number(row["price"], 3) + "%"
-            movement = row.get("changePercent")
-            if not isinstance(movement, (int, float)):
-                previous = row.get("previousClose")
-                movement = (row["price"] / previous - 1) * 100 if previous else None
-            change = daily_change(movement)
+            bp = session.get("changeBp")
+            if not isinstance(bp, (int, float)):
+                lines.append(f"• {label} 不可用 区间数据暂无")
+                continue
+            price = daily_number(price_value, 3) + "%"
+            change = daily_change(bp, 2, " bp") + " · " + daily_change(movement)
         else:
-            price = ("$" if row["unit"] == "USD" else "") + daily_number(row["price"])
-            change = daily_change(row["changePercent"])
-        lines.append(f"• {label} {price} {change}（{row['priceDate']}）")
+            price = ("$" if row["unit"] == "USD" else "") + daily_number(price_value)
+            change = daily_change(movement)
+        observed = str(session.get("startAt") or "")[:10]
+        date = f"（{observed}）" if observed else ""
+        lines.append(f"• {label} {price} {change}{date}")
     lines.extend(("", "03｜看法和观点"))
     for paragraph in snapshot["view"]:
         if text := clean_text(paragraph):
