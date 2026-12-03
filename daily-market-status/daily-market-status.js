@@ -113,7 +113,7 @@
       : [...windows].map(([window, labels]) => "美东 " + window + "（" + labels.join("、") + "）").join("；");
     const notes = [
       windows.size > 0 && [windows.size === 1 ? "统一观察窗口" : "实际观察窗口", windowNote],
-      ["采样方式", "Yahoo Finance盘中K线：美债收益率使用1分钟数据，其他资产使用5分钟数据；在交易窗口内选取首个有效起点和最后有效终点，并记录实际观察时间。"],
+      ["采样方式", "Yahoo Finance盘中K线：美债收益率使用30分钟数据，其他资产使用5分钟数据；在交易窗口内选取首个有效起点和最后有效终点，并记录实际观察时间。"],
       ["数据完整性", available.length + "/" + config.length + " 项资产取得完整区间数据；其余项目不以日线涨跌幅代替。"],
       ["美债收益率", "同时显示收益率变化（基点）及相对百分比变化。"],
     ].filter(Boolean);

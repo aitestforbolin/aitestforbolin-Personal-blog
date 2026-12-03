@@ -28,15 +28,15 @@ def macro(market_id, available=True):
         start, end = (4.0, 4.05) if unit == "yield" else (100.0, 101.0)
         session = {
             "available": True,
-            "startAt": "2026-12-01T09:31:00-05:00" if unit == "yield" else "2026-12-01T09:30:00-05:00",
-            "endAt": "2026-12-01T16:00:00-05:00",
+            "startAt": "2026-12-01T09:50:00-05:00" if unit == "yield" else "2026-12-01T09:30:00-05:00",
+            "endAt": "2026-12-01T15:50:00-05:00" if unit == "yield" else "2026-12-01T16:00:00-05:00",
             "startPrice": start,
             "endPrice": end,
             "changePercent": round((end / start - 1) * 100, 6),
             "changeBasis": "yahoo_intraday_us_equity_session",
-            "interval": "1m" if unit == "yield" else "5m",
-            "startBar": "09:30 close" if unit == "yield" else "09:30 open",
-            "endBar": "15:59 close" if unit == "yield" else "15:55 close",
+            "interval": "30m" if unit == "yield" else "5m",
+            "startBar": "09:50 close" if unit == "yield" else "09:30 open",
+            "endBar": "15:50 close" if unit == "yield" else "15:55 close",
         }
         if unit == "yield":
             session["changeBp"] = round((end - start) * 100, 4)
@@ -57,7 +57,7 @@ class ProductionTests(unittest.TestCase):
         self.assertEqual(len(packet["markets"]), 16)
         self.assertEqual(len(packet["macroAssets"]), 7)
         self.assertEqual(len({r["symbol"] for r in packet["markets"] + packet["macroAssets"]}), 23)
-        self.assertEqual(packet["schemaVersion"], 10)
+        self.assertEqual(packet["schemaVersion"], 11)
         for row in packet["macroAssets"]:
             self.assertEqual(set(row), {"id", "symbol", "unit", "session"})
             self.assertTrue(row["session"]["available"])

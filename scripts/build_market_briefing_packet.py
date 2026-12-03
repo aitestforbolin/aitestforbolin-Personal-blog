@@ -22,7 +22,7 @@ OUTPUT = ROOT / "data" / "market-briefing-packet.json"
 ET = ZoneInfo("America/New_York")
 UTC = dt.timezone.utc
 SCHEMA_VERSION = 5
-PACKET_SCHEMA_VERSION = 10
+PACKET_SCHEMA_VERSION = 11
 SOURCE = "Yahoo Finance"
 
 CORE = {"SPX": "^GSPC", "IXIC": "^IXIC", "DJI": "^DJI", "VIX": "^VIX"}
@@ -73,7 +73,7 @@ def macro_session_row(market_id, trading_date):
     symbol, unit = MACROS[market_id]
     session_start = dt.datetime.combine(dt.date.fromisoformat(trading_date), dt.time(9, 30), ET)
     session_end = dt.datetime.combine(dt.date.fromisoformat(trading_date), dt.time(16, 0), ET)
-    interval = "1m" if unit == "yield" else "5m"
+    interval = "30m" if unit == "yield" else "5m"
     bar_minutes = 1 if interval == "1m" else 5
     result = yahoo_chart(symbol, interval,
                          period1=int((session_start - dt.timedelta(minutes=5)).timestamp()),
@@ -96,28 +96,39 @@ def macro_session_row(market_id, trading_date):
         (bar_time, bar) for bar_time, bar in bars.items()
         if "09:30" <= bar_time <= "10:00"
     )
-    for bar_time, bar in start_candidates:
-        bar_at = dt.datetime.combine(session_start.date(), dt.time.fromisoformat(bar_time), ET)
-        if number(bar.get("open")):
-            start_price = float(bar["open"])
-            start_at = bar_at
-            start_bar = f"{bar_time} open"
-            break
-        if number(bar.get("close")):
-            start_price = float(bar["close"])
-            start_at = bar_at + dt.timedelta(minutes=bar_minutes)
-            start_bar = f"{bar_time} close"
-            break
+    if unit == "yield":
+        for bar_time, bar in start_candidates:
+            if number(bar.get("close")):
+                start_price = float(bar["close"])
+                start_at = dt.datetime.combine(session_start.date(), dt.time.fromisoformat(bar_time), ET)
+                start_bar = f"{bar_time} close"
+                break
+    else:
+        for bar_time, bar in start_candidates:
+            bar_at = dt.datetime.combine(session_start.date(), dt.time.fromisoformat(bar_time), ET)
+            if number(bar.get("open")):
+                start_price = float(bar["open"])
+                start_at = bar_at
+                start_bar = f"{bar_time} open"
+                break
+            if number(bar.get("close")):
+                start_price = float(bar["close"])
+                start_at = bar_at + dt.timedelta(minutes=5)
+                start_bar = f"{bar_time} close"
+                break
 
     end_price = end_at = end_bar = None
+    end_limit = "16:00" if unit == "yield" else "15:55"
     end_candidates = sorted(
         (bar_time, bar) for bar_time, bar in bars.items()
-        if "15:30" <= bar_time <= ("15:59" if interval == "1m" else "15:55")
+        if "15:30" <= bar_time <= end_limit
     )
     for bar_time, bar in reversed(end_candidates):
         if number(bar.get("close")):
             end_price = float(bar["close"])
-            end_at = dt.datetime.combine(session_end.date(), dt.time.fromisoformat(bar_time), ET) + dt.timedelta(minutes=bar_minutes)
+            end_at = dt.datetime.combine(session_end.date(), dt.time.fromisoformat(bar_time), ET)
+            if unit != "yield":
+                end_at += dt.timedelta(minutes=5)
             end_bar = f"{bar_time} close"
             break
 

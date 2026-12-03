@@ -74,7 +74,7 @@ class MarketTests(unittest.TestCase):
         self.assertEqual(row["session"]["startPrice"], 4.0)
         self.assertEqual(row["session"]["startAt"], "2026-12-02T09:31:00-05:00")
         self.assertEqual(row["session"]["startBar"], "09:30 close")
-        self.assertEqual(row["session"]["interval"], "1m")
+        self.assertEqual(row["session"]["interval"], "30m")
 
     def test_missing_1555_bar_uses_1550_close_as_the_last_observation(self):
         result = chart([("2026-12-02T09:30", 100.0), ("2026-12-02T15:50", 102.0)])
@@ -135,9 +135,9 @@ class MacroTests(unittest.TestCase):
             row = PACKET.macro_asset_row("US05Y", "2026-12-02")
         self.assertEqual(row["session"]["changePercent"], 1.25)
         self.assertEqual(row["session"]["changeBp"], 5.0)
-        self.assertEqual(row["session"]["interval"], "1m")
+        self.assertEqual(row["session"]["interval"], "30m")
         self.assertEqual(row["session"]["changeBasis"], "yahoo_intraday_us_equity_session")
-        self.assertEqual(fetch.call_args.args[1], "1m")
+        self.assertEqual(fetch.call_args.args[1], "30m")
         self.assertEqual(row["unit"], "yield")
 
     def test_missing_session_bar_is_marked_unavailable_without_daily_fallback(self):

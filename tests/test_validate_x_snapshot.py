@@ -36,15 +36,15 @@ def interval_snapshot():
         start, end = (4.0, 4.05) if unit == "yield" else (100.0, 101.0)
         session = {
             "available": True,
-            "startAt": "2026-09-17T09:31:00-04:00" if unit == "yield" else "2026-09-17T09:30:00-04:00",
-            "endAt": "2026-09-17T16:00:00-04:00",
+            "startAt": "2026-09-17T09:50:00-04:00" if unit == "yield" else "2026-09-17T09:30:00-04:00",
+            "endAt": "2026-09-17T15:50:00-04:00" if unit == "yield" else "2026-09-17T16:00:00-04:00",
             "startPrice": start,
             "endPrice": end,
             "changePercent": round((end / start - 1) * 100, 6),
             "changeBasis": "yahoo_intraday_us_equity_session",
-            "interval": "1m" if unit == "yield" else "5m",
-            "startBar": "09:30 close" if unit == "yield" else "09:30 open",
-            "endBar": "15:59 close" if unit == "yield" else "15:55 close",
+            "interval": "30m" if unit == "yield" else "5m",
+            "startBar": "09:50 close" if unit == "yield" else "09:30 open",
+            "endBar": "15:50 close" if unit == "yield" else "15:55 close",
         }
         if unit == "yield":
             session["changeBp"] = round((end - start) * 100, 4)
@@ -83,7 +83,7 @@ class IntervalMacroSnapshotTests(unittest.TestCase):
     def test_treasury_session_start_can_use_the_0930_bar_close(self):
         snapshot = interval_snapshot()
         row = snapshot["macroAssets"][1]
-        row["session"]["startAt"] = "2026-09-17T09:31:00-04:00"
+        row["session"]["startAt"] = "2026-09-17T09:30:00-04:00"
         row["session"]["startBar"] = "09:30 close"
         row["session"]["startPrice"] = 4.0
         row["session"]["endPrice"] = 4.05
@@ -94,8 +94,8 @@ class IntervalMacroSnapshotTests(unittest.TestCase):
     def test_sparse_treasury_interval_with_later_start_and_earlier_end_passes(self):
         snapshot = interval_snapshot()
         row = snapshot["macroAssets"][1]
-        row["session"]["startAt"] = "2026-09-17T09:51:00-04:00"
-        row["session"]["endAt"] = "2026-09-17T15:51:00-04:00"
+        row["session"]["startAt"] = "2026-09-17T09:50:00-04:00"
+        row["session"]["endAt"] = "2026-09-17T15:50:00-04:00"
         row["session"]["startBar"] = "09:50 close"
         row["session"]["endBar"] = "15:50 close"
         validate_snapshot(snapshot)

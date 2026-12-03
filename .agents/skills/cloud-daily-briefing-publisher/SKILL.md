@@ -23,7 +23,7 @@ description: Produce and publish an evidence-led daily U.S. market briefing from
 - Use commit message prefix: Finalize early market briefing status.
 
 ## Packet and market data
-- Require packet schemaVersion: 10, source=Yahoo Finance, target tradingDate and previousTradingDate, timezone-aware generatedAt, validation.complete=true and empty validation.criticalErrors.
+- Require packet schemaVersion: 11, source=Yahoo Finance, target tradingDate and previousTradingDate, timezone-aware generatedAt, validation.complete=true and empty validation.criticalErrors.
 - Require exactly 16 market rows and 7 macroAssets rows with the expected IDs, Yahoo symbols and units.
 - Confirm tradingDate is the latest completed U.S. session and previousTradingDate is its preceding completed session.
 - The 16 core-index and sector rows retain completed U.S. daily-close comparisons; dates must match tradingDate and previousTradingDate.
