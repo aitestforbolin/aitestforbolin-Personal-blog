@@ -48,6 +48,22 @@ class RunStatusTests(unittest.TestCase):
                 now=self.now,
             )
 
+    def test_website_only_success_is_valid_while_x_is_paused(self):
+        payload = MODULE.build_status(
+            status="success",
+            stage="done",
+            run_date="2026-09-15",
+            as_of="2026-09-14",
+            briefing_commit=self.commit,
+            x_post_id=None,
+            x_post_url=None,
+            reason_code="x_publication_paused",
+            now=self.now,
+        )
+        MODULE.validate_status(payload)
+        self.assertIsNone(payload["xPostId"])
+        self.assertIsNone(payload["xPostUrl"])
+
     def test_no_new_session_is_a_terminal_result(self):
         payload = MODULE.build_status(
             status="no_new_session",

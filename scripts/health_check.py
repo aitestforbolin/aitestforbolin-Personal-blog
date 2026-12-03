@@ -50,8 +50,13 @@ def check(root: Path, now: dt.datetime):
             archive = read(root, f"data/daily-market-status/archive/{as_of}.json") if as_of else None
             if not as_of or snapshot.get("asOf") != as_of or archive != snapshot:
                 issues.append(("briefing.content_mismatch", "Success status, current snapshot and immutable archive disagree."))
-            if not status.get("briefingCommit") or not status.get("xPostId"):
-                issues.append(("briefing.publication_unconfirmed", "Success status lacks confirmed publication details."))
+            if not status.get("briefingCommit"):
+                issues.append(("briefing.publication_unconfirmed", "Success status lacks a briefing commit."))
+            elif status.get("reasonCode") == "x_publication_paused":
+                if status.get("xPostId") or status.get("xPostUrl"):
+                    issues.append(("briefing.pause_contract_mismatch", "Website-only success while X is paused must not contain an X Post."))
+            elif not status.get("xPostId") or not status.get("xPostUrl"):
+                issues.append(("briefing.publication_unconfirmed", "Success status lacks confirmed X publication details."))
         elif status.get("status") != "no_new_session":
             issues.append(("briefing.unknown", "Briefing status is invalid or unfinished."))
 

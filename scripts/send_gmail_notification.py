@@ -44,7 +44,14 @@ def build_message(payload: dict, run_url: str, sender: str, recipient: str) -> E
     message["From"] = sender
     message["To"] = recipient
 
-    if status == "success":
+    if status == "success" and payload.get("reasonCode") == "x_publication_paused":
+        message["Subject"] = f"✅ 每日市场早报网站发布成功（X 暂停）｜{as_of}"
+        lines = [
+            f"{as_of} 的每日市场早报已完成网站发布。",
+            "",
+            "状态：早报页面与归档提交成功；X 自动发布处于临时暂停状态，本期未发布到 X。",
+        ]
+    elif status == "success":
         message["Subject"] = f"✅ 每日市场早报全部成功｜{as_of}"
         lines = [
             f"{as_of} 的每日市场早报已完成。",
