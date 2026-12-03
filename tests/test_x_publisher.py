@@ -67,13 +67,15 @@ class XPublisherTests(unittest.TestCase):
 
     def test_renderer_is_frozen_to_approved_web_output(self):
         text = MODULE.build_x_post(self.snapshot, now=self.now)
-        self.assertEqual(len(text), 2330)
+        self.assertEqual(len(text), 2309)
         self.assertEqual(
             hashlib.sha256(text.encode("utf-8")).hexdigest(),
-            "5d84f9d64395c1334f7e46651424c3a076f2eeb65c98282ed9010f3a8185372b",
+            "b6d7a0f2ad260756c67828cf3b5802de768924e48599ae85f5412ade9f11307b",
         )
         self.assertIn("（今晚）8月20日｜周四", text)
         self.assertNotIn("跨资产大体确认", text)
+        self.assertNotIn("FedWatch", text)
+        self.assertNotIn("加息概率", text)
         self.assertNotIn("昨日属于：", text)
         self.assertNotIn("──────────", text)
 
@@ -182,7 +184,7 @@ class XPublisherTests(unittest.TestCase):
                             "2026-08-19": {
                                 "postId": "123456789",
                                 "url": "https://x.com/i/web/status/123456789",
-                                "contentSha256": "5d84f9d64395c1334f7e46651424c3a076f2eeb65c98282ed9010f3a8185372b",
+                                "contentSha256": "b6d7a0f2ad260756c67828cf3b5802de768924e48599ae85f5412ade9f11307b",
                             }
                         },
                     }
@@ -257,7 +259,7 @@ class XPublisherTests(unittest.TestCase):
             self.assertEqual(record["postId"], "987654321")
             self.assertEqual(
                 record["contentSha256"],
-                "5d84f9d64395c1334f7e46651424c3a076f2eeb65c98282ed9010f3a8185372b",
+                "b6d7a0f2ad260756c67828cf3b5802de768924e48599ae85f5412ade9f11307b",
             )
             self.assertEqual(record["mode"], "manual")
             self.assertNotIn(MODULE.AUTOMATIC_DISCLOSURE, created_text)
