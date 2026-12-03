@@ -56,11 +56,11 @@
     }).join("");
   }
 
-  function macroGrid(config, rows) {
+  function macroGrid(config, rows, legacy) {
     const items = config.map(([id, label]) => {
       const row = rows.get(id);
       if (!row) return "";
-      const reading = assetReading(row);
+      const reading = assetReading(row, legacy);
       const detail = [row.provider, row.symbol].filter(Boolean).join(" · ");
       return '<article class="macro-row"><div class="macro-name">' + escapeHtml(label) +
         (detail ? '<small class="macro-symbol">' + escapeHtml(detail) + '</small>' : "") +
@@ -122,7 +122,7 @@
     query("[data-page-state]").textContent = (previewMode ? "预览版 · " : "发布于 ") + briefing.publishedDate(snapshot);
     query("[data-indices]").innerHTML = coreIndices(markets);
     query("[data-sectors]").innerHTML = sectorGroups(markets);
-    query("[data-macro]").innerHTML = macroGrid(macroConfig, assets);
+    query("[data-macro]").innerHTML = macroGrid(macroConfig, assets, legacy);
 
     if (legacy) {
       query("#macro-assets-title").textContent = "宏观资产｜往期快照";
