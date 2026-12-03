@@ -30,7 +30,12 @@ def macro(market_id):
 
 def make_packet(macro_reader=macro):
     with patch.object(PACKET, "market_row", side_effect=lambda market_id, now:
-                      macro_reader(market_id) if market_id in PACKET.MACROS else market(market_id)):
+                      macro_reader(market_id) if market_id in PACKET.MACROS else market(market_id)), \
+         patch.object(PACKET, "macro_session_row", return_value={
+             "startAt": "2026-12-01T09:30:00-05:00", "endAt": "2026-12-01T16:00:00-05:00",
+             "startPrice": 99.0, "endPrice": 100.0, "changePercent": 1.010101,
+             "changeBasis": "yahoo_5m_us_equity_session", "interval": "5m",
+             "startBar": "09:30", "endBar": "15:55"}):
         return PACKET.build_packet(NOW, {key: market(key) for key in PACKET.CORE}, [])
 
 
