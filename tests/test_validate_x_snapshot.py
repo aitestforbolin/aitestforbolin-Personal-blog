@@ -83,7 +83,7 @@ class IntervalMacroSnapshotTests(unittest.TestCase):
     def test_treasury_session_start_can_use_the_0930_bar_close(self):
         snapshot = interval_snapshot()
         row = snapshot["macroAssets"][1]
-        row["session"]["startAt"] = "2026-09-17T09:35:00-04:00"
+        row["session"]["startAt"] = "2026-09-17T09:31:00-04:00"
         row["session"]["startBar"] = "09:30 close"
         row["session"]["startPrice"] = 4.0
         row["session"]["endPrice"] = 4.05
@@ -95,7 +95,7 @@ class IntervalMacroSnapshotTests(unittest.TestCase):
         snapshot = interval_snapshot()
         row = snapshot["macroAssets"][1]
         row["session"]["startAt"] = "2026-09-17T09:50:00-04:00"
-        row["session"]["endAt"] = "2026-09-17T15:55:00-04:00"
+        row["session"]["endAt"] = "2026-09-17T15:51:00-04:00"
         row["session"]["startBar"] = "09:50 open"
         row["session"]["endBar"] = "15:50 close"
         validate_snapshot(snapshot)
