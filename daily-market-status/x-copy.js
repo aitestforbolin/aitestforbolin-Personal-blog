@@ -62,10 +62,10 @@
       return {value: number(row.price, row.unit === "yield" ? 3 : 2) + (row.unit === "yield" ? "%" : ""),
         change: "区间数据暂无", direction: "flat"};
     }
-    const price = session.endPrice;
-    const movement = session.changePercent;
+    const price = session?.endPrice ?? row.price;
+    const movement = session?.changePercent ?? row.changePercent;
     if (row.unit === "yield") {
-      const bp = session.changeBp;
+      const bp = session?.changeBp ?? row.changeBp;
       const detail = Number.isFinite(bp) ? (bp > 0 ? "+" : bp < 0 ? "−" : "") +
         number(Math.abs(bp), 2) + " bp · " : "";
       return {value: number(price, 3) + "%", change: detail + change(movement),
