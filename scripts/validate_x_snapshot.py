@@ -27,7 +27,7 @@ LEGACY_ASIAN_MARKETS = {
 }
 REQUIRED_INDEXES = ("SPX", "IXIC", "DJI", "VIX")
 REQUIRED_SESSION_MARKETS = (
-    "SPX", "IXIC", "DJI", "VIX", "SOX",
+    "SPX", "IXIC", "DJI", "SOX",
     "XLK", "XLY", "XLC", "XLV", "XLU", "XLP",
     "XLE", "XLI", "XLB", "XLRE", "XLF",
 )

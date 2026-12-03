@@ -41,9 +41,10 @@ UTC = dt.timezone.utc
 MAX_LONGFORM_CHARACTERS = 25_000
 AUTOMATIC_DISCLOSURE = "（本推文自动定时发布）"
 CALENDAR_WINDOW = dt.timedelta(hours=48)
-INDEX_CONFIG = (("SPX", "标普500"), ("IXIC", "纳斯达克"), ("DJI", "道琼斯"))
-OTHER_INDEX_CONFIG = (("VIX", "VIX 恐慌指数"), ("N225", "日经225"), ("KOSPI", "韩国综合指数 KOSPI"),
-                      ("CSI300", "沪深300"), ("HSI", "恒生指数"))
+INDEX_CONFIG = (
+    ("SPX", "标普500"), ("IXIC", "纳斯达克"), ("DJI", "道琼斯"), ("VIX", "VIX 恐慌指数"),
+)
+LEGACY_INDEX_CONFIG = INDEX_CONFIG[:3]
 SECTOR_CONFIG = (
     ("进攻和成长板块", (("SOX", "SOX（半导体指数）"), ("XLK", "XLK（信息技术）"),
                        ("XLY", "XLY（可选消费）"), ("XLC", "XLC（通信服务）"))),
@@ -236,7 +237,7 @@ def validate_snapshot(snapshot: dict[str, Any], required_as_of: str | None = Non
         return as_of
 
     markets = market_map(snapshot)
-    missing_markets = sorted({item[0] for item in INDEX_CONFIG} - set(markets))
+    missing_markets = sorted({item[0] for item in LEGACY_INDEX_CONFIG} - set(markets))
     if missing_markets:
         raise PublishError("Snapshot is missing required markets: " + ", ".join(missing_markets))
     breadth = {
@@ -295,12 +296,11 @@ def daily_post_lines(snapshot):
     markets = {row["id"]: row for row in snapshot["markets"]}
     macros = {row["id"]: row for row in snapshot["macroAssets"]}
     lines = [f"每日市场早报｜{published_date_label(snapshot)}", "", "01｜市场指数与板块"]
-    for heading, group in (("三大核心指数", INDEX_CONFIG), ("其他指数", OTHER_INDEX_CONFIG)):
-        lines.extend(("", f"▍{heading}"))
-        for market_id, label in group:
-            row = markets[market_id]
-            lines.append(f"• {label} {daily_number(row['price'])} "
-                         f"{daily_change(row['changePercent'])}（{row['priceDate']}）")
+    lines.extend(("", "▍核心指数"))
+    for market_id, label in INDEX_CONFIG:
+        row = markets[market_id]
+        lines.append(f"• {label} {daily_number(row['price'])} "
+                     f"{daily_change(row['changePercent'])}（{row['priceDate']}）")
     lines.extend(("", "▍细分板块"))
     for group, items in SECTOR_CONFIG:
         changes = [f"{label} {daily_change(markets[key]['changePercent'])}" for key, label in items]
@@ -310,7 +310,11 @@ def daily_post_lines(snapshot):
         row = macros[key]
         if row["unit"] == "yield":
             price = daily_number(row["price"], 3) + "%"
-            change = daily_change(row["changeBp"], 1, " bp")
+            movement = row.get("changePercent")
+            if not isinstance(movement, (int, float)):
+                previous = row.get("previousClose")
+                movement = (row["price"] / previous - 1) * 100 if previous else None
+            change = daily_change(movement)
         else:
             price = ("$" if row["unit"] == "USD" else "") + daily_number(row["price"])
             change = daily_change(row["changePercent"])
@@ -338,9 +342,9 @@ def build_x_post(snapshot: dict[str, Any], now: dt.datetime | None = None) -> st
     ).astimezone(SHANGHAI)
     markets = market_map(snapshot)
     anchors = macro_anchor_map(snapshot)
-    lines = [f"每日市场早报｜{published_date_label(snapshot)}", "", "01｜美股", "", "▍三大核心指数"]
+    lines = [f"每日市场早报｜{published_date_label(snapshot)}", "", "01｜美股", "", "▍核心指数"]
 
-    for market_id, label in INDEX_CONFIG:
+    for market_id, label in LEGACY_INDEX_CONFIG:
         lines.append(f"• {label}：{format_percent(markets[market_id].get('changePercent'))}")
 
     lines.extend(("", "▍市场宽度"))
