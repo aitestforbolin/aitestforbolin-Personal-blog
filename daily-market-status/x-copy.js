@@ -58,10 +58,11 @@
   function assetReading(row) {
     if (!row || !Number.isFinite(row.price)) return {value: "暂无", change: "暂无", direction: "flat"};
     if (row.unit === "yield") {
-      const movement = Number.isFinite(row.changePercent) ? row.changePercent : row.changeBp;
-      const displayedChange = Number.isFinite(row.changePercent)
-        ? change(row.changePercent) : change(row.changeBp, 1, " bp");
-      return {value: number(row.price, 3) + "%", change: displayedChange, direction: tone(movement)};
+      const movement = Number.isFinite(row.changePercent)
+        ? row.changePercent
+        : Number.isFinite(row.previousClose) && row.previousClose !== 0
+          ? (row.price / row.previousClose - 1) * 100 : null;
+      return {value: number(row.price, 3) + "%", change: change(movement), direction: tone(movement)};
     }
     return {value: (row.unit === "USD" ? "$" : "") + number(row.price),
       change: change(row.changePercent), direction: tone(row.changePercent)};
