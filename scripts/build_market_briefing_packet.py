@@ -22,7 +22,7 @@ OUTPUT = ROOT / "data" / "market-briefing-packet.json"
 ET = ZoneInfo("America/New_York")
 UTC = dt.timezone.utc
 SCHEMA_VERSION = 5
-PACKET_SCHEMA_VERSION = 9
+PACKET_SCHEMA_VERSION = 10
 SOURCE = "Yahoo Finance"
 
 CORE = {"SPX": "^GSPC", "IXIC": "^IXIC", "DJI": "^DJI", "VIX": "^VIX"}
@@ -73,7 +73,9 @@ def macro_session_row(market_id, trading_date):
     symbol, unit = MACROS[market_id]
     session_start = dt.datetime.combine(dt.date.fromisoformat(trading_date), dt.time(9, 30), ET)
     session_end = dt.datetime.combine(dt.date.fromisoformat(trading_date), dt.time(16, 0), ET)
-    result = yahoo_chart(symbol, "5m",
+    interval = "1m" if unit == "yield" else "5m"
+    bar_minutes = 1 if interval == "1m" else 5
+    result = yahoo_chart(symbol, interval,
                          period1=int((session_start - dt.timedelta(minutes=5)).timestamp()),
                          period2=int((session_end + dt.timedelta(minutes=5)).timestamp()))
     timestamps = result.get("timestamp") or []
@@ -103,25 +105,25 @@ def macro_session_row(market_id, trading_date):
             break
         if number(bar.get("close")):
             start_price = float(bar["close"])
-            start_at = bar_at + dt.timedelta(minutes=5)
+            start_at = bar_at + dt.timedelta(minutes=bar_minutes)
             start_bar = f"{bar_time} close"
             break
 
     end_price = end_at = end_bar = None
     end_candidates = sorted(
         (bar_time, bar) for bar_time, bar in bars.items()
-        if "15:30" <= bar_time <= "15:55"
+        if "15:30" <= bar_time <= ("15:59" if interval == "1m" else "15:55")
     )
     for bar_time, bar in reversed(end_candidates):
         if number(bar.get("close")):
             end_price = float(bar["close"])
-            end_at = dt.datetime.combine(session_end.date(), dt.time.fromisoformat(bar_time), ET) + dt.timedelta(minutes=5)
+            end_at = dt.datetime.combine(session_end.date(), dt.time.fromisoformat(bar_time), ET) + dt.timedelta(minutes=bar_minutes)
             end_bar = f"{bar_time} close"
             break
 
     if start_price is None or end_price is None:
         raise ValueError(
-            f"{symbol}: no usable 5-minute opening observation in 09:30–10:00 ET "
+            f"{symbol}: no usable intraday opening observation in 09:30–10:00 ET "
             "or closing observation in 15:30–16:00 ET"
         )
     if end_at <= start_at:
@@ -133,7 +135,7 @@ def macro_session_row(market_id, trading_date):
         "startAt": start_at.isoformat(), "endAt": end_at.isoformat(),
         "startPrice": start_price, "endPrice": end_price,
         "changePercent": round((end_price / start_price - 1) * 100, 6),
-        "changeBasis": "yahoo_5m_us_equity_session", "interval": "5m",
+        "changeBasis": "yahoo_intraday_us_equity_session", "interval": interval,
         "startBar": start_bar, "endBar": end_bar,
     }
     if unit == "yield":

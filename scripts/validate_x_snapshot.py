@@ -341,6 +341,13 @@ def validate_macro_sessions(errors, snapshot):
             start_et, end_et = start_at.astimezone(eastern), end_at.astimezone(eastern)
             if start_et.date().isoformat() != as_of or end_et.date().isoformat() != as_of:
                 raise ValueError("session dates do not match snapshot")
+            interval = session.get("interval")
+            bar_minutes = {"1m": 1, "5m": 5}.get(interval)
+            if bar_minutes is None:
+                raise ValueError("macro interval must be Yahoo 1m or 5m")
+            expected_interval = "1m" if unit == "yield" else "5m"
+            if interval != expected_interval:
+                raise ValueError(f"{market_id}: wrong Yahoo intraday interval")
             start_parts = str(session.get("startBar", "")).split()
             end_parts = str(session.get("endBar", "")).split()
             if len(start_parts) != 2 or start_parts[1] not in {"open", "close"}:
@@ -349,14 +356,16 @@ def validate_macro_sessions(errors, snapshot):
                 raise ValueError("invalid closing bar label")
             start_bar_time = dt.time.fromisoformat(start_parts[0])
             end_bar_time = dt.time.fromisoformat(end_parts[0])
-            if start_bar_time.minute % 5 or not (dt.time(9, 30) <= start_bar_time <= dt.time(10, 0)):
+            last_end = (dt.datetime.combine(end_et.date(), dt.time(16, 0), eastern)
+                        - dt.timedelta(minutes=bar_minutes)).time()
+            if start_bar_time.minute % bar_minutes or not (dt.time(9, 30) <= start_bar_time <= dt.time(10, 0)):
                 raise ValueError("opening bar must be within 09:30–10:00 ET")
-            if end_bar_time.minute % 5 or not (dt.time(15, 30) <= end_bar_time <= dt.time(15, 55)):
-                raise ValueError("closing bar must be within 15:30–15:55 ET")
+            if end_bar_time.minute % bar_minutes or not (dt.time(15, 30) <= end_bar_time <= last_end):
+                raise ValueError("closing bar must be within the final 30 minutes of the session")
             expected_start = dt.datetime.combine(start_et.date(), start_bar_time, eastern)
             if start_parts[1] == "close":
-                expected_start += dt.timedelta(minutes=5)
-            expected_end = dt.datetime.combine(end_et.date(), end_bar_time, eastern) + dt.timedelta(minutes=5)
+                expected_start += dt.timedelta(minutes=bar_minutes)
+            expected_end = dt.datetime.combine(end_et.date(), end_bar_time, eastern) + dt.timedelta(minutes=bar_minutes)
             if start_et != expected_start:
                 raise ValueError("session start time does not match its Yahoo bar")
             if end_et != expected_end:
@@ -366,9 +375,8 @@ def validate_macro_sessions(errors, snapshot):
         except (TypeError, ValueError, OverflowError) as error:
             errors.append(f"{market_id}: invalid U.S. session timestamps ({error})")
 
-        if (session.get("changeBasis") != "yahoo_5m_us_equity_session"
-                or session.get("interval") != "5m"):
-            errors.append(f"{market_id}: unverified 5-minute session basis")
+        if session.get("changeBasis") != "yahoo_intraday_us_equity_session":
+            errors.append(f"{market_id}: unverified Yahoo intraday session basis")
 
         start_price = finite_number(session.get("startPrice"))
         end_price = finite_number(session.get("endPrice"))

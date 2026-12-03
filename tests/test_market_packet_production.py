@@ -23,20 +23,20 @@ def market(market_id):
 def macro(market_id, available=True):
     symbol, unit = PACKET.MACROS[market_id]
     if not available:
-        session = {"available": False, "reason": "Yahoo 5-minute session bars unavailable"}
+        session = {"available": False, "reason": "Yahoo intraday session bars unavailable"}
     else:
         start, end = (4.0, 4.05) if unit == "yield" else (100.0, 101.0)
         session = {
             "available": True,
-            "startAt": "2026-12-01T09:30:00-05:00",
+            "startAt": "2026-12-01T09:31:00-05:00" if unit == "yield" else "2026-12-01T09:30:00-05:00",
             "endAt": "2026-12-01T16:00:00-05:00",
             "startPrice": start,
             "endPrice": end,
             "changePercent": round((end / start - 1) * 100, 6),
-            "changeBasis": "yahoo_5m_us_equity_session",
-            "interval": "5m",
-            "startBar": "09:30 open",
-            "endBar": "15:55 close",
+            "changeBasis": "yahoo_intraday_us_equity_session",
+            "interval": "1m" if unit == "yield" else "5m",
+            "startBar": "09:30 close" if unit == "yield" else "09:30 open",
+            "endBar": "15:59 close" if unit == "yield" else "15:55 close",
         }
         if unit == "yield":
             session["changeBp"] = round((end - start) * 100, 4)
