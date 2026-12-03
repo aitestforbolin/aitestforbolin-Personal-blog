@@ -18,11 +18,11 @@ const python = spawnSync("python3", ["-c", [
 assert.equal(python.status, 0, python.stderr);
 const [snapshot, expected] = JSON.parse(python.stdout);
 
-test("browser copy matches Python automatic publication for daily close data", () => {
+test("browser copy matches Python publication for U.S. session data", () => {
   assert.equal(build(snapshot), expected);
   assert.match(expected, /核心指数[\s\S]*VIX 恐慌指数 88.58 −12.30%/);
   assert.match(expected, /5 年期美债收益率 4.100% \+10.00 bp · \+2.50%/);
-  assert.doesNotMatch(expected, /日经225|韩国综合指数|沪深300|恒生指数|其他指数| bp/);
+  assert.doesNotMatch(expected, /日经225|韩国综合指数|沪深300|恒生指数|其他指数/);
   assert.match(expected, /COMEX 黄金期货/);
   assert.match(expected, /比特币（BTC-USD）/);
   assert.match(expected, /美债收益率 4.100% \+10.00 bp/);
