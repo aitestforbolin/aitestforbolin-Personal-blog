@@ -7,7 +7,6 @@ import argparse
 import datetime as dt
 import json
 import math
-import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -243,38 +242,6 @@ def validate_snapshot(snapshot: dict[str, Any]) -> None:
         validate_legacy_quotes(errors, snapshot)
     else:
         errors.append("Unsupported briefing schema")
-
-    fed = snapshot.get("fedProbability")
-    if not isinstance(fed, dict):
-        errors.append("fedProbability: missing object")
-    else:
-        require_numbers(errors, "fedProbability", fed, ("previous", "current"))
-        previous = finite_number(fed.get("previous"))
-        current = finite_number(fed.get("current"))
-        if previous is not None and current is not None:
-            for paragraph in snapshot.get("view", []):
-                text = str(paragraph or "")
-                marker = text.find("FedWatch")
-                if marker < 0:
-                    continue
-                tail = text[marker: marker + 240]
-                if not (
-                    ("由" in tail or "从" in tail)
-                    and any(word in tail for word in ("降至", "升至", "降到", "升到", "→", "->"))
-                ):
-                    continue
-                percentages = [
-                    float(value)
-                    for value in re.findall(r"(\d+(?:\.\d+)?)\s*%", tail)
-                ]
-                if len(percentages) >= 2 and (
-                    abs(percentages[0] - previous) > 0.05
-                    or abs(percentages[1] - current) > 0.05
-                ):
-                    errors.append(
-                        "fedProbability: FedWatch prose does not match structured previous/current"
-                    )
-                break
 
     if not snapshot.get("view"):
         errors.append("view: empty")

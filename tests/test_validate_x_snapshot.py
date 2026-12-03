@@ -25,7 +25,7 @@ def daily_snapshot():
                        "changeBasis": "yahoo_daily_closes"})
     return {"schemaVersion": 4, "asOf": "2026-09-17", "previousTradingDate": "2026-09-16",
             "publishedAt": "2026-09-18T08:34:00+08:00", "source": "Yahoo Finance",
-            "markets": markets, "macroAssets": macros, "fedProbability": {"previous": 40.1, "current": 39.0},
+            "markets": markets, "macroAssets": macros,
             "view": ["市场观点"], "verdict": "昨日属于：验收。"}
 
 
@@ -95,24 +95,16 @@ class XSnapshotQualityTests(unittest.TestCase):
                 {"id": "GOLD", "previous": 4667.1, "anchor": 4603.6},
                 {"id": "BTCUSDT", "previous": 78789, "anchor": 78504},
             ],
-            "fedProbability": {"previous": 40.1, "current": 39.0},
             "view": ["市场观点"],
         }
 
     def test_complete_snapshot_passes(self):
         validate_snapshot(self.complete_snapshot())
 
-    def test_missing_fedwatch_previous_is_blocked(self):
+    def test_fedwatch_data_is_not_required(self):
         snapshot = self.complete_snapshot()
-        snapshot["fedProbability"]["previous"] = None
-        with self.assertRaisesRegex(SnapshotQualityError, "fedProbability: missing numeric previous"):
-            validate_snapshot(snapshot)
-
-    def test_missing_fedwatch_current_is_blocked(self):
-        snapshot = self.complete_snapshot()
-        snapshot["fedProbability"]["current"] = None
-        with self.assertRaisesRegex(SnapshotQualityError, "fedProbability: missing numeric current"):
-            validate_snapshot(snapshot)
+        snapshot.pop("fedProbability", None)
+        validate_snapshot(snapshot)
 
     def test_missing_sp500_breadth_is_blocked(self):
         snapshot = self.complete_snapshot()
@@ -170,23 +162,6 @@ class XSnapshotQualityTests(unittest.TestCase):
         ]
         with self.assertRaisesRegex(SnapshotQualityError, "US10Y"):
             validate_snapshot(snapshot)
-
-    def test_fedwatch_transition_mismatch_is_blocked(self):
-        snapshot = self.complete_snapshot()
-        snapshot["fedProbability"] = {"previous": 55.4, "current": 53.1}
-        snapshot["view"] = [
-            "Reuters援引CME FedWatch显示10月加息概率由前一日57.6%降至53.1%。"
-        ]
-        with self.assertRaisesRegex(SnapshotQualityError, "FedWatch prose"):
-            validate_snapshot(snapshot)
-
-    def test_fedwatch_transition_matching_structured_values_passes(self):
-        snapshot = self.complete_snapshot()
-        snapshot["fedProbability"] = {"previous": 57.6, "current": 53.1}
-        snapshot["view"] = [
-            "Reuters援引CME FedWatch显示10月加息概率由前一日57.6%降至53.1%。"
-        ]
-        validate_snapshot(snapshot)
 
 
 if __name__ == "__main__":

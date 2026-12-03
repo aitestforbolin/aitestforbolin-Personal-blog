@@ -26,6 +26,7 @@ test("browser copy matches Python automatic publication for daily close data", (
   assert.match(expected, /COMEX 黄金期货/);
   assert.match(expected, /比特币（BTC-USD）/);
   assert.doesNotMatch(expected, / bp/);
+  assert.doesNotMatch(expected, /FedWatch|加息概率/);
   assert.doesNotMatch(expected, /市场宽度|核心个股驱动|日历、事件|锚点|BTC ETF/);
 });
 

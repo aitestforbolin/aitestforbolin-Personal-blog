@@ -123,17 +123,15 @@ Preserve already-started downstream or terminal outcomes as required above. The 
 
 ## Published briefing schema and checks
 
-Use `schemaVersion: 4` for the published briefing (the input packet uses schema version 5). Set `asOf` to the packet's U.S. `tradingDate`, copy `previousTradingDate`, and set `publishedAt` to the actual ISO time with `+08:00`. Copy `source`, `markets` and `macroAssets` from the effective packet, and include `fedProbability`, `view`, `verdict` and `sourceAudit`. Use the latest published file to check publication state. The schema here governs new briefings.
+Use `schemaVersion: 4` for the published briefing (the input packet uses schema version 5). Set `asOf` to the packet's U.S. `tradingDate`, copy `previousTradingDate`, and set `publishedAt` to the actual ISO time with `+08:00`. Copy `source`, `markets` and `macroAssets` from the effective packet, and include `view`, `verdict` and `sourceAudit`. Do not include FedWatch data or a FedWatch section in new briefings. Use the latest published file to check publication state. The schema here governs new briefings.
 
-Apply the checks in `scripts/validate_x_snapshot.py` before publication. Verify all 23 rows, numeric fields, source, instrument identity, dates, changes, and the FedWatch pair. Check that the source rows match the effective packet exactly and that the current file and archive contain identical bytes. Failure of the briefing gate uses `stage = "briefing"` and `reasonCode = "briefing_generation_failed"`.
-
-`fedProbability` is the single structured source of truth for the briefing's FedWatch probability comparison. Populate its `previous` and `current` values from the same cited research observation. Both values must be finite numbers; `null`, blank, non-numeric, NaN, or infinite values are not allowed. If `view` explicitly states a FedWatch before/after probability transition, those numbers must match `fedProbability.previous` and `fedProbability.current` apart from display rounding. Do not independently retype a different FedWatch pair in prose. Do not publish the briefing/archive until both values and their shared observation/source have been verified. A final failure-status-only commit remains permitted. If a reliable paired observation cannot be verified, fail the pre-commit gate and do not publish a partial briefing or archive.
+Apply the checks in `scripts/validate_x_snapshot.py` before publication. Verify all 23 rows, numeric fields, source, instrument identity, dates and changes. Check that the source rows match the effective packet exactly and that the current file and archive contain identical bytes. Failure of the briefing gate uses `stage = "briefing"` and `reasonCode = "briefing_generation_failed"`.
 
 ## Research and writing
 
 Use reliable news and first-party evidence to explain the most important market drivers and the resulting market view. Verify publication times and company claims. Reuters, AP, company filings and regulators are useful for qualitative research. Research a major company event when it helps explain the session. Use the effective packet for mechanical figures and distinguish observations from different trading windows.
 
-Write the view as the existing short Chinese analysis paragraphs. Begin the single-sentence `verdict` with `昨日属于：` and relate the main driver, the market outcome and the market structure or risk. Write three sections: 市场指数与板块, 宏观资产（最新完成日线）, and 看法和观点. Separate the researched FedWatch comparison from Yahoo prices.
+Write the view as the existing short Chinese analysis paragraphs. Begin the single-sentence `verdict` with `昨日属于：` and relate the main driver, the market outcome and the market structure or risk. Write three sections: 市场指数与板块, 宏观资产（最新完成日线）, and 看法和观点. Keep the market commentary grounded in the verified market data and cited news sources; do not add an unverified FedWatch probability.
 
 ## Successful publication and immutable archive
 

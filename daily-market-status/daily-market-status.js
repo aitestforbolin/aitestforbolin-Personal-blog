@@ -132,21 +132,6 @@
       renderMacroTiming(assets, macroConfig, snapshot.asOf);
     }
 
-    const fed = query("[data-fed-watch]");
-    const fedLine = briefing.fedLine(snapshot.fedProbability);
-    if (fedLine) {
-      const label = document.createElement("strong");
-      label.textContent = fedLine;
-      fed.append(label);
-      const source = snapshot.fedProbability.source;
-      if (source) {
-        const detail = document.createElement("small");
-        detail.textContent = source;
-        fed.append(detail);
-      }
-      fed.hidden = false;
-    }
-
     query("[data-view]").innerHTML = (snapshot.view || []).map((text) =>
       "<p>" + escapeHtml(text) + "</p>").join("");
     query("[data-verdict]").textContent = snapshot.verdict || "";
