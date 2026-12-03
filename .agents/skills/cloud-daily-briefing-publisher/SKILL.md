@@ -1,6 +1,6 @@
 ---
 name: cloud-daily-briefing-publisher
-description: Publish the daily U.S. market briefing using the Yahoo Finance daily-close packet, verified market research, an immutable archive, and downstream X/email finalization.
+description: Publish the daily U.S. market briefing using the Yahoo Finance daily-close packet, verified market research, an immutable archive, and website-only status/email finalization while X publication is paused.
 ---
 
 # Cloud Daily Briefing Publisher
@@ -17,7 +17,7 @@ This workflow is intentionally narrow:
 - generate the schema 4 briefing;
 - atomically publish the current briefing plus immutable archive when a new briefing is ready;
 - otherwise write only the canonical early run status;
-- stop after the briefing commit and leave X publication, final run-status finalization, and email notification to the existing GitHub workflow.
+- stop after the briefing commit and leave website-only run-status finalization and email notification to the existing GitHub workflow; X publication is temporarily paused.
 
 Follow the schema, repository paths, archive rules, and downstream X/email workflow documented here.
 
@@ -48,7 +48,7 @@ When an atomic commit is required, use the GitHub Connector's Git Data operation
 
 Use `Asia/Shanghai` for the scheduled run and run-date interpretation.
 
-The scheduled production task runs once per U.S. trading day, Tuesday through Saturday, at 08:30 Asia/Shanghai. There are no 10:00 or 11:00 scheduled retries. The hard end-to-end deadline is 09:30 Asia/Shanghai: the website briefing and archive must be committed by 09:15 so the existing X publication workflow has time to validate and publish. The automatic X workflow must reach its publish step before 09:25; if it misses that start cutoff, it must fail closed rather than publish late. The canonical run status must show success, including a confirmed X post, before 09:30. Use the latest complete U.S. trading session and the latest valid packet available at execution time.
+The scheduled production task runs once per U.S. trading day, Tuesday through Saturday, at 08:30 Asia/Shanghai. There are no 10:00 or 11:00 scheduled retries. The website briefing and archive must be committed by 09:15 Asia/Shanghai. X publication is temporarily paused by `X_PUBLISHING_PAUSED: "true"` in `.github/workflows/publish-x-manual.yml`; while paused, the downstream workflow validates the website briefing, records a website-only success status with `reasonCode = "x_publication_paused"`, and sends the normal email notification without creating an X Post. The 09:25 X publish cutoff is inactive during the pause. When X publication is deliberately resumed, set the workflow flag to `"false"` and restore the normal X-specific deadline and status contract. Use the latest complete U.S. trading session and the latest valid packet available at execution time.
 
 Determine the latest complete U.S. trading session. Compare it with the currently published `data/daily-market-status.json`.
 
@@ -158,7 +158,7 @@ The atomic website commit must complete no later than 09:15 Asia/Shanghai. Do no
 
 Publish both in one atomic commit through the GitHub Connector Git Data API, then confirm the commit succeeded.
 
-## Handoff to downstream X and email workflow
+## Handoff while X publication is paused
 
 After the successful atomic briefing commit, stop immediately.
 
@@ -167,12 +167,16 @@ Do not:
 - wait for or inspect GitHub Actions;
 - read `data/x-publish-log.json`;
 - publish to X directly;
+- create or modify `data/x-publish-request.json`;
+- invoke the X publisher manually;
 - send Gmail/iCloud email directly;
 - write `data/run-status.json` again after the successful briefing commit.
 
-The existing GitHub workflow named `Finalize daily market briefing` is responsible for downstream X publication, canonical run-status finalization, and email notification.
+The existing GitHub workflow named `Finalize daily market briefing` still runs after a new briefing commit. While `X_PUBLISHING_PAUSED` is `"true"`, it must validate the briefing but skip every X publishing action, including automatic snapshot publication, manual publish requests, and workflow_dispatch publication. It then records a successful website-only run status (`reasonCode = "x_publication_paused"`, with null X Post fields), commits that status, and sends the normal email notification.
 
-The briefing task must not duplicate or compete with that workflow.
+Do not report X publication as attempted, successful, or failed during this pause. Do not resume X automatically. Resumption requires an explicit user decision and changing the workflow pause flag back to `"false"`.
+
+The briefing task must not duplicate or compete with the downstream workflow.
 
 ## Briefing-generation or commit failure
 
