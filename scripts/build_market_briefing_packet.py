@@ -22,7 +22,7 @@ OUTPUT = ROOT / "data" / "market-briefing-packet.json"
 ET = ZoneInfo("America/New_York")
 UTC = dt.timezone.utc
 SCHEMA_VERSION = 4
-PACKET_SCHEMA_VERSION = 5
+PACKET_SCHEMA_VERSION = 6
 SOURCE = "Yahoo Finance"
 
 CORE = {"SPX": "^GSPC", "IXIC": "^IXIC", "DJI": "^DJI", "VIX": "^VIX"}
@@ -165,6 +165,14 @@ def build_packet(now, core, errors):
                       (markets[key]["previousCloseDate"], markets[key]["priceDate"]) != (previous_date, date))
         macros, macro_errors = collect(MACROS, lambda key: market_row(key, now))
         errors.extend(macro_errors)
+        if not macro_errors:
+            session_rows, session_errors = collect(MACROS, lambda key: macro_session_row(key, date))
+            for key, session in session_rows.items():
+                macros[key]["session"] = {"available": True, **session}
+            for error in session_errors:
+                market_id, _, reason = error.partition(": ")
+                if market_id in macros:
+                    macros[market_id]["session"] = {"available": False, "reason": reason}
     else:
         errors.append("Yahoo core indices do not confirm the same pair of completed U.S. sessions")
     return {
