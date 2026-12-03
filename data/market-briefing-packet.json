@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 8,
-  "generatedAt": "2026-12-03T06:26:01.534445+00:00",
+  "schemaVersion": 9,
+  "generatedAt": "2026-12-03T06:30:38.999398+00:00",
   "source": "Yahoo Finance",
   "tradingDate": "2026-12-02",
   "previousTradingDate": "2026-12-01",
@@ -190,7 +190,7 @@
       "unit": "yield",
       "session": {
         "available": false,
-        "reason": "^FVX: missing usable opening observation (09:30–09:35) or closing observation (15:55–16:00)"
+        "reason": "^FVX: no usable 5-minute opening observation in 09:30–10:00 ET or closing observation in 15:30–16:00 ET"
       }
     },
     {
@@ -199,7 +199,7 @@
       "unit": "yield",
       "session": {
         "available": false,
-        "reason": "^TNX: missing usable opening observation (09:30–09:35) or closing observation (15:55–16:00)"
+        "reason": "^TNX: no usable 5-minute opening observation in 09:30–10:00 ET or closing observation in 15:30–16:00 ET"
       }
     },
     {
@@ -208,7 +208,7 @@
       "unit": "yield",
       "session": {
         "available": false,
-        "reason": "^TYX: missing usable opening observation (09:30–09:35) or closing observation (15:55–16:00)"
+        "reason": "^TYX: no usable 5-minute opening observation in 09:30–10:00 ET or closing observation in 15:30–16:00 ET"
       }
     },
     {
@@ -236,9 +236,9 @@
         "available": true,
         "startAt": "2026-12-02T09:30:00-05:00",
         "endAt": "2026-12-02T16:00:00-05:00",
-        "startPrice": 3672.199951171875,
+        "startPrice": 3672.0,
         "endPrice": 3688.0,
-        "changePercent": 0.430261,
+        "changePercent": 0.43573,
         "changeBasis": "yahoo_5m_us_equity_session",
         "interval": "5m",
         "startBar": "09:30 open",
@@ -253,9 +253,9 @@
         "available": true,
         "startAt": "2026-12-02T09:30:00-05:00",
         "endAt": "2026-12-02T16:00:00-05:00",
-        "startPrice": 59397.87890625,
-        "endPrice": 59575.23828125,
-        "changePercent": 0.298595,
+        "startPrice": 59418.1484375,
+        "endPrice": 59575.28125,
+        "changePercent": 0.264453,
         "changeBasis": "yahoo_5m_us_equity_session",
         "interval": "5m",
         "startBar": "09:30 open",
