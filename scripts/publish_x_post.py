@@ -272,11 +272,6 @@ def validate_snapshot(snapshot: dict[str, Any], required_as_of: str | None = Non
     )
     if not has_gold_comparison and finite_number(gold.get("latest")) is None:
         raise PublishError("Snapshot GOLD is missing both a fixed anchor and a latest quote")
-    fed = snapshot.get("fedProbability")
-    if not isinstance(fed, dict) or any(
-        finite_number(fed.get(field)) is None for field in ("previous", "current")
-    ):
-        raise PublishError("Snapshot fedProbability is incomplete")
     if not snapshot.get("view"):
         raise PublishError("Snapshot view section is empty")
     return as_of
@@ -319,11 +314,7 @@ def daily_post_lines(snapshot):
             price = ("$" if row["unit"] == "USD" else "") + daily_number(row["price"])
             change = daily_change(row["changePercent"])
         lines.append(f"• {label} {price} {change}（{row['priceDate']}）")
-    fed = snapshot["fedProbability"]
-    unit = str(fed.get("unit") or "%")
-    lines.extend(("", f"FedWatch｜{clean_text(fed.get('label')) or '利率概率'} "
-                       f"{daily_number(fed['previous'], 1)}{unit} → {daily_number(fed['current'], 1)}{unit}",
-                  "", "03｜看法和观点"))
+    lines.extend(("", "03｜看法和观点"))
     for paragraph in snapshot["view"]:
         if text := clean_text(paragraph):
             lines.extend(("", text))
@@ -386,7 +377,6 @@ def build_x_post(snapshot: dict[str, Any], now: dt.datetime | None = None) -> st
     us02y = anchors.get("US02Y", {})
     us10y = anchors.get("US10Y", {})
     us30y = anchors.get("US30Y", {})
-    fed = snapshot.get("fedProbability", {})
     brent = anchors.get("BRN1!", {})
     gold = anchors.get("GOLD", {})
     btc = anchors.get("BTCUSDT", {})
@@ -396,7 +386,6 @@ def build_x_post(snapshot: dict[str, Any], now: dt.datetime | None = None) -> st
             treasury_line("美债2Y", us02y),
             treasury_line("美债10Y", us10y),
             treasury_line("美债30Y", us30y),
-            macro_line("加息概率", fed.get("previous"), fed.get("current"), 1, str(fed.get("unit") or "")),
             macro_line("Brent", brent.get("previous"), brent.get("anchor"), 2),
             gold_line(gold),
             macro_line("BTC", btc.get("previous"), btc.get("anchor"), 0),
