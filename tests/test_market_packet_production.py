@@ -20,22 +20,27 @@ def market(market_id):
             "changePercent": 1.0, "changeBasis": "yahoo_regular_quote"}
 
 
-def macro(market_id):
-    symbol, unit = PACKET.MACROS[market_id]
-    return {"id": market_id, "symbol": symbol, "unit": unit,
-            "previousCloseDate": PREVIOUS, "priceDate": DATE,
-            "previousClose": 99, "price": 100, "changePercent": 1.0,
-            "changeBasis": "yahoo_regular_quote" if unit == "yield" else "yahoo_daily_closes"}
+def macro_session(market_id):
+    unit = PACKET.MACROS[market_id][1]
+    row = {
+        "startAt": "2026-12-01T09:30:00-05:00",
+        "endAt": "2026-12-01T16:00:00-05:00",
+        "startPrice": 99.0,
+        "endPrice": 100.0,
+        "changePercent": 1.010101,
+        "changeBasis": "yahoo_5m_us_equity_session",
+        "interval": "5m",
+        "startBar": "09:30",
+        "endBar": "15:55",
+    }
+    if unit == "yield":
+        row["changeBp"] = 10.0
+    return row
 
 
-def make_packet(macro_reader=macro):
-    with patch.object(PACKET, "market_row", side_effect=lambda market_id, now:
-                      macro_reader(market_id) if market_id in PACKET.MACROS else market(market_id)), \
-         patch.object(PACKET, "macro_session_row", return_value={
-             "startAt": "2026-12-01T09:30:00-05:00", "endAt": "2026-12-01T16:00:00-05:00",
-             "startPrice": 99.0, "endPrice": 100.0, "changePercent": 1.010101,
-             "changeBasis": "yahoo_5m_us_equity_session", "interval": "5m",
-             "startBar": "09:30", "endBar": "15:55"}):
+def make_packet(session_reader=macro_session):
+    with patch.object(PACKET, "market_row", side_effect=lambda market_id, now: market(market_id)), \
+         patch.object(PACKET, "macro_session_row", side_effect=session_reader):
         return PACKET.build_packet(NOW, {key: market(key) for key in PACKET.CORE}, [])
 
 
@@ -47,6 +52,15 @@ class ProductionTests(unittest.TestCase):
         self.assertEqual(len(packet["macroAssets"]), 7)
         self.assertEqual(len({r["symbol"] for r in packet["markets"] + packet["macroAssets"]}), 23)
         self.assertEqual(packet["schemaVersion"], 6)
+
+    def test_macro_rows_are_session_only_and_all_seven_are_present(self):
+        packet = make_packet()
+        self.assertEqual(len(packet["macroAssets"]), 7)
+        for row in packet["macroAssets"]:
+            self.assertIn("session", row)
+            self.assertNotIn("price", row)
+            self.assertNotIn("changePercent", row)
+            self.assertEqual(row["session"]["changeBasis"], "yahoo_5m_us_equity_session")
 
     def test_old_packet_schema_or_stale_session_cannot_skip(self):
         packet = make_packet()
@@ -82,15 +96,18 @@ class ProductionTests(unittest.TestCase):
         self.assertFalse(PACKET.can_skip_before_fetching(packet, now))
         self.assertTrue(PACKET.packet_is_already_complete(packet, PREVIOUS, DATE))
 
-    def test_missing_daily_close_remains_a_validation_failure(self):
-        def read_macro(key):
+    def test_missing_macro_session_is_unavailable_without_failing_packet(self):
+        def read_session(key, date):
             if key == "US05Y":
-                raise ValueError("Yahoo has no preceding completed daily bar")
-            return macro(key)
+                raise ValueError("missing exact 15:55 bar")
+            return macro_session(key)
 
-        packet = make_packet(read_macro)
-        self.assertFalse(packet["validation"]["complete"])
-        self.assertIn("US05Y: Yahoo has no preceding completed daily bar", packet["validation"]["criticalErrors"])
+        packet = make_packet(read_session)
+        self.assertTrue(packet["validation"]["complete"])
+        row = next(item for item in packet["macroAssets"] if item["id"] == "US05Y")
+        self.assertEqual(row["session"]["available"], False)
+        self.assertIn("missing exact 15:55 bar", row["session"]["reason"])
+        self.assertEqual(len(packet["macroAssets"]), 7)
 
     def test_workflow_runs_tests_on_main_push_and_packet_only_on_dispatch(self):
         workflow = Path(__file__).resolve().parents[1] / ".github/workflows/build-market-briefing-packet.yml"
