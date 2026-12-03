@@ -38,6 +38,18 @@ class RunWatchdogTests(unittest.TestCase):
         self.assertIn("Do not use a temporary failure-status commit", skill)
         self.assertIn("Finalize early market briefing status", skill)
 
+    def test_daily_x_publication_pause_is_explicit_and_website_only(self):
+        workflow = (ROOT / ".github" / "workflows" / "publish-x-manual.yml").read_text(
+            encoding="utf-8"
+        )
+        skill = (ROOT / ".agents" / "skills" / "cloud-daily-briefing-publisher" / "SKILL.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('X_PUBLISHING_PAUSED: "true"', workflow)
+        self.assertIn("steps.gate.outputs.x_paused != 'true'", workflow)
+        self.assertIn('reasonCode = "x_publication_paused"', skill)
+        self.assertIn("website-only status finalization", skill)
+
     def test_keeps_valid_status_for_today(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
