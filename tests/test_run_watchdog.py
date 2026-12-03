@@ -19,7 +19,7 @@ SPEC.loader.exec_module(MODULE)
 
 
 class RunWatchdogTests(unittest.TestCase):
-    def test_daily_run_and_watchdog_share_0930_deadline(self):
+    def test_daily_run_and_watchdog_use_separate_deadlines(self):
         workflow = (ROOT / ".github" / "workflows" / "publish-x-manual.yml").read_text(
             encoding="utf-8"
         )
@@ -30,13 +30,26 @@ class RunWatchdogTests(unittest.TestCase):
         self.assertNotIn('cron: "30 3 * * 2-6"', workflow)
         self.assertIn("08:30 Asia/Shanghai", skill)
         self.assertIn("09:15", skill)
-        self.assertIn("09:30 Asia/Shanghai", skill)
-        self.assertIn("09:25", workflow)
-        self.assertIn("Enforce automatic X publication cutoff", workflow)
-        self.assertIn("There are no 10:00 or 11:00 scheduled retries", skill)
-        self.assertIn("same scheduled GPT run", skill)
-        self.assertIn("Do not use a temporary failure-status commit", skill)
+        self.assertIn("Fail fast", skill)
+        self.assertIn("stage=packet", skill)
         self.assertIn("Finalize early market briefing status", skill)
+        self.assertNotIn("There are no 10:00 or 11:00 scheduled retries", skill)
+        self.assertNotIn("09:25 X publish cutoff", skill)
+        self.assertNotIn("Targeted repair", skill)
+
+    def test_daily_briefing_skill_is_compact_and_research_focused(self):
+        skill = (ROOT / ".agents" / "skills" / "cloud-daily-briefing-publisher" / "SKILL.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertGreaterEqual(len(skill.splitlines()), 70)
+        self.assertLessEqual(len(skill.splitlines()), 90)
+        self.assertIn("2–3 focused searches", skill)
+        self.assertIn("sourceAudit.evidenceUrls", skill)
+        self.assertIn("市场指数与板块", skill)
+        self.assertIn("宏观资产（美股时段）", skill)
+        self.assertIn("看法和观点", skill)
+        self.assertIn("昨日属于：[主因]的一天", skill)
+        self.assertNotIn("Targeted repair", skill)
 
     def test_daily_x_publication_pause_is_explicit_and_website_only(self):
         workflow = (ROOT / ".github" / "workflows" / "publish-x-manual.yml").read_text(
@@ -48,7 +61,8 @@ class RunWatchdogTests(unittest.TestCase):
         self.assertIn('X_PUBLISHING_PAUSED: "true"', workflow)
         self.assertIn("steps.gate.outputs.x_paused != 'true'", workflow)
         self.assertIn('reasonCode = "x_publication_paused"', skill)
-        self.assertIn("website-only status finalization", skill)
+        self.assertIn("downstream GitHub Actions", skill)
+        self.assertIn("email notification", skill)
 
     def test_keeps_valid_status_for_today(self):
         with tempfile.TemporaryDirectory() as directory:
