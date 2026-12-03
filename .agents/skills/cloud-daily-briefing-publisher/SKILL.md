@@ -49,14 +49,14 @@ description: Produce and publish a concise, evidence-led daily U.S. market brief
 
 ### Three-paragraph view
 - Write exactly three Chinese paragraphs in view, using the following prefixes.
-- 市场指数与板块：lead with the market's main theme and its verified cause; discuss only the 2–3 most important sectors. Name an individual stock only with its specific verified catalyst.
+- 市场指数与板块：lead with the market's main theme, then explain its verified cause; discuss only the 2–3 most important sectors. Name an individual stock only with its specific verified catalyst.
 - 宏观资产（美股时段）：lead with the most important macro signal, such as a Treasury basis-point move or key level; explain the data or expectations behind it and connect it to U.S. equities.
 - 看法和观点：give one qualitative judgment, interpret one anomaly or divergence, then name 2–3 specific events to watch over the next 1–3 days with dates.
 - Every sentence must add information that cannot be obtained by reading the quote table alone. Delete sentences that merely repeat prices or percentages.
 - Use only the most relevant numbers, normally 1–2 decimal places; do not list every instrument.
 - Never expose internal terms such as Packet, schema, JSON, window or validation in the published Chinese copy.
 - Do not state unsupported causal claims or unverified FedWatch probabilities.
-- If there is no single major new catalyst, say plainly: 无单一重大新增催化，由仓位轮动/观望即将公布的数据驱动。 Do not invent a catalyst to fill space.
+- If there is no single major new catalyst, say plainly: 无单一重大新增催化，由仓位轮动/观望某项即将公布的数据驱动。 Do not invent a catalyst to fill space.
 - Write verdict as one sentence, at most 60 Chinese characters: 昨日属于：[主因]的一天，[市场结果]，[下一个风险或关口]。 Do not repeat the 看法和观点 paragraph.
 
 ## Publish and failure
