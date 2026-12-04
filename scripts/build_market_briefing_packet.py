@@ -34,11 +34,12 @@ MACROS = {
     "BRENT": ("BZ=F", "USD"), "GOLD": ("GC=F", "USD"), "BTCUSD": ("BTC-USD", "USD"),
 }
 
-
+#检查一个值是不是有效的有限数字（排除 True/False、NaN 和无穷大）。
 def number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
+#向 Yahoo Finance 接口拉取行情数据，内置 query1/query2 切换重试机制，并校验返回的标的代码是否一致。
 def yahoo_chart(symbol, interval, **period):
     query = urlencode({"interval": interval, "includePrePost": "false", **period})
     errors = []
@@ -58,6 +59,7 @@ def yahoo_chart(symbol, interval, **period):
     raise ValueError(f"{symbol} {interval}: " + " / ".join(errors))
 
 
+#从 Yahoo 返回的日线结果里，提取 {时间戳: 收盘价} 字典，顺手过滤掉无效数据。
 def chart_closes(result):
     timestamps = result.get("timestamp") or []
     quotes = result["indicators"]["quote"][0]["close"] if timestamps else []
@@ -67,6 +69,7 @@ def chart_closes(result):
             if number(ts) and number(close)}
 
 
+#抓取单个宏观资产在目标交易日的起止价格和涨跌幅。美债收益率（yield）走常规交易时段逻辑，其余宏观品种（美元、原油、黄金、BTC）走美东 09:30–16:00 的 5 分钟 K 线逻辑。
 def macro_session_row(market_id, trading_date):
     """Measure macro instruments from the U.S. regular-session opening to its final quote."""
     symbol, unit = MACROS[market_id]
@@ -178,7 +181,7 @@ def macro_session_row(market_id, trading_date):
     }
 
 
-
+#macro_session_row 的安全外壳。抓成功标 available: True，抓失败捕获异常并标 available: False、记录报错原因，防止单项失败拖垮整个脚本。
 def macro_asset_row(market_id, trading_date):
     """Return one macro asset using only its U.S. equity-session range."""
     symbol, unit = MACROS[market_id]
@@ -189,6 +192,7 @@ def macro_asset_row(market_id, trading_date):
     return {"id": market_id, "symbol": symbol, "unit": unit, "session": session}
 
 
+#抓取单个美股指数或板块 ETF 的最新已完成日线收盘价、前一日收盘价和常规时段涨跌幅，并校验日期与收盘时间。
 def market_row(market_id, now):
     """Read daily close data for U.S. indices and sectors only."""
     symbol = MARKETS[market_id]
@@ -235,6 +239,8 @@ def market_row(market_id, now):
         raise ValueError("Yahoo regular-session percentage does not match the completed daily close")
     return {**row, "price": quoted_price, "changePercent": change, "changeBasis": "yahoo_regular_quote"}
 
+
+#并发调度器，用 4 个线程同时抓取一组标的，分别返回“成功结果字典”和“报错列表”。
 def collect(ids, read):
     rows, errors = {}, []
 
@@ -253,6 +259,7 @@ def collect(ids, read):
     return rows, errors
 
 
+#从成功抓取的核心美股指数里，找出最新的 (上一交易日, 当前交易日) 日期组合。
 def session_pair(core):
     """Any successfully fetched market can identify a session; no unanimity gate."""
     pairs = [(row.get("previousCloseDate"), row.get("priceDate")) for row in core.values()]
@@ -260,6 +267,7 @@ def session_pair(core):
     return max(pairs, key=lambda pair: pair[1]) if pairs else (None, None)
 
 
+#把核心指数、板块、宏观资产全部组装成最终的 JSON 数据包结构，同时汇总所有警告和完整性标记 complete
 def build_packet(now, core, errors):
     markets, market_errors = collect(list(SECTORS), lambda key: market_row(key, now))
     all_markets = {**core, **markets}
@@ -290,7 +298,7 @@ def build_packet(now, core, errors):
         "validation": {"complete": complete, "criticalErrors": [], "warnings": warnings},
     }
 
-
+#把本次抓取结果和同交易日的旧数据包合并——如果某个品种这次抓失败了、但上次成功过，就保留上次的有效数据，避免重试把已有数据覆盖没了。
 def retain_available_rows(packet, previous):
     """A retry adds observations instead of losing an earlier successful row."""
     if not isinstance(previous, dict):
@@ -316,6 +324,7 @@ def retain_available_rows(packet, previous):
     return packet
 
 
+#读取上一次生成的旧数据包（优先读环境变量路径，其次从 Git 的 market-briefing-data 分支读取）。
 def load_previous_packet():
     path = os.getenv("PREVIOUS_PACKET_PATH")
     try:
@@ -330,6 +339,7 @@ def load_previous_packet():
         return {}
 
 
+#检查旧数据包是不是来源正确、日期匹配、且所有美股和宏观资产都已抓全。
 def packet_is_already_complete(packet, previous_date, date):
     if not isinstance(packet, dict) or not previous_date or not date:
         return False
@@ -344,6 +354,7 @@ def packet_is_already_complete(packet, previous_date, date):
             and len(packet.get("macroAssets", [])) == len(MACROS))
 
 
+#检查旧数据包是不是今天美东时间 16:15（收盘后）才生成的。
 def collected_this_evening(packet, now):
     if not isinstance(packet, dict):
         return False
@@ -361,7 +372,7 @@ def collected_this_evening(packet, now):
         and generated <= eastern_now
     )
 
-
+#结合上面两个函数，判断今天的数据是不是已经抓全了，如果是就直接跳过所有 Yahoo 请求。
 def can_skip_before_fetching(packet, now):
     if not collected_this_evening(packet, now):
         return False
@@ -369,6 +380,7 @@ def can_skip_before_fetching(packet, now):
     return packet_is_already_complete(packet, packet.get("previousTradingDate"), date)
 
 
+#把 packet_ready=true/false 写入环境变量文件，通知后面的 GitHub Actions 步骤要不要继续执行。
 def write_github_output(ready):
     output_path = os.getenv("GITHUB_OUTPUT")
     if output_path:
@@ -376,6 +388,7 @@ def write_github_output(ready):
             handle.write(f"packet_ready={str(ready).lower()}\n")
 
 
+#总入口。串联整条流水线：解析 --force 参数 → 读旧包 → 判断能否跳过 → 抓核心指数 → 再次判断能否跳过 → 抓全量并合并旧数据 → 原子写入 JSON 文件 → 打印警告。
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--force", action="store_true", help="Rebuild an existing complete packet")
@@ -406,6 +419,6 @@ def main():
     print(f"Packet saved for {packet['tradingDate']}; available data retained.")
     return 0
 
-
+#启动式
 if __name__ == "__main__":
     raise SystemExit(main())
