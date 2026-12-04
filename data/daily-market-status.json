@@ -188,8 +188,19 @@
       "symbol": "^FVX",
       "unit": "yield",
       "session": {
-        "available": false,
-        "reason": "^FVX: Yahoo final quote is outside the 15:30–16:05 ET close window"
+        "available": true,
+        "startAt": "2026-12-03T08:20:00-05:00",
+        "endAt": "2026-12-03T14:59:55-05:00",
+        "regularStartAt": "2026-12-03T08:20:00-05:00",
+        "regularEndAt": "2026-12-03T15:00:00-05:00",
+        "startPrice": 4.861999988555908,
+        "endPrice": 4.923,
+        "changePercent": 1.254628,
+        "changeBasis": "yahoo_regular_quote_session",
+        "interval": "session_quote",
+        "startBar": "daily open",
+        "endBar": "regularMarketPrice",
+        "changeBp": 6.1
       }
     },
     {
@@ -197,8 +208,19 @@
       "symbol": "^TNX",
       "unit": "yield",
       "session": {
-        "available": false,
-        "reason": "^TNX: Yahoo final quote is outside the 15:30–16:05 ET close window"
+        "available": true,
+        "startAt": "2026-12-03T08:20:00-05:00",
+        "endAt": "2026-12-03T14:59:55-05:00",
+        "regularStartAt": "2026-12-03T08:20:00-05:00",
+        "regularEndAt": "2026-12-03T15:00:00-05:00",
+        "startPrice": 5.02400016784668,
+        "endPrice": 5.0759997,
+        "changePercent": 1.035023,
+        "changeBasis": "yahoo_regular_quote_session",
+        "interval": "session_quote",
+        "startBar": "daily open",
+        "endBar": "regularMarketPrice",
+        "changeBp": 5.2
       }
     },
     {
@@ -206,8 +228,19 @@
       "symbol": "^TYX",
       "unit": "yield",
       "session": {
-        "available": false,
-        "reason": "^TYX: Yahoo final quote is outside the 15:30–16:05 ET close window"
+        "available": true,
+        "startAt": "2026-12-03T08:20:00-05:00",
+        "endAt": "2026-12-03T14:59:55-05:00",
+        "regularStartAt": "2026-12-03T08:20:00-05:00",
+        "regularEndAt": "2026-12-03T15:00:00-05:00",
+        "startPrice": 5.379000186920166,
+        "endPrice": 5.418,
+        "changePercent": 0.725038,
+        "changeBasis": "yahoo_regular_quote_session",
+        "interval": "session_quote",
+        "startBar": "daily open",
+        "endBar": "regularMarketPrice",
+        "changeBp": 3.9
       }
     },
     {
@@ -278,7 +311,7 @@
       "https://www.scott.senate.gov/wp-content/uploads/12.3.2026-Document-Preservation-Letter-NVIDIA.pdf"
     ],
     "packetAvailable": true,
-    "packetGeneratedAt": "2026-12-03T22:37:59.219499+00:00",
+    "packetGeneratedAt": "2026-12-04T01:45:12.213118+00:00",
     "criticalErrors": []
   }
 }
