@@ -61,10 +61,21 @@
       const row = rows.get(id);
       if (!row) return "";
       const reading = assetReading(row);
+      const session = row.session;
+      let value = reading.value;
+      if (session?.available === true && Number.isFinite(session.startPrice) &&
+          Number.isFinite(session.endPrice)) {
+        const formatPrice = (price) => row.unit === "yield"
+          ? number(price, 3) + "%"
+          : (row.unit === "USD" ? "$" : "") + number(price);
+        value = '<span>' + formatPrice(session.startPrice) +
+          '</span><span class="macro-range-arrow" aria-label="到"> → </span><span>' +
+          formatPrice(session.endPrice) + '</span>';
+      }
       const detail = [row.provider, row.symbol].filter(Boolean).join(" · ");
       return '<article class="macro-row"><div class="macro-name">' + escapeHtml(label) +
         (detail ? '<small class="macro-symbol">' + escapeHtml(detail) + '</small>' : "") +
-        '</div><div class="macro-value">' + reading.value + '</div><div class="macro-change is-' +
+        '</div><div class="macro-value">' + value + '</div><div class="macro-change is-' +
         reading.direction + '">' + reading.change + '</div></article>';
     }).join("");
 

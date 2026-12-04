@@ -959,3 +959,31 @@
     font-size: 17px;
   }
 }
+
+/* Show the actual session start and end before its percentage change. */
+.macro-value {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 0 6px;
+  min-width: 0;
+}
+.macro-range-arrow {
+  color: var(--brief-muted);
+  font-weight: 400;
+}
+@media (max-width: 620px) {
+  .macro-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "name" "price" "change";
+    row-gap: 4px;
+  }
+  .macro-value {
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .macro-change {
+    text-align: left;
+  }
+}
