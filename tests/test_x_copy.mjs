@@ -1,42 +1,56 @@
 import assert from "node:assert/strict";
-import {spawnSync} from "node:child_process";
-import fs from "node:fs";
 import test from "node:test";
-import {fileURLToPath} from "node:url";
 await import("../daily-market-status/x-copy.js");
 
 const {build, copy, readSnapshot} = globalThis.BolinXCopy;
-const cwd = fileURLToPath(new URL("..", import.meta.url));
-const python = spawnSync("python3", ["-c", [
-  "import json",
-  "from tests.test_validate_x_snapshot import interval_snapshot",
-  "from scripts.publish_x_post import build_x_post",
-  "snapshot = interval_snapshot()",
-  "snapshot['markets'][3].update(changePercent=-12.295, previousClose=101, price=88.58205)",
-  "print(json.dumps([snapshot, build_x_post(snapshot)]))",
-].join("\n")], {cwd, encoding: "utf8"});
-assert.equal(python.status, 0, python.stderr);
-const [snapshot, expected] = JSON.parse(python.stdout);
+const session = (endPrice, changePercent, extra = {}) => ({
+  available: true, endPrice, changePercent,
+  previousCloseDate: "2026-12-02", priceDate: "2026-12-03", ...extra,
+});
+const snapshot = {
+  asOf: "2026-12-03",
+  publishedAt: "2026-12-04T08:30:00+08:00",
+  markets: [
+    {id: "SPX", price: 6000, changePercent: 1.25, priceDate: "2026-12-03"},
+    {id: "IXIC", price: 20000, changePercent: -0.25, priceDate: "2026-12-03"},
+    {id: "DJI", price: 45000, changePercent: 0.5, priceDate: "2026-12-03"},
+    {id: "VIX", price: 88.58205, changePercent: -12.295, priceDate: "2026-12-03"},
+    ...["SOX", "XLK", "XLY", "XLC", "XLV", "XLU", "XLP", "XLE", "XLI", "XLB", "XLRE", "XLF"]
+      .map(id => ({id, price: 100, changePercent: 1, priceDate: "2026-12-03"})),
+  ],
+  macroAssets: [
+    {id: "DXY", unit: "index", session: session(101, 1)},
+    {id: "US05Y", unit: "yield", session: session(4.05, 1.25, {changeBp: 5})},
+    {id: "US10Y", unit: "yield", session: session(4.5, 0.5)},
+    {id: "US30Y", unit: "yield", session: session(4.75, 0.25)},
+    {id: "GOLD", unit: "USD", session: session(2000, 1)},
+    {id: "BTCUSD", unit: "USD", session: session(90000, 2)},
+    {id: "BRENT", unit: "USD", session: session(75, -1)},
+  ],
+  view: ["市场指数与板块：测试分析。", "宏观资产：测试信号。", "看法和观点：测试判断。"],
+  verdict: "测试结论。",
+};
 
-test("browser copy matches Python automatic publication for interval-only macro data", () => {
-  assert.equal(build(snapshot), expected);
-  assert.match(expected, /核心指数[\s\S]*VIX 恐慌指数 88.58 −12.30%/);
-  assert.match(expected, /5 年期美债收益率 4.050% \+5.00 bp · \+1.25%/);
-  assert.match(expected, /02｜宏观资产（美股时段）/);
-  assert.doesNotMatch(expected, /日经225|韩国综合指数|沪深300|恒生指数|其他指数/);
-  assert.match(expected, /COMEX 黄金期货/);
-  assert.match(expected, /比特币（BTC-USD）/);
-  assert.match(expected, / bp/);
-  assert.doesNotMatch(expected, /FedWatch|加息概率/);
-  assert.doesNotMatch(expected, /市场宽度|核心个股驱动|日历、事件|锚点|BTC ETF/);
+test("copy uses daily close quotes with explicit comparison dates", () => {
+  const text = build(snapshot);
+  assert.match(text, /每日市场早报｜2026年12月4日/);
+  assert.match(text, /核心指数[\s\S]*VIX 恐慌指数 88.58 −12.30%/);
+  assert.match(text, /5 年期美债收益率 4.050% \+5.00 bp · \+1.25%/);
+  assert.match(text, /02｜宏观资产（日线收盘）/);
+  assert.match(text, /2026-12-02 → 2026-12-03/);
+  assert.match(text, /COMEX 黄金期货 \$2,000.00/);
+  assert.match(text, /比特币（BTC-USD） \$90,000.00/);
+  assert.doesNotMatch(text, /日经225|韩国综合指数|沪深300|恒生指数|其他指数/);
+  assert.doesNotMatch(text, /FedWatch|加息概率|市场宽度|核心个股驱动|日历、事件|锚点|BTC ETF/);
 });
 
-test("unavailable macro session is shown without daily fallback", () => {
-  const unavailable = {...snapshot, macroAssets: snapshot.macroAssets.map((row) =>
-    row.id === "US05Y" ? {...row, session: {available: false, reason: "missing session bar"}} : row)};
+test("unavailable daily quote cannot fall back to a top-level price", () => {
+  const unavailable = {...snapshot, macroAssets: snapshot.macroAssets.map(row =>
+    row.id === "US05Y" ? {...row, price: 9, changePercent: 99,
+      session: {available: false, reason: "missing daily bar"}} : row)};
   const text = build(unavailable);
-  assert.match(text, /5 年期美债收益率 暂无 区间数据暂无/);
-  assert.doesNotMatch(text, /5 年期美债收益率 4\.050%/);
+  assert.match(text, /5 年期美债收益率 暂无 日线数据暂无/);
+  assert.doesNotMatch(text, /5 年期美债收益率 (?:4\.050|9\.000)%/);
 });
 
 test("copy retains complete market analysis", () => {
@@ -46,13 +60,15 @@ test("copy retains complete market analysis", () => {
   assert.doesNotMatch(text, /──────────|\n\d+\/\d+(?:\n|$)/);
 });
 
-test("current snapshot needs no format version and never falls back to daily macro data", () => {
-  const current = {...snapshot};
-  delete current.schemaVersion;
-  assert.equal(readSnapshot(current).markets.get("SPX").price, snapshot.markets[0].price);
-  assert.match(build(current), /宏观资产（美股时段）/);
-  const missing = {...current, macroAssets: [{id: "US05Y", unit: "yield", price: 9, changePercent: 99}]};
-  assert.match(build(missing), /5 年期美债收益率 暂无 区间数据暂无/);
+test("payloads without comparison dates are not labeled as daily close", () => {
+  const current = {...snapshot, macroAssets: snapshot.macroAssets.map(row => {
+    const {previousCloseDate, priceDate, ...observed} = row.session;
+    return {...row, session: observed};
+  })};
+  assert.equal(readSnapshot(current).markets.get("SPX").price, 6000);
+  const text = build(current);
+  assert.match(text, /宏观资产（当前数据口径）/);
+  assert.doesNotMatch(text, /宏观资产（日线收盘）/);
 });
 
 function fallbackEnvironment(success = true) {
@@ -69,7 +85,7 @@ function fallbackEnvironment(success = true) {
 test("native copying writes the supplied body once without changing clipboard methods", async () => {
   const {environment, calls} = fallbackEnvironment();
   const writes = [];
-  const writeText = async (text) => writes.push(text);
+  const writeText = async text => writes.push(text);
   environment.navigator.clipboard = {writeText};
   await copy("普通正文保持原样\n03｜看法和观点", environment);
   assert.deepEqual(writes, ["普通正文保持原样\n03｜看法和观点"]);

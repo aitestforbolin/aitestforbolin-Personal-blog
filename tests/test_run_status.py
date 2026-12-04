@@ -1,7 +1,5 @@
 import datetime as dt
 import importlib.util
-import json
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -77,62 +75,6 @@ class RunStatusTests(unittest.TestCase):
             now=self.now,
         )
         MODULE.validate_status(payload)
-
-    def test_from_x_uses_confirmed_log_record(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            snapshot = root / "snapshot.json"
-            x_log = root / "x.json"
-            snapshot.write_text('{"asOf":"2026-09-14"}', encoding="utf-8")
-            x_log.write_text(
-                json.dumps(
-                    {
-                        "publishedByAsOf": {
-                            "2026-09-14": {
-                                "postId": "2099635300519530627",
-                                "url": "https://x.com/i/web/status/2099635300519530627",
-                            }
-                        }
-                    }
-                ),
-                encoding="utf-8",
-            )
-            args = type(
-                "Args",
-                (),
-                {
-                    "snapshot": snapshot,
-                    "x_log": x_log,
-                    "briefing_commit": self.commit,
-                    "validate_outcome": "success",
-                    "publish_outcome": "success",
-                    "publish_status": "published",
-                },
-            )()
-            payload = MODULE.from_x(args, self.now)
-        self.assertEqual(payload["status"], "success")
-        self.assertEqual(payload["runDate"], "2026-09-15")
-
-    def test_from_x_records_validation_failure(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            snapshot = root / "snapshot.json"
-            snapshot.write_text('{"asOf":"2026-09-14"}', encoding="utf-8")
-            args = type(
-                "Args",
-                (),
-                {
-                    "snapshot": snapshot,
-                    "x_log": root / "missing.json",
-                    "briefing_commit": self.commit,
-                    "validate_outcome": "failure",
-                    "publish_outcome": "skipped",
-                    "publish_status": "",
-                },
-            )()
-            payload = MODULE.from_x(args, self.now)
-        self.assertEqual(payload["status"], "failed")
-        self.assertEqual(payload["reasonCode"], "x_validation_failed")
 
 
 if __name__ == "__main__":

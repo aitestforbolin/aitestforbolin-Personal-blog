@@ -9,7 +9,6 @@
 | 功能 | 页面或入口 | 主要数据 |
 |---|---|---|
 | 每日市场早报 | `daily-market-status/` | `data/daily-market-status.json` |
-| 盘前宏观简报 | `macro-brief/` | `data/macro-brief.json` |
 | 美国宏观基本面 | `us-macro/`，首页 | `data/us-macro-dashboard.json`、`data/us-macro-history.json` |
 | 美国宏观日历 | 首页 | `data/macro-calendar.json`，由 `data/us-macro-calendar.json` 转换 |
 | AI、云与半导体财报追踪 | 首页 | `data/tech-company-events.json`，公司名单在 `data/tech-company-event-sources.json` |
@@ -22,7 +21,7 @@
 
 ## 生产链路
 
-- **每日早报**：Actions 构建 packet，写入 `market-briefing-data` 分支。GPT 定时任务读取 `.agents/skills/cloud-daily-briefing-publisher/SKILL.md`，使用有效 packet，并按规则补齐、生成和发布早报。下游工作流核验并完成 X / 邮件发布状态。
+- **每日早报**：Actions 构建 packet，写入 `market-briefing-data` 分支。GPT 定时任务读取 `.agents/skills/cloud-daily-briefing-publisher/SKILL.md`，使用有效 packet，并按规则补齐、生成和发布早报。下游工作流合并行情、发布网站并发送结果邮件；早报向 X 自动发帖已暂停。
 - **X Intelligence**：GPT 按 `.agents/skills/x-intelligence-publisher/SKILL.md` 写 trigger，collector 收集输入，GPT 生成发布请求，由 `publish-intelligence-request.yml` 原子写入当前内容和当天归档。
 - **融资初筛**：遵循 `.agents/skills/daily-financing-triage/SKILL.md`；采集、窗口延续、分级和原子发布相互衔接。直连采集脚本是 bridge 故障时的兜底。
 - **世界切片**：GPT 按 `world-notes/EDITORIAL.md` 核验来源和图片，提交发布请求，由 `publish-world-notes.yml` 校验发布。
@@ -36,14 +35,14 @@
 1. 修改前读取当前 `main`；使用隔离副本验证，通过后提交到 GitHub。
 2. 涉及内容发布时遵循对应业务规则，保留当前内容、不可变归档和本次请求的执行回执之间的一致性。
 3. 通过 GitHub Pages 的部署结果核验实际上线；部署任务的事件 SHA 与实际 checkout SHA 可能不同，必要时检查构建日志。
-4. 保留 `market-briefing-data` 分支。其他旧开发分支应先核对提交关系和开放 PR，再清理。
+4. 保留 `market-briefing-data` 和 `home-yahoo-quotes` 数据分支。其他旧开发分支应先核对提交关系和开放 PR，再清理。
 5. 早报页的“复制正文”和“复制 X 文案”共用一次复制流程；`daily-market-status/x-copy.js` 直接生成长帖，不能再通过改写浏览器剪贴板原型叠加补丁。
 
 ## 本地检查
 
 ```bash
 python -m unittest discover -s tests -p 'test_*.py'
-python -m pytest -q tests/test_web3_triage_site.py tests/test_market_briefing_packet.py
+python -m pytest -q tests/test_web3_triage_site.py tests/test_run_status.py tests/test_daily_market_status_sectors.py
 node --test tests/test_macro_calendar_frontend.mjs tests/test_x_copy.mjs
 python scripts/update_tech_company_events.py --validate-only
 python scripts/merge_macro_calendars.py --validate-only
@@ -57,3 +56,7 @@ python scripts/merge_macro_calendars.py --validate-only
 - `briefings/`、`markets/` 是旧版文章归档，保留已有链接。
 - `archive/experiments/` 保存退役的联合调度与定时执行测试结果，只作历史记录。
 - “欧洲观察”及其采集工作流、旧行情图表、旧 ETF 图表和逐项目研究按钮已退役。
+
+- Macro Brief 已退役，页面、入口、工作流、构建/邮件脚本、数据和配套测试已删除。
+- 旧 X 自动发布、补发和早报看门狗已清理；网页复制功能保留，测试使用独立日线样例。
+- 旧 X 发布日志和世界切片运行日志移入 `archive/`，仅供历史查阅。
