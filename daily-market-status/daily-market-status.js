@@ -56,29 +56,35 @@
     }).join("");
   }
 
+  // 渲染宏观资产：展示前一根有效日线收盘价与最新有效日线收盘价
   function macroGrid(config, rows) {
     const items = config.map(([id, label]) => {
       const row = rows.get(id);
       if (!row) return "";
+
       const reading = assetReading(row);
       const session = row.session;
       let value = reading.value;
+
+      // startPrice / endPrice 沿用现有字段名，分别代表前收与最新收盘价
       if (session?.available === true && Number.isFinite(session.startPrice) &&
           Number.isFinite(session.endPrice)) {
         const formatPrice = (price) => row.unit === "yield"
           ? number(price, 3) + "%"
           : (row.unit === "USD" ? "$" : "") + number(price);
-        value = '<span>' + formatPrice(session.startPrice) +
-          '</span><span class="macro-range-arrow" aria-label="到"> → </span><span>' +
+        value = '<span title="前一根有效日线收盘价">' + formatPrice(session.startPrice) +
+          '</span><span class="macro-range-arrow" aria-label="至"> → </span><span title="最新有效日线收盘价">' +
           formatPrice(session.endPrice) + '</span>';
       }
-      const timeET = (value) => new Intl.DateTimeFormat("en-GB", {
-        timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false
-      }).format(new Date(value));
-      const yieldTiming = row.unit === "yield" && session?.available === true
-        ? "美债常规时段 · 美东 " + timeET(session.startAt) + " → " + timeET(session.endAt)
+
+      // 展示计算涨跌幅所使用的两根有效日线日期
+      const dailyTiming = session?.available === true &&
+          session.previousCloseDate && session.priceDate
+        ? "日线 " + shortDate(session.previousCloseDate, session.priceDate) +
+          " → " + shortDate(session.priceDate, session.priceDate)
         : "";
-      const detail = [row.provider, row.symbol, yieldTiming].filter(Boolean).join(" · ");
+      const detail = [row.provider, row.symbol, dailyTiming].filter(Boolean).join(" · ");
+
       return '<article class="macro-row"><div class="macro-name">' + escapeHtml(label) +
         (detail ? '<small class="macro-symbol">' + escapeHtml(detail) + '</small>' : "") +
         '</div><div class="macro-value">' + value + '</div><div class="macro-change is-' +
@@ -111,35 +117,28 @@
     return shortDate(next.toISOString().slice(0, 10), reference) + " 08:00";
   }
 
-  function renderMacroTiming(assets, config, asOf) {
+  // 展示宏观资产统一采用日线收盘价后的数据口径与完整性
+  function renderMacroTiming(assets, config) {
     const timing = query("[data-macro-timing]");
-    const rows = config.map(([id, label]) => ({label, row: assets.get(id)}));
-    const available = rows.filter(({row}) => row?.session?.available === true);
-    const windows = new Map();
-    for (const {label, row} of available) {
-      const start = row.session.startAt;
-      const end = row.session.endAt;
-      const key = start.slice(11, 16) + " → " + end.slice(11, 16);
-      if (!windows.has(key)) windows.set(key, []);
-      windows.get(key).push(label);
-    }
-    const windowNote = windows.size === 1
-      ? "美东 " + [...windows.keys()][0] + "（北京时间 " +
-        new Intl.DateTimeFormat("zh-CN", {timeZone:"Asia/Shanghai", hour:"2-digit", minute:"2-digit", hour12:false}).format(new Date(available[0].row.session.startAt)) +
-        " → " + new Intl.DateTimeFormat("zh-CN", {timeZone:"Asia/Shanghai", hour:"2-digit", minute:"2-digit", hour12:false}).format(new Date(available[0].row.session.endAt)) + "）。"
-      : [...windows].map(([window, labels]) => "美东 " + window + "（" + labels.join("、") + "）").join("；");
+
+    // 统计成功取得有效日线数据的资产数量
+    const available = config.filter(([id]) =>
+      assets.get(id)?.session?.available === true
+    );
+
     const notes = [
-      windows.size > 0 && [windows.size === 1 ? "统一观察窗口" : "实际观察窗口", windowNote],
-      ["采样方式", "Yahoo Finance盘中K线：美债收益率按Yahoo自身常规交易时段，使用开盘与末次报价；其他资产使用美股09:30–16:00期间的5分钟数据。各项均保留实际起止时间。"],
-      ["数据完整性", available.length + "/" + config.length + " 项资产取得完整区间数据；其余项目不以日线涨跌幅代替。"],
+      ["采样方式", "所有宏观资产统一使用 Yahoo Finance 1d 日线收盘价，涨跌幅根据最近两根有效日线的 Close 计算。"],
+      ["日期口径", "各资产按照 Yahoo Finance 返回的日线日期处理，不强制与美股交易日对齐。"],
+      ["无效数据", "空值日线不参与计算，向前寻找最近两根有效日线。"],
+      ["数据完整性", available.length + "/" + config.length + " 项宏观资产成功取得有效日线数据。"],
       ["美债收益率", "同时显示收益率变化（基点）及相对百分比变化。"],
-    ].filter(Boolean);
+    ];
+
     timing.innerHTML = '<details><summary>数据口径与对比时点</summary><div class="macro-timing-body"><dl>' +
       notes.map(([label, value]) => '<div><dt>' + escapeHtml(label) + '</dt><dd>' +
         escapeHtml(value) + '</dd></div>').join("") + '</dl></div></details>';
     timing.hidden = false;
   }
-
 
   function render(snapshot) {
     const {markets, assets, macroConfig} = briefing.readSnapshot(snapshot);
@@ -150,7 +149,7 @@
     query("[data-macro]").innerHTML = macroGrid(macroConfig, assets);
 
     query("#macro-assets-title").textContent = "宏观资产价格";
-    renderMacroTiming(assets, macroConfig, snapshot.asOf);
+    renderMacroTiming(assets, macroConfig);
 
     query("[data-view]").innerHTML = (snapshot.view || []).map((text) =>
       "<p>" + escapeHtml(text) + "</p>").join("");
