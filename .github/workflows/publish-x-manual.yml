@@ -1,76 +1,232 @@
+
+# 工作流名称：每日市场早报发布
 name: Publish daily market commentary
+
+# ============================================================
+# 一、触发条件
+# ============================================================
 on:
+  # push：当代码提交到 GitHub 时，自动检查是否需要启动本工作流
   push:
+    # 只监听 main 主分支
     branches: [main]
+
+    # 只有提交涉及以下文件时，才会触发本工作流
     paths:
+      # GPT 提交的市场分析内容，这是主要触发入口
       - data/market-briefing-commentary.json
+
+      # 早报运行状态文件
       - data/run-status.json
+
+      # 本工作流自身的配置文件发生变化时，也允许触发
       - .github/workflows/publish-x-manual.yml
+
+      # 网站部署脚本发生变化时，也允许触发
       - scripts/deploy_market_briefing.py
+
+  # workflow_dispatch：保留 GitHub Actions 页面上的手动启动入口
   workflow_dispatch:
+
+# ============================================================
+# 二、权限配置
+# ============================================================
 permissions:
+  # 允许工作流读取和修改仓库文件、提交更新
   contents: write
+
+  # 允许工作流操作 GitHub Pages 部署
   pages: write
+
+# ============================================================
+# 三、并发控制
+# ============================================================
 concurrency:
+  # 相同组的发布任务不能同时执行
   group: market-commentary-publisher
+
+  # 如果新任务到来，不取消正在执行的旧任务
   cancel-in-progress: false
+
+# ============================================================
+# 四、定义发布任务
+# ============================================================
 jobs:
   publish:
+
+    # 如果是手动启动，直接执行。
+    # 如果是 push 自动启动，则检查提交说明：
+    # 跳过由本工作流自己生成的
+    # "Publish website-only market briefing" 提交，
+    # 避免重复执行发布流程。
     if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'Publish website-only market briefing')
+
+    # 使用 GitHub 提供的 Ubuntu 云端服务器
     runs-on: ubuntu-latest
+
+    # 单次任务最长运行 15 分钟
     timeout-minutes: 15
+
     steps:
+
+      # --------------------------------------------------------
+      # 步骤 1：获取仓库代码
+      # --------------------------------------------------------
       - uses: actions/checkout@v4
         with:
+          # 从 main 分支获取代码
           ref: main
+
+          # 获取完整 Git 历史，供后续比较、提交和 rebase 使用
           fetch-depth: 0
+
+      # --------------------------------------------------------
+      # 步骤 2：安装 Python 环境
+      # --------------------------------------------------------
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      # --------------------------------------------------------
+      # 步骤 3：判断本次启动的具体原因
+      # --------------------------------------------------------
       - name: Detect commentary submission
         id: gate
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || git diff-tree --root --no-commit-id --name-only -r "$GITHUB_SHA" | grep -Fxq data/market-briefing-commentary.json; then
+
+          # 如果是手动启动，或者当前触发提交修改了 GPT 的分析文件，
+          # 就开启完整早报发布流程。
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || git diff-tree --root --no-commit-id -r "$GITHUB_SHA" | grep -Fxq data/market-briefing-commentary.json; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
-          if git diff-tree --root --no-commit-id --name-only -r "$GITHUB_SHA" | grep -Eq '^(\.github/workflows/publish-x-manual\.yml|scripts/deploy_market_briefing\.py)$'; then
+
+          # 如果本次提交修改了工作流配置或部署脚本，
+          # 则标记为仅重新部署网站。
+          if git diff-tree --root --no-commit-id -r "$GITHUB_SHA" | grep -Eq '^(\.github/workflows/publish-x-manual\.yml|scripts/deploy_market_briefing\.py)$'; then
             echo "deploy_only=true" >> "$GITHUB_OUTPUT"
           fi
+
+      # --------------------------------------------------------
+      # 步骤 4：获取 Yahoo 行情数据
+      # --------------------------------------------------------
       - name: Read available canonical quotes
+
+        # 只有需要发布新一期早报时才执行
         if: steps.gate.outputs.publish == 'true'
+
         run: git fetch origin market-briefing-data || true
+
+        # 从专门存储行情数据的 market-briefing-data 分支
+        # 获取最新的 Yahoo Finance 数据包。
+        # 即使获取失败，也允许后续流程继续运行。
+
+      # --------------------------------------------------------
+      # 步骤 5：合并 GPT 分析和 Yahoo 行情
+      # --------------------------------------------------------
       - name: Merge commentary and quotes
         id: merge
+
+        # 只有完整发布任务才执行
         if: steps.gate.outputs.publish == 'true'
+
+        # 调用 Python 脚本：
+        # 读取 GPT 提交的观点
+        # 读取 Yahoo 行情数据
+        # 按交易日期进行匹配
+        # 生成最终的网站早报 JSON
         run: python scripts/assemble_market_briefing.py
+
+      # --------------------------------------------------------
+      # 步骤 6：保存最终早报和历史归档
+      # --------------------------------------------------------
       - name: Save briefing and archive together
         if: steps.gate.outputs.publish == 'true'
         run: |
+
+          # 设置 GitHub Actions 的提交身份
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # 将最终早报、历史归档和运行状态加入提交
           git add data/daily-market-status.json data/daily-market-status/archive data/run-status.json
+
+          # 如果文件没有实际变化，则跳过提交
           if git diff --cached --quiet; then exit 0; fi
+
+          # 创建最终发布提交
           git commit -m "Publish website-only market briefing"
+
+          # 最多尝试推送 3 次
           for attempt in 1 2 3; do
+
+            # 将更新后的早报提交到 main
             if git push origin HEAD:main; then exit 0; fi
+
+            # 如果发生提交冲突，获取最新 main
             git fetch origin main
+
+            # 将本地提交重新应用到最新 main
             git rebase origin/main || exit 1
           done
+
+          # 三次推送均失败，报告错误
           exit 1
+
+      # --------------------------------------------------------
+      # 步骤 7：部署更新后的网站
+      # --------------------------------------------------------
       - name: Deploy updated website
         id: deploy
+
+        # 以下两种情况都会部署：
+        # 1. 正常发布了一期新早报
+        # 2. 仅修改了工作流或部署脚本，需要重新部署
         if: steps.gate.outputs.publish == 'true' || steps.gate.outputs.deploy_only == 'true'
+
         env:
+          # 使用 GitHub 自动提供的身份令牌
           GITHUB_TOKEN: ${{ github.token }}
+
+        # 调用部署脚本：
+        # 请求 GitHub Pages 重新构建网站，
+        # 并等待部署完成。
         run: python scripts/deploy_market_briefing.py
+
+      # --------------------------------------------------------
+      # 步骤 8：记录发布失败
+      # --------------------------------------------------------
       - name: Record publication failure
+
+        # 只要完整发布流程发生错误，就执行失败记录
         if: failure() && steps.gate.outputs.publish == 'true'
+
         run: |
+
+          # 写入失败状态：
+          # 记录失败阶段、交易日期和错误原因。
+          # 如果部署步骤失败，标记为 website_deploy_failed；
+          # 否则标记为 briefing_commit_failed。
           python scripts/finalize_run_status.py --status failed --stage "${{ steps.deploy.outcome == 'failure' && 'deploy' || 'commit' }}" --as-of "$(python -c 'import json; print(json.load(open("data/market-briefing-commentary.json"))["asOf"])')" --reason-code "${{ steps.deploy.outcome == 'failure' && 'website_deploy_failed' || 'briefing_commit_failed' }}"
+
+      # --------------------------------------------------------
+      # 步骤 9：发送执行结果邮件
+      # --------------------------------------------------------
       - name: Send result email
+
+        # 无论任务成功还是失败，都进入结果通知判断。
+        # 完整发布任务发送邮件；
+        # 仅部署任务不发送邮件。
         if: always() && (steps.gate.outputs.publish == 'true' || steps.gate.outputs.deploy_only != 'true')
+
         env:
+          # iCloud 邮箱 SMTP 账户
           ICLOUD_SMTP_USER: ${{ secrets.ICLOUD_SMTP_USER }}
+
+          # iCloud 邮箱应用专用密码
           ICLOUD_APP_PASSWORD: ${{ secrets.ICLOUD_APP_PASSWORD }}
+
+          # 接收通知的邮箱地址
           EMAIL_NOTIFY_TO: ${{ secrets.EMAIL_NOTIFY_TO }}
+
+        # 发送邮件，并附上本次 GitHub Actions 运行链接
         run: python scripts/send_gmail_notification.py --run-url "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
