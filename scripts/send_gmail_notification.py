@@ -1,5 +1,6 @@
+
 #!/usr/bin/env python3
-"""Send a run-status notification from iCloud Mail to a configured recipient."""
+"""通过 iCloud 邮箱发送每日早报运行结果通知。"""
 
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ DEFAULT_STATUS = ROOT / "data" / "run-status.json"
 
 
 def parse_args() -> argparse.Namespace:
+    """读取命令行参数，包括工作流链接和运行状态文件路径。"""
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-url", required=True)
     parser.add_argument("--status-file", type=Path, default=DEFAULT_STATUS)
@@ -24,6 +26,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def load_status(path: Path) -> dict:
+    """读取运行状态 JSON，并检查状态是否属于支持的类型。"""
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -36,6 +39,7 @@ def load_status(path: Path) -> dict:
 
 
 def build_message(payload: dict, run_url: str, sender: str, recipient: str) -> EmailMessage:
+    """根据早报运行状态生成对应主题和正文的通知邮件。"""
     status = payload["status"]
     as_of = str(payload.get("asOf") or "unknown")
     run_date = str(payload.get("runDate") or "unknown")
@@ -92,6 +96,7 @@ def build_message(payload: dict, run_url: str, sender: str, recipient: str) -> E
 
 
 def main() -> int:
+    """读取运行状态和邮箱配置，连接 iCloud SMTP 并发送通知邮件。"""
     args = parse_args()
     username = os.getenv("ICLOUD_SMTP_USER", "").strip()
     app_password = os.getenv("ICLOUD_APP_PASSWORD", "").strip()
