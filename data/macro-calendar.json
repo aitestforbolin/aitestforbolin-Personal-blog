@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T10:43:29+00:00",
+  "generatedAt": "2026-12-04T15:12:16+00:00",
   "timezone": "Asia/Shanghai",
   "status": "partial",
   "failedSources": [],
@@ -41,7 +41,7 @@
       "actualStatus": "complete",
       "actualMissing": [],
       "actualLastCheckedAt": "2026-12-01T23:49:32-05:00",
-      "retrievedAt": "2026-12-04T10:43:29+00:00",
+      "retrievedAt": "2026-12-04T15:12:16+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "released",
       "legacy": {
@@ -115,7 +115,7 @@
       "actualStatus": "complete",
       "actualMissing": [],
       "actualLastCheckedAt": "2026-12-01T23:49:32-05:00",
-      "retrievedAt": "2026-12-04T10:43:29+00:00",
+      "retrievedAt": "2026-12-04T15:12:16+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "released",
       "legacy": {
@@ -190,8 +190,8 @@
       "actualMissing": [
         "ISM服务业PMI"
       ],
-      "actualLastCheckedAt": "2026-12-04T05:43:13-05:00",
-      "retrievedAt": "2026-12-04T10:43:29+00:00",
+      "actualLastCheckedAt": "2026-12-04T10:11:44-05:00",
+      "retrievedAt": "2026-12-04T15:12:16+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "scheduled",
       "legacy": {
@@ -225,7 +225,7 @@
         "release_status": "scheduled",
         "forecast": "ISM服务业PMI 54.6",
         "previous": "ISM服务业PMI 54.5",
-        "actual_last_checked_at": "2026-12-04T05:43:13-05:00",
+        "actual_last_checked_at": "2026-12-04T10:11:44-05:00",
         "actual_check_status": "source_unavailable",
         "calendar_status": "healthy",
         "actual_missing": [
@@ -277,14 +277,14 @@
         }
       ],
       "releasedAt": null,
-      "actualStatus": "not_due",
+      "actualStatus": "overdue",
       "actualMissing": [
         "时薪环比",
         "非农",
         "失业率"
       ],
-      "actualLastCheckedAt": null,
-      "retrievedAt": "2026-12-04T10:43:29+00:00",
+      "actualLastCheckedAt": "2026-12-04T10:11:44-05:00",
+      "retrievedAt": "2026-12-04T15:12:16+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "scheduled",
       "legacy": {
@@ -336,13 +336,15 @@
         "release_status": "scheduled",
         "forecast": "时薪环比 0.3% · 非农 92K · 失业率 4.1%",
         "previous": "时薪环比 0.4% · 非农 165K · 失业率 4.1%",
+        "actual_last_checked_at": "2026-12-04T10:11:44-05:00",
+        "actual_check_status": "source_unavailable",
         "calendar_status": "healthy",
         "actual_missing": [
           "时薪环比",
           "非农",
           "失业率"
         ],
-        "actual_status": "not_due"
+        "actual_status": "overdue"
       }
     },
     {
@@ -379,13 +381,13 @@
         }
       ],
       "releasedAt": null,
-      "actualStatus": "not_due",
+      "actualStatus": "pending",
       "actualMissing": [
         "消费者信心初值",
         "通胀预期初值"
       ],
-      "actualLastCheckedAt": null,
-      "retrievedAt": "2026-12-04T10:43:29+00:00",
+      "actualLastCheckedAt": "2026-12-04T10:11:44-05:00",
+      "retrievedAt": "2026-12-04T15:12:16+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "scheduled",
       "legacy": {
@@ -428,12 +430,14 @@
         "release_status": "scheduled",
         "forecast": "消费者信心初值 53.4",
         "previous": "消费者信心初值 51.0 · 通胀预期初值 4.3%",
+        "actual_last_checked_at": "2026-12-04T10:11:44-05:00",
+        "actual_check_status": "source_unavailable",
         "calendar_status": "healthy",
         "actual_missing": [
           "消费者信心初值",
           "通胀预期初值"
         ],
-        "actual_status": "not_due"
+        "actual_status": "pending"
       }
     }
   ]
