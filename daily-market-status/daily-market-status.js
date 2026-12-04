@@ -72,8 +72,11 @@
         const formatPrice = (price) => row.unit === "yield"
           ? number(price, 3) + "%"
           : (row.unit === "USD" ? "$" : "") + number(price);
-        value = '<span title="前一根有效日线收盘价">' + formatPrice(session.startPrice) +
-          '</span><span class="macro-range-arrow" aria-label="至"> → </span><span title="最新有效日线收盘价">' +
+        const hasDailyDates = Boolean(session.previousCloseDate && session.priceDate);
+        const startTitle = hasDailyDates ? "前一根有效日线收盘价" : "当前数据区间起点";
+        const endTitle = hasDailyDates ? "最新有效日线收盘价" : "当前数据区间终点";
+        value = '<span title="' + startTitle + '">' + formatPrice(session.startPrice) +
+          '</span><span class="macro-range-arrow" aria-label="至"> → </span><span title="' + endTitle + '">' +
           formatPrice(session.endPrice) + '</span>';
       }
 
@@ -122,16 +125,24 @@
     const timing = query("[data-macro-timing]");
 
     // 统计成功取得有效日线数据的资产数量
-    const available = config.filter(([id]) =>
-      assets.get(id)?.session?.available === true
+    const available = config
+      .map(([id]) => assets.get(id))
+      .filter((row) => row?.session?.available === true);
+    const dailyAvailable = available.filter((row) =>
+      row.session.previousCloseDate && row.session.priceDate
     );
+    const dailyMode = available.length > 0 && dailyAvailable.length === available.length;
 
-    const notes = [
+    // 新版日线数据包上线前，避免把旧版盘中区间误标为日线收盘价
+    const notes = dailyMode ? [
       ["采样方式", "所有宏观资产统一使用 Yahoo Finance 1d 日线收盘价，涨跌幅根据最近两根有效日线的 Close 计算。"],
       ["日期口径", "各资产按照 Yahoo Finance 返回的日线日期处理，不强制与美股交易日对齐。"],
       ["无效数据", "空值日线不参与计算，向前寻找最近两根有效日线。"],
-      ["数据完整性", available.length + "/" + config.length + " 项宏观资产成功取得有效日线数据。"],
+      ["数据完整性", dailyAvailable.length + "/" + config.length + " 项宏观资产成功取得有效日线数据。"],
       ["美债收益率", "同时显示收益率变化（基点）及相对百分比变化。"],
+    ] : [
+      ["当前数据包", "尚未包含完整的日线日期字段；新版本数据包生成后，页面将自动切换为标准日线收盘口径。"],
+      ["数据完整性", available.length + "/" + config.length + " 项宏观资产取得当前版本数据。"],
     ];
 
     timing.innerHTML = '<details><summary>数据口径与对比时点</summary><div class="macro-timing-body"><dl>' +
@@ -149,6 +160,17 @@
     query("[data-macro]").innerHTML = macroGrid(macroConfig, assets);
 
     query("#macro-assets-title").textContent = "宏观资产价格";
+    const availableMacroRows = [...assets.values()].filter((row) => row.session?.available === true);
+    const dailyMacroRows = availableMacroRows.filter((row) =>
+      row.session.previousCloseDate && row.session.priceDate
+    );
+    const macroNote = query("[data-macro-note]");
+    if (macroNote) {
+      macroNote.textContent = availableMacroRows.length > 0 &&
+        dailyMacroRows.length === availableMacroRows.length
+        ? "Yahoo Finance · 各资产按自身日线日期计算"
+        : "Yahoo Finance · 宏观资产数据口径见下方说明";
+    }
     renderMacroTiming(assets, macroConfig);
 
     query("[data-view]").innerHTML = (snapshot.view || []).map((text) =>
