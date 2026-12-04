@@ -2,122 +2,80 @@
 # 工作流名称：市场早报数据包生产
 name: Build market briefing packet
 
-# 工作流启动条件
+# 启动方式：只允许外部 API 或 GitHub 手动触发
+# 不再因为 main 分支代码更新而自动启动
 on:
-  # 允许外部手动触发（目前由 Cloudflare Worker 调用 GitHub API）
   workflow_dispatch:
-    inputs:
-      force:
-        description: "Force a rebuild even if a complete packet already exists"
-        required: false
-        default: false
-        type: boolean
 
-  # 当 main 分支中的指定文件发生变化并推送时，自动触发工作流
-  push:
-    branches: [main]
-    paths:
-      - scripts/build_market_briefing_packet.py
-      - scripts/validate_x_snapshot.py
-      - tests/test_market_briefing_packet.py
-      - tests/test_market_packet_production.py
-      - tests/test_validate_x_snapshot.py
-      - tests/test_daily_market_status_sectors.py
-      - .github/workflows/build-market-briefing-packet.yml
-
-# 工作流运行权限
+# 工作流权限
 permissions:
-  contents: write # 允许工作流向 GitHub 仓库写入内容
+  contents: write # 允许工作流向 GitHub 仓库提交数据
 
-# 并发控制：避免多个相同工作流同时修改数据
+# 并发控制：避免多个市场早报生产任务同时运行
 concurrency:
-  group: market-briefing-packet # 同一组的运行任务进行排队
-  cancel-in-progress: false # 不取消已经开始的任务
+  group: market-briefing-packet
+  cancel-in-progress: false # 不取消正在执行的任务
 
-# 定义工作任务
+# 定义具体工作任务
 jobs:
   build-market-briefing-packet:
-    runs-on: ubuntu-latest # 使用 Ubuntu 虚拟机运行
-    timeout-minutes: 12 # 单次任务最长运行 12 分钟
+    runs-on: ubuntu-latest # 使用 Ubuntu 虚拟机
+    timeout-minutes: 12 # 最长运行时间为 12 分钟
 
-    # 工作流的具体执行步骤
     steps:
 
-      # 1. 获取 GitHub 仓库代码
+      # 1. 获取 main 分支代码
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # 获取完整 Git 历史记录
-          ref: main # 使用 main 分支
+          fetch-depth: 1 # 只获取最新代码，不下载完整 Git 历史
+          ref: main
 
       # 2. 安装 Python 运行环境
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12" # 使用 Python 3.12
+          python-version: "3.12"
 
       # 3. 获取专门存放市场早报数据包的分支
       - name: Fetch the canonical packet branch
         run: |
-          git fetch --no-tags --depth=1 origin market-briefing-data:refs/remotes/origin/market-briefing-data \
-            || echo "No existing market-briefing-data branch; a first packet will be created."
+          git fetch --no-tags --depth=1 origin \
+            +refs/heads/market-briefing-data:refs/remotes/origin/market-briefing-data
 
-      # 4. 运行自动化测试
-      # 只有通过 push 触发时才执行测试
-      - name: Test packet production
-        if: github.event_name == 'push'
-        run: |
-          python -m unittest tests/test_market_briefing_packet.py -v
-          python -m unittest tests/test_market_packet_production.py -v
-          python -m unittest tests/test_validate_x_snapshot.py -v
-          python -m unittest tests/test_daily_market_status_sectors.py -v
-
-      # 5. 运行 Python 脚本，生产并验证市场早报数据包
+      # 4. 运行 Python 脚本，抓取行情并生产数据包
       - name: Build and validate packet
-        id: packet_build # 为该步骤设置标识，供后续步骤引用
-        if: success() # 前面的步骤成功后才执行
-        continue-on-error: true # 即使本步骤失败，也允许后续诊断步骤继续运行
-        env:
-          # 只有手动触发且 force=true 时才强制重新生产
-          FORCE_REBUILD: ${{ github.event_name == 'workflow_dispatch' && inputs.force || false }}
+        id: packet_build
+        continue-on-error: true # 允许后续诊断步骤在生产失败时继续执行
         run: |
-          if [ "$FORCE_REBUILD" = "true" ]; then
-            echo "Manual force rebuild requested."
-            python scripts/build_market_briefing_packet.py --force
-          else
-            echo "Normal packet production; idempotency check remains enabled."
-            python scripts/build_market_briefing_packet.py
-          fi
+          python scripts/build_market_briefing_packet.py
 
-      # 6. 将生产完成的数据包提交到专用数据分支
+      # 5. 将生产完成的数据包提交到专用数据分支
       - name: Commit packet to market-briefing-data
-        if: steps.packet_build.outputs.packet_ready == 'true' # 只有数据包准备完成才提交
+        if: steps.packet_build.outputs.packet_ready == 'true'
         run: |
           # 设置 Git 提交身份
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # 最多尝试推送 3 次，处理分支更新冲突
+          # 最多尝试推送 3 次，处理远程分支更新冲突
           for attempt in 1 2 3; do
-            # 获取远程最新数据分支
-            git fetch origin market-briefing-data || true
+
+            # 重新获取远程数据分支的最新状态
+            git fetch --no-tags --depth=1 origin \
+              +refs/heads/market-briefing-data:refs/remotes/origin/market-briefing-data
+
+            # 创建临时 Git 工作目录
             packet_worktree="$(mktemp -d)"
+            git worktree add --detach "$packet_worktree" origin/market-briefing-data
 
-            # 如果数据分支已经存在，就基于远程分支创建工作目录
-            # 如果不存在，就基于当前代码创建
-            if git show-ref --verify --quiet refs/remotes/origin/market-briefing-data; then
-              git worktree add --detach "$packet_worktree" origin/market-briefing-data
-            else
-              git worktree add --detach "$packet_worktree" HEAD
-            fi
-
-            # 进入临时工作目录并切换到数据分支
+            # 进入临时目录并切换到数据分支
             cd "$packet_worktree"
             git switch -C market-briefing-data
 
-            # 将 Python 生成的数据包复制到数据分支
+            # 将 Python 生成的数据包复制到专用数据分支
             mkdir -p data
             cp "$GITHUB_WORKSPACE/data/market-briefing-packet.json" data/market-briefing-packet.json
 
-            # 如果新旧数据完全一致，就不需要提交
+            # 如果新旧数据完全一致，就不需要重复提交
             if git diff --quiet -- data/market-briefing-packet.json; then
               echo "Canonical packet is already identical; no commit needed."
               exit 0
@@ -127,24 +85,26 @@ jobs:
             git add data/market-briefing-packet.json
             git commit -m "Build market briefing packet"
 
-            # 尝试推送到 GitHub
+            # 尝试推送到 GitHub 数据分支
             if git push origin HEAD:market-briefing-data; then
               echo "Packet successfully published to market-briefing-data."
               exit 0
             fi
 
-            # 推送失败时清理临时目录，等待后重新获取远程分支
+            # 推送失败：返回主工作目录并清理临时目录
             cd "$GITHUB_WORKSPACE"
             git worktree remove --force "$packet_worktree"
+
+            # 等待后重新获取远程分支，再次尝试
             echo "Push attempt $attempt failed; refreshing the packet branch."
             sleep $((attempt * 5))
           done
 
-          # 三次推送均失败，报告错误
+          # 三次推送全部失败，报告错误
           echo "Could not publish market briefing packet after 3 attempts."
           exit 1
 
-      # 7. 如果数据包生产失败，上传诊断文件供后续排查
+      # 6. 如果数据包生产失败，上传诊断文件供后续排查
       - name: Upload failed packet diagnostics
         if: steps.packet_build.outcome == 'failure'
         uses: actions/upload-artifact@v4
@@ -154,7 +114,7 @@ jobs:
           if-no-files-found: warn # 找不到诊断文件时只发出警告
           retention-days: 14 # 诊断文件保留 14 天
 
-      # 8. 最终检查：如果数据包生产或验证失败，让整个工作流标记为失败
+      # 7. 最终检查：如果数据包生产失败，让整个工作流标记为失败
       - name: Enforce packet validation result
         if: steps.packet_build.outcome == 'failure'
         run: |
