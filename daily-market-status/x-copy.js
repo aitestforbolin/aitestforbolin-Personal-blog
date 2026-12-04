@@ -82,7 +82,14 @@
       lines.push("• " + group + "｜" + readings.join(" · "));
     }
     // 宏观资产统一使用标准日线收盘价
-    lines.push("", "02｜宏观资产（日线收盘）");
+    const availableMacros = macroConfig
+      .map(([id]) => assets.get(id))
+      .filter((row) => row?.session?.available === true);
+    const dailyMode = availableMacros.length > 0 && availableMacros.every((row) =>
+      row.session.previousCloseDate && row.session.priceDate
+    );
+    // 只有新数据包包含日线日期时，才标注为日线收盘口径
+    lines.push("", dailyMode ? "02｜宏观资产（日线收盘）" : "02｜宏观资产（当前数据口径）");
     for (const [id, label] of macroConfig) {
       const row = assets.get(id);
       if (!row) continue;
