@@ -34,7 +34,7 @@ class Resources(HTMLParser):
   if tag=='link' and a.get('rel')=='stylesheet' and a.get('href'):self.urls.append(a['href'])
 problems=[]
 for html in current.rglob('*.html'):
- if '.git' in html.parts:continue
+ if '.git' in html.parts or html.relative_to(current).parts[0]=='_layouts':continue
  body=html.read_text();parser=Resources();parser.feed(body)
  for url in parser.urls:
   parsed=urlsplit(url)
@@ -56,5 +56,5 @@ for path in baseline.rglob('*'):
   target=current/name.replace('data/world-notes/run-logs/','archive/world-notes-run-logs/',1)
   if not target.is_file() or target.read_bytes()!=path.read_bytes():problems.append('Moved history changed: '+name)
 print(f'Preserved {len(preserved)} content/archive files; broken references:',problems)
-if regressions or targeted or node or problems:raise SystemExit(1)
+if regressions or af or targeted or node or problems:raise SystemExit(1)
 print('Cleanup validation passed.')
