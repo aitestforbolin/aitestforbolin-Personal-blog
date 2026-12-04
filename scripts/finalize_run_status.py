@@ -15,8 +15,6 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_STATUS = ROOT / "data" / "run-status.json"
-DEFAULT_SNAPSHOT = ROOT / "data" / "daily-market-status.json"
-DEFAULT_X_LOG = ROOT / "data" / "x-publish-log.json"
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 TERMINAL_STATUSES = {"success", "no_new_session", "failed"}
 STAGES = {"packet", "briefing", "commit", "deploy", "x", "done"}
@@ -26,15 +24,6 @@ POST_ID_PATTERN = re.compile(r"\d{1,25}")
 
 class RunStatusError(RuntimeError):
     """The requested run status violates the public status contract."""
-
-
-def load_json(path: Path, default: object | None = None) -> object:
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        if default is not None:
-            return default
-        raise RunStatusError(f"Could not read valid JSON from {path}")
 
 
 def iso_date(value: object, label: str, *, optional: bool = False) -> str | None:
@@ -61,23 +50,6 @@ def parse_datetime(value: str | None) -> dt.datetime:
 
 def today_shanghai(now: dt.datetime) -> str:
     return now.astimezone(SHANGHAI).date().isoformat()
-
-
-def snapshot_as_of(path: Path) -> str | None:
-    payload = load_json(path, {})
-    value = payload.get("asOf") if isinstance(payload, dict) else None
-    return iso_date(value, "snapshot asOf", optional=True)
-
-
-def x_record(path: Path, as_of: str) -> dict[str, Any] | None:
-    payload = load_json(path, {})
-    if not isinstance(payload, dict):
-        return None
-    records = payload.get("publishedByAsOf")
-    if not isinstance(records, dict):
-        return None
-    record = records.get(as_of)
-    return record if isinstance(record, dict) else None
 
 
 def build_status(
@@ -165,49 +137,10 @@ def github_output(**values: object) -> None:
             handle.write(f"{key}={'' if value is None else value}\n")
 
 
-def from_x(args: argparse.Namespace, now: dt.datetime) -> dict[str, Any]:
-    as_of = snapshot_as_of(args.snapshot)
-    commit = str(args.briefing_commit or "").strip() or None
-    publish_status = str(args.publish_status or "").strip()
-    record = x_record(args.x_log, as_of) if as_of else None
-
-    if args.validate_outcome != "success":
-        values = ("failed", "x", "x_validation_failed", None, None)
-    elif args.publish_outcome != "success":
-        values = ("failed", "x", "x_publish_failed", None, None)
-    elif publish_status not in {"published", "skipped_duplicate"}:
-        values = ("failed", "x", "x_publish_not_confirmed", None, None)
-    elif not record:
-        values = ("failed", "x", "x_publish_log_missing", None, None)
-    else:
-        post_id = str(record.get("postId") or "")
-        post_url = str(record.get("url") or "")
-        values = ("success", "done", None, post_id, post_url)
-
-    status, stage, reason, post_id, post_url = values
-    return build_status(
-        status=status,
-        stage=stage,
-        run_date=today_shanghai(now),
-        as_of=as_of,
-        briefing_commit=commit,
-        x_post_id=post_id,
-        x_post_url=post_url,
-        reason_code=reason,
-        now=now,
-    )
-
-
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=DEFAULT_STATUS)
-    parser.add_argument("--snapshot", type=Path, default=DEFAULT_SNAPSHOT)
-    parser.add_argument("--x-log", type=Path, default=DEFAULT_X_LOG)
     parser.add_argument("--now")
-    parser.add_argument("--from-x", action="store_true")
-    parser.add_argument("--validate-outcome", default="")
-    parser.add_argument("--publish-outcome", default="")
-    parser.add_argument("--publish-status", default="")
     parser.add_argument("--briefing-commit", default="")
     parser.add_argument("--status", choices=sorted(TERMINAL_STATUSES))
     parser.add_argument("--stage", choices=sorted(STAGES))
@@ -223,23 +156,20 @@ def main() -> int:
     args = parse_args()
     try:
         now = parse_datetime(args.now)
-        if args.from_x:
-            payload = from_x(args, now)
-        else:
-            if not args.status or not args.stage:
-                raise RunStatusError("direct mode requires --status and --stage")
-            payload = build_status(
-                status=args.status,
-                stage=args.stage,
-                run_date=iso_date(args.run_date, "runDate", optional=True)
-                or today_shanghai(now),
-                as_of=iso_date(args.as_of, "asOf", optional=True),
-                briefing_commit=str(args.briefing_commit or "").strip() or None,
-                x_post_id=str(args.x_post_id or "").strip() or None,
-                x_post_url=str(args.x_post_url or "").strip() or None,
-                reason_code=str(args.reason_code or "").strip() or None,
-                now=now,
-            )
+        if not args.status or not args.stage:
+            raise RunStatusError("direct mode requires --status and --stage")
+        payload = build_status(
+            status=args.status,
+            stage=args.stage,
+            run_date=iso_date(args.run_date, "runDate", optional=True)
+            or today_shanghai(now),
+            as_of=iso_date(args.as_of, "asOf", optional=True),
+            briefing_commit=str(args.briefing_commit or "").strip() or None,
+            x_post_id=str(args.x_post_id or "").strip() or None,
+            x_post_url=str(args.x_post_url or "").strip() or None,
+            reason_code=str(args.reason_code or "").strip() or None,
+            now=now,
+        )
         atomic_write(args.output, payload)
         github_output(
             status=payload["status"],

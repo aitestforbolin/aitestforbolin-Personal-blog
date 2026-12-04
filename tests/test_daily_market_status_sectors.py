@@ -64,9 +64,29 @@ class DailyMarketStatusSectorTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertNotIn("workflow_run:", workflow)
         self.assertIn("workflow_dispatch:", workflow)
-        self.assertIn("push:", workflow)
+        self.assertNotIn("push:", workflow)
         self.assertNotIn("schedule:", workflow)
 
+
+    def test_daily_briefing_schedule_and_research_are_preserved(self):
+        workflow = (ROOT / ".github/workflows/publish-x-manual.yml").read_text()
+        skill = (ROOT / ".agents/skills/cloud-daily-briefing-publisher/SKILL.md").read_text()
+        self.assertNotIn("validate_x_snapshot.py", workflow)
+        self.assertIn("08:30 Asia/Shanghai", skill)
+        self.assertIn("NEVER prevent research and writing", skill)
+        self.assertIn("Do not read the previous briefing", skill)
+
+    def test_daily_briefing_skill_is_compact_and_research_focused(self):
+        skill = (ROOT / ".agents/skills/cloud-daily-briefing-publisher/SKILL.md").read_text()
+        for phrase in ("2–3 focused searches", "Search 1:", "Search 2:", "Search 3:", "市场指数与板块", "宏观资产（美股时段）", "看法和观点", "market-briefing-commentary.json"):
+            self.assertIn(phrase, skill)
+
+    def test_daily_x_publication_pause_is_explicit_and_website_only(self):
+        workflow = (ROOT / ".github/workflows/publish-x-manual.yml").read_text()
+        self.assertNotIn("publish_x_post.py", workflow)
+        self.assertNotIn("data/x-publish-request.json", workflow)
+        self.assertIn("assemble_market_briefing.py", workflow)
+        self.assertIn("send_gmail_notification.py", workflow)
 
 if __name__ == "__main__":
     unittest.main()

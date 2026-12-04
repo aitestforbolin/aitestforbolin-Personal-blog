@@ -13,16 +13,16 @@ class AssemblyTests(unittest.TestCase):
     def test_missing_packet_still_produces_commentary_and_placeholders(self):
         result = assemble(self.comment, {})
         self.assertEqual(result["view"], self.comment["view"])
-        self.assertEqual(len(result["markets"]), 16)
+        self.assertEqual(result["markets"], [])
         self.assertEqual(len(result["macroAssets"]), 7)
-        self.assertIsNone(result["markets"][0]["price"])
+        self.assertTrue(all(not row["session"]["available"] for row in result["macroAssets"]))
 
     def test_stale_packet_is_never_presented_as_current(self):
         result = assemble(self.comment, {"source": "Yahoo Finance",
             "tradingDate": "2026-12-01", "previousTradingDate": "2026-11-30",
             "markets": [{"id": "SPX", "price": 999}]})
-        self.assertIsNone(result["markets"][0]["price"])
-        self.assertFalse(result["sourceAudit"]["packetAvailable"])
+        self.assertEqual(result["markets"], [])
+        self.assertEqual(result["view"], self.comment["view"])
 
     def test_partial_current_packet_preserves_yahoo_change_without_recalculation(self):
         row = {"id": "SPX", "symbol": "^GSPC", "price": 100,
