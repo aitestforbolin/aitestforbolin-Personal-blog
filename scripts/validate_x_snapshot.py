@@ -347,8 +347,8 @@ def validate_macro_sessions(errors, snapshot):
             if unit == "yield":
                 if interval != "session_quote":
                     raise ValueError("Treasury yields must use Yahoo regular-session quote endpoints")
-                if session.get("startBar") != "regularMarketOpen" or session.get("endBar") != "regularMarketPrice":
-                    raise ValueError("Treasury quote endpoints must be regularMarketOpen and regularMarketPrice")
+                if session.get("startBar") != "daily open" or session.get("endBar") != "regularMarketPrice":
+                    raise ValueError("Treasury quote endpoints must be daily open and regularMarketPrice")
                 regular_start = dt.datetime.fromisoformat(session["regularStartAt"]).astimezone(eastern)
                 regular_end = dt.datetime.fromisoformat(session["regularEndAt"]).astimezone(eastern)
                 if (regular_start.date().isoformat() != as_of or

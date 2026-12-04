@@ -42,7 +42,7 @@ def interval_snapshot():
             "changePercent": round((end / start - 1) * 100, 6),
             "changeBasis": "yahoo_regular_quote_session" if unit == "yield" else "yahoo_intraday_us_equity_session",
             "interval": "session_quote" if unit == "yield" else "5m",
-            "startBar": "regularMarketOpen" if unit == "yield" else "09:30 open",
+            "startBar": "daily open" if unit == "yield" else "09:30 open",
             "endBar": "regularMarketPrice" if unit == "yield" else "15:55 close",
         }
         if unit == "yield":

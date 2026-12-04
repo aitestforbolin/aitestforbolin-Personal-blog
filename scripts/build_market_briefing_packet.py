@@ -74,7 +74,7 @@ def macro_session_row(market_id, trading_date):
 
     if unit == "yield":
         # Yahoo's CBOE yield-index intraday chart bars are not consistently exposed
-        # by the chart endpoint. Use Yahoo's own regular-session open and last quote,
+        # by the chart endpoint. Use the target daily bar's open and last quote,
         # never the previous daily close or daily percentage change.
         result = yahoo_chart(symbol, "1d", range="5d")
         meta = result.get("meta") or {}
@@ -82,7 +82,16 @@ def macro_session_row(market_id, trading_date):
         regular = meta["currentTradingPeriod"]["regular"]
         regular_start = dt.datetime.fromtimestamp(regular["start"], ET)
         regular_end = dt.datetime.fromtimestamp(regular["end"], ET)
-        start_price = meta.get("regularMarketOpen")
+        start_price = None
+        timestamps = result.get("timestamp") or []
+        opens = result["indicators"]["quote"][0].get("open") or []
+        if len(timestamps) != len(opens):
+            raise ValueError(f"{symbol}: Yahoo daily timestamps and opens differ in length")
+        for timestamp, opening in zip(timestamps, opens):
+            if (number(timestamp) and number(opening) and opening > 0 and
+                    dt.datetime.fromtimestamp(timestamp, ET).date().isoformat() == trading_date):
+                start_price = float(opening)
+                break
         end_price = meta.get("regularMarketPrice")
         if (regular_start.date().isoformat() != trading_date or
                 regular_end.date().isoformat() != trading_date or
@@ -98,7 +107,7 @@ def macro_session_row(market_id, trading_date):
             "startPrice": float(start_price), "endPrice": float(end_price),
             "changePercent": round((end_price / start_price - 1) * 100, 6),
             "changeBasis": "yahoo_regular_quote_session", "interval": "session_quote",
-            "startBar": "regularMarketOpen", "endBar": "regularMarketPrice",
+            "startBar": "daily open", "endBar": "regularMarketPrice",
         }
         row["changeBp"] = round((end_price - start_price) * 100, 4)
         return row

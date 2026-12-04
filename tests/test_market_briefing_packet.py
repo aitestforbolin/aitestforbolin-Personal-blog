@@ -82,7 +82,7 @@ class MarketTests(unittest.TestCase):
         self.assertEqual(session["changeBp"], 5.0)
         self.assertEqual(session["startAt"], "2026-12-02T09:30:00-05:00")
         self.assertEqual(session["endAt"], "2026-12-02T15:59:55-05:00")
-        self.assertEqual(session["startBar"], "regularMarketOpen")
+        self.assertEqual(session["startBar"], "daily open")
         self.assertEqual(session["endBar"], "regularMarketPrice")
         self.assertEqual(session["interval"], "session_quote")
         self.assertEqual(session["changeBasis"], "yahoo_regular_quote_session")
@@ -108,7 +108,7 @@ class MarketTests(unittest.TestCase):
             row = PACKET.macro_asset_row("US05Y", "2026-12-02")
         self.assertFalse(row["session"]["available"])
 
-    def test_treasury_without_regular_market_open_is_unavailable(self):
+    def test_treasury_without_meta_open_uses_target_daily_open(self):
         result = chart(
             [("2026-12-02T09:30", 4.0), ("2026-12-02T15:55", 4.05)],
             starts="2026-12-02T09:30", ends="2026-12-02T16:00",
@@ -117,9 +117,22 @@ class MarketTests(unittest.TestCase):
         result["meta"].pop("regularMarketOpen")
         with patch.object(PACKET, "yahoo_chart", return_value=result):
             row = PACKET.macro_asset_row("US05Y", "2026-12-02")
-        self.assertFalse(row["session"]["available"])
-        self.assertIn("regular-session open or final quote is unavailable", row["session"]["reason"])
-        self.assertNotIn("price", row)
+        self.assertTrue(row["session"]["available"])
+        self.assertEqual(row["session"]["startPrice"], 4.0)
+        self.assertEqual(row["session"]["startBar"], "daily open")
+
+
+    def test_treasury_daily_open_matches_date_instead_of_first_array_entry(self):
+        result = chart(
+            [("2026-12-01T08:20", 3.0), ("2026-12-02T08:20", 4.0)],
+            starts="2026-12-02T08:20", ends="2026-12-02T15:00",
+            quote=("2026-12-02T15:00", 4.05, 1.25))
+        result["meta"].pop("regularMarketOpen")
+        with patch.object(PACKET, "yahoo_chart", return_value=result):
+            session = PACKET.macro_asset_row("US10Y", "2026-12-02")["session"]
+        self.assertTrue(session["available"])
+        self.assertEqual(session["startPrice"], 4.0)
+        self.assertEqual(session["changeBp"], 5.0)
 
     def test_macro_assets_use_only_intraday_session_data(self):
         result = chart([("2026-12-02T09:30", 100.0), ("2026-12-02T15:55", 102.0)])
