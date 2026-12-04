@@ -78,21 +78,23 @@ def macro_session_row(market_id, trading_date):
         # never the previous daily close or daily percentage change.
         result = yahoo_chart(symbol, "1d", range="5d")
         meta = result.get("meta") or {}
-        zone = ZoneInfo(meta["exchangeTimezoneName"])
         quote_time = dt.datetime.fromtimestamp(meta["regularMarketTime"], ET)
+        regular = meta["currentTradingPeriod"]["regular"]
+        regular_start = dt.datetime.fromtimestamp(regular["start"], ET)
+        regular_end = dt.datetime.fromtimestamp(regular["end"], ET)
         start_price = meta.get("regularMarketOpen")
         end_price = meta.get("regularMarketPrice")
-        if quote_time.date().isoformat() != trading_date:
-            raise ValueError(f"{symbol}: latest Yahoo quote does not belong to the target U.S. session")
-        if not (dt.time(15, 30) <= quote_time.time() <= dt.time(16, 5)):
-            raise ValueError(f"{symbol}: Yahoo final quote is outside the 15:30–16:05 ET close window")
+        if (regular_start.date().isoformat() != trading_date or
+                regular_end.date().isoformat() != trading_date or
+                quote_time.date().isoformat() != trading_date):
+            raise ValueError(f"{symbol}: Yahoo regular period or quote does not belong to the target trading day")
+        if not (regular_start <= quote_time <= regular_end + dt.timedelta(minutes=5)):
+            raise ValueError(f"{symbol}: quote is outside its Yahoo regular trading period")
         if not number(start_price) or not number(end_price) or start_price <= 0 or end_price <= 0:
             raise ValueError(f"{symbol}: Yahoo regular-session open or final quote is unavailable")
-        regular_start = dt.datetime.fromtimestamp(meta["currentTradingPeriod"]["regular"]["start"], ET)
-        if regular_start != session_start:
-            raise ValueError(f"{symbol}: Yahoo regular-session open is not verified at 09:30 ET")
         row = {
-            "startAt": session_start.isoformat(), "endAt": quote_time.isoformat(),
+            "startAt": regular_start.isoformat(), "endAt": quote_time.isoformat(),
+            "regularStartAt": regular_start.isoformat(), "regularEndAt": regular_end.isoformat(),
             "startPrice": float(start_price), "endPrice": float(end_price),
             "changePercent": round((end_price / start_price - 1) * 100, 6),
             "changeBasis": "yahoo_regular_quote_session", "interval": "session_quote",

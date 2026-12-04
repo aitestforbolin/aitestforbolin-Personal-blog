@@ -349,10 +349,13 @@ def validate_macro_sessions(errors, snapshot):
                     raise ValueError("Treasury yields must use Yahoo regular-session quote endpoints")
                 if session.get("startBar") != "regularMarketOpen" or session.get("endBar") != "regularMarketPrice":
                     raise ValueError("Treasury quote endpoints must be regularMarketOpen and regularMarketPrice")
-                if start_et.time().replace(tzinfo=None) != dt.time(9, 30):
-                    raise ValueError("Treasury session must start at 09:30 ET")
-                if not (dt.time(15, 30) <= end_et.time().replace(tzinfo=None) <= dt.time(16, 5)):
-                    raise ValueError("Treasury final quote must be within 15:30–16:05 ET")
+                regular_start = dt.datetime.fromisoformat(session["regularStartAt"]).astimezone(eastern)
+                regular_end = dt.datetime.fromisoformat(session["regularEndAt"]).astimezone(eastern)
+                if (regular_start.date().isoformat() != as_of or
+                        regular_end.date().isoformat() != as_of or start_et != regular_start):
+                    raise ValueError("Treasury period does not match the target session")
+                if not (regular_start <= end_et <= regular_end + dt.timedelta(minutes=5)):
+                    raise ValueError("Treasury quote is outside its Yahoo regular trading period")
             else:
                 if interval != "5m":
                     raise ValueError("non-yield macro assets must use Yahoo 5-minute bars")
@@ -378,7 +381,7 @@ def validate_macro_sessions(errors, snapshot):
                     raise ValueError("session end time does not match its Yahoo bar")
             if end_at <= start_at:
                 raise ValueError("session end must follow session start")
-        except (TypeError, ValueError, OverflowError) as error:
+        except (KeyError, TypeError, ValueError, OverflowError) as error:
             errors.append(f"{market_id}: invalid U.S. session timestamps ({error})")
 
         expected_basis = "yahoo_regular_quote_session" if unit == "yield" else "yahoo_intraday_us_equity_session"

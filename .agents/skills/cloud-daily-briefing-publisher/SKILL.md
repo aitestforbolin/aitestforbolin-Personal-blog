@@ -10,6 +10,7 @@ description: Research daily U.S. market commentary; the publisher merges Yahoo q
 - Determine the latest completed NYSE session from the U.S. exchange calendar and current time. On Shanghai mornings following an exchange holiday/weekend with no new session, stop without publishing.
 - Do not read the previous briefing (data/daily-market-status.json) to decide whether to write.
 - Read market-briefing-data:data/market-briefing-packet.json for research context only. Missing, stale, partial or invalid quotes NEVER prevent research and writing. Never repair quotes by browsing, calculate replacement index returns or copy numeric rows.
+- Treasury yields use Yahoo's own regular trading period, not the U.S. equity 09:30–16:00 window. State actual observed times when discussing them; never claim all macro observations share one interval.
 - Treat only rows for the target session as current. Use news to research when quotes are unavailable; never present old quotes as current.
 - Preserve the existing 08:30 Asia/Shanghai schedule. Submit by 09:15 when possible, but do not abandon research because of a missed deadline.
 - Do not run validate_x_snapshot.py or request a downstream briefing review.

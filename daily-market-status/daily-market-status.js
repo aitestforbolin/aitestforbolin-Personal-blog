@@ -72,7 +72,13 @@
           '</span><span class="macro-range-arrow" aria-label="到"> → </span><span>' +
           formatPrice(session.endPrice) + '</span>';
       }
-      const detail = [row.provider, row.symbol].filter(Boolean).join(" · ");
+      const timeET = (value) => new Intl.DateTimeFormat("en-GB", {
+        timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false
+      }).format(new Date(value));
+      const yieldTiming = row.unit === "yield" && session?.available === true
+        ? "美债常规时段 · 美东 " + timeET(session.startAt) + " → " + timeET(session.endAt)
+        : "";
+      const detail = [row.provider, row.symbol, yieldTiming].filter(Boolean).join(" · ");
       return '<article class="macro-row"><div class="macro-name">' + escapeHtml(label) +
         (detail ? '<small class="macro-symbol">' + escapeHtml(detail) + '</small>' : "") +
         '</div><div class="macro-value">' + value + '</div><div class="macro-change is-' +
@@ -124,7 +130,7 @@
       : [...windows].map(([window, labels]) => "美东 " + window + "（" + labels.join("、") + "）").join("；");
     const notes = [
       windows.size > 0 && [windows.size === 1 ? "统一观察窗口" : "实际观察窗口", windowNote],
-      ["采样方式", "Yahoo Finance盘中K线：美债收益率使用Yahoo开盘与最后报价，其他资产使用5分钟数据；在交易窗口内选取首个有效起点和最后有效终点，并记录实际观察时间。"],
+      ["采样方式", "Yahoo Finance盘中K线：美债收益率按Yahoo自身常规交易时段，使用开盘与末次报价；其他资产使用美股09:30–16:00期间的5分钟数据。各项均保留实际起止时间。"],
       ["数据完整性", available.length + "/" + config.length + " 项资产取得完整区间数据；其余项目不以日线涨跌幅代替。"],
       ["美债收益率", "同时显示收益率变化（基点）及相对百分比变化。"],
     ].filter(Boolean);
@@ -143,7 +149,7 @@
     query("[data-sectors]").innerHTML = sectorGroups(markets);
     query("[data-macro]").innerHTML = macroGrid(macroConfig, assets);
 
-    query("#macro-assets-title").textContent = "宏观资产价格（美股时段）";
+    query("#macro-assets-title").textContent = "宏观资产价格";
     renderMacroTiming(assets, macroConfig, snapshot.asOf);
 
     query("[data-view]").innerHTML = (snapshot.view || []).map((text) =>

@@ -47,6 +47,8 @@ def interval_snapshot():
         }
         if unit == "yield":
             session["changeBp"] = round((end - start) * 100, 4)
+            session["regularStartAt"] = "2026-09-17T09:30:00-04:00"
+            session["regularEndAt"] = "2026-09-17T16:00:00-04:00"
         macro_rows.append({"id": key, "symbol": symbol, "unit": unit, "session": session})
     snapshot["macroAssets"] = macro_rows
     return snapshot
@@ -88,8 +90,8 @@ class IntervalMacroSnapshotTests(unittest.TestCase):
     def test_treasury_quote_time_must_remain_inside_the_session_close_window(self):
         snapshot = interval_snapshot()
         row = snapshot["macroAssets"][1]
-        row["session"]["endAt"] = "2026-09-17T15:20:00-04:00"
-        with self.assertRaisesRegex(SnapshotQualityError, "15:30–16:05"):
+        row["session"]["endAt"] = "2026-09-17T16:20:00-04:00"
+        with self.assertRaisesRegex(SnapshotQualityError, "outside its Yahoo regular"):
             validate_snapshot(snapshot)
 
     def test_unavailable_asset_is_explicit_and_does_not_use_daily_fallback(self):

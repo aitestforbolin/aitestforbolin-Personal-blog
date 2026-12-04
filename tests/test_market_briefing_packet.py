@@ -88,6 +88,26 @@ class MarketTests(unittest.TestCase):
         self.assertEqual(session["changeBasis"], "yahoo_regular_quote_session")
         fetch.assert_called_once_with("^FVX", "1d", range="5d")
 
+
+    def test_treasury_uses_its_own_1500_close(self):
+        result = chart(
+            [("2026-12-02T08:20", 4.0), ("2026-12-02T14:59", 4.05)],
+            starts="2026-12-02T08:20", ends="2026-12-02T15:00",
+            quote=("2026-12-02T15:00", 4.05, 1.25))
+        with patch.object(PACKET, "yahoo_chart", return_value=result):
+            row = PACKET.macro_asset_row("US05Y", "2026-12-02")
+        self.assertTrue(row["session"]["available"])
+        self.assertEqual(row["session"]["startAt"], "2026-12-02T08:20:00-05:00")
+        self.assertEqual(row["session"]["endAt"], "2026-12-02T15:00:00-05:00")
+
+    def test_treasury_rejects_next_day_period_for_previous_day_quote(self):
+        result = chart(
+            [("2026-12-02T08:20", 4.0)], starts="2026-12-03T08:20",
+            ends="2026-12-03T15:00", quote=("2026-12-02T15:00", 4.05, 1.25))
+        with patch.object(PACKET, "yahoo_chart", return_value=result):
+            row = PACKET.macro_asset_row("US05Y", "2026-12-02")
+        self.assertFalse(row["session"]["available"])
+
     def test_treasury_without_regular_market_open_is_unavailable(self):
         result = chart(
             [("2026-12-02T09:30", 4.0), ("2026-12-02T15:55", 4.05)],
