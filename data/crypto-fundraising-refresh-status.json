@@ -1,50 +1,47 @@
 {
   "schemaVersion": 2,
   "automation": "web3-daily-triage",
-  "runId": "web3-daily-triage:codex-web3-20261203-010016Z-9g13zx",
-  "requestId": "codex-web3-20261203-010016Z-9g13zx",
-  "result": "success",
+  "runId": "web3-daily-triage:codex-web3-20261204-010021Z-70wwiz",
+  "requestId": "codex-web3-20261204-010021Z-70wwiz",
+  "result": "failed",
   "lineage": {
     "triggerType": "push",
-    "triggerSha": "60ec2f8968c33acb8c831dce8be04022ad6a34e2",
-    "githubRunId": 47007888096,
-    "githubRunAttempt": 1
+    "triggerSha": "52c4af29bc1816c7a748774be4f207031fc09de7",
+    "githubRunId": null,
+    "githubRunAttempt": null
   },
   "timestamps": {
-    "scheduledAt": "2026-12-03T09:00:00+08:00",
-    "startedAt": "2026-12-03T01:00:33.455752+00:00",
-    "sourceCheckedAt": "2026-12-03T01:00:34.864058+00:00",
-    "sourceUpdatedAt": "2026-12-03T01:00:34+00:00",
-    "completedAt": "2026-12-03T01:00:34.865019+00:00",
-    "publishedAt": "2026-12-03T09:01:39.583+08:00"
+    "scheduledAt": "2026-12-04T09:00:00+08:00",
+    "startedAt": null,
+    "sourceCheckedAt": null,
+    "sourceUpdatedAt": null,
+    "completedAt": "2026-12-04T09:03:42.314+08:00",
+    "publishedAt": null
   },
   "legacyRequestedAt": null,
   "stages": {
     "collection": {
-      "status": "success",
-      "completedAt": "2026-12-03T01:00:34.865019+00:00",
+      "status": "failed",
+      "completedAt": "2026-12-04T09:03:42.314+08:00",
       "details": {
-        "feedChanged": true,
-        "historyChanged": true,
-        "projectCount": 5,
-        "eventCount": 137,
-        "coverage": "observed snapshots of the five-item homepage feed; not a complete source-wide archive"
+        "failedStage": "collector_start",
+        "reason": "GitHub Actions did not create a push workflow run for the unique trigger commit; no request-matching receipt, history lineage, or feed lineage was produced.",
+        "triggerCommitSha": "52c4af29bc1816c7a748774be4f207031fc09de7",
+        "workflowRunsObserved": 0
       }
     },
     "validation": {
-      "status": "success",
-      "completedAt": "2026-12-03T01:00:34.865019+00:00"
+      "status": "not_run"
     },
     "publication": {
-      "status": "success",
-      "commitSha": "8875780e173ea8e2cef339c983beb16cb14e2b12"
+      "status": "not_run"
     },
     "notification": {
       "status": "success",
-      "completedAt": "2026-12-03T09:03:52.216+08:00",
+      "completedAt": "2026-12-04T09:03:42.314+08:00",
       "details": {
         "provider": "Gmail",
-        "messageId": "1a2396db29bb38b1",
+        "messageId": "1a23e93a64ba0a86",
         "recipient": "laibocszd@gmail.com"
       }
     }
