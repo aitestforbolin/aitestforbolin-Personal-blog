@@ -42,7 +42,7 @@
     const session = row.session;
       if (session?.available !== true || !Number.isFinite(session.endPrice) ||
           !Number.isFinite(session.changePercent)) {
-        return {value: "暂无", change: "区间数据暂无", direction: "flat"};
+        return {value: "暂无", change: "日线数据暂无", direction: "flat"};
       }
       const price = session.endPrice;
       const movement = session.changePercent;
@@ -81,12 +81,18 @@
       const readings = items.map(([id, label]) => label + " " + change(markets.get(id)?.changePercent));
       lines.push("• " + group + "｜" + readings.join(" · "));
     }
-    lines.push("", "02｜宏观资产（美股时段）");
+    // 宏观资产统一使用标准日线收盘价
+    lines.push("", "02｜宏观资产（日线收盘）");
     for (const [id, label] of macroConfig) {
       const row = assets.get(id);
       if (!row) continue;
       const reading = assetReading(row);
-      lines.push("• " + label + " " + reading.value + " " + reading.change);
+      // 附带前收与最新收盘日期，明确每项资产的实际比较区间
+      const session = row.session;
+      const dates = session?.previousCloseDate && session?.priceDate
+        ? "（" + session.previousCloseDate + " → " + session.priceDate + "）"
+        : "";
+      lines.push("• " + label + " " + reading.value + " " + reading.change + " " + dates);
     }
     lines.push("", "03｜看法和观点");
     for (const paragraph of [...(snapshot.view || []), snapshot.verdict].map(clean).filter(Boolean)) {
