@@ -1,28 +1,28 @@
 {
   "schemaVersion": 1,
   "kind": "web3",
-  "requestId": "codex-web3-20261203-010016Z-9g13zx",
-  "triggerSha": "60ec2f8968c33acb8c831dce8be04022ad6a34e2",
-  "publicationDate": "2026-12-03",
-  "publishedAt": "2026-12-03T09:01:39.583+08:00",
+  "requestId": "codex-web3-20261205-010520Z-217zb7",
+  "triggerSha": "1e07f1a86fe950472e9d65c943dad4e7eca1717d",
+  "publicationDate": "2026-12-05",
+  "publishedAt": "2026-12-05T09:07:19.627+08:00",
   "payload": {
     "schemaVersion": 1,
-    "runDate": "2026-12-03",
-    "publishedAt": "2026-12-03T09:01:39.583+08:00",
-    "windowStart": "2026-12-02T01:00:38.240643+00:00",
-    "windowEnd": "2026-12-03T01:00:34.865019+00:00",
-    "sourceUpdatedAt": "2026-12-03T01:00:34+00:00",
+    "runDate": "2026-12-05",
+    "publishedAt": "2026-12-05T09:07:19.627+08:00",
+    "windowStart": "2026-12-03T01:00:34.865019+00:00",
+    "windowEnd": "2026-12-05T01:05:30.132961+00:00",
+    "sourceUpdatedAt": "2026-12-05T01:05:30+00:00",
     "status": "success",
     "executionLineage": {
-      "runId": "web3-daily-triage:codex-web3-20261203-010016Z-9g13zx",
-      "requestId": "codex-web3-20261203-010016Z-9g13zx",
-      "triggerSha": "60ec2f8968c33acb8c831dce8be04022ad6a34e2",
-      "githubRunId": 47007888096,
-      "scheduledAt": "2026-12-03T09:00:00+08:00",
-      "startedAt": "2026-12-03T01:00:33.455752+00:00",
-      "sourceCheckedAt": "2026-12-03T01:00:34.864058+00:00",
-      "sourceUpdatedAt": "2026-12-03T01:00:34+00:00",
-      "completedAt": "2026-12-03T01:00:34.865019+00:00",
+      "runId": "web3-daily-triage:codex-web3-20261205-010520Z-217zb7",
+      "requestId": "codex-web3-20261205-010520Z-217zb7",
+      "triggerSha": "1e07f1a86fe950472e9d65c943dad4e7eca1717d",
+      "githubRunId": 47458995237,
+      "scheduledAt": "2026-12-05T09:00:00+08:00",
+      "startedAt": "2026-12-05T01:05:29.211286+00:00",
+      "sourceCheckedAt": "2026-12-05T01:05:30.132056+00:00",
+      "sourceUpdatedAt": "2026-12-05T01:05:30+00:00",
+      "completedAt": "2026-12-05T01:05:30.132961+00:00",
       "publishedAt": null
     },
     "executionStatus": {
@@ -30,7 +30,7 @@
       "validation": "success",
       "publication": "not_run"
     },
-    "deduplicationNote": "候选窗口从 2026-12-02 已核验归档的 windowEnd 接续至本次采集回执的 completedAt，并用累计 reportedEventIds 去重；窗口内新增 2 条观测，排除 1 条 M&A 后研究 1 个融资候选。历史仅为来源首页最近五条快照的累积观测，不代表完整覆盖全部融资事件。",
+    "deduplicationNote": "候选窗口从 2026-12-03 已核验发布的 windowEnd 接续至本次采集回执的 completedAt，并用累计 reportedEventIds 去重；窗口内新增观测 5 条，3 条明确为 M&A，Superplanet 经官方披露核验为取得 92.2% 控制权的收购及改名交易，均按并购排除；完成研究的融资候选 1 个。历史仅为来源首页最近五条快照的累积观测，不代表完整覆盖全部融资事件。",
     "reportedEventIds": [
       "crypto-fundraising-ponygo--2026-09--round-unknown",
       "crypto-fundraising-velocity--2026-09--series-a",
@@ -145,7 +145,8 @@
       "crypto-fundraising-jpy-coin--2026-11--round-unknown",
       "crypto-fundraising-debifi--2026-12--round-unknown",
       "crypto-fundraising-antseed--2026-12--round-unknown",
-      "crypto-fundraising-caddy-finance--2026-12--round-unknown"
+      "crypto-fundraising-caddy-finance--2026-12--round-unknown",
+      "crypto-fundraising-twilight--2026-12--pre-seed"
     ],
     "counts": {
       "new": 1,
@@ -155,31 +156,31 @@
     },
     "projects": [
       {
-        "event_id": "crypto-fundraising-caddy-finance--2026-12--round-unknown",
-        "source_detail_url": "https://crypto-fundraising.info/projects/caddy-finance/",
-        "project_name": "Caddy Finance",
+        "event_id": "crypto-fundraising-twilight--2026-12--pre-seed",
+        "source_detail_url": "https://crypto-fundraising.info/projects/twilight/",
+        "project_name": "Twilight",
         "decision": "STOP",
         "financing": {
-          "amount_usd": null,
-          "round": "战略投资",
+          "amount_usd": 5300000,
+          "round": "Pre-seed",
           "lead_investors": [
-            "Stacks Endowment"
+            "Sequoia Capital"
           ],
-          "announcement_date": "2026-12-01",
+          "announcement_date": "2026-12-03",
           "confidence": "high"
         },
-        "plain_explanation": "Caddy Finance 是面向金融机构的链上收益头寸后台：把比特币质押和其他链上收益产品的所有权、奖励、到期与异常记录整理成可供托管、会计和基金管理系统使用的核验数据。本轮由 Stacks Endowment 通过 Onboard 项目进行战略投资，金额未披露。",
-        "mechanism_simple": "系统以只读方式连接链上状态、托管记录和商业条款，由代理收集并解释异常，再用确定性代码重新计算余额、奖励和费用，最后通过 API 或 CSV 交付给机构；Caddy 不持有客户资金，也不签署交易。",
+        "plain_explanation": "Twilight 是面向银行、金融科技公司和机构的链上/传统金融连接层，帮助它们全天候、私密地移动现金、抵押品和代币化资产。本轮 530 万美元 Pre-seed 融资由 Sequoia Capital 投资，并有 Coinbase、Figure 高管等天使投资者支持。",
+        "mechanism_simple": "它用 API、可验证消息、抵押品净额结算和合规控制，把银行账本、支付网络以及公私有链连在一起。交易对市场保持私密，但可向获授权的审计方和监管机构证明，且项目明确表示没有自建区块链。",
         "project_status": {
-          "category": "existing_no_token",
+          "category": "new_live_no_token",
           "token_status": "no_token_found",
-          "note": "项目此前做过 BTC 与 wrapped-BTC 收益金库，现已转向机构级头寸服务；本次核验未发现 Caddy 原生代币或官方代币计划。"
+          "note": "项目刚从隐身阶段公开，官网提供机构销售接洽与产品说明；本次浅层核验未发现 Twilight 原生代币或官方代币计划。"
         },
         "participation": {
           "available_now": false,
-          "what_user_can_do": "普通用户没有公开产品路径；官网仅提供面向机构的新适配器或部署接入申请。",
+          "what_user_can_do": "普通用户没有公开产品或参与入口；官网仅提供机构销售联系，Lattice 机构信贷产品仍标注即将推出。",
           "requires_real_funds": false,
-          "friction_or_risk": "无需普通用户直接投入资金，但实际使用依赖机构合作、专业系统集成和合规流程。"
+          "friction_or_risk": "当前不是普通用户可自行体验的产品，采用需要机构采购、合规接入及系统集成。"
         },
         "incentives": {
           "status": "none_found",
@@ -187,37 +188,31 @@
           "details": "未发现官方 Points、Season、Testnet、Campaign、Token 或 Airdrop 激励。"
         },
         "why": [
-          "产品明确服务托管、质押、资管及基金运营团队，没有普通用户可直接完成的有效参与路径。",
-          "本轮战略投资主要推动 Stacks 上的机构级比特币收益基础设施，不形成低成本早期参与机会。",
-          "未发现原生代币或近期官方激励，因此当前无需继续投入研究注意力。"
+          "产品定位和销售路径都面向银行、金融科技公司、交易机构及清算场景，普通用户没有可执行的参与路径。",
+          "Lattice 尚未正式上线，当前也没有低成本测试、积分或代币激励。",
+          "融资规模与 Sequoia 背书本身不足以形成普通用户需要立即行动的机会。"
         ],
         "next_step": null,
         "recheck_trigger": null,
-        "website_url": "https://caddy.finance/",
-        "x_url": "https://x.com/CaddyFi",
+        "website_url": "https://twilight.co/",
+        "x_url": null,
         "evidence": [
           {
-            "claim": "Stacks 官方公告确认 Stacks Endowment 通过 Stacks Foundry Onboard 对 Caddy Finance 进行战略投资，公告日期为 2026-12-01。",
-            "url": "https://www.stacks.co/blog/stacks-endowment-announces-strategic-investment-in-caddy-finance",
+            "claim": "Twilight 官网说明其通过 API、可验证消息、抵押品净额、合规和隐私组件连接银行网络与区块链，且明确没有自建区块链；官网入口为机构销售联系。",
+            "url": "https://twilight.co/",
+            "source_type": "official_site",
+            "confidence": "high"
+          },
+          {
+            "claim": "CoinDesk 报道确认 Twilight 于 2026-12-03 从隐身阶段公开并完成 530 万美元 Pre-seed 融资，投资方为 Sequoia Capital；创始人为 Lewis Tuff 与 Thianh Lu。",
+            "url": "https://www.coindesk.com/business/2026/12/03/sequoia-backs-new-crypto-trading-platform-twilight",
+            "source_type": "other",
+            "confidence": "high"
+          },
+          {
+            "claim": "Sequoia Capital 官方投资组合确认 Twilight 是其 Pre-Seed/Seed 项目，服务于区块链与传统金融系统之间的 24/7 私密现金和抵押品流转。",
+            "url": "https://sequoiacap.com/people/george-robson",
             "source_type": "investor",
-            "confidence": "high"
-          },
-          {
-            "claim": "Caddy Finance 官网说明其产品是面向机构系统的链上收益头寸服务层，采用只读设计，不托管资金也不签署交易。",
-            "url": "https://caddy.finance/",
-            "source_type": "official_site",
-            "confidence": "high"
-          },
-          {
-            "claim": "Caddy Finance 官方 GitHub 说明当前产品为机构级头寸适配器，并披露项目从早期收益金库转向服务层的产品演进。",
-            "url": "https://github.com/caddyfinance",
-            "source_type": "official_site",
-            "confidence": "high"
-          },
-          {
-            "claim": "DefiLlama 将本轮记录为 2026-12-01 的战略融资，金额未披露，投资方为 Stacks Endowment。",
-            "url": "https://investors.defillama.com/raises",
-            "source_type": "database",
             "confidence": "high"
           }
         ]
