@@ -1,49 +1,45 @@
 {
   "schemaVersion": 2,
   "automation": "web3-daily-triage",
-  "runId": "web3-daily-triage:codex-web3-20261204-010021Z-70wwiz",
-  "requestId": "codex-web3-20261204-010021Z-70wwiz",
-  "result": "failed",
+  "runId": "web3-daily-triage:codex-web3-20261205-010520Z-217zb7",
+  "requestId": "codex-web3-20261205-010520Z-217zb7",
+  "result": "in_progress",
   "lineage": {
     "triggerType": "push",
-    "triggerSha": "52c4af29bc1816c7a748774be4f207031fc09de7",
-    "githubRunId": null,
-    "githubRunAttempt": null
+    "triggerSha": "1e07f1a86fe950472e9d65c943dad4e7eca1717d",
+    "githubRunId": 47458995237,
+    "githubRunAttempt": 1
   },
   "timestamps": {
-    "scheduledAt": "2026-12-04T09:00:00+08:00",
-    "startedAt": null,
-    "sourceCheckedAt": null,
-    "sourceUpdatedAt": null,
-    "completedAt": "2026-12-04T09:03:42.314+08:00",
+    "scheduledAt": "2026-12-05T09:00:00+08:00",
+    "startedAt": "2026-12-05T01:05:29.211286+00:00",
+    "sourceCheckedAt": "2026-12-05T01:05:30.132056+00:00",
+    "sourceUpdatedAt": "2026-12-05T01:05:30+00:00",
+    "completedAt": "2026-12-05T01:05:30.132961+00:00",
     "publishedAt": null
   },
   "legacyRequestedAt": null,
   "stages": {
     "collection": {
-      "status": "failed",
-      "completedAt": "2026-12-04T09:03:42.314+08:00",
+      "status": "success",
+      "completedAt": "2026-12-05T01:05:30.132961+00:00",
       "details": {
-        "failedStage": "collector_start",
-        "reason": "GitHub Actions did not create a push workflow run for the unique trigger commit; no request-matching receipt, history lineage, or feed lineage was produced.",
-        "triggerCommitSha": "52c4af29bc1816c7a748774be4f207031fc09de7",
-        "workflowRunsObserved": 0
+        "feedChanged": true,
+        "historyChanged": true,
+        "projectCount": 5,
+        "eventCount": 142,
+        "coverage": "observed snapshots of the five-item homepage feed; not a complete source-wide archive"
       }
     },
     "validation": {
-      "status": "not_run"
+      "status": "success",
+      "completedAt": "2026-12-05T01:05:30.132961+00:00"
     },
     "publication": {
       "status": "not_run"
     },
     "notification": {
-      "status": "success",
-      "completedAt": "2026-12-04T09:03:42.314+08:00",
-      "details": {
-        "provider": "Gmail",
-        "messageId": "1a23e93a64ba0a86",
-        "recipient": "laibocszd@gmail.com"
-      }
+      "status": "not_run"
     }
   }
 }
