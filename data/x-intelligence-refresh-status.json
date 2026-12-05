@@ -3,7 +3,7 @@
   "automation": "x-intelligence",
   "runId": "x-intelligence:codex-x-20261205-g102soma-9q21anci",
   "requestId": "codex-x-20261205-g102soma-9q21anci",
-  "result": "in_progress",
+  "result": "success",
   "lineage": {
     "triggerType": "push",
     "triggerSha": "e1ccf893e9255c803d0a6f5b34d4848f84f65199",
@@ -39,7 +39,10 @@
       "commitSha": "e15e003722b3f173d7ac0163849fe42a5b98319c"
     },
     "notification": {
-      "status": "not_run"
+      "status": "success",
+      "provider": "gmail",
+      "messageId": "1a243ba071d49d9d",
+      "completedAt": "2026-12-05T09:03:14+08:00"
     }
   }
 }
