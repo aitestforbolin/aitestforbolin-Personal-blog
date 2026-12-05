@@ -1,0 +1,493 @@
+{
+  "schemaVersion": 1,
+  "status": "success",
+  "reportDate": "2026-12-05",
+  "generatedAt": "2026-12-05T09:02:24.106+08:00",
+  "sourceGeneratedAt": "2026-12-05T00:59:17.553962+00:00",
+  "sourcePostCount": 135,
+  "sourceListCount": 4,
+  "executionLineage": {
+    "schemaVersion": 2,
+    "runId": "x-intelligence:codex-x-20261205-g102soma-9q21anci",
+    "requestId": "codex-x-20261205-g102soma-9q21anci",
+    "triggerSha": "e1ccf893e9255c803d0a6f5b34d4848f84f65199",
+    "githubRunId": 47458267821,
+    "scheduledAt": "2026-12-05T01:00:00Z",
+    "startedAt": "2026-12-05T00:59:17.553295+00:00",
+    "sourceCheckedAt": "2026-12-05T00:59:27.372218+00:00",
+    "sourceUpdatedAt": "2026-12-05T00:52:19+00:00",
+    "completedAt": "2026-12-05T00:59:27.372288+00:00",
+    "publishedAt": "2026-12-05T09:02:24.106+08:00"
+  },
+  "executionStatus": {
+    "collection": "success",
+    "validation": "success",
+    "publication": {
+      "status": "success"
+    }
+  },
+  "overview": "过去 24 小时，加密市场经历了一次由未经证实的密码学传闻触发的信息冲击。Martin Shkreli 声称 OpenAI 已证明 P=BQP，比特币一度在二十四小时内下跌超过 20%；OpenAI 科学家 Dan Roberts 随后直接否认拥有这一结果。价格冲击虽然来自假消息，却加速了真实的技术进程：九名比特币开发者把后量子签名列为最高优先级，Hyperliquid 等公链公布迁移路线，同时社区围绕是否冻结未迁移旧币出现财产权争论。市场压力也开始传导至企业资产负债表，Strategy、BitMine 浮亏扩大，Metaplanet 被转述撤回十万枚 BTC 目标。科技侧，英伟达被转述推迟季报并披露内控重大缺陷；OpenAI 收入停滞传闻与 MiniMax 强调低算力高效率形成鲜明对照。",
+  "homeHighlights": [
+    "OpenAI 科学家否认 P=BQP 传闻，但消息已触发比特币单日超过两成的剧烈下跌。",
+    "比特币开发者把后量子签名列为最高优先级，计划在 2027 年 1 月底前提交提案。",
+    "是否冻结或销毁未迁移旧币，正在成为比技术路线更难的财产权治理争议。",
+    "企业加密财库承压，Metaplanet 被转述撤回十万枚比特币目标并保留出售空间。",
+    "链上 Agent 钱包、代币化股票与 Hyperliquid 收入继续增长，基础设施扩张未因市场恐慌停止。"
+  ],
+  "topics": [
+    {
+      "title": "虚假 P=BQP 传闻引发比特币剧烈下跌",
+      "importance": "high",
+      "summary": "Martin Shkreli 转发其关联终端的匿名快讯，声称 OpenAI 已向情报机构披露 P=BQP 突破，并暗示主流密码学会受影响。信息包没有论文或独立验证；OpenAI 科学家 Dan Roberts 随后明确表示 OpenAI 没有这一结果。",
+      "whyItMatters": "这是一次典型的信息冲击：未经证实的复杂技术说法被包装为即时安全危机，在高杠杆市场中触发抛售和连环清算。验证消息来源、利益关系和原始证据，已经成为加密风险管理的一部分。",
+      "facts": [
+        "Dan Roberts 的直接回复是“Can confirm we do not have this result”。",
+        "币安 BTC 永续合约被监测到从约五万三千八百美元跌至约四万二千九百美元。",
+        "BlockBeats 称两天内加密市场累计爆仓超过六十亿美元。",
+        "Shkreli 的消息没有附论文、证明或可复现实验，并来自其联合创办的平台。"
+      ],
+      "interpretations": [
+        "市场交易的不是实际密码学突破，而是“可能存在未披露突破”的恐惧。",
+        "消息源过去的争议记录和潜在市场立场，应纳入可信度评估。"
+      ],
+      "authors": [
+        "danintheory",
+        "BlockBeatsAsia",
+        "_FORAB",
+        "bwenews",
+        "MartinShkreli"
+      ],
+      "sourceUrls": [
+        "https://x.com/danintheory/status/2128996152158904401",
+        "https://x.com/BlockBeatsAsia/status/2129001015899001212",
+        "https://x.com/BlockBeatsAsia/status/2129012677523734970",
+        "https://x.com/bwenews/status/2128989590434533380"
+      ],
+      "sourceCount": 4,
+      "confidence": "high"
+    },
+    {
+      "title": "比特币后量子升级进入明确提案时间表",
+      "importance": "high",
+      "summary": "九名比特币资深开发者以个人身份联合声明，将后量子签名列为最高优先级，计划在 2027 年 1 月底前提出签名方案、Bitcoin Script 集成方式和至少一种新输出类型。",
+      "whyItMatters": "比特币的应对已从媒体讨论转为正式工程路线。开发者同时强调没有已知具体攻击，也没有非公开情报，意味着升级是预防性加速，而不是确认密码学已被攻破。",
+      "facts": [
+        "联合声明由 Antoine Poinsot、Matt Corallo、Pieter Wuille 等九名开发者签署。",
+        "提案计划包含后量子签名、脚本集成和新输出类型。",
+        "最终采用仍需公开审查并由比特币用户决定。",
+        "开发者明确表示目前不知道任何具体攻击。"
+      ],
+      "interpretations": [
+        "清晰时间表有助于把恐慌转化为可审查的工程任务。",
+        "真正难点将从算法选择转向钱包兼容、存量地址迁移和共识协调。"
+      ],
+      "authors": [
+        "darosior",
+        "TheBlueMatt",
+        "Benjieming1Q84",
+        "_FORAB"
+      ],
+      "sourceUrls": [
+        "https://x.com/darosior/status/2128599016791261399",
+        "https://x.com/TheBlueMatt/status/2128598941738709310",
+        "https://x.com/Benjieming1Q84/status/2128756992617681048"
+      ],
+      "sourceCount": 3,
+      "confidence": "high"
+    },
+    {
+      "title": "是否冻结旧币成为比特币财产权难题",
+      "importance": "high",
+      "summary": "Saylor 预期比特币会逐步淘汰脆弱签名，并让丢失私钥的旧币永久退出流通。Nic Carter 支持销毁未迁移旧币，Lyn Alden 和 Tushar Jain 则认为网络若能冻结中本聪的币，也可能冻结任何人的资产。",
+      "whyItMatters": "抗量子升级不只是技术问题。若旧地址未来可能被破解，不处理会带来巨量抛压；主动冻结则可能破坏不可任意剥夺财产的核心承诺。",
+      "facts": [
+        "Saylor 公开表示升级应保护合法持币者的支出能力，并让丢失币永久退出流通。",
+        "支持冻结者把未迁移旧币视为未来攻击者的资产池。",
+        "反对者认为网络主动剥夺处置权会破坏比特币的财产权可信度。",
+        "具体冻结范围、迁移期限和激活规则均未形成共识。"
+      ],
+      "interpretations": [
+        "治理合法性可能比签名算法本身更难解决。",
+        "任何仓促方案都可能在安全性和财产权之间制造不可逆损失。"
+      ],
+      "authors": [
+        "saylor",
+        "TechFlowPost",
+        "BlockBeatsAsia",
+        "LynAldenContact",
+        "tushar_jain"
+      ],
+      "sourceUrls": [
+        "https://x.com/saylor/status/2128846447642812588",
+        "https://x.com/TechFlowPost/status/2128864353114079446",
+        "https://x.com/BlockBeatsAsia/status/2128801486591103482"
+      ],
+      "sourceCount": 3,
+      "confidence": "high"
+    },
+    {
+      "title": "公链后量子迁移从差异化卖点变成基础设施竞赛",
+      "importance": "high",
+      "summary": "Hyperliquid 官方宣布把后量子迁移列为最高优先级，计划 2027 年第一季度发布技术提案；包内整理显示，NEAR 和 Starknet 已进行原生后量子交易签名实践，多条公链处于测试或研究阶段。",
+      "whyItMatters": "行业正在区分三个层次：账户签名、共识机制和存量资产迁移。支持某种后量子交易，并不代表整条链已经全面抗量子。",
+      "facts": [
+        "Hyperliquid 称其仅依赖 secp256k1 用户和验证者签名，不使用 BLS 聚合，迁移面相对简单。",
+        "Hyperliquid 计划与以太坊及 EVM 生态标准保持兼容。",
+        "NEAR 被转述已上线可选 ML-DSA-65 密钥，Starknet 已有 Falcon-512 实验转账。",
+        "信息包称比特币、以太坊、Solana、Sui 等采用不同时间表和工程路径。"
+      ],
+      "interpretations": [
+        "账户抽象链可能先解决用户签名，共识层迁移仍需更长时间。",
+        "短期“抗量子概念”交易与长期安全能力不能混为一谈。"
+      ],
+      "authors": [
+        "HyperliquidX",
+        "BlockBeatsAsia",
+        "spark888"
+      ],
+      "sourceUrls": [
+        "https://x.com/HyperliquidX/status/2128757622732197970",
+        "https://x.com/BlockBeatsAsia/status/2128758805123170443",
+        "https://x.com/BlockBeatsAsia/status/2128702262310777301",
+        "https://x.com/BlockBeatsAsia/status/2128704706960851242"
+      ],
+      "sourceCount": 4,
+      "confidence": "high"
+    },
+    {
+      "title": "企业加密财库开始承受资产负债表压力",
+      "importance": "high",
+      "summary": "BlockBeats 估算 Strategy 与 BitMine 的 BTC、ETH 账面浮亏合计约三百七十四亿美元；_FORAB 转述称 Metaplanet 撤回 2026 年底持有十万枚 BTC 的目标，并为流动性保留分阶段出售约 15% 持仓的空间。",
+      "whyItMatters": "企业财库模式在上涨周期放大净资产，在下跌周期则把融资、股价和持币亏损连接成反馈循环。Metaplanet 若确认调整目标，将是财库战略从扩张转向流动性管理的重要信号。",
+      "facts": [
+        "Strategy 被指持有约八十五万枚 BTC，成本显著高于包内早间报价。",
+        "BitMine 被指持有约六百零九万枚 ETH，账面亏损比例高于 Strategy。",
+        "Metaplanet 的目标调整与潜在出售空间来自媒体账号转述。",
+        "Saylor 仍公开反对因恐慌仓促升级比特币协议。"
+      ],
+      "interpretations": [
+        "财库公司可能被迫在长期信仰与短期流动性之间取舍。",
+        "账面亏损本身不等于强制出售，但融资条件恶化会提高被动去杠杆概率。"
+      ],
+      "authors": [
+        "BlockBeatsAsia",
+        "_FORAB",
+        "saylor"
+      ],
+      "sourceUrls": [
+        "https://x.com/BlockBeatsAsia/status/2129002832552710305",
+        "https://x.com/_FORAB/status/2128706178494640283",
+        "https://x.com/BlockBeatsAsia/status/2128771287543955840"
+      ],
+      "sourceCount": 3,
+      "confidence": "medium"
+    },
+    {
+      "title": "英伟达治理与出口争议扩展至财务报告",
+      "importance": "high",
+      "summary": "_FORAB 转述英伟达 SEC 文件称，公司将延迟提交正式季报，董事会调查仍在继续，且财务报告内部控制存在重大缺陷。听证会讨论则继续围绕对华芯片出口、客户追踪与国会审查。",
+      "whyItMatters": "问题若从政治听证延伸到内部控制和财报准确性，影响将不再局限于出口政策，而会触及公司治理、审计和估值可信度。",
+      "facts": [
+        "季报延期和五天宽限期来自对 SEC 文件的媒体账号转述。",
+        "帖子称重大缺陷可能导致未来财务报告出现重大错误。",
+        "黄仁勋在听证中主张与中国脱钩会把大量全球市场让给竞争者。",
+        "包内转述称国会讨论加强出口前审查和芯片定位追踪。"
+      ],
+      "interpretations": [
+        "出口政策与公司内部治理正在相互放大风险。",
+        "政治捐款统计尚未独立核实，不能据此认定议员质询受利益驱动。"
+      ],
+      "authors": [
+        "_FORAB",
+        "TechFlowPost",
+        "BlockBeatsAsia",
+        "kevinnbass"
+      ],
+      "sourceUrls": [
+        "https://x.com/_FORAB/status/2129015981020426288",
+        "https://x.com/TechFlowPost/status/2128673058550350052",
+        "https://x.com/_FORAB/status/2128693523587412080",
+        "https://x.com/BlockBeatsAsia/status/2128682265735819389"
+      ],
+      "sourceCount": 4,
+      "confidence": "medium"
+    },
+    {
+      "title": "AI 商业模式出现规模与效率的两种叙事",
+      "importance": "high",
+      "summary": "_FORAB 转述称 OpenAI 年化收入自九月底以来停滞，但至 2030 年算力采购承诺约七千五百亿美元；另一边，BlockBeats 以 MiniMax M4 为例，强调通过模型架构和国产芯片降低单位智能成本。",
+      "whyItMatters": "AI 竞争正在从模型能力扩展到资本效率。如果收入增长追不上长期算力承诺，融资和估值压力会上升；高效率模型则可能削弱“最先进芯片决定一切”的叙事。",
+      "facts": [
+        "OpenAI 收入停滞和算力承诺来自媒体报道转述，信息包未提供完整财务文件。",
+        "帖子称 OpenAI 最近融资规模缩小、估值降至约一点二五万亿美元。",
+        "MiniMax M4 被转述在较低峰值算力下实现更高推理吞吐。",
+        "MiniMax 员工、ARR 和技术效率数字来自媒体账号整理。"
+      ],
+      "interpretations": [
+        "未来模型竞争可能同时受能力、推理成本和资本回报约束。",
+        "对 OpenAI 与 MiniMax 的数字都需要原始报告和独立基准继续验证。"
+      ],
+      "authors": [
+        "_FORAB",
+        "BlockBeatsAsia",
+        "MiniMax_AI"
+      ],
+      "sourceUrls": [
+        "https://x.com/_FORAB/status/2128744533659877606",
+        "https://x.com/BlockBeatsAsia/status/2128718727831331220"
+      ],
+      "sourceCount": 2,
+      "confidence": "medium"
+    },
+    {
+      "title": "链上 Agent 钱包和代币化资产继续扩张",
+      "importance": "high",
+      "summary": "Coinbase Wallet 转发其 MCP 升级：用户可给 Agent 配置钱包与限额，让其执行交易、支付 x402、购买数据和运行策略。xStocks 则称热门代币化股票价差下降 58%，Mantle 转发数据称代币化资产数量和持有人继续增长。",
+      "whyItMatters": "Agent 开始具备受限资金权限，代币化股票则从“能交易”进入流动性和组合应用阶段。权限控制、地区限制和底层证券执行仍是关键风险。",
+      "facts": [
+        "Coinbase Wallet 官方转发称 Agent 可在限额下交易、转账和支付。",
+        "xStocks 官方称 NVDAx、SPYx、QQQx 和 TSLAx 等热门品种价差下降 58%。",
+        "Token Terminal 被转发称 xStocks、Ondo 和 Binance bStocks 占相关代币市值约 88%。",
+        "Mantle 官方称其代币化资产由四百种增加到一千四百七十三种。"
+      ],
+      "interpretations": [
+        "限额钱包是 Agent 进入真实经济活动的重要安全原语。",
+        "价差收窄说明市场质量改善，但发行方集中度也构成系统风险。"
+      ],
+      "authors": [
+        "CoinbaseWallet",
+        "coinbase",
+        "mansipraks",
+        "xStocksFi",
+        "Mantle_Official"
+      ],
+      "sourceUrls": [
+        "https://x.com/CoinbaseWallet/status/2128955411172630701",
+        "https://x.com/CoinbaseWallet/status/2128946641231356369",
+        "https://x.com/xStocksFi/status/2128907900022382678",
+        "https://x.com/Mantle_Official/status/2128806567718027315"
+      ],
+      "sourceCount": 4,
+      "confidence": "high"
+    },
+    {
+      "title": "Hyperliquid 在极端波动中证明收入弹性",
+      "importance": "high",
+      "summary": "BlockBeats 转述贝莱德报告称，Hyperliquid 过去十二个月收入约七点四八亿美元；市场剧烈波动期间，其单日收入被指达到九百二十一万美元，创下新高。",
+      "whyItMatters": "这说明去中心化衍生品平台可以同时从牛市活跃度和熊市波动中获得收入。HIP-3 若继续扩展到全球金融资产，收入来源可能不再局限于加密市场。",
+      "facts": [
+        "收入数字来自 BlockBeats 对贝莱德报告和 DefiLlama 数据的整理。",
+        "Hyperliquid 被指单日永续成交额约三百零二点八亿美元。",
+        "HIP-3 当日贡献约五十八点四亿美元成交额。",
+        "USDC 储备收入分成被估算每年可额外贡献约一点八七亿美元。"
+      ],
+      "interpretations": [
+        "高波动环境验证了交易平台收入的反周期属性。",
+        "收入增长仍伴随杠杆、清算和市场集中度风险。"
+      ],
+      "authors": [
+        "BlockBeatsAsia",
+        "TradingBeatsX",
+        "HyperliquidX"
+      ],
+      "sourceUrls": [
+        "https://x.com/BlockBeatsAsia/status/2128816586286858659",
+        "https://x.com/TradingBeatsX/status/2128776761320390981"
+      ],
+      "sourceCount": 2,
+      "confidence": "medium"
+    },
+    {
+      "title": "Android Chrome 漏洞带来直接账户安全风险",
+      "importance": "high",
+      "summary": "币安官方提醒，攻击者正利用旧版 Android Chrome 漏洞窃取浏览器保存的登录凭据，仅打开恶意网页即可触发，不需要安装应用。",
+      "whyItMatters": "这类攻击绕过用户对“下载恶意软件”的传统警惕，并可能从浏览器账户进一步扩散到交易所、银行和其他金融服务。",
+      "facts": [
+        "币安建议检查 Chrome 主版本是否低于 146。",
+        "同时建议检查手机安全补丁是否早于 2025 年 8 月 5 日。",
+        "用户应同时更新 Chrome、Android System WebView 和手机系统。",
+        "若设备符合风险条件，官方建议更换浏览器中已保存的密码。"
+      ],
+      "interpretations": [
+        "浏览器和 WebView 应被视为金融账户安全边界的一部分。",
+        "高风险用户应优先处理已保存凭据，而不只是更新应用版本。"
+      ],
+      "authors": [
+        "binancezh"
+      ],
+      "sourceUrls": [
+        "https://x.com/binancezh/status/2128904971529892067"
+      ],
+      "sourceCount": 1,
+      "confidence": "high"
+    }
+  ],
+  "watchlist": [
+    {
+      "signal": "P=BQP 传闻是否出现论文、代码或独立验证",
+      "reason": "确认事件是否彻底停留在虚假消息层面。",
+      "authors": [
+        "danintheory",
+        "BlockBeatsAsia"
+      ],
+      "sourceUrls": [
+        "https://x.com/danintheory/status/2128996152158904401",
+        "https://x.com/BlockBeatsAsia/status/2129012677523734970"
+      ]
+    },
+    {
+      "signal": "比特币 2027 年 1 月底后量子提案",
+      "reason": "观察算法选择、新输出类型和旧地址迁移规则。",
+      "authors": [
+        "darosior",
+        "TheBlueMatt"
+      ],
+      "sourceUrls": [
+        "https://x.com/darosior/status/2128599016791261399"
+      ]
+    },
+    {
+      "signal": "未迁移旧币的冻结、销毁或宽限方案",
+      "reason": "这是抗量子升级中最关键的财产权治理问题。",
+      "authors": [
+        "saylor",
+        "TechFlowPost"
+      ],
+      "sourceUrls": [
+        "https://x.com/saylor/status/2128846447642812588",
+        "https://x.com/TechFlowPost/status/2128864353114079446"
+      ]
+    },
+    {
+      "signal": "Strategy、BitMine 与 Metaplanet 的融资和持仓变化",
+      "reason": "判断企业财库是否从账面亏损转向被动去杠杆。",
+      "authors": [
+        "BlockBeatsAsia",
+        "_FORAB"
+      ],
+      "sourceUrls": [
+        "https://x.com/BlockBeatsAsia/status/2129002832552710305",
+        "https://x.com/_FORAB/status/2128706178494640283"
+      ]
+    },
+    {
+      "signal": "英伟达延期季报、内部控制缺陷和董事会调查",
+      "reason": "确认问题是否影响财报准确性与审计意见。",
+      "authors": [
+        "_FORAB"
+      ],
+      "sourceUrls": [
+        "https://x.com/_FORAB/status/2129015981020426288"
+      ]
+    },
+    {
+      "signal": "OpenAI 收入、融资与算力采购承诺",
+      "reason": "检验高资本开支模型能否获得持续收入支撑。",
+      "authors": [
+        "_FORAB"
+      ],
+      "sourceUrls": [
+        "https://x.com/_FORAB/status/2128744533659877606"
+      ]
+    },
+    {
+      "signal": "Agent 钱包限额、授权撤销和异常交易保护",
+      "reason": "决定 Agent 能否安全持有并使用真实资金。",
+      "authors": [
+        "CoinbaseWallet",
+        "mansipraks"
+      ],
+      "sourceUrls": [
+        "https://x.com/CoinbaseWallet/status/2128946641231356369"
+      ]
+    },
+    {
+      "signal": "Android Chrome 与 WebView 更新覆盖率",
+      "reason": "旧版浏览器漏洞可能直接暴露金融账户凭据。",
+      "authors": [
+        "binancezh"
+      ],
+      "sourceUrls": [
+        "https://x.com/binancezh/status/2128904971529892067"
+      ]
+    }
+  ],
+  "disagreements": [
+    {
+      "topic": "密码学突破是否真实存在",
+      "positions": [
+        "Shkreli 声称 OpenAI 已取得 P=BQP 突破。",
+        "OpenAI 科学家直接否认拥有该结果，且没有公开证明。"
+      ],
+      "sourceUrls": [
+        "https://x.com/MartinShkreli/status/2128941103760220336",
+        "https://x.com/danintheory/status/2128996152158904401"
+      ]
+    },
+    {
+      "topic": "是否应冻结未迁移旧币",
+      "positions": [
+        "冻结可防止未来攻击者盗取并抛售巨额旧币。",
+        "网络主动剥夺旧币处置权会破坏比特币财产权原则。"
+      ],
+      "sourceUrls": [
+        "https://x.com/TechFlowPost/status/2128864353114079446",
+        "https://x.com/BlockBeatsAsia/status/2128801486591103482"
+      ]
+    },
+    {
+      "topic": "抗量子升级应立即行动还是避免仓促改协议",
+      "positions": [
+        "开发者应加速后量子签名和迁移路线。",
+        "没有已知攻击，仓促升级可能引入更现实的安全漏洞。"
+      ],
+      "sourceUrls": [
+        "https://x.com/darosior/status/2128599016791261399",
+        "https://x.com/BlockBeatsAsia/status/2128771287543955840"
+      ]
+    },
+    {
+      "topic": "科技公司安全预警是负责任披露还是利益驱动的恐慌",
+      "positions": [
+        "联合声明旨在推动互联网基础设施及时迁移。",
+        "部分公司可从安全服务需求和股价上涨中获益，措辞又超出原始声明。"
+      ],
+      "sourceUrls": [
+        "https://x.com/brucexu_eth/status/2128771158803898566",
+        "https://x.com/BlockBeatsAsia/status/2128726717431009376"
+      ]
+    },
+    {
+      "topic": "企业比特币财库应继续持有还是保留出售空间",
+      "positions": [
+        "短期亏损不改变长期储备逻辑。",
+        "融资和流动性压力要求企业降低持仓目标并允许出售。"
+      ],
+      "sourceUrls": [
+        "https://x.com/BlockBeatsAsia/status/2129002832552710305",
+        "https://x.com/_FORAB/status/2128706178494640283"
+      ]
+    },
+    {
+      "topic": "AI 竞争由规模还是效率决定",
+      "positions": [
+        "巨额算力采购仍是前沿模型能力的重要基础。",
+        "MiniMax 等公司试图以架构创新降低单位智能成本。"
+      ],
+      "sourceUrls": [
+        "https://x.com/_FORAB/status/2128744533659877606",
+        "https://x.com/BlockBeatsAsia/status/2128718727831331220"
+      ]
+    }
+  ],
+  "noiseSummary": [
+    "短线 BTC 点位、资金费率和抄底喊单",
+    "交易竞赛、空投盲盒、VIP 与返佣推广",
+    "缺少上下文的图片、短链接和表情回复",
+    "直播预告、社群互动和个人情绪",
+    "未经验证的内幕交易和政治动机指控",
+    "单一代币上币与短期价格传播",
+    "抽奖、礼品和邀请活动",
+    "重复转述的量子概念币涨跌"
+  ]
+}
