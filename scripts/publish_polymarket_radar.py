@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Validate and publish a Polymarket Radar edition to data/polymarket-radar*."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+VALID_SIGNAL_TYPES = {"资金主线", "概率异动", "规则争议", "前沿分歧"}
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def validate_edition(data: dict) -> list[str]:
+    errors: list[str] = []
+    report_date = data.get("reportDate")
+    if not isinstance(report_date, str) or not DATE_RE.match(report_date):
+        errors.append("reportDate must be YYYY-MM-DD")
+    if not isinstance(data.get("publishedAt"), str) or not data["publishedAt"].strip():
+        errors.append("publishedAt must be a non-empty ISO-8601 string")
+    if not isinstance(data.get("summary"), str) or not data["summary"].strip():
+        errors.append("summary must be a non-empty string")
+
+    items = data.get("items")
+    if not isinstance(items, list) or not (3 <= len(items) <= 8):
+        errors.append("items must be a list of 3 to 8 entries")
+        return errors
+
+    seen_ids: set[str] = set()
+    for idx, item in enumerate(items, start=1):
+        prefix = f"items[{idx}]"
+        if not isinstance(item, dict):
+            errors.append(f"{prefix} must be an object")
+            continue
+        item_id = item.get("id")
+        if not isinstance(item_id, str) or not item_id.strip():
+            errors.append(f"{prefix}.id is required")
+        elif item_id in seen_ids:
+            errors.append(f"{prefix}.id duplicate: {item_id}")
+        else:
+            seen_ids.add(item_id)
+
+        for field in ("slug", "category", "title", "whyHotToday", "background", "polymarketUrl"):
+            val = item.get(field)
+            if not isinstance(val, str) or not val.strip():
+                errors.append(f"{prefix}.{field} must be a non-empty string")
+
+        sig = item.get("signalType")
+        if sig not in VALID_SIGNAL_TYPES:
+            errors.append(f"{prefix}.signalType must be one of {sorted(VALID_SIGNAL_TYPES)}")
+
+        streak = item.get("streakDays")
+        if not isinstance(streak, int) or streak < 1:
+            errors.append(f"{prefix}.streakDays must be an integer >= 1")
+
+        snap = item.get("marketSnapshot")
+        if not isinstance(snap, dict):
+            errors.append(f"{prefix}.marketSnapshot must be an object")
+        else:
+            if not isinstance(snap.get("headlineOutcome"), str) or not snap["headlineOutcome"].strip():
+                errors.append(f"{prefix}.marketSnapshot.headlineOutcome is required")
+            for num_field in ("probability", "change24h", "volume24hUsd"):
+                if not isinstance(snap.get(num_field), (int, float)):
+                    errors.append(f"{prefix}.marketSnapshot.{num_field} must be numeric")
+
+        for view_field in ("proView", "conView"):
+            view = item.get(view_field)
+            if not isinstance(view, dict):
+                errors.append(f"{prefix}.{view_field} must be an object")
+            else:
+                if not isinstance(view.get("label"), str) or not view["label"].strip():
+                    errors.append(f"{prefix}.{view_field}.label is required")
+                if not isinstance(view.get("text"), str) or not view["text"].strip():
+                    errors.append(f"{prefix}.{view_field}.text is required")
+
+        sources = item.get("sources")
+        if not isinstance(sources, list) or not sources:
+            errors.append(f"{prefix}.sources must be a non-empty list")
+        else:
+            for s_idx, src in enumerate(sources, start=1):
+                if not isinstance(src, dict):
+                    errors.append(f"{prefix}.sources[{s_idx}] must be an object")
+                    continue
+                if not isinstance(src.get("publisher"), str) or not src["publisher"].strip():
+                    errors.append(f"{prefix}.sources[{s_idx}].publisher is required")
+                url = src.get("url")
+                if not isinstance(url, str) or not url.startswith(("https://", "http://")):
+                    errors.append(f"{prefix}.sources[{s_idx}].url must be http(s)")
+
+    return errors
+
+
+def publish(edition_path: Path, repo_root: Path) -> None:
+    data = json.loads(edition_path.read_text(encoding="utf-8"))
+    errors = validate_edition(data)
+    if errors:
+        raise ValueError("Validation failed:\n- " + "\n- ".join(errors))
+
+    report_date = data["reportDate"]
+    data_dir = repo_root / "data"
+    radar_dir = data_dir / "polymarket-radar"
+    archive_dir = radar_dir / "archive"
+    archive_dir.mkdir(parents=True, exist_ok=True)
+
+    formatted = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    (data_dir / "polymarket-radar.json").write_text(formatted, encoding="utf-8")
+    (archive_dir / f"{report_date}.json").write_text(formatted, encoding="utf-8")
+
+    dates = sorted(
+        {p.stem for p in archive_dir.glob("*.json") if DATE_RE.match(p.stem)},
+        reverse=True,
+    )
+    index_payload = {"dates": dates}
+    (radar_dir / "index.json").write_text(
+        json.dumps(index_payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"Published Polymarket Radar for {report_date} ({len(data['items'])} items, {len(dates)} archived dates).")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Validate and publish Polymarket Radar JSON.")
+    parser.add_argument("input_json", help="Path to the edition JSON file to publish.")
+    parser.add_argument(
+        "--repo-root",
+        default=".",
+        help="Repository root directory (default: current directory).",
+    )
+    args = parser.parse_args()
+
+    try:
+        publish(Path(args.input_json), Path(args.repo_root))
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

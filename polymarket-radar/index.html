@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>全球热点雷达 | Polymarket Radar | Bolin Brief</title>
+    <meta
+      name="description"
+      content="每天追踪 Polymarket 资金最集中与赔率异动最大的国际焦点，提供背景补课与正反观点对撞。"
+    />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="polymarket-radar.css?v=20261207-1" />
+  </head>
+  <body class="pm-reader">
+    <header class="site-header">
+      <a class="brand" href="../">Bolin Brief</a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="../daily-market-status/">每日市场早报</a>
+        <a href="../world-notes/">世界切片</a>
+        <a href="../">首页</a>
+      </nav>
+    </header>
+    <main class="pm-page polymarket-radar" data-polymarket-radar="page">
+      <header class="pm-masthead">
+        <p class="eyebrow">Polymarket Radar</p>
+        <h1>全球热点雷达</h1>
+        <div class="pm-edition-meta">
+          <p class="pm-date" data-pm-date>正在读取…</p>
+          <span data-pm-count></span>
+          <form class="pm-tools">
+            <label>
+              往期
+              <select data-pm-archive aria-label="选择期日">
+                <option value="">最新一期</option>
+              </select>
+            </label>
+          </form>
+        </div>
+        <div class="pm-summary-banner">
+          <small>今日资金一句话总览</small>
+          <p data-pm-summary>正在载入今日资金焦点…</p>
+        </div>
+      </header>
+      <div data-pm-items aria-live="polite"></div>
+      <a class="pm-end" href="../#polymarket-radar">← 回到首页</a>
+    </main>
+    <script src="polymarket-radar.js?v=20261207-1" defer></script>
+  </body>
+</html>
