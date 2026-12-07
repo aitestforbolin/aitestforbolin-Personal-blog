@@ -4,39 +4,124 @@
 
 这是一个由静态 HTML、CSS、JavaScript 和 JSON 组成的网站，通过 GitHub Pages 从 `main` 分支根目录发布。前端读取已发布的数据；Python 脚本、GitHub Actions 和 GPT 定时任务负责不同的数据采集与内容生产步骤。
 
-## 页面与数据
+## 仓库链路地图（非盲盒索引）
 
-| 功能 | 页面或入口 | 主要数据 |
-|---|---|---|
-| 每日市场早报 | `daily-market-status/` | `data/daily-market-status.json` |
-| 美国宏观基本面 | `us-macro/`，首页 | `data/us-macro-dashboard.json`、`data/us-macro-history.json` |
-| 美国宏观日历 | 首页 | `data/macro-calendar.json`，由 `data/us-macro-calendar.json` 转换 |
-| AI、云与半导体财报追踪 | 首页 | `data/tech-company-events.json`，公司名单在 `data/tech-company-event-sources.json` |
-| BTC ETF 资金流 | 首页、早报 | `data/btc-etf-flow.json` |
-| X Intelligence | `x-intelligence/` | `data/x-intelligence.json` |
-| 融资追踪与初筛 | `fundraising/`、`fundraising/daily-triage/` | `data/crypto-fundraising.json`、`data/web3-daily-triage.json` |
-| 世界切片 | `world-notes/` | `data/world-notes.json` |
+<!-- PIPELINE_MAP:START -->
+> 以下链路图与索引表由 [`data/pipeline-registry.json`](data/pipeline-registry.json) 自动生成（当前已登记 **11** 条业务链路、**13** 个 Workflow、**24** 个脚本、**4** 个 Skill）。
+> 交互式可视化看板（带实时运行回执与文件反查）：[在线打开链路透视仪](https://aitestforbolin.github.io/aitestforbolin-Personal-blog/pipeline-map/) · 本地入口：[`pipeline-map/`](pipeline-map/)
 
-首页行情直接订阅 Yahoo Finance 推送，并读取 `home-yahoo-quotes` 分支上的最近可用报价补齐未推送的品种。补充数据由 GitHub Actions 计划每 5 分钟从 Yahoo Finance 采集一次。早报页独立读取 `data/daily-market-status.json`，早报 packet 从 Yahoo Finance 采集各品种最近已完成的日线。
+```mermaid
+flowchart LR
+  subgraph Triggers["触发与调度层"]
+    T_HYB["云端 Agent + Actions 协同"]
+    T_ACT["GitHub Actions 定时/路径触发"]
+    T_AGT["云端 Agent 独立调度"]
+    T_MAN["手动 / 请求文件触发"]
+  end
 
-## 生产链路
+  subgraph Pipelines["业务生产链路"]
+    P_daily_market_briefing["每日市场早报 (2 yml / 5 脚本)"]
+    P_home_yahoo_quotes["首页实时行情补齐 (1 yml / 1 脚本)"]
+    P_x_intelligence["X Intelligence 情报简报 (2 yml / 3 脚本)"]
+    P_web3_fundraising_triage["Web3 融资追踪与初筛 (3 yml / 6 脚本)"]
+    P_polymarket_radar["Polymarket 全球热点雷达 (0 yml / 2 脚本)"]
+    P_us_macro["美国宏观日历与基本面 (1 yml / 3 脚本)"]
+    P_tech_company_events["AI/云/半导体财报追踪 (1 yml / 1 脚本)"]
+    P_btc_etf_flow["BTC ETF 资金流 (1 yml / 1 脚本)"]
+    P_world_notes["世界切片（World Notes） (1 yml / 1 脚本)"]
+    P_x_author_search["X 作者按需检索 (1 yml / 1 脚本)"]
+    P_platform_ops["平台监控、回执与链路地图 (1 yml / 4 脚本)"]
+  end
 
-- **每日早报**：Actions 构建 packet，写入 `market-briefing-data` 分支。GPT 定时任务读取 `.agents/skills/cloud-daily-briefing-publisher/SKILL.md`，使用有效 packet，并按规则补齐、生成和发布早报。下游工作流合并行情、发布网站并发送结果邮件；早报向 X 自动发帖已暂停。
-- **X Intelligence**：GPT 按 `.agents/skills/x-intelligence-publisher/SKILL.md` 写 trigger，collector 收集输入，GPT 生成发布请求，由 `publish-intelligence-request.yml` 原子写入当前内容和当天归档。
-- **融资初筛**：遵循 `.agents/skills/daily-financing-triage/SKILL.md`；采集、窗口延续、分级和原子发布相互衔接。直连采集脚本是 bridge 故障时的兜底。
-- **世界切片**：GPT 按 `world-notes/EDITORIAL.md` 核验来源和图片，提交发布请求，由 `publish-world-notes.yml` 校验发布。
-- **宏观日历**：`fetch_forex_factory_calendar.py` 采集正式数据并核验 FOMC，`merge_macro_calendars.py` 生成前端格式，`update_us_macro_dashboard.py` 更新基本面。旧日历影子对照流程已退役。
-- **财报**：只追踪配置中的 21 家公司。更新器仅发现财报链接，区分事件日期、公告日期和回放截止日期，统一换算北京时间，并保留确认级别、日期变化和有效旧数据。Nasdaq 提供补充日程，已核实日程保存在 curated 配置中。
+  subgraph Outputs["产出与触达"]
+    O_SITE["GitHub Pages 前端页面"]
+    O_BRANCH["独立数据分支 (market-briefing / yahoo)"]
+    O_OPS["健康巡检 / Gmail 通知 / 链路地图"]
+  end
 
-当前计划时间以 `.github/workflows/` 的配置和各 GPT 定时任务设置为准。不要从旧文章日期推断任务时间。
+  T_HYB --> P_daily_market_briefing
+  P_daily_market_briefing --> O_BRANCH
+  P_daily_market_briefing --> O_SITE
+  T_ACT --> P_home_yahoo_quotes
+  P_home_yahoo_quotes --> O_BRANCH
+  P_home_yahoo_quotes --> O_SITE
+  T_HYB --> P_x_intelligence
+  P_x_intelligence --> O_SITE
+  T_HYB --> P_web3_fundraising_triage
+  P_web3_fundraising_triage --> O_SITE
+  T_AGT --> P_polymarket_radar
+  P_polymarket_radar --> O_SITE
+  T_ACT --> P_us_macro
+  P_us_macro --> O_SITE
+  T_ACT --> P_tech_company_events
+  P_tech_company_events --> O_SITE
+  T_ACT --> P_btc_etf_flow
+  P_btc_etf_flow --> O_SITE
+  T_HYB --> P_world_notes
+  P_world_notes --> O_SITE
+  T_MAN --> P_x_author_search
+  P_x_author_search --> O_OPS
+  T_ACT --> P_platform_ops
+  P_platform_ops --> O_OPS
+```
+
+### 按业务链路速查（点击直达文件）
+
+| 业务链路 | 触发模式 | Workflows | Skills / 规范 | 核心脚本 | 主要数据 & 页面 |
+|---|---|---|---|---|---|
+| **每日市场早报** | 混合 (Agent + Actions) | [`build-market-briefing-packet.yml`](.github/workflows/build-market-briefing-packet.yml)<br>[`publish-x-manual.yml`](.github/workflows/publish-x-manual.yml) | [`cloud-daily-briefing-publisher`](.agents/skills/cloud-daily-briefing-publisher/SKILL.md) | [`build_market_briefing_packet.py`](scripts/build_market_briefing_packet.py)<br>[`assemble_market_briefing.py`](scripts/assemble_market_briefing.py)<br>[`deploy_market_briefing.py`](scripts/deploy_market_briefing.py)<br>[`finalize_run_status.py`](scripts/finalize_run_status.py)<br>[`send_gmail_notification.py`](scripts/send_gmail_notification.py) | [`market-briefing-commentary.json`](data/market-briefing-commentary.json)<br>[`daily-market-status.json`](data/daily-market-status.json)<br>等 3 个 JSON<br>分支 `market-briefing-data`<br>[`daily-market-status/`](daily-market-status/)<br>[`index.html#daily-market-status`](index.html) |
+| **首页实时行情补齐** | GitHub Actions | [`update-home-yahoo-quotes.yml`](.github/workflows/update-home-yahoo-quotes.yml) | — | [`update_home_yahoo_quotes.mjs`](scripts/update_home_yahoo_quotes.mjs) | 分支 `home-yahoo-quotes`<br>[`index.html`](index.html) |
+| **X Intelligence 情报简报** | 混合 (Agent + Actions) | [`update-x-intelligence-input.yml`](.github/workflows/update-x-intelligence-input.yml)<br>[`publish-intelligence-request.yml`](.github/workflows/publish-intelligence-request.yml) | [`x-intelligence-publisher`](.agents/skills/x-intelligence-publisher/SKILL.md) | [`update_x_intelligence_input.py`](scripts/update_x_intelligence_input.py)<br>[`publish_intelligence_request.py`](scripts/publish_intelligence_request.py)<br>[`execution_receipt.py`](scripts/execution_receipt.py) | [`x-intelligence-trigger.json`](data/x-intelligence-trigger.json)<br>[`x-intelligence-sources.json`](data/x-intelligence-sources.json)<br>等 6 个 JSON<br>[`x-intelligence/`](x-intelligence/)<br>[`index.html`](index.html) |
+| **Web3 融资追踪与初筛** | 混合 (Agent + Actions) | [`update-crypto-fundraising.yml`](.github/workflows/update-crypto-fundraising.yml)<br>[`publish-intelligence-request.yml`](.github/workflows/publish-intelligence-request.yml)<br>[`web3-triage-regression.yml`](.github/workflows/web3-triage-regression.yml) | [`daily-financing-triage`](.agents/skills/daily-financing-triage/SKILL.md) | [`update_crypto_fundraising.py`](scripts/update_crypto_fundraising.py)<br>[`crypto_fundraising_direct.py`](scripts/crypto_fundraising_direct.py)<br>[`publish_intelligence_request.py`](scripts/publish_intelligence_request.py)<br>[`run_web3_triage_regression.py`](scripts/run_web3_triage_regression.py)<br>[`evaluate_web3_triage_regression.py`](scripts/evaluate_web3_triage_regression.py)<br>[`execution_receipt.py`](scripts/execution_receipt.py) | [`crypto-fundraising-trigger.json`](data/crypto-fundraising-trigger.json)<br>[`crypto-fundraising.json`](data/crypto-fundraising.json)<br>等 6 个 JSON<br>[`fundraising/`](fundraising/)<br>[`fundraising/daily-triage/`](fundraising/daily-triage/) |
+| **Polymarket 全球热点雷达** | 云端 Agent | — | [`polymarket-radar-publisher`](.agents/skills/polymarket-radar-publisher/SKILL.md) | [`fetch_polymarket_radar.py`](scripts/fetch_polymarket_radar.py)<br>[`publish_polymarket_radar.py`](scripts/publish_polymarket_radar.py) | [`polymarket-radar.json`](data/polymarket-radar.json)<br>[`polymarket-radar/`](polymarket-radar/)<br>[`index.html`](index.html) |
+| **美国宏观日历与基本面** | GitHub Actions | [`update-us-macro-calendar.yml`](.github/workflows/update-us-macro-calendar.yml) | — | [`fetch_forex_factory_calendar.py`](scripts/fetch_forex_factory_calendar.py)<br>[`merge_macro_calendars.py`](scripts/merge_macro_calendars.py)<br>[`update_us_macro_dashboard.py`](scripts/update_us_macro_dashboard.py) | [`us-macro-calendar.json`](data/us-macro-calendar.json)<br>[`macro-calendar.json`](data/macro-calendar.json)<br>等 4 个 JSON<br>[`us-macro/`](us-macro/)<br>[`index.html#macro-calendar`](index.html) |
+| **AI/云/半导体财报追踪** | GitHub Actions | [`update-tech-company-events.yml`](.github/workflows/update-tech-company-events.yml) | — | [`update_tech_company_events.py`](scripts/update_tech_company_events.py) | [`tech-company-event-sources.json`](data/tech-company-event-sources.json)<br>[`tech-company-events-curated.json`](data/tech-company-events-curated.json)<br>等 3 个 JSON<br>[`index.html#tech-events`](index.html) |
+| **BTC ETF 资金流** | GitHub Actions | [`update-btc-etf-flow.yml`](.github/workflows/update-btc-etf-flow.yml) | — | [`update_btc_etf_flow.py`](scripts/update_btc_etf_flow.py) | [`btc-etf-flow.json`](data/btc-etf-flow.json)<br>[`index.html`](index.html)<br>[`daily-market-status/`](daily-market-status/) |
+| **世界切片（World Notes）** | 混合 (Agent + Actions) | [`publish-world-notes.yml`](.github/workflows/publish-world-notes.yml) | — | [`publish_world_notes.py`](scripts/publish_world_notes.py) | [`world-notes-publish-request.json`](data/world-notes-publish-request.json)<br>[`world-notes.json`](data/world-notes.json)<br>等 3 个 JSON<br>[`world-notes/`](world-notes/)<br>[`index.html`](index.html) |
+| **X 作者按需检索** | 手动 / 请求触发 | [`search-x-author.yml`](.github/workflows/search-x-author.yml) | — | [`search_x_author.py`](scripts/search_x_author.py) | [`x-author-search-request.json`](data/x-author-search-request.json)<br>[`x-author-search.json`](data/x-author-search.json) |
+| **平台监控、回执与链路地图** | GitHub Actions | [`health-check.yml`](.github/workflows/health-check.yml) | — | [`health_check.py`](scripts/health_check.py)<br>[`execution_receipt.py`](scripts/execution_receipt.py)<br>[`send_gmail_notification.py`](scripts/send_gmail_notification.py)<br>[`build_pipeline_map.py`](scripts/build_pipeline_map.py) | [`pipeline-registry.json`](data/pipeline-registry.json)<br>[`pipeline-map/`](pipeline-map/) |
+
+<details>
+<summary>展开反查：全部 24 个 <code>scripts/</code> 文件归属表</summary>
+
+| 脚本文件 | 所属业务链路 |
+|---|---|
+| [`scripts/assemble_market_briefing.py`](scripts/assemble_market_briefing.py) | 每日市场早报 |
+| [`scripts/build_market_briefing_packet.py`](scripts/build_market_briefing_packet.py) | 每日市场早报 |
+| [`scripts/build_pipeline_map.py`](scripts/build_pipeline_map.py) | 平台监控、回执与链路地图 |
+| [`scripts/crypto_fundraising_direct.py`](scripts/crypto_fundraising_direct.py) | Web3 融资追踪与初筛 |
+| [`scripts/deploy_market_briefing.py`](scripts/deploy_market_briefing.py) | 每日市场早报 |
+| [`scripts/evaluate_web3_triage_regression.py`](scripts/evaluate_web3_triage_regression.py) | Web3 融资追踪与初筛 |
+| [`scripts/execution_receipt.py`](scripts/execution_receipt.py) | X Intelligence 情报简报、Web3 融资追踪与初筛、平台监控、回执与链路地图 |
+| [`scripts/fetch_forex_factory_calendar.py`](scripts/fetch_forex_factory_calendar.py) | 美国宏观日历与基本面 |
+| [`scripts/fetch_polymarket_radar.py`](scripts/fetch_polymarket_radar.py) | Polymarket 全球热点雷达 |
+| [`scripts/finalize_run_status.py`](scripts/finalize_run_status.py) | 每日市场早报 |
+| [`scripts/health_check.py`](scripts/health_check.py) | 平台监控、回执与链路地图 |
+| [`scripts/merge_macro_calendars.py`](scripts/merge_macro_calendars.py) | 美国宏观日历与基本面 |
+| [`scripts/publish_intelligence_request.py`](scripts/publish_intelligence_request.py) | X Intelligence 情报简报、Web3 融资追踪与初筛 |
+| [`scripts/publish_polymarket_radar.py`](scripts/publish_polymarket_radar.py) | Polymarket 全球热点雷达 |
+| [`scripts/publish_world_notes.py`](scripts/publish_world_notes.py) | 世界切片（World Notes） |
+| [`scripts/run_web3_triage_regression.py`](scripts/run_web3_triage_regression.py) | Web3 融资追踪与初筛 |
+| [`scripts/search_x_author.py`](scripts/search_x_author.py) | X 作者按需检索 |
+| [`scripts/send_gmail_notification.py`](scripts/send_gmail_notification.py) | 每日市场早报、平台监控、回执与链路地图 |
+| [`scripts/update_btc_etf_flow.py`](scripts/update_btc_etf_flow.py) | BTC ETF 资金流 |
+| [`scripts/update_crypto_fundraising.py`](scripts/update_crypto_fundraising.py) | Web3 融资追踪与初筛 |
+| [`scripts/update_home_yahoo_quotes.mjs`](scripts/update_home_yahoo_quotes.mjs) | 首页实时行情补齐 |
+| [`scripts/update_tech_company_events.py`](scripts/update_tech_company_events.py) | AI/云/半导体财报追踪 |
+| [`scripts/update_us_macro_dashboard.py`](scripts/update_us_macro_dashboard.py) | 美国宏观日历与基本面 |
+| [`scripts/update_x_intelligence_input.py`](scripts/update_x_intelligence_input.py) | X Intelligence 情报简报 |
+
+</details>
+<!-- PIPELINE_MAP:END -->
 
 ## 日常维护
 
 1. 修改前读取当前 `main`；使用隔离副本验证，通过后提交到 GitHub。
 2. 涉及内容发布时遵循对应业务规则，保留当前内容、不可变归档和本次请求的执行回执之间的一致性。
-3. 通过 GitHub Pages 的部署结果核验实际上线；部署任务的事件 SHA 与实际 checkout SHA 可能不同，必要时检查构建日志。
-4. 保留 `market-briefing-data` 和 `home-yahoo-quotes` 数据分支。其他旧开发分支应先核对提交关系和开放 PR，再清理。
-5. 早报页的“复制正文”和“复制 X 文案”共用一次复制流程；`daily-market-status/x-copy.js` 直接生成长帖，不能再通过改写浏览器剪贴板原型叠加补丁。
+3. 新增或删除 workflow / 脚本 / Skill 后，更新 `data/pipeline-registry.json` 并运行 `python scripts/build_pipeline_map.py` 刷新本页链路图与站内可视化看板。
+4. 通过 GitHub Pages 的部署结果核验实际上线；部署任务的事件 SHA 与实际 checkout SHA 可能不同，必要时检查构建日志。
+5. 保留 `market-briefing-data` 和 `home-yahoo-quotes` 数据分支。其他旧开发分支应先核对提交关系和开放 PR，再清理。
+6. 早报页的“复制正文”和“复制 X 文案”共用一次复制流程；`daily-market-status/x-copy.js` 直接生成长帖，不能再通过改写浏览器剪贴板原型叠加补丁。
 
 ## 本地检查
 
@@ -46,6 +131,7 @@ python -m pytest -q tests/test_web3_triage_site.py tests/test_run_status.py test
 node --test tests/test_macro_calendar_frontend.mjs tests/test_x_copy.mjs
 python scripts/update_tech_company_events.py --validate-only
 python scripts/merge_macro_calendars.py --validate-only
+python scripts/build_pipeline_map.py --check
 ```
 
 运行线上采集脚本会访问外部来源并更新本地 JSON；普通代码验证应优先使用现有测试和 `--validate-only`。

@@ -1,0 +1,703 @@
+{
+  "schemaVersion": 1,
+  "repoUrl": "https://github.com/aitestforbolin/aitestforbolin-Personal-blog",
+  "siteUrl": "https://aitestforbolin.github.io/aitestforbolin-Personal-blog",
+  "defaultBranch": "main",
+  "pipelines": [
+    {
+      "id": "daily-market-briefing",
+      "name": "每日市场早报",
+      "category": "content",
+      "triggerMode": "hybrid",
+      "schedule": "GitHub Actions 构建 packet + 云端定时任务（交易日早间）",
+      "summary": "从 Yahoo Finance 采集日线 packet 到独立分支，云端 Agent 按 Skill 规则生成点评并提交，再由 Actions 合并行情、发布网站并发送结果邮件。",
+      "workflows": [
+        ".github/workflows/build-market-briefing-packet.yml",
+        ".github/workflows/publish-x-manual.yml"
+      ],
+      "skills": [
+        ".agents/skills/cloud-daily-briefing-publisher/SKILL.md"
+      ],
+      "scripts": [
+        "scripts/build_market_briefing_packet.py",
+        "scripts/assemble_market_briefing.py",
+        "scripts/deploy_market_briefing.py",
+        "scripts/finalize_run_status.py",
+        "scripts/send_gmail_notification.py"
+      ],
+      "dataFiles": [
+        "data/market-briefing-commentary.json",
+        "data/daily-market-status.json",
+        "data/run-status.json"
+      ],
+      "branches": [
+        "market-briefing-data"
+      ],
+      "pages": [
+        "daily-market-status/",
+        "index.html#daily-market-status"
+      ],
+      "statusSource": {
+        "path": "data/run-status.json",
+        "type": "run-status"
+      },
+      "stages": [
+        {
+          "role": "trigger",
+          "label": "Packet 构建",
+          "detail": "Actions 采集最近已完成日线，写入 market-briefing-data 分支",
+          "files": [
+            ".github/workflows/build-market-briefing-packet.yml",
+            "scripts/build_market_briefing_packet.py"
+          ],
+          "branch": "market-briefing-data"
+        },
+        {
+          "role": "agent",
+          "label": "Agent 撰写点评",
+          "detail": "云端定时任务按 Skill 读取 packet，生成市场点评 JSON",
+          "files": [
+            ".agents/skills/cloud-daily-briefing-publisher/SKILL.md",
+            "data/market-briefing-commentary.json"
+          ]
+        },
+        {
+          "role": "publish",
+          "label": "合并与发布",
+          "detail": "推送 commentary 触发 Actions 合并 Yahoo 行情、校验并发布",
+          "files": [
+            ".github/workflows/publish-x-manual.yml",
+            "scripts/assemble_market_briefing.py",
+            "scripts/deploy_market_briefing.py",
+            "scripts/finalize_run_status.py"
+          ]
+        },
+        {
+          "role": "output",
+          "label": "网站与邮件",
+          "detail": "写入早报 JSON、更新运行回执并发送 Gmail 通知",
+          "files": [
+            "data/daily-market-status.json",
+            "data/run-status.json",
+            "scripts/send_gmail_notification.py",
+            "daily-market-status/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "home-yahoo-quotes",
+      "name": "首页实时行情补齐",
+      "category": "market",
+      "triggerMode": "actions",
+      "schedule": "GitHub Actions 每 5 分钟（cron: 2-57/5 * * * *）",
+      "summary": "定时抓取 Yahoo Finance 报价并写入独立分支 home-yahoo-quotes，补齐首页实时推送未覆盖的品种。",
+      "workflows": [
+        ".github/workflows/update-home-yahoo-quotes.yml"
+      ],
+      "skills": [],
+      "scripts": [
+        "scripts/update_home_yahoo_quotes.mjs"
+      ],
+      "dataFiles": [],
+      "branches": [
+        "home-yahoo-quotes"
+      ],
+      "pages": [
+        "index.html"
+      ],
+      "statusSource": null,
+      "stages": [
+        {
+          "role": "trigger",
+          "label": "每 5 分钟调度",
+          "detail": "GitHub Actions 定时触发或手动触发",
+          "files": [
+            ".github/workflows/update-home-yahoo-quotes.yml"
+          ]
+        },
+        {
+          "role": "collect",
+          "label": "抓取 Yahoo 报价",
+          "detail": "Node 脚本拉取多品种行情快照",
+          "files": [
+            "scripts/update_home_yahoo_quotes.mjs"
+          ]
+        },
+        {
+          "role": "output",
+          "label": "独立分支与首页展示",
+          "detail": "写入 home-yahoo-quotes 分支，首页前端实时补齐",
+          "files": [
+            "home-yahoo-markets.mjs",
+            "home-market-snapshot.js",
+            "index.html"
+          ],
+          "branch": "home-yahoo-quotes"
+        }
+      ]
+    },
+    {
+      "id": "x-intelligence",
+      "name": "X Intelligence 情报简报",
+      "category": "content",
+      "triggerMode": "hybrid",
+      "schedule": "云端定时任务写 trigger → Actions 采集 → Agent 聚类 → 原子发布",
+      "summary": "通过 trigger 文件驱动 Actions 采集 24h X List 推文包，Agent 聚类生成简报请求，再由发布工作流原子写入主数据和归档。",
+      "workflows": [
+        ".github/workflows/update-x-intelligence-input.yml",
+        ".github/workflows/publish-intelligence-request.yml"
+      ],
+      "skills": [
+        ".agents/skills/x-intelligence-publisher/SKILL.md"
+      ],
+      "scripts": [
+        "scripts/update_x_intelligence_input.py",
+        "scripts/publish_intelligence_request.py",
+        "scripts/execution_receipt.py"
+      ],
+      "dataFiles": [
+        "data/x-intelligence-trigger.json",
+        "data/x-intelligence-sources.json",
+        "data/x-intelligence-input.json",
+        "data/x-intelligence-publish-request.json",
+        "data/x-intelligence.json",
+        "data/x-intelligence-refresh-status.json"
+      ],
+      "branches": [],
+      "pages": [
+        "x-intelligence/",
+        "index.html"
+      ],
+      "statusSource": {
+        "path": "data/x-intelligence-refresh-status.json",
+        "type": "receipt-v2"
+      },
+      "stages": [
+        {
+          "role": "trigger",
+          "label": "写入采集触发器",
+          "detail": "云端 Agent 按 Skill 更新 trigger，触发采集工作流",
+          "files": [
+            ".agents/skills/x-intelligence-publisher/SKILL.md",
+            "data/x-intelligence-trigger.json"
+          ]
+        },
+        {
+          "role": "collect",
+          "label": "采集 24h X List",
+          "detail": "Actions 运行采集器生成输入包并写入 v2 回执",
+          "files": [
+            ".github/workflows/update-x-intelligence-input.yml",
+            "scripts/update_x_intelligence_input.py",
+            "data/x-intelligence-input.json",
+            "data/x-intelligence-refresh-status.json"
+          ]
+        },
+        {
+          "role": "publish",
+          "label": "聚类与原子发布",
+          "detail": "Agent 提交 publish-request，Actions 校验并原子写入主数据与归档",
+          "files": [
+            "data/x-intelligence-publish-request.json",
+            ".github/workflows/publish-intelligence-request.yml",
+            "scripts/publish_intelligence_request.py"
+          ]
+        },
+        {
+          "role": "output",
+          "label": "前端展示",
+          "detail": "更新首页摘要与 X Intelligence 专题页",
+          "files": [
+            "data/x-intelligence.json",
+            "x-intelligence/",
+            "home-x-intelligence.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web3-fundraising-triage",
+      "name": "Web3 融资追踪与初筛",
+      "category": "content",
+      "triggerMode": "hybrid",
+      "schedule": "云端定时任务触发采集（含直连兜底）→ 分级初筛 → 原子发布",
+      "summary": "采集最新 Web3 融资项目并维护历史窗口，按 ACTION/WATCH/STOP 分级后原子发布，配套离线回归评测工作流。",
+      "workflows": [
+        ".github/workflows/update-crypto-fundraising.yml",
+        ".github/workflows/publish-intelligence-request.yml",
+        ".github/workflows/web3-triage-regression.yml"
+      ],
+      "skills": [
+        ".agents/skills/daily-financing-triage/SKILL.md"
+      ],
+      "scripts": [
+        "scripts/update_crypto_fundraising.py",
+        "scripts/crypto_fundraising_direct.py",
+        "scripts/publish_intelligence_request.py",
+        "scripts/run_web3_triage_regression.py",
+        "scripts/evaluate_web3_triage_regression.py",
+        "scripts/execution_receipt.py"
+      ],
+      "dataFiles": [
+        "data/crypto-fundraising-trigger.json",
+        "data/crypto-fundraising.json",
+        "data/crypto-fundraising-history.json",
+        "data/crypto-fundraising-refresh-status.json",
+        "data/web3-daily-triage-publish-request.json",
+        "data/web3-daily-triage.json"
+      ],
+      "branches": [],
+      "pages": [
+        "fundraising/",
+        "fundraising/daily-triage/",
+        "index.html#web3"
+      ],
+      "statusSource": {
+        "path": "data/crypto-fundraising-refresh-status.json",
+        "type": "receipt-v2"
+      },
+      "stages": [
+        {
+          "role": "collect",
+          "label": "融资采集与兜底",
+          "detail": "trigger 驱动 Actions 采集，bridge 故障时直连脚本兜底",
+          "files": [
+            ".github/workflows/update-crypto-fundraising.yml",
+            "scripts/update_crypto_fundraising.py",
+            "scripts/crypto_fundraising_direct.py",
+            "data/crypto-fundraising.json",
+            "data/crypto-fundraising-refresh-status.json"
+          ]
+        },
+        {
+          "role": "agent",
+          "label": "初筛分级（ACTION/WATCH/STOP）",
+          "detail": "Agent 按 Skill 研究项目并产出 publish-request",
+          "files": [
+            ".agents/skills/daily-financing-triage/SKILL.md",
+            "data/web3-daily-triage-publish-request.json"
+          ]
+        },
+        {
+          "role": "publish",
+          "label": "原子发布与回归评测",
+          "detail": "校验发布初筛结果，支持手动跑回归集评测分类稳定性",
+          "files": [
+            ".github/workflows/publish-intelligence-request.yml",
+            "scripts/publish_intelligence_request.py",
+            ".github/workflows/web3-triage-regression.yml",
+            "scripts/run_web3_triage_regression.py",
+            "scripts/evaluate_web3_triage_regression.py"
+          ]
+        },
+        {
+          "role": "output",
+          "label": "融资与初筛页面",
+          "detail": "更新首页 Web3 板块、融资页及每日初筛页",
+          "files": [
+            "data/web3-daily-triage.json",
+            "fundraising/",
+            "fundraising/daily-triage/",
+            "home-fundraising.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "polymarket-radar",
+      "name": "Polymarket 全球热点雷达",
+      "category": "content",
+      "triggerMode": "agent",
+      "schedule": "云端定时任务（每日自动运行）",
+      "summary": "拉取 Polymarket Gamma API 活跃市场，过滤体育/短线加密噪音，研究真实世界背景与正反观点并发布结构化 JSON。",
+      "workflows": [],
+      "skills": [
+        ".agents/skills/polymarket-radar-publisher/SKILL.md"
+      ],
+      "scripts": [
+        "scripts/fetch_polymarket_radar.py",
+        "scripts/publish_polymarket_radar.py"
+      ],
+      "dataFiles": [
+        "data/polymarket-radar.json"
+      ],
+      "branches": [],
+      "pages": [
+        "polymarket-radar/",
+        "index.html"
+      ],
+      "statusSource": {
+        "path": "data/polymarket-radar.json",
+        "type": "data-timestamp"
+      },
+      "stages": [
+        {
+          "role": "collect",
+          "label": "抓取 Gamma API",
+          "detail": "拉取活跃预测市场并过滤低信号噪音",
+          "files": [
+            "scripts/fetch_polymarket_radar.py"
+          ]
+        },
+        {
+          "role": "agent",
+          "label": "新闻研究与多空梳理",
+          "detail": "Agent 按 Skill 核实新闻背景、正反逻辑与关键催化剂",
+          "files": [
+            ".agents/skills/polymarket-radar-publisher/SKILL.md"
+          ]
+        },
+        {
+          "role": "publish",
+          "label": "校验与发布",
+          "detail": "发布脚本写入当前数据与历史归档并推送",
+          "files": [
+            "scripts/publish_polymarket_radar.py",
+            "data/polymarket-radar.json"
+          ]
+        },
+        {
+          "role": "output",
+          "label": "热点雷达页面",
+          "detail": "首页卡片与 Polymarket 雷达专题页渲染",
+          "files": [
+            "polymarket-radar/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "us-macro",
+      "name": "美国宏观日历与基本面",
+      "category": "macro",
+      "triggerMode": "actions",
+      "schedule": "GitHub Actions 多时段高频轮询（美东数据发布窗加密）",
+      "summary": "从 Forex Factory 与 BEA 采集美国宏观日历和基本面指标，核验 FOMC 并合并生成前端日历与仪表盘数据。",
+      "workflows": [
+        ".github/workflows/update-us-macro-calendar.yml"
+      ],
+      "skills": [],
+      "scripts": [
+        "scripts/fetch_forex_factory_calendar.py",
+        "scripts/merge_macro_calendars.py",
+        "scripts/update_us_macro_dashboard.py"
+      ],
+      "dataFiles": [
+        "data/us-macro-calendar.json",
+        "data/macro-calendar.json",
+        "data/us-macro-dashboard.json",
+        "data/us-macro-history.json"
+      ],
+      "branches": [],
+      "pages": [
+        "us-macro/",
+        "index.html#macro-calendar"
+      ],
+      "statusSource": {
+        "path": "data/us-macro-dashboard.json",
+        "type": "data-timestamp"
+      },
+      "stages": [
+        {
+          "role": "collect",
+          "label": "采集 Forex Factory",
+          "detail": "定时拉取美国经济日历并回填 Actual 实值",
+          "files": [
+            ".github/workflows/update-us-macro-calendar.yml",
+            "scripts/fetch_forex_factory_calendar.py",
+            "data/us-macro-calendar.json"
+          ]
+        },
+        {
+          "role": "transform",
+          "label": "核验合并与基本面更新",
+          "detail": "核验 FOMC 转为前端格式，并结合 BEA 更新基本面历史",
+          "files": [
+            "scripts/merge_macro_calendars.py",
+            "scripts/update_us_macro_dashboard.py",
+            "data/macro-calendar.json",
+            "data/us-macro-dashboard.json",
+            "data/us-macro-history.json"
+          ]
+        },
+        {
+          "role": "output",
+          "label": "宏观页与首页日历",
+          "detail": "首页渲染未来日程，us-macro/ 展示完整宏观仪表盘",
+          "files": [
+            "us-macro/",
+            "macro-calendar.js",
+            "macro-calendar-model.js"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech-company-events",
+      "name": "AI/云/半导体财报追踪",
+      "category": "macro",
+      "triggerMode": "actions",
+      "schedule": "GitHub Actions 每日一次（UTC 21:50 / 北京 05:50）",
+      "summary": "只追踪配置中的 21 家核心公司官方财报与 Nasdaq 补充日程，统一换算北京时间并保留人工核实记录。",
+      "workflows": [
+        ".github/workflows/update-tech-company-events.yml"
+      ],
+      "skills": [],
+      "scripts": [
+        "scripts/update_tech_company_events.py"
+      ],
+      "dataFiles": [
+        "data/tech-company-event-sources.json",
+        "data/tech-company-events-curated.json",
+        "data/tech-company-events.json"
+      ],
+      "branches": [],
+      "pages": [
+        "index.html#tech-events"
+      ],
+      "statusSource": {
+        "path": "data/tech-company-events.json",
+        "type": "data-timestamp"
+      },
+      "stages": [
+        {
+          "role": "trigger",
+          "label": "每日定时扫描",
+          "detail": "读取 21 家公司配置与人工 curated 日程",
+          "files": [
+            ".github/workflows/update-tech-company-events.yml",
+            "data/tech-company-event-sources.json",
+            "data/tech-company-events-curated.json"
+          ]
+        },
+        {
+          "role": "collect",
+          "label": "官网与 Nasdaq 校验",
+          "detail": "发现财报链接、区分公告日/事件日并校验输出",
+          "files": [
+            "scripts/update_tech_company_events.py",
+            "data/tech-company-events.json"
+          ]
+        },
+        {
+          "role": "output",
+          "label": "首页财报模块",
+          "detail": "首页渲染财报时间线与日期变化标记",
+          "files": [
+            "tech-events.js",
+            "index.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "btc-etf-flow",
+      "name": "BTC ETF 资金流",
+      "category": "market",
+      "triggerMode": "actions",
+      "schedule": "GitHub Actions 周二至周六（UTC 06:30, 10:30）",
+      "summary": "定时抓取比特币现货 ETF 每日净流入/流出数据，供首页信号卡片和每日早报页引用。",
+      "workflows": [
+        ".github/workflows/update-btc-etf-flow.yml"
+      ],
+      "skills": [],
+      "scripts": [
+        "scripts/update_btc_etf_flow.py"
+      ],
+      "dataFiles": [
+        "data/btc-etf-flow.json"
+      ],
+      "branches": [],
+      "pages": [
+        "index.html",
+        "daily-market-status/"
+      ],
+      "statusSource": {
+        "path": "data/btc-etf-flow.json",
+        "type": "data-timestamp"
+      },
+      "stages": [
+        {
+          "role": "collect",
+          "label": "采集 ETF 资金流",
+          "detail": "GitHub Actions 定时运行采集与汇总校验",
+          "files": [
+            ".github/workflows/update-btc-etf-flow.yml",
+            "scripts/update_btc_etf_flow.py"
+          ]
+        },
+        {
+          "role": "output",
+          "label": "数据与前端信号",
+          "detail": "写入 JSON 并在首页与早报页展示",
+          "files": [
+            "data/btc-etf-flow.json",
+            "btc-etf-flow-signal.js",
+            "index.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world-notes",
+      "name": "世界切片（World Notes）",
+      "category": "content",
+      "triggerMode": "hybrid",
+      "schedule": "提交 data/world-notes-publish-request.json 自动触发",
+      "summary": "按编辑规范核验来源与图片后提交发布请求，Actions 自动校验并发布到世界切片栏目。",
+      "workflows": [
+        ".github/workflows/publish-world-notes.yml"
+      ],
+      "skills": [],
+      "scripts": [
+        "scripts/publish_world_notes.py"
+      ],
+      "dataFiles": [
+        "data/world-notes-publish-request.json",
+        "data/world-notes.json",
+        "data/world-notes-deploy-trigger.json"
+      ],
+      "branches": [],
+      "pages": [
+        "world-notes/",
+        "index.html"
+      ],
+      "statusSource": {
+        "path": "data/world-notes.json",
+        "type": "data-timestamp"
+      },
+      "stages": [
+        {
+          "role": "agent",
+          "label": "编辑核验与提交请求",
+          "detail": "按编辑指南核实图文来源并写入 publish-request",
+          "files": [
+            "world-notes/EDITORIAL.md",
+            "data/world-notes-publish-request.json"
+          ]
+        },
+        {
+          "role": "publish",
+          "label": "Actions 校验发布",
+          "detail": "路径触发工作流校验并更新主数据与归档",
+          "files": [
+            ".github/workflows/publish-world-notes.yml",
+            "scripts/publish_world_notes.py",
+            "data/world-notes.json"
+          ]
+        },
+        {
+          "role": "output",
+          "label": "世界切片页面",
+          "detail": "渲染首页卡片与 world-notes/ 列表页",
+          "files": [
+            "world-notes/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x-author-search",
+      "name": "X 作者按需检索",
+      "category": "infra",
+      "triggerMode": "manual",
+      "schedule": "手动 workflow_dispatch 或推送 data/x-author-search-request.json",
+      "summary": "按指定作者或请求文件定向抓取 X 历史推文，输出结构化 JSON 并上传为 Actions Artifact。",
+      "workflows": [
+        ".github/workflows/search-x-author.yml"
+      ],
+      "skills": [],
+      "scripts": [
+        "scripts/search_x_author.py"
+      ],
+      "dataFiles": [
+        "data/x-author-search-request.json",
+        "data/x-author-search.json"
+      ],
+      "branches": [],
+      "pages": [],
+      "statusSource": {
+        "path": "data/x-author-search.json",
+        "type": "data-timestamp"
+      },
+      "stages": [
+        {
+          "role": "trigger",
+          "label": "手动/请求触发",
+          "detail": "通过 Actions 面板参数或提交请求文件启动",
+          "files": [
+            ".github/workflows/search-x-author.yml",
+            "data/x-author-search-request.json"
+          ]
+        },
+        {
+          "role": "collect",
+          "label": "检索并保存结果",
+          "detail": "抓取作者推文并落盘 JSON + Artifact",
+          "files": [
+            "scripts/search_x_author.py",
+            "data/x-author-search.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "platform-ops",
+      "name": "平台监控、回执与链路地图",
+      "category": "infra",
+      "triggerMode": "actions",
+      "schedule": "健康检查每日两次（UTC 01:30 工作日、UTC 06:00 每日）",
+      "summary": "汇总检查各发布链路产出健康度、提供统一执行回执与 Gmail 通知模块，并维护本仓库的链路可视化地图与防漂移校验。",
+      "workflows": [
+        ".github/workflows/health-check.yml"
+      ],
+      "skills": [],
+      "scripts": [
+        "scripts/health_check.py",
+        "scripts/execution_receipt.py",
+        "scripts/send_gmail_notification.py",
+        "scripts/build_pipeline_map.py"
+      ],
+      "dataFiles": [
+        "data/pipeline-registry.json"
+      ],
+      "branches": [],
+      "pages": [
+        "pipeline-map/"
+      ],
+      "statusSource": null,
+      "stages": [
+        {
+          "role": "collect",
+          "label": "健康巡检与告警",
+          "detail": "检查已发布链路产出是否过期或异常，必要时发邮件告警",
+          "files": [
+            ".github/workflows/health-check.yml",
+            "scripts/health_check.py",
+            "scripts/send_gmail_notification.py"
+          ]
+        },
+        {
+          "role": "transform",
+          "label": "统一执行回执",
+          "detail": "为 X Intelligence、融资初筛等提供 v2 血缘回执结构",
+          "files": [
+            "scripts/execution_receipt.py"
+          ]
+        },
+        {
+          "role": "output",
+          "label": "链路地图与防漂移校验",
+          "detail": "单一事实源驱动 README 链路图与站内可视化看板，测试防遗漏",
+          "files": [
+            "data/pipeline-registry.json",
+            "scripts/build_pipeline_map.py",
+            "pipeline-map/",
+            "README.md"
+          ]
+        }
+      ]
+    }
+  ]
+}

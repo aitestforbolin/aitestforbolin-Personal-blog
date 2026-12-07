@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>仓库链路透视仪 | Bolin Brief</title>
+    <meta
+      name="description"
+      content="Bolin Brief 仓库全链路可视化地图：按业务查看 Workflow、Skill、Python 脚本、数据文件与实时运行状态。"
+    />
+    <link rel="stylesheet" href="pipeline-map.css?v=20261207-1" />
+  </head>
+  <body>
+    <header class="pm-header">
+      <div class="pm-header-inner">
+        <a class="pm-brand" href="../">
+          <span class="pm-brand-mark" aria-hidden="true">B</span>
+          <span>
+            <strong>Bolin Brief</strong>
+            <small>Repository Pipeline Map · 非盲盒链路透视仪</small>
+          </span>
+        </a>
+        <nav class="pm-nav" aria-label="快捷入口">
+          <a href="../">返回首页</a>
+          <a
+            href="https://github.com/aitestforbolin/aitestforbolin-Personal-blog"
+            target="_blank"
+            rel="noopener noreferrer"
+          >GitHub 仓库</a>
+          <a
+            href="https://github.com/aitestforbolin/aitestforbolin-Personal-blog/actions"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Actions 日志</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="pm-main">
+      <section class="pm-hero">
+        <div>
+          <p class="pm-eyebrow">Single Source of Truth · data/pipeline-registry.json</p>
+          <h1>仓库链路透视仪</h1>
+          <p class="pm-subtitle">
+            不再在 <code>scripts/</code> 和 <code>.github/workflows/</code> 里大海捞针。按业务线查看完整触发 → 采集 → 校验 → 发布链路，点击任意文件直达 GitHub 源码。
+          </p>
+        </div>
+        <div class="pm-stats" id="pm-stats" aria-label="仓库资产统计">
+          <div class="pm-stat-card">
+            <span class="pm-stat-label">业务链路</span>
+            <strong class="pm-stat-value" id="stat-pipelines">-</strong>
+          </div>
+          <div class="pm-stat-card">
+            <span class="pm-stat-label">Workflows</span>
+            <strong class="pm-stat-value" id="stat-workflows">-</strong>
+          </div>
+          <div class="pm-stat-card">
+            <span class="pm-stat-label">核心脚本</span>
+            <strong class="pm-stat-value" id="stat-scripts">-</strong>
+          </div>
+          <div class="pm-stat-card">
+            <span class="pm-stat-label">Skills</span>
+            <strong class="pm-stat-value" id="stat-skills">-</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="pm-controls" aria-label="筛选与搜索">
+        <div class="pm-search-wrap">
+          <input
+            type="search"
+            id="pm-search"
+            class="pm-search"
+            placeholder="搜索业务名、脚本文件名（如 fetch_polymarket_radar.py）、Workflow 或 JSON..."
+            autocomplete="off"
+          />
+        </div>
+        <div class="pm-filter-groups">
+          <div class="pm-filter-row" id="category-filters" role="group" aria-label="按业务分类筛选">
+            <button type="button" class="pm-chip is-active" data-category="all">全部分类</button>
+            <button type="button" class="pm-chip" data-category="content">内容生产</button>
+            <button type="button" class="pm-chip" data-category="market">市场行情</button>
+            <button type="button" class="pm-chip" data-category="macro">宏观与事件</button>
+            <button type="button" class="pm-chip" data-category="infra">运维与工具</button>
+          </div>
+          <div class="pm-filter-row" id="trigger-filters" role="group" aria-label="按触发方式筛选">
+            <button type="button" class="pm-chip is-active" data-trigger="all">全部触发</button>
+            <button type="button" class="pm-chip" data-trigger="hybrid">混合协同</button>
+            <button type="button" class="pm-chip" data-trigger="actions">GitHub Actions</button>
+            <button type="button" class="pm-chip" data-trigger="agent">云端 Agent</button>
+            <button type="button" class="pm-chip" data-trigger="manual">手动/请求</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="pm-workspace">
+        <aside class="pm-list-pane" aria-label="业务链路列表">
+          <div class="pm-pane-head">
+            <h2>业务链路</h2>
+            <span class="pm-count" id="pm-visible-count">0 条</span>
+          </div>
+          <div class="pm-list" id="pm-pipeline-list">
+            <p class="pm-empty">正在加载链路清单...</p>
+          </div>
+        </aside>
+
+        <section class="pm-detail-pane" id="pm-detail-pane" aria-label="链路可视化详情">
+          <p class="pm-empty">请选择左侧任意业务链路查看完整流程图。</p>
+        </section>
+      </section>
+
+      <section class="pm-reverse-section" aria-labelledby="reverse-lookup-title">
+        <div class="pm-reverse-head">
+          <div>
+            <p class="pm-eyebrow">Reverse Lookup</p>
+            <h2 id="reverse-lookup-title">文件归属反查表（这个脚本 / Workflow 属于谁？）</h2>
+          </div>
+          <div class="pm-reverse-tabs" role="group" aria-label="切换反查类型">
+            <button type="button" class="pm-chip is-active" data-asset-kind="scripts">scripts/</button>
+            <button type="button" class="pm-chip" data-asset-kind="workflows">.github/workflows/</button>
+            <button type="button" class="pm-chip" data-asset-kind="skills">.agents/skills/</button>
+          </div>
+        </div>
+        <div class="pm-reverse-grid" id="pm-reverse-grid"></div>
+      </section>
+    </main>
+
+    <script src="pipeline-map.js?v=20261207-1"></script>
+  </body>
+</html>
