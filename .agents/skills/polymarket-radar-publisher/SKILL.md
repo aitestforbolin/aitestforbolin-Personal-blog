@@ -4,7 +4,7 @@ description: Daily automated publisher for Bolin Brief's Polymarket Radar (全�
 ---
 # Polymarket Radar Daily Publisher
 
-Run this workflow daily (08:30 `Asia/Shanghai`) to update `aitestforbolin/aitestforbolin-Personal-blog`'s **Polymarket Radar (全球热点雷达)** homepage module and archive.
+Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitestforbolin-Personal-blog`'s **Polymarket Radar (全球热点雷达)** homepage module and archive.
 
 ## Execution Steps
 
@@ -21,10 +21,11 @@ Run this workflow daily (08:30 `Asia/Shanghai`) to update `aitestforbolin/aitest
      - Filters out sports, esports, short-term crypto price brackets, tweet-count recurring markets, weather, and entertainment/awards noise.
      - Computes `streakDays` for each candidate by comparing `slug` against the previous `data/polymarket-radar.json`.
 
-3. **Select 5–6 highest-signal global topics**
+3. **Select 6 highest-signal global topics**
+   - Target **6 items** per edition (unless fewer than 6 genuinely high-signal topics exist).
    - Focus strictly on: **宏观/央行、地缘与国际政治、科技/AI、重大公共政策或商业事件**.
    - Avoid pure meme/novelty bets (e.g., aliens) and avoid repeating near-identical markets (merge closely related events such as "Israel PM" + "Israeli government formation" or "Israel-Iran ceasefire" + "US-Iran ceasefire" into one cohesive entry, using the highest-volume slug as primary).
-   - Balance the 5–6 picks across:
+   - Balance the 6 picks across:
      - Top `volume24hUsd` events (`资金主线`)
      - Largest `maxSwing24h` events (`概率异动` or `规则争议`)
      - High-divergence tech/AI/policy events (`前沿分歧`)
@@ -38,6 +39,7 @@ Run this workflow daily (08:30 `Asia/Shanghai`) to update `aitestforbolin/aitest
      4. **Verified news sources**: include 1–2 real, directly verified reporting URLs per item (`sources: [{publisher, url}]`). Never invent URLs.
 
 5. **Compose edition JSON**
+   - **Title rule (STRICT)**: `title` must state ONLY the core event or question neutrally (ideally <= 22 Chinese characters, e.g. `美联储 12 月利率决议`, `美以—伊朗停火能否维持至 12 月底`, `黄仁勋复职后是否会再次卸任英伟达 CEO`). **Never** append conclusions, viewpoints, explanations, or probability numbers after a colon or question mark — keep all analysis in the body.
    Write the edition to a temporary file (e.g., `/tmp/polymarket-radar-edition.json`) with the exact schema:
    ```json
    {
@@ -51,7 +53,7 @@ Run this workflow daily (08:30 `Asia/Shanghai`) to update `aitestforbolin/aitest
          "category": "宏观 | 中东 | 欧洲安全 | 美洲政治 | 科技商业 | AI 前沿 | 全球政策",
          "signalType": "资金主线 | 概率异动 | 规则争议 | 前沿分歧",
          "streakDays": 1,
-         "title": "简洁直白的中文标题（<= 32 字）",
+         "title": "只写事件或问题本身，不带观点、结论或数字（<= 22 字）",
          "marketSnapshot": {
            "headlineOutcome": "核心档位名称",
            "probability": 97.4,
