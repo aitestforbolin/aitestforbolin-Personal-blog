@@ -8,7 +8,7 @@
       name="description"
       content="Bolin Brief 仓库全链路可视化地图：按业务查看 Workflow、Skill、Python 脚本、数据文件与实时运行状态。"
     />
-    <link rel="stylesheet" href="pipeline-map.css?v=20261207-2" />
+    <link rel="stylesheet" href="pipeline-map.css?v=20261208-3" />
   </head>
   <body>
     <header class="pm-header">
@@ -21,6 +21,10 @@
           </span>
         </a>
         <nav class="pm-nav" aria-label="快捷入口">
+          <span class="pm-last-refresh" id="pm-last-refresh"></span>
+          <button type="button" class="pm-refresh-btn" id="pm-refresh-btn" title="立刻绕过缓存重新拉取所有链路最新状态与时间">
+            ↻ 刷新状态
+          </button>
           <a href="../">返回首页</a>
           <a
             href="https://github.com/aitestforbolin/aitestforbolin-Personal-blog"
@@ -110,6 +114,6 @@
       </section>
     </main>
 
-    <script src="pipeline-map.js?v=20261207-2"></script>
+    <script src="pipeline-map.js?v=20261208-3"></script>
   </body>
 </html>

@@ -42,6 +42,8 @@
     visibleCount: document.getElementById("pm-visible-count"),
     list: document.getElementById("pm-pipeline-list"),
     detail: document.getElementById("pm-detail-pane"),
+    refreshBtn: document.getElementById("pm-refresh-btn"),
+    lastRefresh: document.getElementById("pm-last-refresh"),
   };
 
   function escapeHtml(value) {
@@ -145,32 +147,40 @@
       return { tone: "neutral", label: status, detail: ts };
     }
 
-    // data-timestamp fallback
+    // data-timestamp fallback (supports camelCase and snake_case fields across repo JSONs)
     const rawTs =
+      payload.publishedAt ||
       payload.updatedAt ||
+      payload.checked_at ||
+      payload.updated_at ||
       payload.generatedAt ||
       payload.fetchedAt ||
       payload.asOf ||
+      payload.reportDate ||
       payload.lastUpdated ||
+      payload.latest?.date ||
       payload.meta?.updatedAt ||
       payload.meta?.generatedAt ||
       "";
     if (rawTs) {
+      const dateTag = payload.reportDate || payload.latest?.date || payload.asOf || "";
+      const label = dateTag ? `已更新 (${dateTag})` : "数据就绪";
       return {
         tone: "ok",
-        label: "数据就绪",
+        label,
         detail: `最近更新：${formatTimestamp(rawTs)}`,
       };
     }
     return { tone: "neutral", label: "静态数据", detail: source.path };
   }
 
-  async function fetchLiveStatuses(pipelines) {
+  async function fetchLiveStatuses(pipelines, cacheBust = "") {
+    const suffix = cacheBust ? `?t=${encodeURIComponent(cacheBust)}` : "";
     await Promise.all(
       pipelines.map(async (p) => {
         if (!p.statusSource?.path) return;
         try {
-          const resp = await fetch(`../${p.statusSource.path}`, {
+          const resp = await fetch(`../${p.statusSource.path}${suffix}`, {
             cache: "no-store",
           });
           if (!resp.ok) return;
@@ -320,6 +330,11 @@
       })
       .join("");
 
+    const primaryWorkflow = (p.workflows || [])[0];
+    const runActionHtml = primaryWorkflow
+      ? `<a class="pm-run-btn" href="${escapeHtml(state.registry.repoUrl)}/actions/workflows/${escapeHtml(primaryWorkflow.split("/").pop())}" target="_blank" rel="noopener noreferrer" title="打开该链路的 GitHub Actions 页面以手动触发运行">▶ 去 Actions 手动运行</a>`
+      : "";
+
     els.detail.innerHTML = `
       <div class="pm-detail-header">
         <div>
@@ -328,7 +343,10 @@
           <p class="pm-detail-summary">${escapeHtml(p.summary)}</p>
           <div class="pm-schedule-line">调度：${escapeHtml(p.schedule)}</div>
         </div>
-        <span class="pm-badge pm-badge-neutral">${escapeHtml(TRIGGER_LABELS[p.triggerMode] || p.triggerMode)}</span>
+        <div class="pm-header-actions">
+          ${runActionHtml}
+          <span class="pm-badge pm-badge-neutral">${escapeHtml(TRIGGER_LABELS[p.triggerMode] || p.triggerMode)}</span>
+        </div>
       </div>
 
       ${statusHtml}
@@ -349,7 +367,51 @@
     });
   }
 
+  function updateRefreshStamp() {
+    if (!els.lastRefresh) return;
+    const now = new Date().toLocaleTimeString("zh-CN", {
+      timeZone: "Asia/Shanghai",
+      hour12: false,
+    });
+    els.lastRefresh.textContent = `已同步 ${now} BJT`;
+  }
+
+  async function refreshAll(isManual = false) {
+    if (els.refreshBtn) {
+      els.refreshBtn.disabled = true;
+      els.refreshBtn.textContent = "↻ 刷新中...";
+    }
+    const bust = String(Date.now());
+    try {
+      const resp = await fetch(`../data/pipeline-registry.json?t=${bust}`, {
+        cache: "no-store",
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      state.registry = await resp.json();
+      renderStats();
+      if (!isManual) {
+        renderList();
+      }
+      await fetchLiveStatuses(state.registry.pipelines, bust);
+      renderList();
+      updateRefreshStamp();
+    } catch (err) {
+      els.list.innerHTML = `<p class="pm-empty">加载 pipeline-registry.json 失败：${escapeHtml(err.message)}</p>`;
+    } finally {
+      if (els.refreshBtn) {
+        els.refreshBtn.disabled = false;
+        els.refreshBtn.textContent = "↻ 刷新状态";
+      }
+    }
+  }
+
   function bindEvents() {
+    if (els.refreshBtn) {
+      els.refreshBtn.addEventListener("click", () => {
+        refreshAll(true);
+      });
+    }
+
     els.search.addEventListener("input", (e) => {
       state.query = e.target.value;
       renderList();
@@ -373,20 +435,8 @@
   }
 
   async function init() {
-    try {
-      const resp = await fetch("../data/pipeline-registry.json", {
-        cache: "no-store",
-      });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      state.registry = await resp.json();
-      renderStats();
-      bindEvents();
-      renderList();
-      await fetchLiveStatuses(state.registry.pipelines);
-      renderList();
-    } catch (err) {
-      els.list.innerHTML = `<p class="pm-empty">加载 pipeline-registry.json 失败：${escapeHtml(err.message)}</p>`;
-    }
+    bindEvents();
+    await refreshAll(false);
   }
 
   init();

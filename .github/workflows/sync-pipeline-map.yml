@@ -1,0 +1,49 @@
+name: Sync pipeline map
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/pipeline-registry.json"
+      - "scripts/**"
+      - ".github/workflows/**"
+      - ".agents/skills/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-pipeline-map
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Regenerate README pipeline map and validate registry
+        run: |
+          python scripts/build_pipeline_map.py
+          python -m unittest tests/test_pipeline_registry.py -v
+
+      - name: Commit updated README if changed
+        run: |
+          if git diff --quiet README.md; then
+            echo "README.md already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "chore: sync README pipeline map"
+          git push origin HEAD:main

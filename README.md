@@ -7,7 +7,7 @@
 ## 仓库链路地图（非盲盒索引）
 
 <!-- PIPELINE_MAP:START -->
-> 以下链路图与索引表由 [`data/pipeline-registry.json`](data/pipeline-registry.json) 自动生成（当前已登记 **11** 条业务链路、**13** 个 Workflow、**24** 个脚本、**4** 个 Skill）。
+> 以下链路图与索引表由 [`data/pipeline-registry.json`](data/pipeline-registry.json) 自动生成（当前已登记 **11** 条业务链路、**14** 个 Workflow、**24** 个脚本、**4** 个 Skill）。
 > 交互式可视化看板（带实时运行回执与文件反查）：[在线打开链路透视仪](https://aitestforbolin.github.io/aitestforbolin-Personal-blog/pipeline-map/) · 本地入口：[`pipeline-map/`](pipeline-map/)
 
 ```mermaid
@@ -30,7 +30,7 @@ flowchart LR
     P_btc_etf_flow["BTC ETF 资金流 (1 yml / 1 脚本)"]
     P_world_notes["世界切片（World Notes） (1 yml / 1 脚本)"]
     P_x_author_search["X 作者按需检索 (1 yml / 1 脚本)"]
-    P_platform_ops["平台监控、回执与链路地图 (1 yml / 4 脚本)"]
+    P_platform_ops["平台监控、回执与链路地图 (2 yml / 4 脚本)"]
   end
 
   subgraph Outputs["产出与触达"]
@@ -79,7 +79,7 @@ flowchart LR
 | **BTC ETF 资金流** | GitHub Actions | [`update-btc-etf-flow.yml`](.github/workflows/update-btc-etf-flow.yml) | — | [`update_btc_etf_flow.py`](scripts/update_btc_etf_flow.py) | [`btc-etf-flow.json`](data/btc-etf-flow.json)<br>[`index.html`](index.html)<br>[`daily-market-status/`](daily-market-status/) |
 | **世界切片（World Notes）** | 混合 (Agent + Actions) | [`publish-world-notes.yml`](.github/workflows/publish-world-notes.yml) | — | [`publish_world_notes.py`](scripts/publish_world_notes.py) | [`world-notes-publish-request.json`](data/world-notes-publish-request.json)<br>[`world-notes.json`](data/world-notes.json)<br>等 3 个 JSON<br>[`world-notes/`](world-notes/)<br>[`index.html`](index.html) |
 | **X 作者按需检索** | 手动 / 请求触发 | [`search-x-author.yml`](.github/workflows/search-x-author.yml) | — | [`search_x_author.py`](scripts/search_x_author.py) | [`x-author-search-request.json`](data/x-author-search-request.json)<br>[`x-author-search.json`](data/x-author-search.json) |
-| **平台监控、回执与链路地图** | GitHub Actions | [`health-check.yml`](.github/workflows/health-check.yml) | — | [`health_check.py`](scripts/health_check.py)<br>[`execution_receipt.py`](scripts/execution_receipt.py)<br>[`send_gmail_notification.py`](scripts/send_gmail_notification.py)<br>[`build_pipeline_map.py`](scripts/build_pipeline_map.py) | [`pipeline-registry.json`](data/pipeline-registry.json)<br>[`pipeline-map/`](pipeline-map/) |
+| **平台监控、回执与链路地图** | GitHub Actions | [`health-check.yml`](.github/workflows/health-check.yml)<br>[`sync-pipeline-map.yml`](.github/workflows/sync-pipeline-map.yml) | — | [`health_check.py`](scripts/health_check.py)<br>[`execution_receipt.py`](scripts/execution_receipt.py)<br>[`send_gmail_notification.py`](scripts/send_gmail_notification.py)<br>[`build_pipeline_map.py`](scripts/build_pipeline_map.py) | [`pipeline-registry.json`](data/pipeline-registry.json)<br>[`pipeline-map/`](pipeline-map/) |
 
 <details>
 <summary>展开反查：全部 24 个 <code>scripts/</code> 文件归属表</summary>

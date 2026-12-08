@@ -650,7 +650,8 @@
       "schedule": "健康检查每日两次（UTC 01:30 工作日、UTC 06:00 每日）",
       "summary": "汇总检查各发布链路产出健康度、提供统一执行回执与 Gmail 通知模块，并维护本仓库的链路可视化地图与防漂移校验。",
       "workflows": [
-        ".github/workflows/health-check.yml"
+        ".github/workflows/health-check.yml",
+        ".github/workflows/sync-pipeline-map.yml"
       ],
       "skills": [],
       "scripts": [
@@ -688,9 +689,10 @@
         },
         {
           "role": "output",
-          "label": "链路地图与防漂移校验",
-          "detail": "单一事实源驱动 README 链路图与站内可视化看板，测试防遗漏",
+          "label": "链路地图与自动同步",
+          "detail": "单一事实源驱动 README 链路图与站内可视化看板，Actions 自动校验同步",
           "files": [
+            ".github/workflows/sync-pipeline-map.yml",
             "data/pipeline-registry.json",
             "scripts/build_pipeline_map.py",
             "pipeline-map/",
