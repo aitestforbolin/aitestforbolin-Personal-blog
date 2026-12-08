@@ -1,45 +1,44 @@
 {
   "schemaVersion": 2,
   "automation": "x-intelligence",
-  "runId": "x-intelligence:codex-x-20261207-q7m2v9k4-p3c8z1ra",
-  "requestId": "codex-x-20261207-q7m2v9k4-p3c8z1ra",
-  "result": "failed",
+  "runId": "x-intelligence:codex-x-20261208-h4n8w2q6-t9k3m7zb",
+  "requestId": "codex-x-20261208-h4n8w2q6-t9k3m7zb",
+  "result": "in_progress",
   "lineage": {
     "triggerType": "push",
-    "triggerSha": "83943547fe85ae334e2eb0625d13ca35ac8e8890",
-    "githubRunId": 47726391838,
+    "triggerSha": "4e753e0b70ea128c8096909dc8252b6438e83ff5",
+    "githubRunId": 47959424891,
     "githubRunAttempt": 1
   },
   "timestamps": {
-    "scheduledAt": "2026-12-07T01:02:23Z",
-    "startedAt": "2026-12-07T01:03:07.569107+00:00",
-    "sourceCheckedAt": "2026-12-07T01:03:16.319669+00:00",
-    "sourceUpdatedAt": null,
-    "completedAt": "2026-12-07T01:03:16.319669+00:00",
+    "scheduledAt": "2026-12-08T01:04:16Z",
+    "startedAt": "2026-12-08T01:04:49.957508+00:00",
+    "sourceCheckedAt": "2026-12-08T01:04:59.637529+00:00",
+    "sourceUpdatedAt": "2026-12-08T01:00:30+00:00",
+    "completedAt": "2026-12-08T01:04:59.637579+00:00",
     "publishedAt": null
   },
   "legacyRequestedAt": null,
   "stages": {
     "collection": {
-      "status": "fetch_failed",
-      "completedAt": "2026-12-07T01:03:16.319669+00:00",
+      "status": "success",
+      "completedAt": "2026-12-08T01:04:59.637579+00:00",
       "details": {
-        "errorCode": "fetch_failed",
-        "httpStatus": 500,
-        "message": "HTTP 500: {\"status\":\"error\",\"message\":\"Failed to fetch data from Twitter\"}"
+        "listsRequested": 4,
+        "listsCompleted": 4,
+        "postCount": 123,
+        "estimatedCostUsd": 0.0676
       }
     },
     "validation": {
-      "status": "not_run"
+      "status": "success",
+      "completedAt": "2026-12-08T01:04:59.637579+00:00"
     },
     "publication": {
       "status": "not_run"
     },
     "notification": {
-      "status": "success",
-      "provider": "gmail",
-      "messageId": "1a24e073cb4d830d",
-      "completedAt": "2026-12-07T09:03:46+08:00"
+      "status": "not_run"
     }
   }
 }
