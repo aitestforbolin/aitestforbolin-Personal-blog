@@ -1,0 +1,213 @@
+(() => {
+  const SPEAKER_LABELS = {
+    A: "阿泽 · 主控翻译官",
+    B: "林深 · 社会与制度",
+    C: "老陈 · 毒舌老江湖",
+  };
+
+  const audio = document.getElementById("audioPlayer");
+  const episodeSelect = document.getElementById("episodeSelect");
+  const epSlot = document.getElementById("epSlot");
+  const epDate = document.getElementById("epDate");
+  const epDuration = document.getElementById("epDuration");
+  const epTitle = document.getElementById("epTitle");
+  const epSummary = document.getElementById("epSummary");
+  const chapterList = document.getElementById("chapterList");
+  const dialogueList = document.getElementById("dialogueList");
+  const downloadLink = document.getElementById("downloadLink");
+  const speedBtn = document.getElementById("speedBtn");
+  const copyRssBtn = document.getElementById("copyRssBtn");
+  const autoScrollToggle = document.getElementById("autoScrollToggle");
+  const sourcesSection = document.getElementById("sourcesSection");
+  const sourcesList = document.getElementById("sourcesList");
+
+  const SPEEDS = [1.0, 1.2, 1.35, 1.5, 0.9];
+  let speedIdx = 0;
+  let masterIndex = null;
+  let currentDialogue = [];
+  let activeTurnIdx = -1;
+
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+
+  function jumpTo(seconds) {
+    audio.currentTime = seconds;
+    audio.play().catch(() => {});
+  }
+
+  async function loadEpisodeDetail(epMeta) {
+    epSlot.textContent = epMeta.slotLabel || epMeta.slot;
+    epDate.textContent = epMeta.date || "";
+    epDuration.textContent = `时长 ${epMeta.durationLabel || "--:--"}`;
+    epTitle.textContent = epMeta.title;
+    epSummary.textContent = epMeta.summary || "";
+    audio.src = epMeta.audioUrl;
+    audio.playbackRate = SPEEDS[speedIdx];
+    downloadLink.href = epMeta.audioUrl;
+    downloadLink.setAttribute("download", `roundtable-${epMeta.episodeId}.mp3`);
+
+    const detailUrl = epMeta.detailPath || `../data/roundtable/episodes/${epMeta.episodeId}.json`;
+    const res = await fetch(`${detailUrl}?t=${Date.now()}`);
+    if (!res.ok) throw new Error(`Failed to load episode detail: ${res.status}`);
+    const detail = await res.json();
+
+    // Render chapters
+    chapterList.innerHTML = "";
+    (detail.chapters || []).forEach((ch) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rt-chap-pill";
+      btn.textContent = `${ch.timeLabel} ${ch.title}`;
+      btn.addEventListener("click", () => jumpTo(ch.start));
+      chapterList.appendChild(btn);
+    });
+
+    // Render dialogue turns
+    currentDialogue = detail.dialogue || [];
+    activeTurnIdx = -1;
+    dialogueList.innerHTML = "";
+    currentDialogue.forEach((turn, idx) => {
+      const card = document.createElement("article");
+      card.className = "rt-turn";
+      card.id = `rt-turn-${idx}`;
+      card.addEventListener("click", () => jumpTo(turn.start || 0));
+
+      const head = document.createElement("div");
+      head.className = "rt-turn-head";
+
+      const spk = document.createElement("span");
+      spk.className = `rt-spk-${turn.speaker}`;
+      const secSuffix = turn.section ? ` · ${turn.section}` : "";
+      spk.textContent = `${SPEAKER_LABELS[turn.speaker] || turn.speaker}${secSuffix}`;
+
+      const tm = document.createElement("span");
+      tm.className = "rt-turn-time";
+      tm.textContent = fmtTime(turn.start || 0);
+
+      head.appendChild(spk);
+      head.appendChild(tm);
+
+      const p = document.createElement("p");
+      p.className = "rt-turn-text";
+      p.textContent = turn.text;
+
+      card.appendChild(head);
+      card.appendChild(p);
+      dialogueList.appendChild(card);
+    });
+
+    // Render sources
+    const srcs = detail.sources || [];
+    if (srcs.length > 0) {
+      sourcesSection.hidden = false;
+      sourcesList.innerHTML = "";
+      srcs.forEach((s) => {
+        const li = document.createElement("li");
+        if (s.url) {
+          const a = document.createElement("a");
+          a.href = s.url;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = s.title || s.url;
+          li.appendChild(a);
+          if (s.sourceName) {
+            li.appendChild(document.createTextNode(` （${s.sourceName}）`));
+          }
+        } else {
+          li.textContent = s.title || String(s);
+        }
+        sourcesList.appendChild(li);
+      });
+    } else {
+      sourcesSection.hidden = true;
+    }
+  }
+
+  audio.addEventListener("timeupdate", () => {
+    if (!currentDialogue.length) return;
+    const t = audio.currentTime;
+    for (let i = currentDialogue.length - 1; i >= 0; i--) {
+      if (t >= (currentDialogue[i].start || 0)) {
+        if (i !== activeTurnIdx) {
+          if (activeTurnIdx >= 0) {
+            document.getElementById(`rt-turn-${activeTurnIdx}`)?.classList.remove("is-active");
+          }
+          activeTurnIdx = i;
+          const activeEl = document.getElementById(`rt-turn-${i}`);
+          if (activeEl) {
+            activeEl.classList.add("is-active");
+            if (autoScrollToggle.checked && !audio.paused) {
+              activeEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          }
+        }
+        break;
+      }
+    }
+  });
+
+  speedBtn.addEventListener("click", () => {
+    speedIdx = (speedIdx + 1) % SPEEDS.length;
+    audio.playbackRate = SPEEDS[speedIdx];
+    speedBtn.textContent = `倍速 ${SPEEDS[speedIdx]}x`;
+  });
+
+  copyRssBtn.addEventListener("click", async () => {
+    const feedUrl = new URL("feed.xml", window.location.href).href;
+    try {
+      await navigator.clipboard.writeText(feedUrl);
+      copyRssBtn.textContent = "已复制 RSS 链接 ✓";
+      setTimeout(() => {
+        copyRssBtn.textContent = "复制播客 RSS 链接";
+      }, 2200);
+    } catch {
+      window.prompt("复制以下 RSS 链接到播客 App：", feedUrl);
+    }
+  });
+
+  episodeSelect.addEventListener("change", () => {
+    if (!masterIndex) return;
+    const chosen = (masterIndex.episodes || []).find((e) => e.episodeId === episodeSelect.value);
+    if (chosen) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("ep", chosen.episodeId);
+      window.history.replaceState({}, "", url);
+      loadEpisodeDetail(chosen).catch(console.error);
+    }
+  });
+
+  async function init() {
+    try {
+      const res = await fetch(`../data/roundtable.json?t=${Date.now()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      masterIndex = await res.json();
+      const eps = masterIndex.episodes || [];
+      if (!eps.length) {
+        epTitle.textContent = "暂无已发布节目";
+        return;
+      }
+
+      episodeSelect.innerHTML = "";
+      eps.forEach((ep) => {
+        const opt = document.createElement("option");
+        opt.value = ep.episodeId;
+        opt.textContent = `${ep.date} ${ep.slotLabel}｜${ep.title.slice(0, 26)}`;
+        episodeSelect.appendChild(opt);
+      });
+
+      const requestedId = new URLSearchParams(window.location.search).get("ep");
+      const initial = eps.find((e) => e.episodeId === requestedId) || eps[0];
+      episodeSelect.value = initial.episodeId;
+      await loadEpisodeDetail(initial);
+    } catch (err) {
+      epTitle.textContent = "读取节目单失败，请稍后刷新";
+      console.error(err);
+    }
+  }
+
+  init();
+})();

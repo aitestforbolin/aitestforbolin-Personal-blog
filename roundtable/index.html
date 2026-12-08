@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>三人圆桌 | Bolin Brief 独立播客专栏</title>
+    <meta
+      name="description"
+      content="每天早7点、晚17点各30分钟，去术语大白话高密度时政与政经三人对谈。"
+    />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="roundtable.css?v=20261208-1" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="三人圆桌 Podcast RSS"
+      href="feed.xml"
+    />
+  </head>
+  <body class="rt-body">
+    <header class="site-header">
+      <a class="brand" href="../">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span class="brand-copy">
+          <strong>Bolin Brief</strong>
+          <small>Roundtable Audio</small>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="专栏导航">
+        <a href="feed.xml" target="_blank" rel="noopener">Podcast RSS</a>
+        <a href="../">返回首页</a>
+      </nav>
+    </header>
+
+    <main class="rt-container">
+      <header class="rt-masthead">
+        <div class="rt-masthead-top">
+          <div>
+            <p class="eyebrow">Daily 3-Person Audio Roundtable · 07:00 &amp; 17:00 CST</p>
+            <h1>三人圆桌 · 高密度大白话时政对谈</h1>
+            <p class="rt-subtitle">
+              严禁书面黑话，早晚两档错位深挖全球一手硬消息与 7 大深度频道议题切口。
+            </p>
+          </div>
+          <div class="rt-actions">
+            <button type="button" class="rt-btn" id="copyRssBtn">复制播客 RSS 链接</button>
+            <select id="episodeSelect" class="rt-select" aria-label="选择期数">
+              <option value="">正在加载节目单…</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rt-cast-grid" aria-label="常驻三人阵容">
+          <div class="rt-cast-card" data-speaker="A">
+            <span class="rt-cast-tag">角色 A · 主控翻译官</span>
+            <strong>阿泽（云希声线）</strong>
+            <small>抛一手数据与产业链账本，把政策金融术语翻译成大白话</small>
+          </div>
+          <div class="rt-cast-card" data-speaker="B">
+            <span class="rt-cast-tag">角色 B · 社会与制度</span>
+            <strong>林深（晓晓声线）</strong>
+            <small>追问普通人处境、民间暗流情绪与底层制度约束</small>
+          </div>
+          <div class="rt-cast-card" data-speaker="C">
+            <span class="rt-cast-tag">角色 C · 毒舌老江湖</span>
+            <strong>老陈（云健声线）</strong>
+            <small>官场潜规则拆台、商业常识与历史冷幽默反驳</small>
+          </div>
+        </div>
+      </header>
+
+      <section class="rt-player-card" aria-labelledby="epTitle">
+        <div class="rt-ep-meta">
+          <span class="rt-slot-badge" id="epSlot">加载中</span>
+          <span class="rt-meta-text" id="epDate">--</span>
+          <span class="rt-meta-text" id="epDuration">--:--</span>
+        </div>
+        <h2 id="epTitle">正在读取最新一期节目…</h2>
+        <p class="rt-ep-summary" id="epSummary"></p>
+
+        <audio id="audioPlayer" controls preload="metadata" class="rt-audio"></audio>
+
+        <div class="rt-player-toolbar">
+          <div class="rt-chapters" id="chapterList" aria-label="章节快速跳转"></div>
+          <div class="rt-tool-btns">
+            <button type="button" class="rt-btn-sm" id="speedBtn">倍速 1.0x</button>
+            <a id="downloadLink" class="rt-btn-sm" download>下载 MP3</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="rt-transcript-section" aria-label="同步点读对话文稿">
+        <div class="rt-section-head">
+          <h3>逐句对谈实录（点击任意一句直接跳到对应秒数）</h3>
+          <label class="rt-autoscroll">
+            <input type="checkbox" id="autoScrollToggle" checked />
+            播放时自动跟随
+          </label>
+        </div>
+        <div id="dialogueList" class="rt-dialogue-list"></div>
+      </section>
+
+      <section class="rt-sources-section" id="sourcesSection" hidden>
+        <h3>本期溯源与参考线索</h3>
+        <ul id="sourcesList" class="rt-sources-list"></ul>
+      </section>
+    </main>
+
+    <script src="roundtable.js?v=20261208-1" defer></script>
+  </body>
+</html>

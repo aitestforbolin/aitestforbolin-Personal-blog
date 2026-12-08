@@ -19,7 +19,9 @@
     <link rel="stylesheet" href="us-macro/us-macro.css?v=20261127-home-metrics" />
   <link rel="stylesheet" href="world-notes/world-notes.css?v=20261113-images">
     <link rel="stylesheet" href="polymarket-radar/polymarket-radar.css?v=20261207-2" />
-    <link rel="stylesheet" href="new-findings/new-findings.css?v=20261127">\n</head>
+    <link rel="stylesheet" href="new-findings/new-findings.css?v=20261127" />
+    <link rel="stylesheet" href="home-roundtable.css?v=20261208-1" />
+  </head>
   <body>
     <header class="site-header">
       <div class="header-brand-group">
@@ -34,6 +36,7 @@
       </div>
       <nav class="nav-links" aria-label="主导航">
         <a href="daily-market-status/">每日市场早报</a>
+        <a href="roundtable/">三人圆桌播客</a>
 <a href="countries/">国家笔记</a>
         <a href="us-macro/">美国宏观</a>
         <a href="#macro-calendar">宏观日历</a>
@@ -55,6 +58,21 @@
         <span class="mobile-briefing-entry-action">打开最新早报 →</span>
       </a>
 
+      <section class="home-rt-bar" id="homeRoundtableBar" aria-label="三人圆桌快捷收听" hidden>
+        <div class="home-rt-left">
+          <button type="button" class="home-rt-play" id="homeRtPlayBtn">▶ 点击即听</button>
+          <div class="home-rt-copy">
+            <span class="home-rt-kicker" id="homeRtMeta">三人圆桌 · 每日早7点/晚17点</span>
+            <span class="home-rt-title" id="homeRtTitle">正在加载最新一期…</span>
+          </div>
+        </div>
+        <div class="home-rt-right">
+          <span class="home-rt-time" id="homeRtTime">00:00 / --:--</span>
+          <a class="home-rt-link" href="roundtable/">完整文稿与订阅 →</a>
+        </div>
+        <audio id="homeRtAudio" preload="none"></audio>
+      </section>
+
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
           <p class="eyebrow">Independent Financial Notes · Beijing</p>
@@ -64,6 +82,7 @@
           </p>
           <div class="hero-actions">
             <a class="button primary" href="daily-market-status/">每日市场早报</a>
+            <a class="button" href="roundtable/">🎙️ 三人圆桌播客</a>
 </div>
           <div class="hero-topics" aria-label="网站核心内容">
             <span>跨资产市场</span>
@@ -414,7 +433,9 @@
     <script src="us-macro/us-macro.js?v=20261127-headline-pce"></script>
   <script src="world-notes/world-notes.js?v=20261113-images" defer></script>
     <script src="polymarket-radar/polymarket-radar.js?v=20261207-2" defer></script>
-    <script src="new-findings/new-findings.js?v=20261127" defer></script>\n</body>
+    <script src="new-findings/new-findings.js?v=20261127" defer></script>
+    <script src="home-roundtable.js?v=20261208-1" defer></script>
+  </body>
 </html>
 
 

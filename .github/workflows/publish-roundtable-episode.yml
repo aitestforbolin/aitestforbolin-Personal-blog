@@ -1,0 +1,46 @@
+name: Publish Roundtable Episode
+on:
+  push:
+    branches: [main]
+    paths: [data/roundtable/publish_request.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: roundtable-episode-publication
+  cancel-in-progress: false
+jobs:
+  synthesize_and_publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install ffmpeg and edge-tts
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python -m pip install --quiet edge-tts
+      - name: Synthesize 3-voice MP3, upload to GitHub Releases, and update RSS & archive
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python scripts/publish_roundtable_episode.py
+            git add data/roundtable.json data/roundtable/episodes/ data/roundtable/seen_ledger.json roundtable/feed.xml
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Publish Roundtable Podcast episode"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
