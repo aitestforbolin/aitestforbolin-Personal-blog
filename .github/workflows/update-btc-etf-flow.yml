@@ -1,12 +1,12 @@
 name: Update BTC ETF flow
 
+# 在美国 ETF 交易日后的北京时间 14:30 和 18:30 运行，也支持手动启动。
 on:
   schedule:
-    # 14:30 and 18:30 Asia/Shanghai, Tuesday-Saturday after U.S. ETF trading days.
-    # Wait for Farside to publish daily totals; individual fund values may lag.
     - cron: "30 6,10 * * 2-6"
   workflow_dispatch:
 
+# 允许工作流提交数据，并避免两次更新同时写入。
 permissions:
   contents: write
 
@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 获取完整仓库历史并配置 Python 3.11。
       - name: Check out repository
         uses: actions/checkout@v4
         with:
@@ -29,12 +30,14 @@ jobs:
         with:
           python-version: "3.11"
 
+      # 先运行汇总逻辑测试，再抓取并更新 ETF 资金流数据。
       - name: Check BTC ETF flow summary logic
         run: python -m unittest tests.test_btc_etf_flow
 
       - name: Refresh BTC ETF flow data
         run: python scripts/update_btc_etf_flow.py
 
+      # 数据有变化时提交到 main；推送冲突时最多重试三次。
       - name: Commit updated BTC ETF flow
         run: |
           if git diff --quiet -- data/btc-etf-flow.json; then
