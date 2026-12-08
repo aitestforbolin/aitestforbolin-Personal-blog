@@ -6,9 +6,8 @@ description: Research daily U.S. market commentary; the publisher merges Yahoo q
 # Daily Market Commentary
 
 ## 1. Execution Contract
-- Use GitHub Connector for every repository read and write. Preserve the 08:30 Asia/Shanghai schedule (submit by 09:15 when possible, without sacrificing research quality). X publication remains paused.
-- Determine the latest completed NYSE regular session (09:30–16:00 ET close benchmark, covering the full 23/5 trade date from 21:00 ET the prior evening plus major post-close corporate events). Stop without publishing on Shanghai mornings after a weekend or U.S. exchange holiday with no new completed regular session. Do not read the previous briefing (`data/daily-market-status.json`) to decide whether to write.
-- Read `market-briefing-data:data/market-briefing-packet.json` (equities-only) for target-session context only (`priceDate == asOf`). Missing, stale, partial or invalid quotes NEVER prevent research and writing; never repair quotes, calculate replacement returns or copy `markets`.
+- Use GitHub Connector for every repository read and write. 
+- Determine the latest completed NYSE regular session (09:30–16:00 ET close benchmark, covering the full 23/5 trade date from 21:00 ET the prior evening plus major post-close corporate events). Stop without publishing on Shanghai mornings after a weekend or U.S. exchange holiday with no new completed regular session. 
 - Commit ONLY `data/market-briefing-commentary.json` with `{ asOf, previousTradingDate, publishedAt (+08:00 ISO), view, verdict, sourceAudit: { evidenceUrls } }` (no extra fields or `markets`).
 - If research or submission fails, record failed status in `data/run-status.json` (`runDate`, `asOf`, `stage`, `reasonCode`) using commit prefix `"Finalize early market briefing status"`.
 
