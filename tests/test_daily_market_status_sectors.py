@@ -48,6 +48,17 @@ class DailyMarketStatusSectorTests(unittest.TestCase):
         self.assertNotIn("setInterval", source)
         self.assertNotIn("localStorage", source)
 
+    def test_active_briefing_chain_is_equities_only(self):
+        packet = (ROOT / "scripts" / "build_market_briefing_packet.py").read_text(encoding="utf-8")
+        assembly = (ROOT / "scripts" / "assemble_market_briefing.py").read_text(encoding="utf-8")
+        page = (ROOT / "daily-market-status" / "daily-market-status.js").read_text(encoding="utf-8")
+        copy = (ROOT / "daily-market-status" / "x-copy.js").read_text(encoding="utf-8")
+        html = (ROOT / "daily-market-status" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("MACROS =", packet)
+        self.assertNotIn("macro_" + "asset", packet)
+        self.assertNotIn("macro" + "Assets", assembly + page + copy)
+        self.assertNotIn('id="macro-assets"', html)
+
     def test_homepage_uses_independent_yahoo_quotes(self):
         source = (ROOT / "home-market-snapshot.js").read_text(encoding="utf-8")
         self.assertIn("wss://streamer.finance.yahoo.com/", source)
