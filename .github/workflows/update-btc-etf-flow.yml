@@ -1,9 +1,7 @@
 name: Update BTC ETF flow
 
-# 在美国 ETF 交易日后的北京时间 14:30 和 18:30 运行，也支持手动启动。
+# 在美国 ETF 交易日后的北京时间 14:30 和 18:30 由cloudflare运行，也支持手动启动。
 on:
-  schedule:
-    - cron: "30 6,10 * * 2-6"
   workflow_dispatch:
 
 # 允许工作流提交数据，并避免两次更新同时写入。
