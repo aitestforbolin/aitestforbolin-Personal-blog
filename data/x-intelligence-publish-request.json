@@ -1,28 +1,28 @@
 {
   "schemaVersion": 1,
-  "requestId": "codex-x-20261206-m9p4x2k7-r6v8c1qz",
-  "triggerSha": "af64bffd06d7cd7f538cdaa9916d966f26563fe2",
-  "publicationDate": "2026-12-06",
-  "publishedAt": "2026-12-06T09:04:09.274+08:00",
+  "requestId": "codex-x-20261208-h4n8w2q6-t9k3m7zb",
+  "triggerSha": "4e753e0b70ea128c8096909dc8252b6438e83ff5",
+  "publicationDate": "2026-12-08",
+  "publishedAt": "2026-12-08T09:07:50.424+08:00",
   "payload": {
     "schemaVersion": 1,
     "status": "success",
-    "reportDate": "2026-12-06",
-    "generatedAt": "2026-12-06T09:04:09.274+08:00",
-    "sourceGeneratedAt": "2026-12-06T01:01:30.550614+00:00",
-    "sourcePostCount": 85,
+    "reportDate": "2026-12-08",
+    "generatedAt": "2026-12-08T09:07:50.424+08:00",
+    "sourceGeneratedAt": "2026-12-08T01:04:49.957986+00:00",
+    "sourcePostCount": 123,
     "sourceListCount": 4,
     "executionLineage": {
       "schemaVersion": 2,
-      "runId": "x-intelligence:codex-x-20261206-m9p4x2k7-r6v8c1qz",
-      "requestId": "codex-x-20261206-m9p4x2k7-r6v8c1qz",
-      "triggerSha": "af64bffd06d7cd7f538cdaa9916d966f26563fe2",
-      "githubRunId": 47590882933,
-      "scheduledAt": "2026-12-06T01:00:10Z",
-      "startedAt": "2026-12-06T01:01:30.550103+00:00",
-      "sourceCheckedAt": "2026-12-06T01:01:38.820587+00:00",
-      "sourceUpdatedAt": "2026-12-06T01:00:34+00:00",
-      "completedAt": "2026-12-06T01:01:38.820623+00:00",
+      "runId": "x-intelligence:codex-x-20261208-h4n8w2q6-t9k3m7zb",
+      "requestId": "codex-x-20261208-h4n8w2q6-t9k3m7zb",
+      "triggerSha": "4e753e0b70ea128c8096909dc8252b6438e83ff5",
+      "githubRunId": 47959424891,
+      "scheduledAt": "2026-12-08T01:04:16Z",
+      "startedAt": "2026-12-08T01:04:49.957508+00:00",
+      "sourceCheckedAt": "2026-12-08T01:04:59.637529+00:00",
+      "sourceUpdatedAt": "2026-12-08T01:00:30+00:00",
+      "completedAt": "2026-12-08T01:04:59.637579+00:00",
       "publishedAt": null
     },
     "executionStatus": {
@@ -32,371 +32,419 @@
         "status": "not_run"
       }
     },
-    "overview": "过去 24 小时，X 信息流的主线从“密码学已被攻破”的恐慌，转向更细致的风险分层：Anthropic 与 OpenAI 公开表示新发现的传统密码学弱点不构成即时威胁，NIST 后量子标准未受影响，但迁移必须提前。与此同时，一笔早期矿工 50 BTC 转账因 Arkham 标签被误报为中本聪地址异动，链上核查随后纠正，显示技术门槛、自动快讯与高杠杆市场会相互放大。行业开始把恐慌转化为工程和治理行动：交易所提供研究资金，Starknet 给出量子抗性 L1 时间表，比特币社区则面临维护者资源、存量地址迁移及休眠币产权争议。市场层面，去杠杆尚未结束，抄底与继续下探判断分裂；Trump Media 的追保传闻提示企业 BTC 抵押融资可能成为新的压力传导点。以上均为监测信息流，二手报道与 KOL 判断仍需原始材料确认。",
+    "overview": "过去 24 小时，X 信息流的核心变化是比特币抗量子升级从风险讨论进入具体工程设计：开发者提出以 SHRINCS 为长期基础、P-521 为迁移补充，并通过 Tripwire 为未来禁用椭圆曲线路径预设共识机制。链上数据也开始把风险量化，远古币迁移大多未流向交易所，公钥暴露规模与区块迁移容量成为新的研究重点。监管层面，NSA 被报道正考虑限制 AI 驱动的密码学研究，市场同时争论 AI 公司是在负责任预警，还是利用恐慌推动监管和商业利益。BTC 从极端抛售中反弹，Coinbase 负溢价收窄，但大量筹码仍处于浮亏，底部共识尚未形成。更广的市场结构正在改变：美股进入每天 23 小时交易，代币化股票、股票永续、Agent 钱包与链上外汇继续扩展，传统与加密金融开始直接争夺全球夜间定价权。",
     "homeHighlights": [
-      "Anthropic 与 OpenAI 称传统密码学弱点不构成即时威胁，但把自身后量子迁移提前到 2027 年上半年。",
-      "“中本聪 50 BTC 异动”被链上核查纠正，更可能是另一位早期矿工迁移资产。",
-      "比特币抗量子升级进入资金、维护者和休眠币产权的治理深水区。",
-      "Starknet 给出约 45 天测试网与 2027 年第一季度量子抗性 L1 主网目标。",
-      "BTC 去杠杆仍在延续，企业抵押融资追保与代币化股票增长形成风险和建设并行的两条线。"
+      "比特币开发者提出以 SHRINCS 和 P-521 组合构建新输出类型，抗量子升级进入签名设计阶段。",
+      "远古币迁移数据显示大多数资金未流向交易所，公钥暴露和区块迁移容量成为新的风险指标。",
+      "NSA 被报道考虑限制 AI 密码学研究，研究透明度与国家安全边界开始正面碰撞。",
+      "美股进入每周五天、每天 23 小时交易，传统交易所开始回应链上市场的夜间定价优势。",
+      "BTC 空头挤压推动反弹，但约六成已挖出筹码被转述处于链上浮亏，市场仍未形成底部共识。"
     ],
     "topics": [
       {
-        "title": "AI 发现密码学弱点，行业转入后量子迁移倒计时",
+        "title": "比特币抗量子升级进入具体签名设计",
         "importance": "high",
-        "summary": "Anthropic 与 OpenAI 的联合声明称，未发布模型测试发现现有密码体系中长期存在的数学弱点，但不构成即时公共威胁，也不影响 NIST 后量子标准；两家公司将自有系统迁移提前至 2027 年上半年。Paradigm 联创 Matt Huang 将其解释为经典攻击的新理论路径，强调现实可利用性尚未出现，但应提高密码敏捷性。",
-        "whyItMatters": "这把市场此前的“密码学已被攻破”传闻，重新框定为没有即时攻击、但需提前迁移的工程风险。对公链而言，最重要的不是一次性更换算法，而是形成可反复轮换的密码敏捷性。",
+        "summary": "Michael Ford 等开发者公布高层设计：新输出类型以 SHRINCS 哈希签名作为长期安全基础，并以 P-521 保留较小签名及 BIP32 等现有能力；若 P-521 面临迫近风险，可通过 Tripwire 预设的软分叉路径禁用仅依赖该曲线的叶节点。方案明确不再保留 secp256k1 支出路径。",
+        "whyItMatters": "讨论已经从“要不要升级”进入算法、脚本结构和未来禁用机制的工程阶段。新设计试图兼顾保守安全假设、钱包迁移摩擦和下一次密码轮换，但仍只是 BIP 草案方向，并非主网升级。",
         "facts": [
-          "Anthropic 官方账号发布与 OpenAI 的联合声明，并链接原文。",
-          "联合声明被多位信息源转述为“不构成即时威胁、后量子标准未受影响、迁移提前至 2027 年上半年”。",
-          "Matt Huang 明确区分经典理论攻击与量子攻击，并称当前没有迫近的实际漏洞。",
-          "关于攻击多久会变得实用，包内没有确定时间表。"
+          "fanquake 的原帖列出 SHRINCS、P-521、P2MR 类脚本树和 Tripwire 设计。",
+          "SHRINCS 的安全基础主要落在 SHA-256，P-521 只是迁移期补充，并不具备长期抗量子保证。",
+          "新输出要求钱包保留 SHRINCS 支出路径，以避免未来 P-521 被禁用后资产不可花费。",
+          "开发团队明确表示，这项工作不代表支持冻结或销毁现有地址资产。"
         ],
         "interpretations": [
-          "官方声明降低了即时灾难概率，但没有消除中长期迁移压力。",
-          "KOL 关于巨鲸迁址和 AI 加速攻击的推断仍属解释，不能视为已验证因果。"
+          "把未来禁用预期写入共识设计，有助于降低下一次迁移的治理冲击。",
+          "短时间引入复杂新签名会增加钱包实现、硬件支持和状态管理错误风险。"
         ],
         "authors": [
-          "AnthropicAI",
-          "matthuang",
-          "bwenews",
-          "spark888"
+          "fanquake",
+          "BlockBeatsAsia"
         ],
         "sourceUrls": [
-          "https://x.com/AnthropicAI/status/2129264898932899987",
-          "https://x.com/matthuang/status/2129274509308088643",
-          "https://x.com/bwenews/status/2129273083098001818",
-          "https://x.com/spark888/status/2129278358366404750"
-        ],
-        "sourceCount": 4,
-        "confidence": "high"
-      },
-      {
-        "title": "“中本聪钱包异动”被链上核查纠正",
-        "importance": "high",
-        "summary": "一笔来自 2009 年第 30,178 号区块的 50 BTC 转账，最初因 Arkham 的 Patoshi 标签被快讯误报为“区块 1／中本聪币移动”。TechFlow、mononaut 相关转述与 Arkham 后续声明指出，区块 1 奖励仍未花费，这批转账更可能来自另一位早期矿工；Arkham 同时称系统标签未遭入侵。",
-        "whyItMatters": "事件展示了高敏感市场中标签错误、自动快讯与衍生品抛压之间的放大链条。远古地址异动需要以交易哈希和区块高度核验，不能仅依赖实体标签。",
-        "facts": [
-          "TechFlow 给出区块 1 未花费与第 30,178 号区块实际转账的对照。",
-          "Arkham 官方称自 12 月 3 日以来有 130 份早期区块奖励移动，其中 124 份行为相似，因此更可能属于同一早期矿工而非中本聪。",
-          "多位账号随后撤回或纠正最初的“中本聪币移动”说法。",
-          "包内未出现私钥被破解的证据。"
-        ],
-        "interpretations": [
-          "这次更像资产迁移与标签误判，而不是密码学攻击。",
-          "传播速度快于核查速度，使一条复杂的链上归因错误足以触发短线恐慌。"
-        ],
-        "authors": [
-          "arkham",
-          "TechFlowPost",
-          "BlockBeatsAsia",
-          "bwenews",
-          "0xXIAOc"
-        ],
-        "sourceUrls": [
-          "https://x.com/arkham/status/2129174152028307731",
-          "https://x.com/TechFlowPost/status/2129167042611970134",
-          "https://x.com/BlockBeatsAsia/status/2129174839827316934",
-          "https://x.com/bwenews/status/2129169631533523208",
-          "https://x.com/0xXIAOc/status/2129165889224536126"
-        ],
-        "sourceCount": 5,
-        "confidence": "high"
-      },
-      {
-        "title": "比特币抗量子升级的治理与资金约束浮出水面",
-        "importance": "high",
-        "summary": "币安相关声明被转述为迁移冷钱包并设立至少 1,000 万美元专项基金，支持比特币、以太坊等公链的抗量子研究。另一组帖子聚焦 Bitcoin Core 合并权限、开发者资助和升级关卡；F2Pool 联创王纯则提出把长期休眠 UTXO 回收为矿工奖励，但该主张尚无社区共识。",
-        "whyItMatters": "协议升级不只取决于密码算法，也取决于维护者资源、公开审查、存量资产迁移和财产权边界。休眠币如何处理可能成为比技术方案更尖锐的治理冲突。",
-        "facts": [
-          "币安官方账号发布相关公告，详细基金规模与钱包迁移内容主要来自引用解读。",
-          "BlockBeats 称 Bitcoin Core 主仓库合并权限集中在少数维护者，开发资助远低于大型科技公司薪酬。",
-          "王纯的回收方案适用于所有长期休眠 UTXO，而非仅针对中本聪地址。",
-          "回收休眠币目前只是个人提案，没有形成共识。"
-        ],
-        "interpretations": [
-          "交易所资金可加速研究，但无法替代比特币用户与开发者的共识流程。",
-          "若要求长期持币者定期证明所有权，将改变“休眠不等于放弃”的既有预期。"
-        ],
-        "authors": [
-          "binancezh",
-          "BlockBeatsAsia",
-          "satofishi",
-          "_FORAB"
-        ],
-        "sourceUrls": [
-          "https://x.com/binancezh/status/2129129509551300745",
-          "https://x.com/BlockBeatsAsia/status/2129133313151611021",
-          "https://x.com/satofishi/status/2129098911608381939",
-          "https://x.com/_FORAB/status/2129163727945838919"
-        ],
-        "sourceCount": 4,
-        "confidence": "medium"
-      },
-      {
-        "title": "市场仍在去杠杆，抄底与继续下探判断明显分裂",
-        "importance": "high",
-        "summary": "BTC 在恐慌后反弹，但多位交易者仍把负资金费率、周线连跌和强制清算视为尚未稳定的信号。light 认为清算后的 BTC、ETH 价格开始显现价值；另一派则关注 38,500 美元附近、更低低点或潜在黑天鹅。Hyperliquid 金库观察显示，做空或多 HYPE/空其他币的组合占优，多头金库受损。",
-        "whyItMatters": "在基本面叙事未完全澄清时，市场方向更受杠杆、流动性与风险承受能力驱动。价格观点分歧本身说明短期共识脆弱。",
-        "facts": [
-          "ArtofSpecuycky 认为反弹缺少放量，仍关注更低位置，同时观察负资金费率。",
-          "light 称恐慌与强制卖出已足以让 BTC、ETH 出现短期价值。",
-          "EleveResearch 在清仓后承认此前判断失误，反映观点快速反转。",
-          "0xStudy 的金库观察显示多头策略清算明显，做空策略相对占优。"
-        ],
-        "interpretations": [
-          "负资金费率既可代表悲观拥挤，也可能成为反弹燃料。",
-          "任何具体点位均为 KOL 交易观点，不是事实预测。"
-        ],
-        "authors": [
-          "ArtofSpecuycky",
-          "lightcrypto",
-          "EleveResearch",
-          "0xStudy",
-          "Arron_finance"
-        ],
-        "sourceUrls": [
-          "https://x.com/ArtofSpecuycky/status/2129358579530633672",
-          "https://x.com/lightcrypto/status/2129002842535141765",
-          "https://x.com/EleveResearch/status/2129202219904049260",
-          "https://x.com/0xStudy/status/2129144303343866315",
-          "https://x.com/Arron_finance/status/2129075607783026844"
-        ],
-        "sourceCount": 5,
-        "confidence": "medium"
-      },
-      {
-        "title": "Starknet 把抗量子能力转化为独立 L1 路线",
-        "importance": "medium",
-        "summary": "Starknet 联创 Eli Ben-Sasson 表示，量子抗性 L1 测试网将在约 45 天后启动，目标主网时间为 2027 年第一季度。EleveResearch 将其解读为以 ZK-STARK 为基础、让 L1 聚焦资产持有与转移、复杂执行由上层结算的角色重塑。",
-        "whyItMatters": "如果时间表兑现，Starknet 会把安全迁移从防御议题变成产品差异化；但目前证据主要是创始人声明与 KOL 架构解读，仍需观察测试网代码、性能和迁移方案。",
-        "facts": [
-          "Eli Ben-Sasson 直接给出约 45 天测试网和 2027 年第一季度主网目标。",
-          "官方原帖强调量子抗性与长期资产安全。",
-          "独立 L1 的具体架构与代币角色变化来自 EleveResearch 的解读。"
-        ],
-        "interpretations": [
-          "明确时间表使 STRK 在普跌市场中形成相对独立叙事。",
-          "“抗量子”标签不能替代对具体签名、共识与迁移机制的审查。"
-        ],
-        "authors": [
-          "EliBenSasson",
-          "EleveResearch"
-        ],
-        "sourceUrls": [
-          "https://x.com/EliBenSasson/status/2128529650976473282",
-          "https://x.com/EleveResearch/status/2129206550204199076"
+          "https://x.com/fanquake/status/2130074012592099826",
+          "https://x.com/BlockBeatsAsia/status/2130105142120988761"
         ],
         "sourceCount": 2,
+        "confidence": "high"
+      },
+      {
+        "title": "远古币迁移与公钥暴露开始被数据化",
+        "importance": "high",
+        "summary": "CryptoQuant 创始人制作的看板被转述为：约 718 万枚 BTC 的公钥已在链上可见，占流通量约 35.72%；本周有 11,485 枚超过 15 年的老币移动，其中约 2% 流向交易所。另一组自托管指南提醒，复用已花费过的 bc1q 地址会持续暴露公钥。",
+        "whyItMatters": "这把抽象的量子风险拆成可观测的迁移对象、区块容量和用户行为。远古币移动更像安全迁址而非集中出售，但大规模迁移是否挤压区块空间仍需持续观察。",
+        "facts": [
+          "ki_young_ju 的原帖称本周有 11,485 枚十五年以上老币移动，仅 2% 流向交易所。",
+          "看板被转述统计约 718 万枚 BTC 处于公钥可见状态。",
+          "常见 bc1q 地址在首次花费前通常不公开公钥，复用已花费地址不会重新隐藏公钥。",
+          "Taproot 和早期 P2PK 地址的公钥暴露特征不同，不能用单一地址规则概括。"
+        ],
+        "interpretations": [
+          "短期老币迁移主要是防御性调整的信号，而不是已确认的卖压。",
+          "用户端最简单的风险降低动作是避免复用旧收款地址，但这不能替代协议升级。"
+        ],
+        "authors": [
+          "ki_young_ju",
+          "TechFlowPost",
+          "BlockBeatsAsia",
+          "Han_Gate"
+        ],
+        "sourceUrls": [
+          "https://x.com/ki_young_ju/status/2129450559799202099",
+          "https://x.com/TechFlowPost/status/2129784906515697949",
+          "https://x.com/BlockBeatsAsia/status/2129896840749519308",
+          "https://x.com/Han_Gate/status/2129883668730544515"
+        ],
+        "sourceCount": 4,
+        "confidence": "high"
+      },
+      {
+        "title": "AI 密码学研究进入安全许可与披露争议",
+        "importance": "high",
+        "summary": "Reuters 原帖被引用称，美国 NSA 正考虑限制 AI 驱动的密码学研究；_FORAB 进一步转述 Google、OpenAI、Anthropic 已暂停相关研究，并可能引入安全许可和重大突破先行报告要求。与此同时，NYT 与 Reuters 的二手概览把近期事件描述为 AI 发现椭圆曲线弱点、但当前并非紧急公共威胁。",
+        "whyItMatters": "密码学研究可能从企业内部安全工作转为国家安全监管对象。研究暂停、人员许可和披露顺序会影响开放研究、外籍研究者参与以及市场何时能够获得可靠信息。",
+        "facts": [
+          "packet 中包含 Reuters 关于 NSA 研究限制的直接原帖链接。",
+          "具体暂停时间、外籍员工影响和许可机制来自媒体账号的二手转述。",
+          "Anthropic 与 OpenAI 的发现被概览为不需要量子计算机的理论弱点，现实影响范围仍不明确。",
+          "Martin Shkreli 后续把其 P=BQP 说法降格为未公开、无法直接转化为攻击的证明。"
+        ],
+        "interpretations": [
+          "加强披露控制可能降低恐慌传播，也可能降低外部研究透明度。",
+          "市场需要区分官方安全通报、媒体转述和带有交易立场的未经验证爆料。"
+        ],
+        "authors": [
+          "Reuters",
+          "_FORAB",
+          "bwenews",
+          "MartinShkreli"
+        ],
+        "sourceUrls": [
+          "https://x.com/Reuters/status/2129672287645270101",
+          "https://x.com/_FORAB/status/2129746688827142413",
+          "https://x.com/bwenews/status/2130094059972927606",
+          "https://x.com/MartinShkreli/status/2129656529267904555"
+        ],
+        "sourceCount": 4,
         "confidence": "medium"
       },
       {
-        "title": "比特币抵押融资开始暴露企业流动性压力",
+        "title": "BTC 反弹由空头挤压推动，但底部共识仍未形成",
         "importance": "high",
-        "summary": "Trump Media 被多个帖子转述在以 BTC 抵押借入 4.5 亿美元后收到追加保证金通知，并支付 2,500 万美元；BlockBeats 进一步称公司已转出约 1,523.8 BTC 补充保证金。包内引用 unusual_whales 称消息来自 Reuters，但没有直接 Reuters 原文。",
-        "whyItMatters": "若后续获得原始披露确认，这将是 BTC 下跌通过抵押品折价传导到企业现金流和融资结构的直接案例；当前应视为高关注、待原始来源核验的二手报道。",
+        "summary": "BlockBeats 根据链上清算分布回顾，BTC 从约 4.08 万美元反弹至 4.7 万美元上方，期间出现集中空头清算；Coinbase 负溢价由近 30 日均值 -0.13% 收窄至 -0.05%。另一方面，Glassnode 数据被转述为超过 1,200 万枚 BTC 处于浮亏，接近流通量六成。",
+        "whyItMatters": "短期卖压缓解与中期持仓亏损同时存在：反弹可能由拥挤空头回补推动，但大量筹码处于亏损意味着资金面和持有者行为仍脆弱。",
         "facts": [
-          "unusual_whales 的引用帖称 Trump Media 收到加密贷款机构的追加保证金通知。",
-          "BlockBeats 称融资用于回购可转换债券，并列出贷款方与补充保证金规模。",
-          "信息包没有公司公告或 Reuters 原文链接。"
+          "帖子称 12 月 5 日附近 BTC、ETH 上下 10% 范围内空头潜在清算额远高于多头。",
+          "反弹期间一度出现单小时超过 1.24 亿美元空头清算。",
+          "Coinbase 溢价仍为负，但相对卖压有所收窄。",
+          "Glassnode 数据被转述为超过 1,200 万枚 BTC 低于链上买入成本。"
         ],
         "interpretations": [
-          "BTC 继续下跌可能要求更多现金或抵押物，但包内不能证明已接近清算。",
-          "企业加密财库的风险不只在账面亏损，还在抵押融资的追保机制。"
+          "空头挤压验证了极端清算分布的短期价值，但不能单独证明熊市结束。",
+          "长期持有者押注技术升级后的终局，交易者则更关注升级真空期和宏观资金成本。"
         ],
         "authors": [
-          "unusual_whales",
           "BlockBeatsAsia",
-          "_FORAB"
+          "TechFlowPost",
+          "coinglass_com"
         ],
         "sourceUrls": [
-          "https://x.com/unusual_whales/status/2128997324198441452",
-          "https://x.com/BlockBeatsAsia/status/2129086345012556004",
-          "https://x.com/_FORAB/status/2129045650184818942"
+          "https://x.com/BlockBeatsAsia/status/2129833048380481546",
+          "https://x.com/BlockBeatsAsia/status/2129845426664992948",
+          "https://x.com/TechFlowPost/status/2129752423396765990",
+          "https://x.com/TechFlowPost/status/2129819225082703936"
         ],
-        "sourceCount": 3,
-        "confidence": "low"
+        "sourceCount": 4,
+        "confidence": "medium"
       },
       {
-        "title": "代币化股票与链上抵押应用继续增长",
-        "importance": "medium",
-        "summary": "xStocks 转发数据显示，过去七天其代币化股票规模增加 3,080 万美元，明显高于多个同行；Kamino Swap 则称上周 86% 的股票互换涉及 xStocks，并推广以其作为抵押借出 USDC。两条关键数据均由项目方转发外部账号，属于生态增长与传播信号。",
-        "whyItMatters": "在加密市场剧烈波动时，代币化 TradFi 资产仍在扩大链上使用场景。增长是否可持续，取决于流动性、发行集中度和抵押风险。",
+        "title": "美股进入 23 小时交易，链上市场争夺夜间定价权",
+        "importance": "high",
+        "summary": "多条帖子称纳斯达克与 NYSE Arca 开始实行每周五天、每天 23 小时交易，冬令时北京时间周一 10 点至周六 9 点，仅每日 9—10 点休市。与此同时，代币化股票、股票永续和预测市场继续延伸至 24/7 或更高频交易。",
+        "whyItMatters": "传统市场延长时段，是对全球投资者和链上市场夜间价格发现能力的直接回应。流动性分散、隔夜波动与跨场所价差将成为新的市场结构风险。",
         "facts": [
-          "RWAFoundation_ 被 xStocks 转发，称 xStocks 七日增长 3,080 万美元。",
-          "kamino_swap 被转发，称其上周股票互换中 86% 涉及 xStocks。",
-          "这些帖子展示了交易与抵押借贷两个场景，但没有给出完整方法论。"
+          "BlockBeats 称 DEX 样本中 65% 的代币化股票成交量发生在美股常规时段之外。",
+          "xStocks 转发称上周 Kamino 上约三分之一相关交易发生在纳斯达克周末休市期间。",
+          "币安上线多只 TradFi 永续合约，标称全天候交易并提供杠杆。",
+          "Predict 上线十二个股票市场的十五分钟涨跌合约。"
         ],
         "interpretations": [
-          "项目方转发强化了关注度，但不能等同于独立审计。",
-          "从现货交易进入抵押借贷，意味着代币化股票正在形成更完整的 DeFi 组合。"
+          "23 小时交易缩小了传统休市窗口，但链上 7×24 小时市场仍保留周末优势。",
+          "更多交易时段不等于更深流动性，亚洲夜盘可能出现价差和清算风险。"
         ],
         "authors": [
-          "RWAFoundation_",
+          "_FORAB",
+          "BlockBeatsAsia",
           "kamino_swap",
-          "xStocksFi"
+          "binancezh",
+          "predictdotfun"
         ],
         "sourceUrls": [
-          "https://x.com/RWAFoundation_/status/2129153142444929273",
-          "https://x.com/kamino_swap/status/2129210748844806413",
-          "https://x.com/xStocksFi/status/2129209458211631532"
+          "https://x.com/_FORAB/status/2129774296704963069",
+          "https://x.com/BlockBeatsAsia/status/2129748558920507845",
+          "https://x.com/kamino_swap/status/2129918588504989752",
+          "https://x.com/binancezh/status/2129893663526318498",
+          "https://x.com/predictdotfun/status/2129939298631983344"
+        ],
+        "sourceCount": 5,
+        "confidence": "high"
+      },
+      {
+        "title": "Tesla 与 SpaceX 终止合并谈判，预测市场快速重定价",
+        "importance": "medium",
+        "summary": "多条媒体账号转述 Tesla 提交的 SEC 文件：董事会因双方未能就估值等条款达成一致，终止与 SpaceX 的全股票合并谈判，并解散特别委员会。消息出现后，相关预测市场概率迅速下跌，Tesla 盘前走弱，而 SpaceX 相关价格被转述上涨。",
+        "whyItMatters": "这同时检验了链上预测市场和全天候美股衍生品对公司治理信息的定价速度。由于 packet 没有直接 SEC 文件链接，核心细节仍需视为媒体转述。",
+        "facts": [
+          "bwenews 的概览称双方无法就估值等条款达成一致。",
+          "_FORAB 称信息来自 Tesla 向 SEC 提交的文件。",
+          "octopusycc 观察称相关交易未出现明显提前异动，但这是 KOL 判断。"
+        ],
+        "interpretations": [
+          "合并失败削弱短期协同叙事，但市场对两家公司影响出现分化。",
+          "预测市场的瞬时重定价说明事件合约对公司公告高度敏感。"
+        ],
+        "authors": [
+          "_FORAB",
+          "bwenews",
+          "octopusycc"
+        ],
+        "sourceUrls": [
+          "https://x.com/_FORAB/status/2129907726310686984",
+          "https://x.com/bwenews/status/2129905443543957840",
+          "https://x.com/octopusycc/status/2129910945791250723"
         ],
         "sourceCount": 3,
+        "confidence": "medium"
+      },
+      {
+        "title": "Agent 钱包、链上外汇与代币化股票继续扩容",
+        "importance": "medium",
+        "summary": "Coinbase Wallet 转发其 Agent Wallet MCP，允许为 Agent 配置自托管钱包与限额；Variational 上线 EUR/USD 外汇永续，宣称接入传统金融流动性并提供最高 50 倍杠杆；xStocks 则新增 LLYx，并继续扩展借贷和周末交易场景。",
+        "whyItMatters": "链上金融正在从加密资产延伸到 Agent 支付、外汇和全球股票。产品覆盖面扩大同时带来权限控制、杠杆、发行集中度和区域合规风险。",
+        "facts": [
+          "Coinbase Wallet 的转发是功能传播信号，原始说明来自 Brian Armstrong。",
+          "Variational 官方称 EUR/USD 已上线，并分别宣传低执行成本、零费用和最高 50 倍杠杆。",
+          "xStocks 官方称 Eli Lilly 以 LLYx 形式在 Solana 交易。",
+          "Base 转发称已有五只代币化股票在借贷市场存款超过 100 万美元。"
+        ],
+        "interpretations": [
+          "受限钱包是 Agent 使用真实资金的重要安全原语。",
+          "链上外汇的高杠杆与全天候交易，会把传统外汇风险带入 DeFi 清算体系。"
+        ],
+        "authors": [
+          "brian_armstrong",
+          "CoinbaseWallet",
+          "variational_io",
+          "xStocksFi",
+          "base"
+        ],
+        "sourceUrls": [
+          "https://x.com/brian_armstrong/status/2130032922703118726",
+          "https://x.com/CoinbaseWallet/status/2130033497058517049",
+          "https://x.com/variational_io/status/2129984806394253554",
+          "https://x.com/variational_io/status/2129941924304015528",
+          "https://x.com/xStocksFi/status/2130019359242572271",
+          "https://x.com/base/status/2129952368762433970"
+        ],
+        "sourceCount": 6,
+        "confidence": "high"
+      },
+      {
+        "title": "AI 资本开支放缓叙事与高效模型行情并存",
+        "importance": "medium",
+        "summary": "Kalshi 的“AI 数据中心支出削减超过 5,000 亿美元”被 KOL 解读为资本开支拐点，但 packet 没有提供完整口径。另一边，MiniMax M4 的效率叙事推动链上 MINIMAX 永续与港股表现被广泛讨论：相关帖子强调稀疏注意力、较低缓存需求和在特定测试中的高吞吐量。",
+        "whyItMatters": "市场开始同时交易两条相反线索：超大规模算力建设可能降温，具备更好单位推理效率的模型公司则获得重估。真正关键是技术优势能否转化为调用收入与毛利率。",
+        "facts": [
+          "Kalshi 的原帖只提供支出削减总额，未给出详细项目和时间口径。",
+          "BlockBeats 称 MINIMAX 永续十一天上涨约 108%，港股近三个交易日一度上涨约 53%。",
+          "相关测试数据来自公司分享与第三方测评转述，具有特定硬件和吞吐条件。",
+          "MiniMax 上半年毛利率被转述为 17.9%，商业转化仍待观察。"
+        ],
+        "interpretations": [
+          "资本开支放缓若属实，会压低部分 AI 基建估值，但不等于 AI 需求整体转弱。",
+          "工程效率可能在先进算力受限环境中成为新的估值核心。"
+        ],
+        "authors": [
+          "Kalshi",
+          "octopusycc",
+          "BlockBeatsAsia",
+          "TradingBeatsX",
+          "MiniMax_AI"
+        ],
+        "sourceUrls": [
+          "https://x.com/Kalshi/status/2130018505676247150",
+          "https://x.com/octopusycc/status/2130061426157089278",
+          "https://x.com/BlockBeatsAsia/status/2129868394887586027",
+          "https://x.com/TradingBeatsX/status/2129864806299738576"
+        ],
+        "sourceCount": 4,
         "confidence": "medium"
       }
     ],
     "watchlist": [
       {
-        "signal": "Anthropic/OpenAI 是否公开更多技术细节",
-        "reason": "决定理论弱点的适用范围、现实复杂度与迁移优先级。",
+        "signal": "比特币 SHRINCS/P-521 BIP 草案与代码",
+        "reason": "核验签名大小、钱包实现、硬件支持及 Tripwire 的具体共识规则。",
         "authors": [
-          "AnthropicAI",
-          "matthuang"
+          "fanquake"
         ],
         "sourceUrls": [
-          "https://x.com/AnthropicAI/status/2129264898932899987",
-          "https://x.com/matthuang/status/2129274509308088643"
+          "https://x.com/fanquake/status/2130074012592099826"
         ]
       },
       {
-        "signal": "比特币抗量子提案与维护者资金",
-        "reason": "观察签名方案、钱包迁移、旧地址处理和开发资助是否落地。",
+        "signal": "BTC 公钥暴露与迁移容量",
+        "reason": "跟踪 718 万枚公钥可见资产、远古币迁移和区块空间压力。",
         "authors": [
-          "BlockBeatsAsia",
-          "binancezh"
-        ],
-        "sourceUrls": [
-          "https://x.com/BlockBeatsAsia/status/2129133313151611021",
-          "https://x.com/binancezh/status/2129129509551300745"
-        ]
-      },
-      {
-        "signal": "2009—2010 年早期矿工剩余转账",
-        "reason": "区分安全迁移、出售与错误标签，避免把远古矿工一概归为中本聪。",
-        "authors": [
-          "arkham",
+          "ki_young_ju",
           "TechFlowPost"
         ],
         "sourceUrls": [
-          "https://x.com/arkham/status/2129174152028307731",
-          "https://x.com/TechFlowPost/status/2129167042611970134"
+          "https://x.com/ki_young_ju/status/2129450559799202099",
+          "https://x.com/TechFlowPost/status/2129784906515697949"
         ]
       },
       {
-        "signal": "Trump Media 后续追保与抵押物变化",
-        "reason": "确认二手报道并判断 BTC 下跌是否形成企业被动去杠杆。",
+        "signal": "NSA 对 AI 密码学研究的新规则",
+        "reason": "确认安全许可、研究暂停和重大突破披露制度是否正式落地。",
+        "authors": [
+          "Reuters",
+          "_FORAB"
+        ],
+        "sourceUrls": [
+          "https://x.com/Reuters/status/2129672287645270101",
+          "https://x.com/_FORAB/status/2129746688827142413"
+        ]
+      },
+      {
+        "signal": "Coinbase 溢价与链上浮亏筹码",
+        "reason": "判断空头挤压后的反弹能否转化为持续现货买盘。",
         "authors": [
           "BlockBeatsAsia",
-          "unusual_whales"
+          "TechFlowPost"
         ],
         "sourceUrls": [
-          "https://x.com/BlockBeatsAsia/status/2129086345012556004",
-          "https://x.com/unusual_whales/status/2128997324198441452"
+          "https://x.com/BlockBeatsAsia/status/2129845426664992948",
+          "https://x.com/TechFlowPost/status/2129752423396765990"
         ]
       },
       {
-        "signal": "Starknet 量子抗性 L1 测试网",
-        "reason": "核验 45 天时间表、代码实现和资产迁移路径。",
+        "signal": "23 小时美股的隔夜流动性与跨场价差",
+        "reason": "观察传统交易所、股票代币与永续合约之间的价格发现和清算风险。",
         "authors": [
-          "EliBenSasson"
-        ],
-        "sourceUrls": [
-          "https://x.com/EliBenSasson/status/2128529650976473282"
-        ]
-      },
-      {
-        "signal": "BTC 负资金费率与强制卖出是否缓解",
-        "reason": "判断悲观拥挤是继续下探压力还是反弹燃料。",
-        "authors": [
-          "ArtofSpecuycky",
-          "lightcrypto"
-        ],
-        "sourceUrls": [
-          "https://x.com/ArtofSpecuycky/status/2129358579530633672",
-          "https://x.com/lightcrypto/status/2129002842535141765"
-        ]
-      },
-      {
-        "signal": "xStocks 的增量与抵押借贷质量",
-        "reason": "关注规模增长能否转化为稳定流动性，并控制集中度与清算风险。",
-        "authors": [
-          "RWAFoundation_",
+          "BlockBeatsAsia",
           "kamino_swap"
         ],
         "sourceUrls": [
-          "https://x.com/RWAFoundation_/status/2129153142444929273",
-          "https://x.com/kamino_swap/status/2129210748844806413"
+          "https://x.com/BlockBeatsAsia/status/2129748558920507845",
+          "https://x.com/kamino_swap/status/2129918588504989752"
         ]
       },
       {
-        "signal": "Variational USDC 财库增长",
-        "reason": "其官方称财库超过 1,500 万 USDC，需继续观察收入来源和增长持续性。",
+        "signal": "Hyperliquid 的 RWA 竞争与代币供给",
+        "reason": "KOL 多头风险清单指出费用压缩、团队带宽和解锁透明度仍是核心变量。",
         "authors": [
+          "koolkrypto223"
+        ],
+        "sourceUrls": [
+          "https://x.com/koolkrypto223/status/2129733373052780627"
+        ]
+      },
+      {
+        "signal": "MiniMax M4 的调用收入和毛利率",
+        "reason": "判断技术效率与价格上涨能否转化为可持续商业表现。",
+        "authors": [
+          "BlockBeatsAsia",
+          "TradingBeatsX"
+        ],
+        "sourceUrls": [
+          "https://x.com/BlockBeatsAsia/status/2129868394887586027",
+          "https://x.com/TradingBeatsX/status/2129864806299738576"
+        ]
+      },
+      {
+        "signal": "Agent 钱包限额与链上外汇清算表现",
+        "reason": "观察自主交易权限、异常撤销机制和 50 倍杠杆下的真实风险。",
+        "authors": [
+          "brian_armstrong",
           "variational_io"
         ],
         "sourceUrls": [
-          "https://x.com/variational_io/status/2129214259079036968"
+          "https://x.com/brian_armstrong/status/2130032922703118726",
+          "https://x.com/variational_io/status/2129941924304015528"
         ]
       }
     ],
     "disagreements": [
       {
-        "topic": "密码学风险是即时危机还是迁移预警",
+        "topic": "现有 BTC 是否应被冻结或回收",
         "positions": [
-          "官方声明与 Matt Huang 均称当前没有迫近的实际漏洞。",
-          "部分 KOL 认为仅强调“暂时安全”不足以修复市场信心，BTC 仍会持续承压。"
+          "fanquake 等人的当前方案只提供新输出类型，不对现有资产冻结立场。",
+          "社区看板整理了冻结、限速、救援、回收与资产打捞等至少六条路线，财产权边界仍无共识。"
         ],
         "sourceUrls": [
-          "https://x.com/AnthropicAI/status/2129264898932899987",
-          "https://x.com/matthuang/status/2129274509308088643",
-          "https://x.com/spark888/status/2129211444784963867"
+          "https://x.com/fanquake/status/2130074012592099826",
+          "https://x.com/BlockBeatsAsia/status/2129886136772251739",
+          "https://x.com/bitfish/status/2129595009955737740"
         ]
       },
       {
-        "topic": "BTC 是否已出现短期价值",
+        "topic": "AI 密码学风险是安全警报还是恐慌套利",
         "positions": [
-          "light 认为清算与恐慌已带来可接受的短期价值。",
-          "ArtofSpecuycky 与 Arron_finance 仍预期更低点或潜在黑天鹅。"
+          "Altman 等观点强调模型数学能力提升，需要提前迁移和加强安全治理。",
+          "批评者认为 AI 公司利用末日叙事推动监管和自身商业利益，公开信息不足放大了市场恐慌。"
         ],
         "sourceUrls": [
-          "https://x.com/lightcrypto/status/2129002842535141765",
-          "https://x.com/ArtofSpecuycky/status/2129358579530633672",
-          "https://x.com/Arron_finance/status/2129075607783026844"
+          "https://x.com/TechFlowPost/status/2129795540963500483",
+          "https://x.com/BlockBeatsAsia/status/2129767379437793299",
+          "https://x.com/TechFlowPost/status/2129857614280364284"
         ]
       },
       {
-        "topic": "长期休眠 BTC 应如何处理",
+        "topic": "BTC 反弹是底部信号还是空头回补",
         "positions": [
-          "王纯主张统一回收长期休眠 UTXO，逐步分配给矿工。",
-          "BlockBeats 指出长期不动不等于私钥丢失，定期证明所有权可能改变财产权规则。"
+          "清算分布、Coinbase 负溢价收窄支持卖压缓解与短期反弹。",
+          "大量筹码浮亏、宏观流动性与升级真空期仍可能压制价格。"
         ],
         "sourceUrls": [
-          "https://x.com/satofishi/status/2129098911608381939",
-          "https://x.com/BlockBeatsAsia/status/2129144021453029463"
+          "https://x.com/BlockBeatsAsia/status/2129833048380481546",
+          "https://x.com/BlockBeatsAsia/status/2129845426664992948",
+          "https://x.com/TechFlowPost/status/2129752423396765990",
+          "https://x.com/TechFlowPost/status/2129819225082703936"
         ]
       },
       {
-        "topic": "远古 50 BTC 是否属于中本聪",
+        "topic": "AI 基建是否已进入资本开支拐点",
         "positions": [
-          "最初快讯和标签把转账归为 Patoshi／中本聪相关。",
-          "链上核查与 Arkham 后续声明认为更可能属于另一早期矿工。"
+          "KOL 将数据中心支出削减解读为 AI 需求和估值放缓。",
+          "MiniMax 的效率与价格表现表明市场仍愿意为单位推理成本改善定价。"
         ],
         "sourceUrls": [
-          "https://x.com/bwenews/status/2129161244997570677",
-          "https://x.com/arkham/status/2129174152028307731",
-          "https://x.com/TechFlowPost/status/2129167042611970134"
+          "https://x.com/octopusycc/status/2130061426157089278",
+          "https://x.com/BlockBeatsAsia/status/2129868394887586027"
+        ]
+      },
+      {
+        "topic": "23 小时传统交易能否追上链上 24/7 市场",
+        "positions": [
+          "传统交易所延长时段将吸引亚洲流动性并缩小休市价差。",
+          "链上市场仍提供周末交易、抵押借贷和无需等待开盘的组合优势。"
+        ],
+        "sourceUrls": [
+          "https://x.com/_FORAB/status/2129774296704963069",
+          "https://x.com/kamino_swap/status/2129918588504989752",
+          "https://x.com/base/status/2129952368762433970"
         ]
       }
     ],
     "noiseSummary": [
-      "日常生活、旅游与家庭感慨",
-      "无上下文图片、短链接和单字回复",
-      "交易赛、空投、返佣与推广内容",
-      "具体点位喊单和个人仓位晒单",
+      "日常生活、家庭与个人职业感慨",
+      "交易返佣、抽奖、VIP 和推广活动",
+      "缺少文字上下文的图片与短链接",
+      "短期点位预测和个人仓位晒单",
       "重复转述的密码学恐慌快讯",
-      "缺少原始证据的阴谋论与操纵指控",
-      "低信息量情绪表达与熊市互相鼓励",
-      "纯转发且未新增证据的传播内容"
+      "无原始口径的宏大资本开支数字",
+      "代币上新及自动匹配快讯",
+      "情绪化攻击、嘲讽和低信息回复"
     ]
   }
 }
