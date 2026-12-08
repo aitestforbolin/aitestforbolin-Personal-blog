@@ -10,7 +10,6 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 
-
 def assemble(comment, packet):
     """合并 GPT 市场观点与 Yahoo 行情，并检查数据日期。"""
     date = comment["asOf"]
@@ -19,44 +18,14 @@ def assemble(comment, packet):
     if not isinstance(comment["view"], list) or not comment["view"]:
         raise ValueError("Commentary is missing")
 
-    # 先检查整个行情数据包的交易日期
     usable = isinstance(packet, dict) and packet.get("tradingDate") == date
 
     markets = packet.get("markets", []) if usable else []
-    macros = packet.get("macroAssets", []) if usable else []
 
     # 只保留与 GPT 分析日期一致的美股行情
     markets = [
         row for row in markets
         if row.get("priceDate") == date
-    ]
-
-    # 只排除日期不匹配的可用宏观行情，保留原有失败记录
-    macros = [
-        row for row in macros
-        if not row.get("session", {}).get("available")
-        or row.get("session", {}).get("priceDate") == date
-    ]
-
-    from build_market_briefing_packet import MACROS
-
-    # 整理宏观资产，缺失项目标记为不可用
-    macro_by_id = {row["id"]: row for row in macros}
-
-    macro_rows = [
-        macro_by_id.get(
-            key,
-            {
-                "id": key,
-                "symbol": symbol,
-                "unit": unit,
-                "session": {
-                    "available": False,
-                    "reason": "Target-session Yahoo data unavailable"
-                }
-            }
-        )
-        for key, (symbol, unit) in MACROS.items()
     ]
 
     return {
@@ -65,11 +34,9 @@ def assemble(comment, packet):
         "publishedAt": comment["publishedAt"],
         "source": "Yahoo Finance",
         "markets": markets,
-        "macroAssets": macro_rows,
         "view": comment["view"],
         "verdict": comment.get("verdict", "")
     }
-
 
 def main():
     """读取两份输入数据，生成早报、历史归档和运行状态。"""
@@ -141,7 +108,6 @@ def main():
         json.dumps(status, indent=2) + "\n",
         encoding="utf-8"
     )
-
 
 if __name__ == "__main__":
     main()

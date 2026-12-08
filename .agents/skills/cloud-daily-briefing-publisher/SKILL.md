@@ -38,7 +38,7 @@ description: Research daily U.S. market commentary; the publisher merges Yahoo q
   - Ban first-person phrases and empty hedging (such as 我的理解是, 我倾向于, 更合适的判断是, 尚不能把…等同于, 尚不足以说明). State verified mechanisms directly.
 - Write exactly three Chinese paragraphs in view, using these prefixes:
 - 市场指数与板块：open with the core market tension, then explain the verified catalyst (including whether it started in Asia/Europe hours or escalated after the close). Contrast index-level moves with underlying market breadth (e.g., mega-cap drag vs. advancing stocks, defensive vs. rate-sensitive rotation) so the reader sees where money actually went. Discuss only the 2–3 most telling sectors; name an individual stock only with its verified catalyst.
-- 宏观资产（美股时段）：trace the cross-asset chain rather than listing isolated moves. Show how economic data or policy signals shifted near-term vs. further-out Fed expectations, why short- and long-end Treasury yields moved as they did (noting key levels), and how that rippled into the dollar, gold, oil or bitcoin. When packet macro rows are unavailable, describe verified directions and levels from reporting without inventing exact table closes.
+- 宏观资产（美股时段）：trace the cross-asset chain rather than listing isolated moves. Show how economic data or policy signals shifted near-term vs. further-out Fed expectations, why short- and long-end Treasury yields moved as they did (noting key levels), and how that rippled into the dollar, gold, oil or bitcoin. Use verified reporting for cross-asset directions and key levels without inventing exact table closes.
 - 看法和观点：do NOT repeat the price action or breadth facts from paragraphs 1–2. Structure this paragraph in three steps: (1) state what recent market assumption or habit yesterday's cross-asset move just broke or confirmed; (2) pinpoint the sharpest current tension in pricing (e.g., bond traders pricing a slowdown while the Fed faces an upcoming decision before key inflation data); (3) highlight the 1–2 most decisive catalysts over the next 1–3 days (giving Beijing time, with ET where helpful) as concrete `if X → then Y` scenarios rather than a calendar list.
 - Every sentence must add causal or structural insight beyond the quote table; delete sentences that merely repeat prices or percentages.
 - Use only anchor numbers that aid intuition (normally 1–2 decimal places); do not list every instrument.
@@ -53,7 +53,7 @@ description: Research daily U.S. market commentary; the publisher merges Yahoo q
 - Do not add format-version fields or version-based branches. Use the single documented field layout.
 - Commit only data/market-briefing-commentary.json, using GitHub Connector.
 - Fields: asOf=target U.S. session YYYY-MM-DD, previousTradingDate=preceding session, publishedAt=actual ISO +08:00, view=the three paragraphs, verdict=one sentence, sourceAudit={evidenceUrls:[verified source URLs]}.
-- Do not copy markets or macroAssets. The GitHub publisher reads the canonical packet itself and merges usable target-session rows into the existing website format.
+- Do not copy markets. The GitHub publisher reads the canonical packet itself and merges usable target-session index and industry rows into the existing website format.
 - No numeric packet problem cancels commentary. The publisher displays missing prices as unavailable.
 - The publisher saves current and archive together, records result and emails it; no post-publication content review.
 - Re-running a session may replace its current briefing and archive. Partial quotes never block publication.

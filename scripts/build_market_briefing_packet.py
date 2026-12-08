@@ -28,21 +28,10 @@ SECTORS = {
     **{s: s for s in "XLK XLY XLC XLV XLU XLP XLE XLI XLB XLRE XLF".split()},
 }
 MARKETS = {**CORE, **SECTORS}
-MACROS = {
-    "DXY": ("DX-Y.NYB", "index"),
-    "US05Y": ("^FVX", "yield"),
-    "US10Y": ("^TNX", "yield"),
-    "US30Y": ("^TYX", "yield"),
-    "BRENT": ("BZ=F", "USD"),
-    "GOLD": ("GC=F", "USD"),
-    "BTCUSD": ("BTC-USD", "USD"),
-}
-
 
 # 判断数值是否有效
 def number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
-
 
 # 请求 Yahoo Finance 接口，获取指定资产的行情数据
 def yahoo_chart(symbol, interval="1d", **period):
@@ -63,13 +52,11 @@ def yahoo_chart(symbol, interval="1d", **period):
             errors.append(f"{host}: {error}")
     raise ValueError(f"{symbol}: " + " / ".join(errors))
 
-
 # 获取最近一个月日线，过滤无效值与未完成日线，计算最近两根有效日线的涨跌幅
 def fetch_daily(symbol, now):
     result = yahoo_chart(symbol, "1d", range="1mo")
     meta = result["meta"]
-    tz_name = meta.get("exchangeTimezoneName") or "UTC"
-    zone = ZoneInfo(tz_name)
+    zone = ZoneInfo(meta["exchangeTimezoneName"]) if meta.get("exchangeTimezoneName") else ET
     today = now.astimezone(zone).date()
 
     regular = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
@@ -84,8 +71,6 @@ def fetch_daily(symbol, now):
         if not (number(ts) and number(close) and close > 0):
             continue
         bar_date = dt.datetime.fromtimestamp(ts, zone).date()
-        if tz_name == "UTC" and bar_date >= today:
-            continue
         if bar_date > today:
             continue
         if reg_start and reg_end and bar_date == reg_start.date() and now < reg_end:
@@ -101,7 +86,6 @@ def fetch_daily(symbol, now):
     change_pct = round((price / prior - 1) * 100, 6)
     return price_date, price, prior_date, prior, change_pct
 
-
 # 整理美股指数和行业 ETF 的行情数据
 def market_row(market_id, now):
     symbol = MARKETS[market_id]
@@ -116,26 +100,6 @@ def market_row(market_id, now):
         "changePercent": change_pct,
         "changeBasis": "yahoo_daily_close",
     }
-
-
-# 整理宏观资产行情，并在抓取失败时记录原因
-def macro_asset_row(market_id, now):
-    symbol, unit = MACROS[market_id]
-    try:
-        price_date, price, prior_date, prior, change_pct = fetch_daily(symbol, now)
-        session = {
-            "available": True,
-            "priceDate": price_date,
-            "previousCloseDate": prior_date,
-            "startPrice": prior,
-            "endPrice": price,
-            "changePercent": change_pct,
-            "changeBasis": "yahoo_daily_close",
-        }
-    except (OSError, http.client.HTTPException, LookupError, TypeError, ValueError, ArithmeticError) as error:
-        session = {"available": False, "reason": str(error)}
-    return {"id": market_id, "symbol": symbol, "unit": unit, "session": session}
-
 
 # 并发抓取多项资产，并分别收集成功数据和失败原因
 def collect(ids, read):
@@ -155,35 +119,23 @@ def collect(ids, read):
                 rows[market_id] = row
     return rows, errors
 
-
 # 根据美股数据确定最新交易日期和前一交易日期
 def session_pair(rows):
     pairs = [(r.get("previousCloseDate"), r.get("priceDate")) for r in rows.values()]
     pairs = [(p, d) for p, d in pairs if p and d and p < d]
     return max(pairs, key=lambda pair: pair[1]) if pairs else (None, None)
 
-
-# 组织美股和宏观资产数据，检查完整性并生成数据包
+# 组织美股数据，检查完整性并生成数据包
 def build_packet(now):
-    markets, market_errors = collect(list(MARKETS), lambda k: market_row(k, now))
-    macros, macro_errors = collect(list(MACROS), lambda k: macro_asset_row(k, now))
+    markets, warnings = collect(list(MARKETS), lambda k: market_row(k, now))
     previous_date, date = session_pair(markets)
-
     if not date:
         day = now.astimezone(ET).date()
         while day.weekday() >= 5:
             day -= dt.timedelta(days=1)
         date = day.isoformat()
-
-    warnings = [*market_errors, *macro_errors]
-    for key, row in macros.items():
-        if not row.get("session", {}).get("available"):
-            warnings.append(f"{key}: " + row["session"].get("reason", "unavailable"))
-
-    complete = (
-        set(markets) == set(MARKETS)
-        and all(r.get("priceDate") == date for r in markets.values())
-        and all(r.get("session", {}).get("available") for r in macros.values())
+    complete = set(markets) == set(MARKETS) and all(
+        r.get("priceDate") == date for r in markets.values()
     )
     return {
         "generatedAt": now.isoformat(),
@@ -191,10 +143,8 @@ def build_packet(now):
         "tradingDate": date,
         "previousTradingDate": previous_date,
         "markets": list(markets.values()),
-        "macroAssets": list(macros.values()),
         "validation": {"complete": complete, "criticalErrors": [], "warnings": warnings},
     }
-
 
 # 主程序：启动数据生产、保存 JSON 并通知 GitHub Actions
 def main():
@@ -214,7 +164,6 @@ def main():
         print(f"Quote unavailable: {warning}")
     print(f"Packet saved for {packet['tradingDate']}.")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
