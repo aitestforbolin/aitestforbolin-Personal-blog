@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T07:11:20+00:00",
+  "generatedAt": "2026-12-08T16:59:31+00:00",
   "timezone": "Asia/Shanghai",
   "status": "partial",
   "failedSources": [],
@@ -42,8 +42,8 @@
       "actualMissing": [
         "ISM服务业PMI"
       ],
-      "actualLastCheckedAt": "2026-12-08T02:10:48-05:00",
-      "retrievedAt": "2026-12-08T07:11:20+00:00",
+      "actualLastCheckedAt": "2026-12-08T11:59:00-05:00",
+      "retrievedAt": "2026-12-08T16:59:31+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "scheduled",
       "legacy": {
@@ -77,7 +77,7 @@
         "release_status": "scheduled",
         "forecast": "ISM服务业PMI 54.6",
         "previous": "ISM服务业PMI 54.5",
-        "actual_last_checked_at": "2026-12-08T02:10:48-05:00",
+        "actual_last_checked_at": "2026-12-08T11:59:00-05:00",
         "actual_check_status": "source_unavailable",
         "calendar_status": "healthy",
         "actual_missing": [
@@ -135,8 +135,8 @@
         "非农",
         "失业率"
       ],
-      "actualLastCheckedAt": "2026-12-08T02:10:48-05:00",
-      "retrievedAt": "2026-12-08T07:11:20+00:00",
+      "actualLastCheckedAt": "2026-12-08T11:59:00-05:00",
+      "retrievedAt": "2026-12-08T16:59:31+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "scheduled",
       "legacy": {
@@ -188,7 +188,7 @@
         "release_status": "scheduled",
         "forecast": "时薪环比 0.3% · 非农 92K · 失业率 4.1%",
         "previous": "时薪环比 0.4% · 非农 165K · 失业率 4.1%",
-        "actual_last_checked_at": "2026-12-08T02:10:48-05:00",
+        "actual_last_checked_at": "2026-12-08T11:59:00-05:00",
         "actual_check_status": "source_unavailable",
         "calendar_status": "healthy",
         "actual_missing": [
@@ -238,8 +238,8 @@
         "消费者信心初值",
         "通胀预期初值"
       ],
-      "actualLastCheckedAt": "2026-12-08T02:10:48-05:00",
-      "retrievedAt": "2026-12-08T07:11:20+00:00",
+      "actualLastCheckedAt": "2026-12-08T11:59:00-05:00",
+      "retrievedAt": "2026-12-08T16:59:31+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "scheduled",
       "legacy": {
@@ -282,7 +282,7 @@
         "release_status": "scheduled",
         "forecast": "消费者信心初值 53.4",
         "previous": "消费者信心初值 51.0 · 通胀预期初值 4.3%",
-        "actual_last_checked_at": "2026-12-08T02:10:48-05:00",
+        "actual_last_checked_at": "2026-12-08T11:59:00-05:00",
         "actual_check_status": "source_unavailable",
         "calendar_status": "healthy",
         "actual_missing": [
@@ -290,6 +290,71 @@
           "通胀预期初值"
         ],
         "actual_status": "overdue"
+      }
+    },
+    {
+      "id": "us-29e845fe4540",
+      "eventType": "data",
+      "country": "US",
+      "period": null,
+      "scheduledAt": "2026-12-08T22:30:00+08:00",
+      "dateStatus": "confirmed",
+      "title": "美国财政部长贝森特讲话",
+      "category": "macro",
+      "importance": "medium",
+      "stars": 3,
+      "source": "Forex Factory",
+      "sourceUrl": "https://www.forexfactory.com/calendar",
+      "metrics": [
+        {
+          "id": "metric-1",
+          "label": "讲话",
+          "actual": null,
+          "forecast": null,
+          "previous": null,
+          "unit": null,
+          "sourceUrl": "https://www.forexfactory.com/calendar"
+        }
+      ],
+      "releasedAt": null,
+      "actualStatus": "not_expected",
+      "actualMissing": [],
+      "actualLastCheckedAt": null,
+      "retrievedAt": "2026-12-08T16:59:31+00:00",
+      "revisionStatus": "not_revised",
+      "releaseStatus": "scheduled",
+      "legacy": {
+        "date": "2026-12-08",
+        "date_et": "2026-12-08",
+        "time_et": "09:30",
+        "time_shanghai": "22:30",
+        "title": "Treasury Secretary Speaks",
+        "title_cn": "美国财政部长贝森特讲话",
+        "period": null,
+        "category": "macro",
+        "importance": "medium",
+        "stars": 3,
+        "source": "Forex Factory",
+        "url": "https://www.forexfactory.com/calendar",
+        "result_source": "Forex Factory 市场日历",
+        "result_url": "https://www.forexfactory.com/calendar",
+        "consensus_source": "Forex Factory 市场日历",
+        "consensus_url": "https://www.forexfactory.com/calendar",
+        "metric_values": [
+          {
+            "label": "讲话",
+            "source_title": "Treasury Sec Bessent Speaks",
+            "actual": null,
+            "forecast": null,
+            "previous": null,
+            "consensus_source": "Forex Factory 市场日历",
+            "consensus_url": "https://www.forexfactory.com/calendar"
+          }
+        ],
+        "release_status": "scheduled",
+        "calendar_status": "healthy",
+        "actual_missing": [],
+        "actual_status": "not_expected"
       }
     },
     {
@@ -340,7 +405,7 @@
         "联邦基金利率"
       ],
       "actualLastCheckedAt": null,
-      "retrievedAt": "2026-12-08T07:11:20+00:00",
+      "retrievedAt": "2026-12-08T16:59:31+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "scheduled",
       "legacy": {
@@ -428,7 +493,7 @@
       "actualStatus": "not_expected",
       "actualMissing": [],
       "actualLastCheckedAt": null,
-      "retrievedAt": "2026-12-08T07:11:20+00:00",
+      "retrievedAt": "2026-12-08T16:59:31+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "scheduled",
       "legacy": {
@@ -525,7 +590,7 @@
         "CPI同比"
       ],
       "actualLastCheckedAt": null,
-      "retrievedAt": "2026-12-08T07:11:20+00:00",
+      "retrievedAt": "2026-12-08T16:59:31+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "scheduled",
       "legacy": {
@@ -624,7 +689,7 @@
       "actualStatus": "not_expected",
       "actualMissing": [],
       "actualLastCheckedAt": null,
-      "retrievedAt": "2026-12-08T07:11:20+00:00",
+      "retrievedAt": "2026-12-08T16:59:31+00:00",
       "revisionStatus": "not_revised",
       "releaseStatus": "scheduled",
       "legacy": {
