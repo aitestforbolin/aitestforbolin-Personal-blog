@@ -29,7 +29,6 @@
     category: "all",
     trigger: "all",
     query: "",
-    reverseKind: "scripts",
   };
 
   const els = {
@@ -43,8 +42,6 @@
     visibleCount: document.getElementById("pm-visible-count"),
     list: document.getElementById("pm-pipeline-list"),
     detail: document.getElementById("pm-detail-pane"),
-    reverseGrid: document.getElementById("pm-reverse-grid"),
-    reverseTabs: document.querySelector(".pm-reverse-tabs"),
   };
 
   function escapeHtml(value) {
@@ -284,18 +281,6 @@
     return `<a class="pm-file-link${isMatch ? " is-match" : ""}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(title)}">${escapeHtml(label)}</a>`;
   }
 
-  function renderAssetGroup(title, items, isPage = false) {
-    if (!items || !items.length) return "";
-    return `
-      <div class="pm-asset-card">
-        <h4>${escapeHtml(title)} (${items.length})</h4>
-        <div class="pm-file-list">
-          ${items.map((item) => renderFileChip(item, isPage)).join("")}
-        </div>
-      </div>
-    `;
-  }
-
   function renderDetail() {
     const p = state.registry.pipelines.find((x) => x.id === state.selectedId);
     if (!p) return;
@@ -335,16 +320,6 @@
       })
       .join("");
 
-    const branchesHtml =
-      p.branches && p.branches.length
-        ? `<div class="pm-asset-card"><h4>data branches (${p.branches.length})</h4><div class="pm-file-list">${p.branches
-            .map(
-              (br) =>
-                `<a class="pm-branch-pill" href="${escapeHtml(state.registry.repoUrl)}/tree/${escapeHtml(br)}" target="_blank" rel="noopener noreferrer">branch: ${escapeHtml(br)}</a>`
-            )
-            .join("")}</div></div>`
-        : "";
-
     els.detail.innerHTML = `
       <div class="pm-detail-header">
         <div>
@@ -362,69 +337,7 @@
         <h3 class="pm-section-title">端到端执行链路（点击文件直达 GitHub）</h3>
         <div class="pm-flow">${flowHtml}</div>
       </div>
-
-      <div>
-        <h3 class="pm-section-title">涉及资产清单</h3>
-        <div class="pm-assets-grid">
-          ${renderAssetGroup("workflows", p.workflows)}
-          ${renderAssetGroup("skills", p.skills)}
-          ${renderAssetGroup("scripts", p.scripts)}
-          ${renderAssetGroup("dataFiles", p.dataFiles)}
-          ${branchesHtml}
-          ${renderAssetGroup("pages (站内直达)", p.pages, true)}
-        </div>
-      </div>
     `;
-  }
-
-  function renderReverseLookup() {
-    const kind = state.reverseKind;
-    const ownerMap = new Map();
-    for (const p of state.registry.pipelines) {
-      for (const file of p[kind] || []) {
-        if (!ownerMap.has(file)) ownerMap.set(file, []);
-        ownerMap.get(file).push(p);
-      }
-    }
-
-    const entries = [...ownerMap.entries()].sort((a, b) =>
-      a[0].localeCompare(b[0])
-    );
-
-    if (!entries.length) {
-      els.reverseGrid.innerHTML = '<p class="pm-empty">暂无此类资产。</p>';
-      return;
-    }
-
-    els.reverseGrid.innerHTML = entries
-      .map(([file, owners]) => {
-        const ownerBtns = owners
-          .map(
-            (o) =>
-              `<button type="button" class="pm-owner-btn" data-jump="${escapeHtml(o.id)}">${escapeHtml(o.name)}</button>`
-          )
-          .join("");
-        return `
-          <div class="pm-reverse-row">
-            <a class="pm-reverse-file" href="${escapeHtml(buildGithubUrl(file))}" target="_blank" rel="noopener noreferrer">${escapeHtml(file)}</a>
-            <div class="pm-reverse-owners">${ownerBtns}</div>
-          </div>
-        `;
-      })
-      .join("");
-
-    els.reverseGrid.querySelectorAll(".pm-owner-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.category = "all";
-        state.trigger = "all";
-        state.query = "";
-        els.search.value = "";
-        syncFilterChips();
-        state.selectedId = btn.dataset.jump;
-        renderList();
-        els.detail.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    });
   }
 
   function syncFilterChips() {
@@ -457,16 +370,6 @@
       syncFilterChips();
       renderList();
     });
-
-    els.reverseTabs.addEventListener("click", (e) => {
-      const btn = e.target.closest(".pm-chip");
-      if (!btn) return;
-      state.reverseKind = btn.dataset.assetKind;
-      els.reverseTabs.querySelectorAll(".pm-chip").forEach((b) => {
-        b.classList.toggle("is-active", b.dataset.assetKind === state.reverseKind);
-      });
-      renderReverseLookup();
-    });
   }
 
   async function init() {
@@ -479,7 +382,6 @@
       renderStats();
       bindEvents();
       renderList();
-      renderReverseLookup();
       await fetchLiveStatuses(state.registry.pipelines);
       renderList();
     } catch (err) {

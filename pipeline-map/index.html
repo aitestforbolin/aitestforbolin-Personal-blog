@@ -8,7 +8,7 @@
       name="description"
       content="Bolin Brief 仓库全链路可视化地图：按业务查看 Workflow、Skill、Python 脚本、数据文件与实时运行状态。"
     />
-    <link rel="stylesheet" href="pipeline-map.css?v=20261207-1" />
+    <link rel="stylesheet" href="pipeline-map.css?v=20261207-2" />
   </head>
   <body>
     <header class="pm-header">
@@ -108,23 +108,8 @@
           <p class="pm-empty">请选择左侧任意业务链路查看完整流程图。</p>
         </section>
       </section>
-
-      <section class="pm-reverse-section" aria-labelledby="reverse-lookup-title">
-        <div class="pm-reverse-head">
-          <div>
-            <p class="pm-eyebrow">Reverse Lookup</p>
-            <h2 id="reverse-lookup-title">文件归属反查表（这个脚本 / Workflow 属于谁？）</h2>
-          </div>
-          <div class="pm-reverse-tabs" role="group" aria-label="切换反查类型">
-            <button type="button" class="pm-chip is-active" data-asset-kind="scripts">scripts/</button>
-            <button type="button" class="pm-chip" data-asset-kind="workflows">.github/workflows/</button>
-            <button type="button" class="pm-chip" data-asset-kind="skills">.agents/skills/</button>
-          </div>
-        </div>
-        <div class="pm-reverse-grid" id="pm-reverse-grid"></div>
-      </section>
     </main>
 
-    <script src="pipeline-map.js?v=20261207-1"></script>
+    <script src="pipeline-map.js?v=20261207-2"></script>
   </body>
 </html>
