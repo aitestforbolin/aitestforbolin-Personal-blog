@@ -1,173 +1,181 @@
 {
-  "reportDate": "2026-12-07",
-  "publishedAt": "2026-12-07T16:28:00+08:00",
-  "summary": "资金集中押注美联储 12 月加息 25bp（97.4%）与以色列权力交接（92.3%）；俄欧盘因结算条款回吐 40.9pp，黄仁勋听证与 Claude 黎曼猜想仍是科技圈焦点。",
+  "reportDate": "2026-12-08",
+  "publishedAt": "2026-12-08T10:02:00+08:00",
+  "summary": "美联储议息启幕（加息 25bp 稳居 97.4%）稳占全站成交榜首；特斯拉与 SpaceX 合并谈判破裂致赔率暴跌 68.5pp，法国大选、美伊封锁与 H200 算力租金同步异动。",
   "items": [
     {
       "id": "fed-decision-december-2026",
       "slug": "fed-decision-in-december-20260729232808632",
       "category": "宏观",
       "signalType": "资金主线",
-      "streakDays": 1,
+      "streakDays": 2,
       "title": "美联储 12 月利率决议",
       "marketSnapshot": {
         "headlineOutcome": "加息 25bp",
         "probability": 97.4,
-        "change24h": 0.4,
-        "volume24hUsd": 4253303,
+        "change24h": 0.3,
+        "volume24hUsd": 8894921,
         "secondaryOutcomes": [
           {
             "label": "维持不变",
-            "probability": 1.2
+            "probability": 1.5
           },
           {
-            "label": "加息 50bp",
+            "label": "加息 50bp+",
             "probability": 1.1
           }
         ]
       },
-      "whyHotToday": "12 月 8–9 日 FOMC 会议在即，这是今年最后一次议息并将公布新点阵图；特朗普刚在周日再次公开炮轰美联储要求大幅降息，将政治施压与通胀现实的博弈推到台前。",
-      "background": "新任美联储主席凯文·沃什（Kevin Warsh）今年 5 月上任后持续强调通胀仍偏高（截至 10 月的三个月核心 CPI 年化仍达 3.7%）。10 月会议按兵不动但已释放 12 月加息信号。",
+      "whyHotToday": "12 月 8–9 日 FOMC 年终议息会议今日正式开幕，24 小时成交额翻倍飙升至 889 万美元；市场对加息 25bp 已几乎完全定价，资金密集博弈明日公布的新点阵图与 2027 年利率路径。",
+      "background": "美联储主席凯文·沃什（Kevin Warsh）今年上任后在 9 月实施三年来首次 25bp 加息，10 月暂按兵不动将联邦基金利率维持在 3.75%–4.00%。由于沃什大幅压缩了前瞻指引且记者会表态极简，季度点阵图成为市场解读政策意图的唯一硬锚。",
       "proView": {
-        "label": "押注加息 / 鹰派逻辑",
-        "text": "核心通胀居高不下，84% 以上受访经济学家预计本周加息 25bp；理事沃勒（Waller）甚至主张“需要 50bp 来震慑市场”，若只加 25bp 则需暗示明年 1 月继续加息。"
+        "label": "押注继续偏鹰（加息周期未完）",
+        "text": "美国就业、增长与通胀仍具黏性，高盛资管等机构预计 12 月点阵图将较 9 月上移并释放 2027 年至少再加息一次的信号，CME 期货已计入明年 3 月前累计加息两次约 48% 的概率。"
       },
       "conView": {
-        "label": "观望 / 分歧焦点",
-        "text": "纽约联储主席威廉姆斯等倾向渐进节奏，且白宫持续施压降息；市场认为 12 月加息 25bp 已充分定价，真正的博弈点在于沃什会否给出前瞻指引以及 2027 年点阵图是否上移。"
+        "label": "押注审慎观望（仅此一加或放缓）",
+        "text": "白宫持续施压要求大幅降息，叠加高利率对融资与年末行情的边际压制，部分交易员认为沃什可能维持模糊口径、避免承诺明年 1 月连续加息，从而给风险资产留出喘息空间。"
       },
       "polymarketUrl": "https://polymarket.com/event/fed-decision-in-december-20260729232808632",
       "sources": [
         {
-          "publisher": "Financial Times",
-          "url": "https://www.ft.com/content/26ce9b75-1a84-4039-9ec7-9eea51f7d7b6?syn-25a6b1a6=1"
+          "publisher": "Morningstar",
+          "url": "https://www.morningstar.com/economy/what-expect-feds-last-meeting-2026"
         },
         {
-          "publisher": "TheStreet",
-          "url": "https://www.thestreet.com/fed/trump-fed-rate-cuts-kevin-warsh-interest-rate-hike"
+          "publisher": "Kiplinger",
+          "url": "https://www.kiplinger.com/investing/live/december-fed-meeting-2026-updates-and-commentary"
         }
       ]
     },
     {
-      "id": "israel-next-pm-eisenkot-2026",
-      "slug": "who-will-be-the-next-prime-minister-of-israel-after-the-next-election",
+      "id": "tesla-spacex-merger-2026",
+      "slug": "tesla-and-spacex-merger-officially-announced-by-june-30",
+      "category": "科技商业",
+      "signalType": "概率异动",
+      "streakDays": 1,
+      "title": "特斯拉与 SpaceX 合并谈判前景",
+      "marketSnapshot": {
+        "headlineOutcome": "2027 年 2 月底前官宣",
+        "probability": 16.5,
+        "change24h": -68.5,
+        "volume24hUsd": 374796,
+        "secondaryOutcomes": [
+          {
+            "label": "2026 年底前官宣",
+            "probability": 8.5
+          },
+          {
+            "label": "2027 年 6 月底前官宣",
+            "probability": 29.0
+          },
+          {
+            "label": "2027 年底前官宣",
+            "probability": 43.5
+          }
+        ]
+      },
+      "whyHotToday": "特斯拉与 SpaceX 周一（12 月 7 日）同步向 SEC 递交文件宣布终止合并谈判并解散特别委员会，创下今日全站最大单日赔率暴跌（2027 年 2 月底前官宣档位重挫 68.5pp），特斯拉股价盘中大跌超 10%。",
+      "background": "SpaceX 于今年 6 月完成创纪录 IPO 后市值达约 1.79 万亿美元，10 月双方董事会各自设立独立特别委员会磋商总市值超 3.4 万亿美元的“世纪合并”，上周市场一度传言双方瞄准圣诞节前敲定方案。但两家公司最终因估值分歧（分析称特斯拉需高于 475 美元/股溢价）与治理控制权问题谈崩。",
+      "proView": {
+        "label": "押注远期重启（2027 年内仍有戏）",
+        "text": "2027 年底前官宣仍保留 43.5% 赔率；Wedbush 等分析师认为叫停谈判更像定价博弈策略，待特斯拉估值回调后，马斯克整合算力、机器人与太空基础设施的长期逻辑仍可能推动双方在半年后重回谈判桌。"
+      },
+      "conView": {
+        "label": "押注短期彻底出局（No）",
+        "text": "特别委员会已正式解散，SpaceX 明确表态将独立推进战略；特斯拉近 195 倍远期市盈率与微薄自由现金流令 SpaceX 股东难以接受高溢价换股，叠加中美欧反垄断审查阻力，短期重谈门槛极高。"
+      },
+      "polymarketUrl": "https://polymarket.com/event/tesla-and-spacex-merger-officially-announced-by-june-30",
+      "sources": [
+        {
+          "publisher": "PBS NewsHour",
+          "url": "https://www.pbs.org/newshour/economy/tesla-and-spacex-call-off-merger-talks-after-failing-to-agree-to-terms"
+        },
+        {
+          "publisher": "Los Angeles Times",
+          "url": "https://www.latimes.com/business/story/2026-12-07/tesla-spacex-call-off-merger-talks"
+        }
+      ]
+    },
+    {
+      "id": "france-presidential-election-2027",
+      "slug": "next-french-presidential-election",
+      "category": "全球政策",
+      "signalType": "资金主线",
+      "streakDays": 1,
+      "title": "2027 年法国总统大选胜者",
+      "marketSnapshot": {
+        "headlineOutcome": "玛丽娜·勒庞当选",
+        "probability": 37.9,
+        "change24h": -1.8,
+        "volume24hUsd": 1366510,
+        "secondaryOutcomes": [
+          {
+            "label": "大卫·利斯纳尔当选",
+            "probability": 36.2
+          },
+          {
+            "label": "爱德华·菲利普当选",
+            "probability": 1.7
+          }
+        ]
+      },
+      "whyHotToday": "最新 Toluna Harris 民调显示自由市场派保守党人、戛纳市长大卫·利斯纳尔（David Lisnard）在假设的第二轮对决中已与勒庞打成 50%–50% 平手，推动该盘口 24h 成交额冲上 136 万美元（全站第二），利斯纳尔赔率升至 36.2%（+2.4pp），仅落后勒庞 1.7pp。",
+      "background": "法国总统大选定于 2027 年 4 月 18 日举行首轮投票、5 月 2 日举行次轮决选。随着传统中间派分裂，兼任法国市长协会主席的利斯纳尔凭借减税、削减公共开支与强硬治安立场，短短两个月内从民调 3.5% 的边缘黑马跃升为右翼与商界力挺的头号挑战者。",
+      "proView": {
+        "label": "押注勒庞守擂（首轮基本盘稳固）",
+        "text": "Ipsos BVA-CESI 首轮民调显示勒庞仍以约 29.5% 的支持率遥遥领先，国民联盟基本盘高度稳固；利斯纳尔虽在次轮民调占优，但首轮仍需与传统中右翼及极左派梅朗雄激烈厮杀，能否闯入次轮仍是最大悬念。"
+      },
+      "conView": {
+        "label": "押注利斯纳尔逆袭（黑马势头强劲）",
+        "text": "一旦利斯纳尔成功突围进入第二轮，其亲市场、反建制又不带极右标签的定位有望同时吸纳中间派与传统右翼选票，形成对勒庞的“共和阵线”式阻击，当前赔率正快速定价其动量效应。"
+      },
+      "polymarketUrl": "https://polymarket.com/event/next-french-presidential-election",
+      "sources": [
+        {
+          "publisher": "The Straits Times (Reuters)",
+          "url": "https://www.straitstimes.com/world/europe/conservative-lisnard-surges-in-french-election-poll-but-trails-le-pen-melenchon"
+        },
+        {
+          "publisher": "The Connexion",
+          "url": "https://www.connexionfrance.com/politics/france-2027-election-poll-marine-le-pen-tied-with-cannes-mayor/834046"
+        }
+      ]
+    },
+    {
+      "id": "us-iran-blockade-end-2026",
+      "slug": "us-announces-end-of-iranian-blockade-byptptpt-20260713152715080",
       "category": "中东",
       "signalType": "资金主线",
       "streakDays": 1,
-      "title": "以色列新政府组阁与下任总理",
+      "title": "美国何时宣布结束对伊朗海上封锁",
       "marketSnapshot": {
-        "headlineOutcome": "艾森科特出任总理",
-        "probability": 92.3,
-        "change24h": -0.4,
-        "volume24hUsd": 1333429,
+        "headlineOutcome": "2026 年底前解除",
+        "probability": 8.9,
+        "change24h": 1.7,
+        "volume24hUsd": 433728,
         "secondaryOutcomes": [
           {
-            "label": "内塔尼亚胡连任",
-            "probability": 5.8
+            "label": "2027 年 1 月底前",
+            "probability": 17.5
           },
           {
-            "label": "12月15日前完成组阁",
-            "probability": 87.0
+            "label": "2027 年 3 月底前",
+            "probability": 38.5
           }
         ]
       },
-      "whyHotToday": "在 12 月 6 日组阁截止期限前，以色列反对党领袖、前总参谋长加迪·艾森科特（Gadi Eisenkot）正式通知总统赫尔佐格已凑齐“紧急政府”执政联盟，只待议会信任投票。",
-      "background": "10 月 27 日以色列议会选举中，内塔尼亚胡执政阵营失去多数席位，总统授权 Yashar 党领袖艾森科特牵头组建新政府。",
+      "whyHotToday": "12 月 7 日美国参议院民主党推动立法限制对伊军事行动及海上封锁拨款，带动盘面 24h 成交逾 43 万美元、各期限赔率小幅回弹 1.7–2.0pp，但年底前解除概率仍压在 8.9% 低位。",
+      "background": "2026 年 4 月美伊伊斯兰堡谈判破裂后，美军中央司令部（CENTCOM）开始在霍尔木兹海峡附近对进出伊朗港口的船只实施海上封锁。尽管多哈论坛上各方呼吁降温、伊朗国内也因封锁面临断电与经济重压，但美伊双方仍未达成新的停火与解封协议。",
       "proView": {
-        "label": "押注平稳交接（Yes）",
-        "text": "联盟协议已按期提交总统，反内塔尼亚胡阵营目标高度一致，关联盘面“12 月 15 日前完成组阁”24h 同步升至 87.0%（+5.5pp）。"
+        "label": "押注封锁松动（国会施压与外交窗口）",
+        "text": "中期选举后民主党在国会加大预算掣肘力度，叠加以色列正处政府交接期与伊朗经济承压，部分资金押注白宫在明年一季度（3 月底前 38.5%）可能借阶段性协议宣布降级或结束封锁。"
       },
       "conView": {
-        "label": "押注生变 / 短命政府（No）",
-        "text": "反对派联盟内部政治光谱跨度极大，议会信任投票前仍存在个别议员倒戈风险；即便成功宣誓就职，紧急政府也被普遍视作过渡安排，不排除短期内再度触发大选。"
+        "label": "押注维持封锁（白宫坚持战略耐心）",
+        "text": "CBS 报道称特朗普政府正采取“战略耐心”，意图继续扼杀伊朗石油收入以迫使德黑兰让步；同时伊朗革命卫队仍扬言打破封锁，短期缺乏让美军体面撤出封锁线的实质妥协条件。"
       },
-      "polymarketUrl": "https://polymarket.com/event/who-will-be-the-next-prime-minister-of-israel-after-the-next-election",
-      "sources": [
-        {
-          "publisher": "Al Jazeera",
-          "url": "https://www.aljazeera.com/news/2026/12/6/eisenkot-secures-agreement-to-form-government-in-israel"
-        },
-        {
-          "publisher": "NPR",
-          "url": "https://www.npr.org/2026/12/06/nx-s1-6065501/israels-gadi-eisenkot-announces-formation-of-government"
-        }
-      ]
-    },
-    {
-      "id": "russia-military-action-eu-2026",
-      "slug": "russia-military-action-against-eu-country-byptptpt",
-      "category": "欧洲安全",
-      "signalType": "规则争议",
-      "streakDays": 1,
-      "title": "俄罗斯年底前是否会对欧盟国家采取军事行动",
-      "marketSnapshot": {
-        "headlineOutcome": "2026 年底前发生",
-        "probability": 11.5,
-        "change24h": -40.9,
-        "volume24hUsd": 1215078,
-        "secondaryOutcomes": [
-          {
-            "label": "2027 年底前发生",
-            "probability": 35.0
-          }
-        ]
-      },
-      "whyHotToday": "这是全站今日最大的单日赔率暴跌，但并非因为俄欧局势突然降温，而是此前围绕波兰导弹事件的合约结算争议（是否应判 Yes）在周末基本退潮。",
-      "background": "11 月 20 日俄军空袭乌克兰期间，3 枚 Kh-101 巡航导弹落入波兰东南部；波兰总理图斯克称其为蓄意挑衅并推动北约在乌领空拦截俄导弹，12 月 5 日俄空袭期间波兰再次升空战机并临时关闭两座机场。此前有交易员尝试将该事件按 Yes 结算，将概率一度推高至 52%。",
-      "proView": {
-        "label": "保留风险溢价方（Yes）",
-        "text": "北约东翼的灰色挑衅仍在升级，若波兰或北约真的在乌领空拦截俄导弹并引发克里姆林宫威胁的“对等反制”，年底前仍存在直接军事摩擦风险。"
-      },
-      "conView": {
-        "label": "压低概率方（No，今日占优）",
-        "text": "Polymarket 合约条款明确排除“打击乌克兰时误入欧盟领空的弹药”，除非权威信源一致认定波兰是预定目标；目前缺乏官方定论，市场已将条款博弈溢价彻底挤出。"
-      },
-      "polymarketUrl": "https://polymarket.com/event/russia-military-action-against-eu-country-byptptpt",
-      "sources": [
-        {
-          "publisher": "CryptoUniversity",
-          "url": "https://cryptouniversity.network/news/polymarket-odds-swing-russia-bitcoin-satoshi"
-        },
-        {
-          "publisher": "Kyiv Independent",
-          "url": "https://kyivindependent.com/kremlin-threatens-symmetrical-actions-if-poland-shoots-down-russian-missiles-over-ukraine/"
-        }
-      ]
-    },
-    {
-      "id": "us-israel-iran-ceasefire-dec-2026",
-      "slug": "israel-x-iran-ceasefire-continues-throughptptpt-20260716224448963",
-      "category": "中东",
-      "signalType": "概率异动",
-      "streakDays": 1,
-      "title": "美以—伊朗停火能否维持至 12 月底",
-      "marketSnapshot": {
-        "headlineOutcome": "以伊停火维持至 12 月 31 日",
-        "probability": 83.5,
-        "change24h": 6.0,
-        "volume24hUsd": 285710,
-        "secondaryOutcomes": [
-          {
-            "label": "美伊停火至 12 月 7 日",
-            "probability": 87.0
-          },
-          {
-            "label": "美伊停火至 12 月 15 日",
-            "probability": 54.5
-          }
-        ]
-      },
-      "whyHotToday": "12 月 6 日白宫释放“战略耐心”信号，叠加以色列国内权力向艾森科特过渡，市场对短期内停火破裂的担忧明显回落（美伊 12 月 7 日档位单日跳涨 +10.5pp）。",
-      "background": "2026 年 2 月美以联合打击伊朗引发冲突，期间经多轮斡旋与 6 月《伊斯兰堡备忘录》达成脆弱停火，但低强度摩擦及黎巴嫩、加沙与红海代理冲突始终未断。",
-      "proView": {
-        "label": "押注停火延续（Yes）",
-        "text": "白宫在中期选举后倾向稳住油价与中东局势，同时以色列新政府刚组阁，短期内缺乏对伊朗发动新一轮大规模军事升级的政治动力。"
-      },
-      "conView": {
-        "label": "押注中旬生变（No）",
-        "text": "伊朗外长在 12 月 5 日多哈论坛警告“美伊战局仍高度不稳定”，霍尔木兹海峡与胡塞武装等外围摩擦随时可能触发报复循环，因此美伊 12 月 15 日档位仍停在 54.5% 的五五开区间。"
-      },
-      "polymarketUrl": "https://polymarket.com/event/israel-x-iran-ceasefire-continues-throughptptpt-20260716224448963",
+      "polymarketUrl": "https://polymarket.com/event/us-announces-end-of-iranian-blockade-byptptpt-20260713152715080",
       "sources": [
         {
           "publisher": "CBS News",
@@ -180,92 +188,92 @@
       ]
     },
     {
-      "id": "jensen-huang-out-nvidia-ceo-again",
+      "id": "jensen-huang-nvidia-ceo-2026",
       "slug": "jensen-huang-out-as-nvidia-ceo-again-byptptpt",
       "category": "科技商业",
-      "signalType": "概率异动",
-      "streakDays": 1,
+      "signalType": "前沿分歧",
+      "streakDays": 2,
       "title": "黄仁勋复职后是否会再次卸任英伟达 CEO",
       "marketSnapshot": {
-        "headlineOutcome": "2026 年底前再次离任",
-        "probability": 10.2,
-        "change24h": -5.1,
-        "volume24hUsd": 297174,
+        "headlineOutcome": "2027 年底前卸任",
+        "probability": 48.0,
+        "change24h": 4.5,
+        "volume24hUsd": 340365,
         "secondaryOutcomes": [
           {
-            "label": "2027 年 3 月底前",
-            "probability": 30.5
+            "label": "2026 年底前卸任",
+            "probability": 10.0
           },
           {
-            "label": "2027 年底前",
-            "probability": 45.0
+            "label": "2027 年 3 月底前卸任",
+            "probability": 31.5
           }
         ]
       },
-      "whyHotToday": "黄仁勋上周刚完成国会闭门问询与参议院银行委员会公开听证，现场未爆出足以立刻逼宫的新实锤，市场因此下调其年底及明年离任概率（-5.1pp 至 -7.5pp）。",
-      "background": "11 月 12 日黄仁勋因多段婚外情丑闻（其中涉及一名被美情报机构怀疑与中国国安有关联的芯片采购高管）辞职；股价重挫后，在特朗普政府背书与员工请愿下，英伟达董事会于 11 月 23 日戏剧性地让其复职，同时保留独立调查并新设国安与出口管制委员会。",
+      "whyHotToday": "继上周参议院银行委员会听证会遭遇两党猛烈炮轰及 CBS《60 分钟》周末深度追问后，众议院情报委员会已定于本周四（12 月 10 日）对黄仁勋举行闭门机密听证会，推动 2027 年底前卸任赔率单日跳涨 4.5pp 至 48.0%。",
+      "background": "黄仁勋复职英伟达 CEO 后首次公开赴国会作证，围绕英伟达 AI 芯片经第三方流向中国的出口管制漏洞及个人丑闻接受累计 15 小时质询。参议员沃伦等公开指责其“向国会撒谎”，两党国安鹰派要求彻查并追责。",
       "proView": {
-        "label": "押注 2027 年仍可能下课（Yes）",
-        "text": "参议院听证会上黄仁勋高频回答“不记得/不知道”，引发沃伦等议员猛烈抨击；董事会独立调查与政府对华芯片出口合规审查仍在进行，一旦挖出实锤仍可能被迫离任。"
+        "label": "押注被迫二次交棒（Yes）",
+        "text": "国会调查正从公开听证升级为情报委员会机密审查，且两党罕见一致施压；若 12 月 10 日闭门听证曝出新的出口管制违规或法律风险，英伟达董事会为切割监管与声誉冲击，可能在明年被迫启动接班。"
       },
       "conView": {
-        "label": "押注坐稳 CEO 位置（No）",
-        "text": "白宫已公开背书“不存在国安风险”，复职消息也曾引爆股价大涨 30%，叠加其在英伟达扁平架构中的不可替代性，短期内董事会不太可能再次推翻决定。"
+        "label": "押注继续留任（No）",
+        "text": "2026 年底前卸任概率已回落至 10.0%（-1.8pp）；英伟达迅速推出“Fleet Intelligence”芯片定位追踪系统并组建由前情报官员领衔的供应链审查团队以安抚华盛顿，短期内董事会仍难寻能替代黄仁勋技术与生态号召力的人选。"
       },
       "polymarketUrl": "https://polymarket.com/event/jensen-huang-out-as-nvidia-ceo-again-byptptpt",
       "sources": [
         {
-          "publisher": "NPR",
-          "url": "https://www.npr.org/2026/12/03/nx-s1-6058837/nvidia-jensen-huang-senate-hearing"
+          "publisher": "House Intelligence Committee",
+          "url": "https://intelligence.house.gov/2026/12/04/nvidias-jensen-huang-set-to-appear-for-classified-hearing-before-house-intel-committee-on-december-10/"
         },
         {
-          "publisher": "Forbes",
-          "url": "https://www.forbes.com/sites/alisondurkee/2026/12/03/jensen-huang-returns-timeline-of-the-nvidia-scandal-as-he-testifies-to-senate-today/"
+          "publisher": "CBS News",
+          "url": "https://www.cbsnews.com/news/jensen-huang-lingering-questions-affair-china-chips-60-minutes/"
         }
       ]
     },
     {
-      "id": "ai-riemann-hypothesis-2026",
-      "slug": "which-math-problems-will-ai-solve-in-2026",
+      "id": "h200-rental-price-december-2026",
+      "slug": "h200-average-rental-price-in-december-2026",
       "category": "AI 前沿",
-      "signalType": "前沿分歧",
+      "signalType": "概率异动",
       "streakDays": 1,
-      "title": "AI 实验室年底前是否会宣布攻克黎曼猜想",
+      "title": "12 月英伟达 H200 月均租价走势",
       "marketSnapshot": {
-        "headlineOutcome": "黎曼猜想（2026 年底前）",
+        "headlineOutcome": "月均高于 $6.25/小时",
         "probability": 31.5,
-        "change24h": -3.0,
-        "volume24hUsd": 106985,
+        "change24h": -17.0,
+        "volume24hUsd": 205400,
         "secondaryOutcomes": [
           {
-            "label": "Ramsey 数 R(5,5)",
-            "probability": 6.8
+            "label": "月均高于 $6.00/小时",
+            "probability": 50.5
           },
           {
-            "label": "P vs NP",
-            "probability": 5.0
+            "label": "月均高于 $5.75/小时",
+            "probability": 70.5
           }
         ]
       },
-      "whyHotToday": "Anthropic 数学家 Levent Alpöge 称借助 Claude 证明了 160 年未解的黎曼猜想，引发全球数学界和科技圈大讨论，但 Polymarket 赔率却停在 31.5%，成为极具代表性的“舆论热 vs 结算冷”信息差盘。",
-      "background": "11 月 20 日 Alpöge 发布了长达 1,740 万行（约合 25 万页）的 Lean 形式化证明代码，11 月 21 日 Lean 与 Mathlib 社区联合确认机器编译校验通过；但人类数学家目前仍无法通读理解其论证，克雷数学研究所也未决定是否授予百万美元千禧年大奖。",
+      "whyHotToday": "该合约结算基准 Ornn OCPI-H200 指数 12 月 6 日单日结算价跌至 5.92 美元/卡时（逼近 30 天区间下沿 5.79 美元），导致 12 月均价高于 6.25 美元的概率暴跌 17.0pp 至 31.5%，高于 6.00 美元同步大跌 11.0pp 至 50.5%。",
+      "background": "该市场以 Ornn OCPI-H200 指数 12 月每日最终结算价的算术平均值交割。近一个月 H200 租金在 5.79–7.75 美元间剧烈波动，而同期 H100 12 月均价高于 2.90 美元的赔率反升 6.0pp 至 59.5%，凸显不同代际 GPU 算力供需明显分化。",
       "proView": {
-        "label": "押注 Yes（31.5%）",
-        "text": "Lean 形式化校验已经通过，且 Polymarket 结算规则不要求克雷研究所颁奖，只要 Anthropic 官方在 12 月 31 日前以实验室名义正式宣布攻克即可触发 Yes。"
+        "label": "押注均价守稳 $6 以上（Yes）",
+        "text": "年末大模型训练与推理需求仍在高位，且多家中型云商近期上调了 H100/H200 挂牌价；只要 12 月中下旬现货需求回暖将日结算价拉回 6.1–6.5 美元区间，月均价仍有过半概率站稳 6.00 美元上方。"
       },
       "conView": {
-        "label": "押注 No（68.5%）",
-        "text": "目前成果由研究员以个人名义发布，在人类数学界尚未完成实质性可读化验证前，Anthropic 官方出于学术审慎未必会在剩余 3 周内正式高调官宣。"
+        "label": "押注高阶溢价回落（No）",
+        "text": "随着 Blackwell B200 算力集群持续放量及云巨头调降旧架构实例价格，定位夹在 H100 与 B200 之间的 H200 溢价正在被快速压缩，当前 5.92 美元的现货基准已显著拖累 12 月累计均值。"
       },
-      "polymarketUrl": "https://polymarket.com/event/which-math-problems-will-ai-solve-in-2026",
+      "polymarketUrl": "https://polymarket.com/event/h200-average-rental-price-in-december-2026",
       "sources": [
         {
-          "publisher": "SBS News",
-          "url": "https://news.sbs.co.kr/english/article.do?news_id=N1008880386"
+          "publisher": "Ornn Data",
+          "url": "https://data.ornn.com/markets/h200"
         },
         {
-          "publisher": "The Week",
-          "url": "https://theweek.com/tech/what-does-ais-proof-of-the-riemann-hypothesis-mean-for-mathematics"
+          "publisher": "GPUwerk",
+          "url": "https://gpuwerk.com/blog/h100-h200-b200-rental-prices/"
         }
       ]
     }
