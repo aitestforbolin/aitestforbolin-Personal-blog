@@ -39,48 +39,60 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
      4. **Verified news sources**: include 1–2 real, directly verified reporting URLs per item (`sources: [{publisher, url}]`). Never invent URLs.
 
 5. **Compose edition JSON**
-   - **Title rule (STRICT)**: `title` must state ONLY the core event or question neutrally (ideally <= 22 Chinese characters, e.g. `美联储 12 月利率决议`, `美以—伊朗停火能否维持至 12 月底`, `黄仁勋复职后是否会再次卸任英伟达 CEO`). **Never** append conclusions, viewpoints, explanations, or probability numbers after a colon or question mark — keep all analysis in the body.
-   Write the edition to a temporary file (e.g., `/tmp/polymarket-radar-edition.json`) with the exact schema:
-   ```json
-   {
-     "reportDate": "YYYY-MM-DD",
-     "publishedAt": "YYYY-MM-DDTHH:MM:SS+08:00",
-     "summary": "一句话概括今天全球资金最集中的焦点与最大异动（<= 90 字）。",
-     "items": [
-       {
-         "id": "kebab-case-unique-id",
-         "slug": "exact-polymarket-event-slug",
-         "category": "宏观 | 中东 | 欧洲安全 | 美洲政治 | 科技商业 | AI 前沿 | 全球政策",
-         "signalType": "资金主线 | 概率异动 | 规则争议 | 前沿分歧",
-         "streakDays": 1,
-         "title": "只写事件或问题本身，不带观点、结论或数字（<= 22 字）",
-         "marketSnapshot": {
-           "headlineOutcome": "核心档位名称",
-           "probability": 97.4,
-           "change24h": 0.4,
-           "volume24hUsd": 4253303,
-           "secondaryOutcomes": [
-             { "label": "次要档位1", "probability": 1.2 }
+   - **Title rule (STRICT)**: `title` must state ONLY the core event or question neutrally (ideally <= 22 Chinese characters, e.g. `美联储 12 月利率决议`, `美以—伊朗停火能否维持至 12 月底`, `黄仁勋复职后是否会再次卸任英伟达 CEO`). *Never* append conclusions, viewpoints, explanations, or probability numbers after a colon or question mark — keep all analysis in the body.
+   - **Readability & Anti-Bloat Rules (STRICT)**:
+     - **Do NOT echo card header numbers**: The UI already displays `marketSnapshot` (`probability`, `change24h`, `volume24hUsd`). Never repeat the primary outcome's current odds, 24h change, or 24h volume in `whyHotToday` or `background`. (Only cite a number when referencing a *different* rival/related contract or a concrete real-world figure.)
+     - **Strict role separation (zero cross-field repetition)**:
+       - `whyHotToday` (**40–65 Chinese chars**, 1–2 short sentences): State ONLY what new catalyst happened in the last 24–48 hours.
+       - `background` (**45–70 Chinese chars**, 1–2 short sentences): Give ONLY the minimum prerequisite context for a reader new to this story. Skip minor figures and full timelines.
+       - `proView.text` & `conView.text` (**35–55 Chinese chars each**, 1–2 short sentences): Focus strictly on the trading thesis, key driver, or reversal risk. Never retell facts already stated in `whyHotToday` or `background`.
+       - `proView.label` & `conView.label` (**<= 12 Chinese chars**): Punchy stance without parentheses (e.g. `押注鹰派延续`, `押注暂缓紧缩`).
+     - **Short, scannable sentences**: Keep clauses short (target <= 30 chars per clause). Avoid chaining long clauses with semicolons (`；`) and avoid stuffing extra stats or English originals inside parentheses (`（……）`).
+     - **Simplify names**: Use common short names (`AOC`, `勒庞`, `黄仁勋`). For lesser-known foreign politicians, use surname only after first mention and omit English originals in parentheses.
+   - **Style reference (illustrative only — never copy facts)**:
+     - *Bad `whyHotToday`*: `某事件今日公布结果，24 小时成交额飙升至 1598 万美元；加息 25bp 以 98.0% 几乎锁定，市场焦点转向发布会（1 月合约为 51.5%、按兵不动为 43.5%）。` (Echoes header stats, semicolon run-on, parenthetical dump.)
+     - *Good `whyHotToday`*: `美联储将于美东今日公布利率决议与最新点阵图。本月加息已无悬念，资金正集中押注主席发布会与明年 1 月的政策路径。`
+   - Write the edition to a temporary file (e.g., `/tmp/polymarket-radar-edition.json`) with the exact schema:
+     ```json
+     {
+       "reportDate": "YYYY-MM-DD",
+       "publishedAt": "YYYY-MM-DDTHH:MM:SS+08:00",
+       "summary": "一句话概括今天全球资金最集中的焦点与最大异动（<= 75 字，不堆砌数字）。",
+       "items": [
+         {
+           "id": "kebab-case-unique-id",
+           "slug": "exact-polymarket-event-slug",
+           "category": "宏观 | 中东 | 欧洲安全 | 美洲政治 | 科技商业 | AI 前沿 | 全球政策",
+           "signalType": "资金主线 | 概率异动 | 规则争议 | 前沿分歧",
+           "streakDays": 1,
+           "title": "只写事件或问题本身，不带观点、结论或数字（<= 22 字）",
+           "marketSnapshot": {
+             "headlineOutcome": "核心档位名称",
+             "probability": 97.4,
+             "change24h": 0.4,
+             "volume24hUsd": 4253303,
+             "secondaryOutcomes": [
+               { "label": "次要档位1", "probability": 1.2 }
+             ]
+           },
+           "whyHotToday": "40–65 字，1–2 句短句交代近 24–48h 导火索，不复述顶部赔率与成交额。",
+           "background": "45–70 字，1–2 句短句补齐最低限度前情，不写流水账。",
+           "proView": {
+             "label": "正方立场（<= 12 字，无括号）",
+             "text": "35–55 字，核心支撑逻辑或催化条件，不重复前文事实。"
+           },
+           "conView": {
+             "label": "反方立场（<= 12 字，无括号）",
+             "text": "35–55 字，核心阻力或反转触发点，不重复前文事实。"
+           },
+           "polymarketUrl": "https://polymarket.com/event/<slug>",
+           "sources": [
+             { "publisher": "媒体名", "url": "https://..." }
            ]
-         },
-         "whyHotToday": "1–2 句话交代触发今天资金或赔率异动的具体导火索。",
-         "background": "2–3 句话快速补课事件来龙去脉。",
-         "proView": {
-           "label": "押注 Yes / 正方逻辑",
-           "text": "支持该结果发生的核心事实与判断。"
-         },
-         "conView": {
-           "label": "押注 No / 反方逻辑",
-           "text": "反方认为的阻力、反转点或市场过度反应之处。"
-         },
-         "polymarketUrl": "https://polymarket.com/event/<slug>",
-         "sources": [
-           { "publisher": "媒体名", "url": "https://..." }
-         ]
-       }
-     ]
-   }
-   ```
+         }
+       ]
+     }
+     ```
 
 6. **Validate, publish, and push silently**
    - Run:
