@@ -1,113 +1,200 @@
 {
-  "requestId": "world-notes-20261209-daily-r7k3p9",
+  "requestId": "world-notes-20261209-revised-s4n8h2",
+  "replaceRequestId": "world-notes-20261209-daily-r7k3p9",
+  "runRecord": {
+    "editorialSha": "512a7765c93f404d94dc0fbf93feb8c44402ae06",
+    "authorization": "用户明确允许覆盖今日归档，按最新版规则重新选稿",
+    "screenedCount": 16,
+    "themes": [
+      "日本实际工资与购买力",
+      "爱知县工资与工时",
+      "澳大利亚无薪加班",
+      "澳大利亚ADP无薪工时调查",
+      "法国病假给付",
+      "德国入籍居住期",
+      "新加坡永久居民再入境许可",
+      "加拿大2027至2029移民计划",
+      "爱尔兰新旧租约租金",
+      "爱尔兰补贴可租房源",
+      "新西兰择期治疗排队",
+      "新西兰家庭医生就诊门槛",
+      "新西兰儿童食物保障",
+      "法国青年未就业未就学",
+      "韩国出生婚姻",
+      "加拿大年度移民报告"
+    ],
+    "yesterdayExcluded": [
+      "就业与职业机会",
+      "语言与职业资质门槛",
+      "教育与托育成本",
+      "外国人融入与隐形门槛",
+      "交通与公共办事效率"
+    ],
+    "selectedBigCategories": [
+      1,
+      2,
+      3,
+      4,
+      7
+    ],
+    "lowFocusPrevious6": 0,
+    "lowFocusToday": 0,
+    "textVerifiedCandidateCount": 5,
+    "publicationAttempted": true,
+    "publicAcceptance": "pending",
+    "notificationMessageId": null,
+    "imageMissingReasons": [],
+    "imageVerification": "五张原始外链图已实际下载，Pillow完整解码，并逐张打开查看。原文主图为标识、报告封面、图表或发布会画面，改用有明确开放许可的环境照片。"
+  },
   "payload": {
     "schemaVersion": 1,
     "reportDate": "2026-12-09",
+    "revisionReason": "经站主授权，依据最新版EDITORIAL重新选稿，替换早间版本；旧版保留于Git提交历史。",
     "items": [
       {
-        "id": "2026-12-09-sydney-night-pizza",
-        "title": "悉尼一对专业人士的工资仍只够付账单，她下班后开始送披萨",
-        "body": "她在悉尼市中心做白领，伴侣也是专业人士。两人的工资按理说应该够生活，实际却几乎全被日常账单和租金吃掉。为了把家撑住，她下班后又开始在夜间送披萨。\n\n她十三年前从巴西来到澳大利亚，先做保姆和清洁工，后来才换到办公室工作；期间搬家至少十四次，如今仍买不起房。女儿只有一岁，她担心的已经不只是眼下的房租，而是这样两份看似稳定的工作还能不能换来一个稳定的家。",
-        "location": "澳大利亚新南威尔士州悉尼",
-        "materialDate": "2026-11-14",
-        "evidenceType": "卫报澳大利亚版采访当事人，核对其工作、家庭收入、租房处境与夜间送披萨的原因；报道人物照片署名摄影师但没有开放复用许可，其他可找到的悉尼送餐图片为商业图库或无法对应当事人，故留空",
-        "category": "个体",
+        "id": "2026-12-09-australia-unpaid-overtime",
+        "title": "澳大利亚调查：超过一半雇员每周无薪加班，最常见原因是工作做不完",
+        "body": "澳大利亚一项面向一千名在职者的调查发现，57%的雇员每周都会做一些不计报酬的额外工作，平均到所有雇员身上，每人每周约三点二小时。最常见的原因是正常上班时间做不完分配的任务；在无薪加班者中，只有约五分之一说这是自己的选择。\n\n报告采访的一名言语治疗师说，很少有人直接要求她免费加班，但排给工作的时间不够，大家又默认事情总得做完。另一名金融业员工所在的分行则会提醒员工休满四十五分钟午休；如果因为工作没能休息，就可以申报加班。",
+        "location": "澳大利亚",
+        "materialDate": "2026-11-18",
+        "category": "数据",
+        "evidenceType": "研究机构委托YouGov开展线上调查，并公开方法与问卷；配合机构发布的两名从业者访谈，个人经历不外推为全国事实。",
         "sources": [
           {
-            "publisher": "卫报澳大利亚版",
-            "url": "https://www.theguardian.com/australia-news/2026/nov/14/vanessa-delivers-pizza-after-work-to-pay-rent-many-australians-are-scrambling-as-cracks-appear-in-the-economy",
-            "evidence": "第59至65行记录37岁的受访者在悉尼市中心做白领，伴侣也是专业人士，两人收入仅够账单和已到承受上限的租金；她来澳13年间至少搬家14次，现开始夜间送披萨。"
-          }
-        ],
-        "image": null
-      },
-      {
-        "id": "2026-12-09-wirral-rent-gap",
-        "title": "住房补贴每月少一百二十五英镑，她从买菜和取暖钱里补房租",
-        "body": "英国威勒尔一名单亲母亲每月房租是五百五十英镑，住房补贴只有四百二十五英镑。她不敢拖欠房租，只能每月从买菜和取暖的钱里补上一百二十五英镑。\n\n钱不够时，她会先付一半燃气费，自己吃便宜的意面和豆子，有时干脆不吃，尽量不让儿子受影响。今年一月，这些办法还是撑不住了，她几年里第一次去了食物银行。",
-        "location": "英国英格兰默西塞德郡威勒尔",
-        "materialDate": "2026-09-23",
-        "evidenceType": "卫报采访威勒尔一名单亲母亲，核对房租、住房补贴差额以及她从食物和取暖支出中补足房租的具体做法；报道配图为商业或报社版权，改用威勒尔莫顿住宅区的开放许可环境照片，已实际打开并核对画面、作者、日期与许可",
-        "category": "个体",
-        "sources": [
+            "publisher": "澳大利亚未来工作研究中心",
+            "url": "https://futurework.org.au/report/working-past-9-to-5-thats-no-way-to-make-a-living/",
+            "evidence": "报告摘要说明57%雇员无薪加班，所有雇员平均每周3.2小时，主因工作量过多，仅约五分之一加班者称为自愿；PDF第2页及附录A说明2026年8月20日至9月8日对1000名18岁以上在职者开展线上调查。"
+          },
           {
-            "publisher": "卫报",
-            "url": "https://www.theguardian.com/business/2026/sep/23/pay-rent-eat-or-keep-warm-growing-numbers-face-hard-choices-as-housing-benefit-gap-grows",
-            "evidence": "第59至65行记录39岁的单亲母亲每月房租550英镑、住房补贴425英镑，125英镑差额从买菜和取暖预算中补；她会只付一半燃气费、吃廉价食物或少吃，并在1月求助食物银行。"
+            "publisher": "澳大利亚未来工作研究中心",
+            "url": "https://futurework.org.au/news/working-past-9-to-5-2026-go-home-on-time-day-survey-and-report/",
+            "evidence": "11月18日发布页第76至92行：言语治疗师认为付薪时间不足、工作仍被默认要完成；金融业受访者所在分行提醒45分钟午休，错过可申报加班。"
           }
         ],
         "image": {
-          "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Multistorey_Flats%2C_Fender_View_Road%2C_Moreton_-_geograph.org.uk_-_78067.jpg",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Multistorey_Flats,_Fender_View_Road,_Moreton_-_geograph.org.uk_-_78067.jpg",
-          "alt": "英国威勒尔莫顿住宅区的公寓楼与街边住宅",
-          "credit": "Sue Adair / Wikimedia Commons · CC BY-SA 2.0",
-          "caption": "威勒尔莫顿的一处住宅区，环境配图；照片摄于2005年，并非受访者住处或报道现场。",
-          "author": "Sue Adair",
-          "date": "2005-11-13",
-          "license": "CC BY-SA 2.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+          "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Asx-39-martin-place-office-sydney.jpg",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Asx-39-martin-place-office-sydney.jpg",
+          "alt": "悉尼马丁广场的一座办公楼",
+          "credit": "Klauskazamias / Wikimedia Commons · CC0 1.0",
+          "caption": "悉尼马丁广场办公楼，环境配图；摄于2025年，不表示楼内机构参与了调查。",
+          "author": "Klauskazamias",
+          "date": "2025-09-29",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
         }
       },
       {
-        "id": "2026-12-09-chuncheon-insulin-boxes",
-        "title": "看不懂胰岛素刻度，护士把早上的针放白盒、晚上的放黑盒",
-        "body": "韩国江原道春川一名乡村老人每天要自己打胰岛素。医院嘱咐早上打十六单位、晚上八单位，可她不识字也不认数字，只能把十六的刻度涂红照着打，到了晚上却找不到八。\n\n上门诊疗的医生和护士另备一支晚用针，在八的刻度涂蓝，再把早上的针放进白盒、晚上的放进黑盒。处方没有变，变的是把“该怎么做”做成老人回到家也能分清的两只盒子。",
-        "location": "韩国江原道春川市乡村",
-        "materialDate": "2026-11-23",
-        "evidenceType": "周刊京乡采访春川上门诊疗团队，核对老人无法辨认数字、胰岛素剂量及团队用颜色和容器区分早晚针具的做法；报道现场照片由公共机构提供但页面未标示开放复用条件，另找到的春川开放图片只呈现城市全景、与乡村上门诊疗关系太弱，故留空",
-        "category": "报道",
+        "id": "2026-12-09-ireland-tenancy-turnover-rents",
+        "title": "爱尔兰同一房源换了租客，租金年涨幅远高于续住租约",
+        "body": "在爱尔兰，继续住在原来的出租屋，与重新找房，面对的涨价幅度很不一样。住宅租赁委员会追踪同一批房源发现，今年第二季度，租客没有变的房子，租金平均比一年前涨了1%；换过租客的房子，平均涨了24.5%。\n\n这组比较追踪的是同一套房子前后登记的租约，并非把新房和旧房混在一起算。换租客的房源占追踪样本的17%，续住的占83%。对需要换城市工作或另找住处的人来说，原来租约里的租金，已经很难拿来估算下一套房的开销。",
+        "location": "爱尔兰",
+        "materialDate": "2026-12-03",
+        "category": "数据",
+        "evidenceType": "爱尔兰住宅租赁委员会行政登记数据；采用同房源重复租金指数，区分租客不变与租客更替的同比租金变化，不把相关性写成政策因果。",
         "sources": [
           {
-            "publisher": "周刊京乡",
-            "url": "https://weekly.khan.co.kr/article/202611230600001",
-            "evidence": "第131至138行记录一名无法阅读数字和文字的老人需早上注射16单位、晚上8单位胰岛素；上门团队在两支针的刻度分别涂红、蓝，并把早用针放白盒、晚用针放黑盒。"
-          }
-        ],
-        "image": null
-      },
-      {
-        "id": "2026-12-09-tampines-void-deck-dinner",
-        "title": "私人场地太贵，他把组屋楼下变成饭桌，久未见的邻居又聊起来",
-        "body": "新加坡一名三十二岁的摄影师想让陌生人一起吃饭，私人场地费用太高，聊天群里有人提醒他，组屋底层的架空空间本来就会办婚礼、葬礼和生日聚会，也可以用来吃一顿社区饭。\n\n五月第一次聚餐，约五十名朋友、陌生人和好奇的邻居在淡滨尼一栋组屋楼下碰面。有人在那里遇见了许久没见的邻居，站着聊了起来。此后他每月换菜单办一次免费餐，费用先从自己的积蓄里出，希望大家不必离开居住的社区，就有一个能坐到同桌的地方。",
-        "location": "新加坡淡滨尼",
-        "materialDate": "2026-09-28",
-        "evidenceType": "CNA采访活动发起人，核对选用组屋底层架空空间的原因、第一次聚餐的参与者及邻居重新交谈的细节；报道图片由当事人或CNA提供且页面注明版权所有，改用淡滨尼同类组屋架空层的CC BY 4.0环境照片，已实际打开并核对画面、作者、日期与许可",
-        "category": "个体",
-        "sources": [
-          {
-            "publisher": "CNA",
-            "url": "https://www.channelnewsasia.com/singapore/kampung-spirit-community-void-deck-dinners-soup-kitchen-6415096",
-            "evidence": "第347至355行说明私人场地昂贵，群友建议使用组屋底层架空空间；第一次聚餐约50名朋友、陌生人与邻居参加，久未见面的邻居在活动中重逢并开始交谈。第313至316行说明此后每月举办免费社区餐。"
+            "publisher": "爱尔兰住宅租赁委员会",
+            "url": "https://rtb.ie/about/news/rtb-issues-directors-quarterly-update-december-2026/",
+            "evidence": "12月3日发布页New RTB/ESRI Repeat Rent Index—Q2 2026一节，第204至210行：追踪本季与此前至少一次登记过的同房源；续租样本83%，年涨1%；换租客样本17%，年涨24.5%。"
           }
         ],
         "image": {
-          "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/HDB_Void_Deck_at_497_Tampines_St_45%2C_Singapore_1.jpg",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:HDB_Void_Deck_at_497_Tampines_St_45,_Singapore_1.jpg",
-          "alt": "新加坡淡滨尼一栋组屋底层的架空公共空间",
-          "credit": "Yuqiao / Wikimedia Commons · CC BY 4.0",
-          "caption": "淡滨尼一栋组屋底层的架空公共空间，环境配图；照片摄于2026年9月，并非聚餐现场。",
-          "author": "Yuqiao",
-          "date": "2026-09-27",
-          "license": "CC BY 4.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Dublin_houses_view.JPG",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dublin_houses_view.JPG",
+          "alt": "都柏林街边相连的砖砌住宅",
+          "credit": "Etiennekd / Wikimedia Commons · CC BY-SA 3.0",
+          "caption": "都柏林住宅，环境配图；摄于2013年，不指认这些房屋属于统计样本。",
+          "author": "Etiennekd",
+          "date": "2013-05-05",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
         }
       },
       {
-        "id": "2026-12-09-hokkaido-kerosene-debt",
-        "title": "取暖油一次多出六千日元，老人手头不够，欠到下次再付",
-        "body": "北海道陆别町今年十一月初降到零下十点四摄氏度。送油公司给一户靠养老金生活的人家加满灯油，往常约三万日元，这次要三万六千。老人手头不够，先付三万，剩下六千留到下次结账。\n\n公司发现，今年居民的灯油用量比往年少了一到两成。有人还没开暖炉，只在屋里多穿衣服；可当地很快就会全天零下，连水都会冻住，取暖不是可以一直省下去的开支。",
-        "location": "日本北海道陆别町",
-        "materialDate": "2026-11-09",
-        "evidenceType": "朝日电视台采访北海道居民、消费组织与送油公司，核对陆别低温、灯油价格和养老金家庭延期支付6000日元的细节；报道图片未提供开放复用许可，开放图库仅找到陆别站的除雪设备和非当季画面，不能冒充取暖油现场，故留空",
-        "category": "报道",
+        "id": "2026-12-09-canada-in-country-pr-plan",
+        "title": "加拿大拟让最多二十万名境内临时居民转永居，其中十万名额面向工人",
+        "body": "加拿大今年预算提出，到明年底，让最多二十万名已经住在境内的临时居民有机会转为永久居民。其中十万名额面向符合快速通道或省提名条件的工人，由联邦与各省、地区合作，按当地劳动力需求推进。\n\n这是一项有条件的限时计划，并不是拿着学签或工签住在加拿大，就会自动获得永居。移民部门把拟处理的人群分为境内工人及随行家属，以及已经在境内等待多年的人道类别申请人；与此同时，二〇二七至二〇二九年的常规永居接收目标，每年仍为三十八万人。",
+        "location": "加拿大",
+        "materialDate": "2026-11-05",
+        "category": "规则",
+        "evidenceType": "加拿大财政部预算与移民部门年度报告交叉核实；明确写作预算提出的限时计划，不将名额上限表述为无条件资格或已经获批。",
         "sources": [
           {
-            "publisher": "朝日电视台",
-            "url": "https://news.tv-asahi.co.jp/news_society/articles/900203840.html",
-            "evidence": "第27至47行记录陆别町最低气温零下10.4摄氏度；北海道灯油配送价每升160日元。送油公司称一户养老金家庭加满油由平常3万日元涨至3.6万，因手头不足将6000日元延至下次支付，居民用量同比少一至两成。"
+            "publisher": "加拿大财政部",
+            "url": "https://budget.canada.ca/2026/report-rapport/chap3-en.html",
+            "evidence": "第三章Rebalancing Immigration相关段落第548至551行：拟到2027年底让最多20万境内临时居民转永居，其中10万工人须符合Express Entry或省提名计划并与各省地区合作；页面更新日期2026-11-05。"
+          },
+          {
+            "publisher": "加拿大移民、难民及公民部",
+            "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/annual-report-parliament-immigration-2026.html",
+            "evidence": "The 2027–2029 Immigration Levels Plan与Time-Limited Measure两节：常规永居接收目标每年38万；2027年限时措施分境内工人及随行家属、人道类别两组，未承诺所有临时居民都具资格。"
           }
         ],
-        "image": null
+        "image": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Customs_and_immigration_at_Toronto_Pearson_%28YYZ%29_Terminal_3_arrivals_%283%29.jpg",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Customs_and_immigration_at_Toronto_Pearson_(YYZ)_Terminal_3_arrivals_(3).jpg",
+          "alt": "多伦多皮尔逊机场入境区的自助检查设备与旅客",
+          "credit": "Silver Dovelet / Wikimedia Commons · CC BY-SA 4.0",
+          "caption": "多伦多机场入境区，环境配图；摄于2025年，不表示画中旅客属于转永居计划。",
+          "author": "Silver Dovelet",
+          "date": "2025-12-13",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      },
+      {
+        "id": "2026-12-09-new-zealand-gp-access",
+        "title": "新西兰约四分之一成年人，曾因预约等太久而没去看家庭医生",
+        "body": "新西兰最新健康调查中，26.1%的成年人表示，过去一年曾经有病需要看家庭医生，却因为预约等得太久而没去成。二〇二一至二二年度，这个比例还是11.6%；如今，等待已经成为最常见的就诊障碍。\n\n费用也挡住了一部分人：17.1%的成年人曾因价格放弃就诊。儿童看诊大多免收费，钱的影响较小，预约却同样难等——仍有17%的儿童曾因此没能去看医生。调查问的是一年里是否遇到过这种情况，不是说这些人全年都没有看过医生。",
+        "location": "新西兰",
+        "materialDate": "2026-11-18",
+        "category": "数据",
+        "evidenceType": "新西兰卫生部全国健康调查；明确成人15岁及以上、儿童0至14岁，数据为受访前12个月经历，原因可重叠，不能相加。",
+        "sources": [
+          {
+            "publisher": "新西兰卫生部",
+            "url": "https://www.health.govt.nz/publications/barriers-to-accessing-primary-health-care-202526-new-zealand-health-survey",
+            "evidence": "第242至256行：成人因等预约过久未就诊26.1%，2021/22为11.6%；成人因费用未就诊17.1%；儿童等预约17.0%，多数14岁以下符合条件儿童免费。第277至298行解释2025/26调查询问此前12个月是否有医疗问题而因列出障碍未看GP，各原因可重叠。"
+          }
+        ],
+        "image": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Maungaturoto_Medical_Centre_formerly_the_Post_Office.jpg",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maungaturoto_Medical_Centre_formerly_the_Post_Office.jpg",
+          "alt": "新西兰北岛一处社区医疗中心外观",
+          "credit": "Zoohistorian / Wikimedia Commons · CC BY-SA 4.0",
+          "caption": "新西兰北岛社区医疗中心，环境配图；摄于2013年，不代表该中心的预约情况。",
+          "author": "Zoohistorian",
+          "date": "2013-07-20",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      },
+      {
+        "id": "2026-12-09-france-youth-neet",
+        "title": "法国每百名十五至二十九岁青年，约十三人既没工作，也没在读书或培训",
+        "body": "法国统计局公布的今年第三季度数据中，十五至二十九岁青年有13.3%既没有工作，也没有在学校读书或接受培训，约相当于每百人里十三人。这个比例与上一季度相同，但比一年前高了零点四个百分点。\n\n这组数字的分母是整个年龄段，不只是正在找工作的人。因此，它不等于通常所说的青年失业率，也不能把仍在读书的学生算进来。二〇一九年末，这个比例为12.4%；到今年，仍有更多年轻人同时处在工作、学校和培训之外。",
+        "location": "法国",
+        "materialDate": "2026-11-10",
+        "category": "数据",
+        "evidenceType": "法国国家统计与经济研究所就业调查；采用15至29岁全体青年中的NEET占比，不与以劳动力人口为分母的失业率混用，不推断个人主观意愿。",
+        "sources": [
+          {
+            "publisher": "法国国家统计与经济研究所",
+            "url": "https://www.insee.fr/fr/statistiques/9118603",
+            "evidence": "11月10日发布页La part des jeunes ni en emploi ni en formation est stable一节，第681至749行：2026年第三季15至29岁NEET比例13.3%，环比持平、同比高0.4个百分点、比2019年末高0.9个百分点；表格列2025Q3为12.9%，2019Q4为12.4%，口径为普通住户中的15至29岁人口。"
+          }
+        ],
+        "image": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/France_Travail_Nantes_Malakoff.jpg",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:France_Travail_Nantes_Malakoff.jpg",
+          "alt": "法国南特一处公共就业服务机构办公地点",
+          "credit": "Kalepom / Wikimedia Commons · CC0 1.0",
+          "caption": "法国南特公共就业服务机构，环境配图；摄于2025年，不代表统计中的青年都曾到此登记。",
+          "author": "Kalepom",
+          "date": "2025-03-21",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
       }
     ]
   }
