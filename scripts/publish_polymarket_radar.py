@@ -9,12 +9,17 @@ import re
 import sys
 from pathlib import Path
 
+# 允许的信号类型白名单（需与 SKILL.md 和前端标签保持一致）
 VALID_SIGNAL_TYPES = {"资金主线", "概率异动", "规则争议", "前沿分歧"}
+# 严格匹配 YYYY-MM-DD 日期格式的正则
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
+# 校验 AI 生成的整期 JSON 结构与必填字段，汇总返回所有错误列表（空列表表示通过）
 def validate_edition(data: dict) -> list[str]:
     errors: list[str] = []
+
+    # 1. 校验顶层元数据：发布日期、时间戳与本期导语
     report_date = data.get("reportDate")
     if not isinstance(report_date, str) or not DATE_RE.match(report_date):
         errors.append("reportDate must be YYYY-MM-DD")
@@ -23,17 +28,21 @@ def validate_edition(data: dict) -> list[str]:
     if not isinstance(data.get("summary"), str) or not data["summary"].strip():
         errors.append("summary must be a non-empty string")
 
+    # 2. 校验条目列表存在且数量在 3~8 条之间；不合法则提前返回
     items = data.get("items")
     if not isinstance(items, list) or not (3 <= len(items) <= 8):
         errors.append("items must be a list of 3 to 8 entries")
         return errors
 
+    # 3. 逐条校验每个热点议题的字段完整性与数据类型
     seen_ids: set[str] = set()
     for idx, item in enumerate(items, start=1):
         prefix = f"items[{idx}]"
         if not isinstance(item, dict):
             errors.append(f"{prefix} must be an object")
             continue
+
+        # 校验 id 非空且在本期内唯一
         item_id = item.get("id")
         if not isinstance(item_id, str) or not item_id.strip():
             errors.append(f"{prefix}.id is required")
@@ -42,19 +51,23 @@ def validate_edition(data: dict) -> list[str]:
         else:
             seen_ids.add(item_id)
 
+        # 校验基础文本字段均非空
         for field in ("slug", "category", "title", "whyHotToday", "background", "polymarketUrl"):
             val = item.get(field)
             if not isinstance(val, str) or not val.strip():
                 errors.append(f"{prefix}.{field} must be a non-empty string")
 
+        # 校验信号类型在白名单内
         sig = item.get("signalType")
         if sig not in VALID_SIGNAL_TYPES:
             errors.append(f"{prefix}.signalType must be one of {sorted(VALID_SIGNAL_TYPES)}")
 
+        # 校验连续上榜天数为 >= 1 的整数
         streak = item.get("streakDays")
         if not isinstance(streak, int) or streak < 1:
             errors.append(f"{prefix}.streakDays must be an integer >= 1")
 
+        # 校验行情快照：主档位名称非空，赔率/24h涨跌/24h成交额必须为数值
         snap = item.get("marketSnapshot")
         if not isinstance(snap, dict):
             errors.append(f"{prefix}.marketSnapshot must be an object")
@@ -65,6 +78,7 @@ def validate_edition(data: dict) -> list[str]:
                 if not isinstance(snap.get(num_field), (int, float)):
                     errors.append(f"{prefix}.marketSnapshot.{num_field} must be numeric")
 
+        # 校验正方/反方观点均包含非空的标签与正文
         for view_field in ("proView", "conView"):
             view = item.get(view_field)
             if not isinstance(view, dict):
@@ -75,6 +89,7 @@ def validate_edition(data: dict) -> list[str]:
                 if not isinstance(view.get("text"), str) or not view["text"].strip():
                     errors.append(f"{prefix}.{view_field}.text is required")
 
+        # 校验新闻来源列表非空，且每条均含媒体名与 http(s) 链接
         sources = item.get("sources")
         if not isinstance(sources, list) or not sources:
             errors.append(f"{prefix}.sources must be a non-empty list")
@@ -92,6 +107,7 @@ def validate_edition(data: dict) -> list[str]:
     return errors
 
 
+# 读取并校验待发布 JSON，通过后同步写入最新文件、当日归档并重建历史日期索引
 def publish(edition_path: Path, repo_root: Path) -> None:
     data = json.loads(edition_path.read_text(encoding="utf-8"))
     errors = validate_edition(data)
@@ -102,12 +118,15 @@ def publish(edition_path: Path, repo_root: Path) -> None:
     data_dir = repo_root / "data"
     radar_dir = data_dir / "polymarket-radar"
     archive_dir = radar_dir / "archive"
+    # 确保归档目录存在
     archive_dir.mkdir(parents=True, exist_ok=True)
 
+    # 统一格式化为带缩进的 UTF-8 JSON，同时写入“最新一期”和“当日归档”
     formatted = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     (data_dir / "polymarket-radar.json").write_text(formatted, encoding="utf-8")
     (archive_dir / f"{report_date}.json").write_text(formatted, encoding="utf-8")
 
+    # 扫描归档目录下所有合规日期文件，按日期倒序重建 index.json 供前端往期切换使用
     dates = sorted(
         {p.stem for p in archive_dir.glob("*.json") if DATE_RE.match(p.stem)},
         reverse=True,
@@ -120,6 +139,7 @@ def publish(edition_path: Path, repo_root: Path) -> None:
     print(f"Published Polymarket Radar for {report_date} ({len(data['items'])} items, {len(dates)} archived dates).")
 
 
+# 命令行入口：解析待发布 JSON 路径与仓库根目录，执行发布并返回退出码
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate and publish Polymarket Radar JSON.")
     parser.add_argument("input_json", help="Path to the edition JSON file to publish.")
