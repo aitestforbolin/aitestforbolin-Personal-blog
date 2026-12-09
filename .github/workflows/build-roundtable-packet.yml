@@ -1,11 +1,6 @@
 # 用途：采集 RSS 和 YouTube 候选素材并去重，生成圆桌播客早间或晚间输入包。
 name: Build Roundtable Input Packet
 on:
-  schedule:
-    # 22:20 UTC = 06:20 Asia/Shanghai (prepares Morning 07:00 edition)
-    - cron: '20 22 * * *'
-    # 08:20 UTC = 16:20 Asia/Shanghai (prepares Evening 17:00 edition)
-    - cron: '20 8 * * *'
   workflow_dispatch:
     inputs:
       slot:
