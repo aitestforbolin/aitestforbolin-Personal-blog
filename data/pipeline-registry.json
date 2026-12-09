@@ -87,53 +87,46 @@
     },
     {
       "id": "home-yahoo-quotes",
-      "name": "首页实时行情补齐",
+      "name": "首页实时行情",
       "category": "market",
-      "triggerMode": "actions",
-      "schedule": "GitHub Actions 每 5 分钟（cron: 2-57/5 * * * *）",
-      "summary": "定时抓取 Yahoo Finance 报价并写入独立分支 home-yahoo-quotes，补齐首页实时推送未覆盖的品种。",
-      "workflows": [
-        ".github/workflows/update-home-yahoo-quotes.yml"
-      ],
+      "triggerMode": "worker",
+      "schedule": "页面加载、每 60 秒及返回页面时请求 Cloudflare Worker；Yahoo WebSocket 实时推送",
+      "summary": "首页从 Cloudflare Worker 获取 Yahoo 最新可用报价，并接收 Yahoo WebSocket 实时推送；行情更新不再依赖 GitHub Actions 或独立数据分支。",
+      "workflows": [],
       "skills": [],
-      "scripts": [
-        "scripts/update_home_yahoo_quotes.mjs"
-      ],
+      "scripts": [],
       "dataFiles": [],
-      "branches": [
-        "home-yahoo-quotes"
-      ],
+      "branches": [],
       "pages": [
         "index.html"
       ],
       "statusSource": null,
       "stages": [
         {
-          "role": "trigger",
-          "label": "每 5 分钟调度",
-          "detail": "GitHub Actions 定时触发或手动触发",
+          "role": "collect",
+          "label": "Cloudflare Worker 行情接口",
+          "detail": "首页请求 https://update-home-yahoo-quotes.sth9z8wwrp.workers.dev 获取最新可用报价；Worker 部署在仓库外维护。",
           "files": [
-            ".github/workflows/update-home-yahoo-quotes.yml"
+            "home-market-snapshot.js"
           ]
         },
         {
           "role": "collect",
-          "label": "抓取 Yahoo 报价",
-          "detail": "Node 脚本拉取多品种行情快照",
+          "label": "Yahoo 实时推送",
+          "detail": "浏览器直接连接 Yahoo WebSocket，按报价时间合并行情。",
           "files": [
-            "scripts/update_home_yahoo_quotes.mjs"
+            "home-market-snapshot.js",
+            "home-yahoo-markets.mjs"
           ]
         },
         {
           "role": "output",
-          "label": "独立分支与首页展示",
-          "detail": "写入 home-yahoo-quotes 分支，首页前端实时补齐",
+          "label": "首页行情卡片",
+          "detail": "展示八项资产报价与北京时间。",
           "files": [
-            "home-yahoo-markets.mjs",
-            "home-market-snapshot.js",
-            "index.html"
-          ],
-          "branch": "home-yahoo-quotes"
+            "index.html",
+            "home-market-snapshot.js"
+          ]
         }
       ]
     },

@@ -21,6 +21,7 @@ TRIGGER_LABELS = {
     "actions": "GitHub Actions",
     "agent": "云端 Agent",
     "manual": "手动 / 请求触发",
+    "worker": "Cloudflare Worker",
 }
 
 CATEGORY_LABELS = {
@@ -148,6 +149,7 @@ def render_mermaid(pipelines: list[dict[str, Any]]) -> str:
         '    T_ACT["GitHub Actions 定时/路径触发"]',
         '    T_AGT["云端 Agent 独立调度"]',
         '    T_MAN["手动 / 请求文件触发"]',
+        '    T_WORKER["Cloudflare Worker / 浏览器"]',
         "  end",
         "",
         '  subgraph Pipelines["业务生产链路"]',
@@ -164,7 +166,7 @@ def render_mermaid(pipelines: list[dict[str, Any]]) -> str:
     lines.append("")
     lines.append('  subgraph Outputs["产出与触达"]')
     lines.append('    O_SITE["GitHub Pages 前端页面"]')
-    lines.append('    O_BRANCH["独立数据分支 (market-briefing / yahoo)"]')
+    lines.append('    O_BRANCH["独立数据分支 (market-briefing-data)"]')
     lines.append('    O_OPS["健康巡检 / Gmail 通知 / 链路地图"]')
     lines.append("  end")
     lines.append("")
@@ -174,6 +176,7 @@ def render_mermaid(pipelines: list[dict[str, Any]]) -> str:
         "actions": "T_ACT",
         "agent": "T_AGT",
         "manual": "T_MAN",
+        "worker": "T_WORKER",
     }
 
     for p in pipelines:

@@ -11,6 +11,7 @@
     actions: "GitHub Actions",
     agent: "云端 Agent",
     manual: "手动 / 请求",
+    worker: "Cloudflare Worker",
   };
 
   const ROLE_LABELS = {
