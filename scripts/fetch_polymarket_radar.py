@@ -90,7 +90,7 @@ EXCLUDED_TITLE_SUBSTRINGS = (
     "mlb:",
 )
 
-
+# 24 小时成交额倒序，向 Polymarket Gamma API 分页拉取当前活跃且未关闭的事件（默认 2 页 × 50 条，最多 100 条）。
 def fetch_events(pages: int = 2, limit: int = 50) -> list[dict]:
     events: list[dict] = []
     for page in range(pages):
@@ -110,7 +110,7 @@ def fetch_events(pages: int = 2, limit: int = 50) -> list[dict]:
             events.extend(batch)
     return events
 
-
+#读取上一期 polymarket-radar.json，计算每个事件 slug 的连续上榜天数（当天重跑保持原值，跨天则加 1）。
 def load_previous_streaks(latest_path: Path, today_str: str) -> dict[str, int]:
     if not latest_path.exists():
         return {}
@@ -129,7 +129,7 @@ def load_previous_streaks(latest_path: Path, today_str: str) -> dict[str, int]:
         streaks[slug] = prev_days if prev_date == today_str else prev_days + 1
     return streaks
 
-
+#parse_outcome_prices：将接口返回的赔率字段（兼容 JSON 字符串或列表）安全转换成浮点数列表，遇到异常值兜底为 0.0。
 def parse_outcome_prices(raw: object) -> list[float]:
     if isinstance(raw, str):
         try:
@@ -146,14 +146,14 @@ def parse_outcome_prices(raw: object) -> list[float]:
             out.append(0.0)
     return out
 
-
+#检查事件标签和标题（转小写），只要命中黑名单标签或噪音关键词就直接过滤掉。
 def is_excluded(title: str, tags: set[str]) -> bool:
     if tags & EXCLUDED_TAGS:
         return True
     lowered = title.lower()
     return any(sub in lowered for sub in EXCLUDED_TITLE_SUBSTRINGS)
 
-
+#对原始事件去重、过滤噪音并筛掉 24 小时成交额低于 5 万美元的盘口，整理出每个事件最活跃的前 5 个子盘口与单日最大波幅（maxSwing24h），最后按 24 小时成交额倒序截取前 18 个候选。
 def build_candidates(
     events: list[dict],
     prev_streaks: dict[str, int],
@@ -227,6 +227,7 @@ def build_candidates(
     return by_vol[:max_candidates]
 
 
+#解析命令行参数并按 Asia/Shanghai 时区取当天日期，串联拉取、算连续天数和筛选流程，把最终的候选 JSON 写入文件或直接打印给终端/AI 读取。
 def main() -> int:
     parser = argparse.ArgumentParser(description="Fetch filtered Polymarket radar candidates.")
     parser.add_argument(
