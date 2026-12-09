@@ -106,10 +106,28 @@
 .pm-home-stat {
   flex: none;
   display: inline-flex;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 6px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.pm-home-market-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.pm-streak {
+  color: #8a4f08;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pm-home-streak {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #fff0d5;
+  font-size: 0.74rem;
+  line-height: 1.5;
 }
 .pm-home-prob {
   font-size: 0.9rem;
@@ -199,6 +217,7 @@
 }
 .pm-card-kicker {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;

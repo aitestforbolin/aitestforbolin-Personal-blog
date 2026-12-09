@@ -1,3 +1,4 @@
+// 用途：读取全球热点雷达当期或归档数据，渲染首页简讯与栏目详情。
 (() => {
   const script = document.currentScript;
   const base = new URL('../', script.src);
@@ -80,14 +81,19 @@
 
       const snap = item.marketSnapshot || {};
       const stat = node('span', '', 'pm-home-stat');
-      stat.append(node('span', `${Math.round(Number(snap.probability || 0))}%`, 'pm-home-prob'));
+      if (item.streakDays > 1) {
+        stat.append(node('strong', `连续第 ${item.streakDays} 天上榜`, 'pm-streak pm-home-streak'));
+      }
+      const marketStat = node('span', '', 'pm-home-market-stat');
+      marketStat.append(node('span', `${Math.round(Number(snap.probability || 0))}%`, 'pm-home-prob'));
 
       // Only show 24h delta on homepage when the swing is genuinely notable (>= 5pp)
       const changeVal = Number(snap.change24h) || 0;
       if (Math.abs(changeVal) >= 5) {
         const delta = formatDelta(changeVal);
-        stat.append(node('span', delta.text, `pm-home-swing ${delta.cls}`));
+        marketStat.append(node('span', delta.text, `pm-home-swing ${delta.cls}`));
       }
+      stat.append(marketStat);
 
       row.append(titleWrap, stat);
       li.append(row);
@@ -105,7 +111,7 @@
       const article = node('article', '', 'pm-card');
       article.id = item.id;
 
-      // Quiet text kicker: "01 · 宏观" (+ optional "· 规则争议" or "· 连续第 N 天")
+      // 标题上方显示分类、规则争议提示，以及加粗着色的连续上榜天数。
       const kicker = node('div', '', 'pm-card-kicker');
       const num = node('span', String(index + 1).padStart(2, '0'), 'pm-number');
       num.setAttribute('aria-hidden', 'true');
@@ -114,7 +120,7 @@
         kicker.append(document.createTextNode(' · '), node('span', '规则争议', 'pm-kicker-rule'));
       }
       if (item.streakDays > 1) {
-        kicker.append(document.createTextNode(` · 连续第 ${item.streakDays} 天`));
+        kicker.append(document.createTextNode(' · '), node('strong', `连续第 ${item.streakDays} 天上榜`, 'pm-streak'));
       }
       article.append(kicker, node('h2', item.title));
 
