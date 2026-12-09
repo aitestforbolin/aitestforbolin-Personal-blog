@@ -1,201 +1,196 @@
 {
-  "requestId": "world-notes-20261209-revised-s4n8h2",
-  "replaceRequestId": "world-notes-20261209-daily-r7k3p9",
-  "runRecord": {
-    "editorialSha": "512a7765c93f404d94dc0fbf93feb8c44402ae06",
-    "authorization": "用户明确允许覆盖今日归档，按最新版规则重新选稿",
-    "screenedCount": 16,
-    "themes": [
-      "日本实际工资与购买力",
-      "爱知县工资与工时",
-      "澳大利亚无薪加班",
-      "澳大利亚ADP无薪工时调查",
-      "法国病假给付",
-      "德国入籍居住期",
-      "新加坡永久居民再入境许可",
-      "加拿大2027至2029移民计划",
-      "爱尔兰新旧租约租金",
-      "爱尔兰补贴可租房源",
-      "新西兰择期治疗排队",
-      "新西兰家庭医生就诊门槛",
-      "新西兰儿童食物保障",
-      "法国青年未就业未就学",
-      "韩国出生婚姻",
-      "加拿大年度移民报告"
-    ],
-    "yesterdayExcluded": [
-      "就业与职业机会",
-      "语言与职业资质门槛",
-      "教育与托育成本",
-      "外国人融入与隐形门槛",
-      "交通与公共办事效率"
-    ],
-    "selectedBigCategories": [
-      1,
-      2,
-      3,
-      4,
-      7
-    ],
-    "lowFocusPrevious6": 0,
-    "lowFocusToday": 0,
-    "textVerifiedCandidateCount": 5,
-    "publicationAttempted": true,
-    "publicAcceptance": "pending",
-    "notificationMessageId": null,
-    "imageMissingReasons": [],
-    "imageVerification": "五张原始外链图已实际下载，Pillow完整解码，并逐张打开查看。原文主图为标识、报告封面、图表或发布会画面，改用有明确开放许可的环境照片。"
-  },
+  "requestId": "world-notes-20261210-daily-k8v4n2",
   "payload": {
     "schemaVersion": 1,
-    "reportDate": "2026-12-09",
-    "revisionReason": "经站主授权，依据最新版EDITORIAL重新选稿，替换早间版本；旧版保留于Git提交历史。",
+    "reportDate": "2026-12-10",
     "items": [
       {
-        "id": "2026-12-09-australia-unpaid-overtime",
-        "title": "澳大利亚调查：超过一半雇员每周无薪加班，最常见原因是工作做不完",
-        "body": "澳大利亚一项面向一千名在职者的调查发现，57%的雇员每周都会做一些不计报酬的额外工作，平均到所有雇员身上，每人每周约三点二小时。最常见的原因是正常上班时间做不完分配的任务；在无薪加班者中，只有约五分之一说这是自己的选择。\n\n报告采访的一名言语治疗师说，很少有人直接要求她免费加班，但排给工作的时间不够，大家又默认事情总得做完。另一名金融业员工所在的分行则会提醒员工休满四十五分钟午休；如果因为工作没能休息，就可以申报加班。",
-        "location": "澳大利亚",
-        "materialDate": "2026-11-18",
-        "category": "数据",
-        "evidenceType": "研究机构委托YouGov开展线上调查，并公开方法与问卷；配合机构发布的两名从业者访谈，个人经历不外推为全国事实。",
+        "id": "2026-12-10-japan-regional-minimum-wages",
+        "title": "日本最低时薪因地区而异，东京与宫崎每小时相差195日元",
+        "body": "今年秋季调薪后，东京的最低时薪是1280日元，宫崎县是1085日元，分别处在全国最高和最低两端。按两地最低标准各做八小时，税前工资就相差1560日元。\n\n东京的新标准从十月一日生效，宫崎从十月二十四日生效。各地公布的都是当地的工资底线；全国加权平均的1177日元，并不是到日本任何地方打工都能拿到的统一时薪。",
+        "location": "日本",
+        "materialDate": "2026-11-02",
+        "category": "规则",
+        "evidenceType": "日本内阁府汇总与东京、宫崎劳动局法定最低工资公告交叉核实；八小时差额为195×8的说明性计算，均为税前标准，不推断实际到手工资或购买力。",
         "sources": [
           {
-            "publisher": "澳大利亚未来工作研究中心",
-            "url": "https://futurework.org.au/report/working-past-9-to-5-thats-no-way-to-make-a-living/",
-            "evidence": "报告摘要说明57%雇员无薪加班，所有雇员平均每周3.2小时，主因工作量过多，仅约五分之一加班者称为自愿；PDF第2页及附录A说明2026年8月20日至9月8日对1000名18岁以上在职者开展线上调查。"
+            "publisher": "日本内阁府",
+            "url": "https://www5.cao.go.jp/keizai3/shihyo/2026/1102/1428.pdf",
+            "evidence": "11月2日《2026年度都道府県別最低賃金の引上げ状況について》：全国加权平均1177日元，东京1280日元最高，宫崎1085日元最低。"
           },
           {
-            "publisher": "澳大利亚未来工作研究中心",
-            "url": "https://futurework.org.au/news/working-past-9-to-5-2026-go-home-on-time-day-survey-and-report/",
-            "evidence": "11月18日发布页第76至92行：言语治疗师认为付薪时间不足、工作仍被默认要完成；金融业受访者所在分行提醒45分钟午休，错过可申报加班。"
-          }
-        ],
-        "image": {
-          "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Asx-39-martin-place-office-sydney.jpg",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Asx-39-martin-place-office-sydney.jpg",
-          "alt": "悉尼马丁广场的一座办公楼",
-          "credit": "Klauskazamias / Wikimedia Commons · CC0 1.0",
-          "caption": "悉尼马丁广场办公楼，环境配图；摄于2025年，不表示楼内机构参与了调查。",
-          "author": "Klauskazamias",
-          "date": "2025-09-29",
-          "license": "CC0 1.0",
-          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
-        }
-      },
-      {
-        "id": "2026-12-09-ireland-tenancy-turnover-rents",
-        "title": "爱尔兰同一房源换了租客，租金年涨幅远高于续住租约",
-        "body": "在爱尔兰，继续住在原来的出租屋，与重新找房，面对的涨价幅度很不一样。住宅租赁委员会追踪同一批房源发现，今年第二季度，租客没有变的房子，租金平均比一年前涨了1%；换过租客的房子，平均涨了24.5%。\n\n这组比较追踪的是同一套房子前后登记的租约，并非把新房和旧房混在一起算。换租客的房源占追踪样本的17%，续住的占83%。对需要换城市工作或另找住处的人来说，原来租约里的租金，已经很难拿来估算下一套房的开销。",
-        "location": "爱尔兰",
-        "materialDate": "2026-12-03",
-        "category": "数据",
-        "evidenceType": "爱尔兰住宅租赁委员会行政登记数据；采用同房源重复租金指数，区分租客不变与租客更替的同比租金变化，不把相关性写成政策因果。",
-        "sources": [
+            "publisher": "东京劳动局",
+            "url": "https://jsite.mhlw.go.jp/tokyo-roudoukyoku/news_topics/houdou/20260930chinginka_00001.html",
+            "evidence": "9月30日公告：东京最低工资自2026年10月1日起为每小时1280日元。"
+          },
           {
-            "publisher": "爱尔兰住宅租赁委员会",
-            "url": "https://rtb.ie/about/news/rtb-issues-directors-quarterly-update-december-2026/",
-            "evidence": "12月3日发布页New RTB/ESRI Repeat Rent Index—Q2 2026一节，第204至210行：追踪本季与此前至少一次登记过的同房源；续租样本83%，年涨1%；换租客样本17%，年涨24.5%。"
+            "publisher": "宫崎劳动局",
+            "url": "https://jsite.mhlw.go.jp/miyazaki-roudoukyoku/jirei_toukei/chingin_kanairoudou/tingin.html",
+            "evidence": "地域别最低工资表：每小时1085日元，2026年10月24日生效。"
           }
         ],
         "image": {
-          "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Dublin_houses_view.JPG",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dublin_houses_view.JPG",
-          "alt": "都柏林街边相连的砖砌住宅",
-          "credit": "Etiennekd / Wikimedia Commons · CC BY-SA 3.0",
-          "caption": "都柏林住宅，环境配图；摄于2013年，不指认这些房屋属于统计样本。",
-          "author": "Etiennekd",
-          "date": "2013-05-05",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Wakakusa_Street_Miyazaki_Japan.jpg",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wakakusa_Street_Miyazaki_Japan.jpg",
+          "alt": "日本宫崎市若草通商业街",
+          "credit": "Sanjp / Wikimedia Commons · CC BY-SA 3.0",
+          "caption": "宫崎市若草通，环境配图；摄于2007年，不代表沿街商家的实际工资。",
+          "author": "Sanjp",
+          "date": "2007-12-12",
           "license": "CC BY-SA 3.0",
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
         }
       },
       {
-        "id": "2026-12-09-canada-in-country-pr-plan",
-        "title": "加拿大拟让最多二十万名境内临时居民转永居，其中十万名额面向工人",
-        "body": "加拿大今年预算提出，到明年底，让最多二十万名已经住在境内的临时居民有机会转为永久居民。其中十万名额面向符合快速通道或省提名条件的工人，由联邦与各省、地区合作，按当地劳动力需求推进。\n\n这是一项有条件的限时计划，并不是拿着学签或工签住在加拿大，就会自动获得永居。移民部门把拟处理的人群分为境内工人及随行家属，以及已经在境内等待多年的人道类别申请人；与此同时，二〇二七至二〇二九年的常规永居接收目标，每年仍为三十八万人。",
-        "location": "加拿大",
-        "materialDate": "2026-11-05",
-        "category": "规则",
-        "evidenceType": "加拿大财政部预算与移民部门年度报告交叉核实；明确写作预算提出的限时计划，不将名额上限表述为无条件资格或已经获批。",
-        "sources": [
-          {
-            "publisher": "加拿大财政部",
-            "url": "https://budget.canada.ca/2026/report-rapport/chap3-en.html",
-            "evidence": "第三章Rebalancing Immigration相关段落第548至551行：拟到2027年底让最多20万境内临时居民转永居，其中10万工人须符合Express Entry或省提名计划并与各省地区合作；页面更新日期2026-11-05。"
-          },
-          {
-            "publisher": "加拿大移民、难民及公民部",
-            "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/annual-report-parliament-immigration-2026.html",
-            "evidence": "The 2027–2029 Immigration Levels Plan与Time-Limited Measure两节：常规永居接收目标每年38万；2027年限时措施分境内工人及随行家属、人道类别两组，未承诺所有临时居民都具资格。"
-          }
-        ],
-        "image": {
-          "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Customs_and_immigration_at_Toronto_Pearson_%28YYZ%29_Terminal_3_arrivals_%283%29.jpg",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Customs_and_immigration_at_Toronto_Pearson_(YYZ)_Terminal_3_arrivals_(3).jpg",
-          "alt": "多伦多皮尔逊机场入境区的自助检查设备与旅客",
-          "credit": "Silver Dovelet / Wikimedia Commons · CC BY-SA 4.0",
-          "caption": "多伦多机场入境区，环境配图；摄于2025年，不表示画中旅客属于转永居计划。",
-          "author": "Silver Dovelet",
-          "date": "2025-12-13",
-          "license": "CC BY-SA 4.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
-        }
-      },
-      {
-        "id": "2026-12-09-new-zealand-gp-access",
-        "title": "新西兰约四分之一成年人，曾因预约等太久而没去看家庭医生",
-        "body": "新西兰最新健康调查中，26.1%的成年人表示，过去一年曾经有病需要看家庭医生，却因为预约等得太久而没去成。二〇二一至二二年度，这个比例还是11.6%；如今，等待已经成为最常见的就诊障碍。\n\n费用也挡住了一部分人：17.1%的成年人曾因价格放弃就诊。儿童看诊大多免收费，钱的影响较小，预约却同样难等——仍有17%的儿童曾因此没能去看医生。调查问的是一年里是否遇到过这种情况，不是说这些人全年都没有看过医生。",
-        "location": "新西兰",
-        "materialDate": "2026-11-18",
-        "category": "数据",
-        "evidenceType": "新西兰卫生部全国健康调查；明确成人15岁及以上、儿童0至14岁，数据为受访前12个月经历，原因可重叠，不能相加。",
-        "sources": [
-          {
-            "publisher": "新西兰卫生部",
-            "url": "https://www.health.govt.nz/publications/barriers-to-accessing-primary-health-care-202526-new-zealand-health-survey",
-            "evidence": "第242至256行：成人因等预约过久未就诊26.1%，2021/22为11.6%；成人因费用未就诊17.1%；儿童等预约17.0%，多数14岁以下符合条件儿童免费。第277至298行解释2025/26调查询问此前12个月是否有医疗问题而因列出障碍未看GP，各原因可重叠。"
-          }
-        ],
-        "image": {
-          "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Maungaturoto_Medical_Centre_formerly_the_Post_Office.jpg",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maungaturoto_Medical_Centre_formerly_the_Post_Office.jpg",
-          "alt": "新西兰北岛一处社区医疗中心外观",
-          "credit": "Zoohistorian / Wikimedia Commons · CC BY-SA 4.0",
-          "caption": "新西兰北岛社区医疗中心，环境配图；摄于2013年，不代表该中心的预约情况。",
-          "author": "Zoohistorian",
-          "date": "2013-07-20",
-          "license": "CC BY-SA 4.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
-        }
-      },
-      {
-        "id": "2026-12-09-france-youth-neet",
-        "title": "法国每百名十五至二十九岁青年，约十三人既没工作，也没在读书或培训",
-        "body": "法国统计局公布的今年第三季度数据中，十五至二十九岁青年有13.3%既没有工作，也没有在学校读书或接受培训，约相当于每百人里十三人。这个比例与上一季度相同，但比一年前高了零点四个百分点。\n\n这组数字的分母是整个年龄段，不只是正在找工作的人。因此，它不等于通常所说的青年失业率，也不能把仍在读书的学生算进来。二〇一九年末，这个比例为12.4%；到今年，仍有更多年轻人同时处在工作、学校和培训之外。",
+        "id": "2026-12-10-france-fresh-food-prices",
+        "title": "法国十一月生鲜食品比一年前贵9.4%，其他食品价格几乎未变",
+        "body": "在法国，买生鲜和买其他食品，今年遇到的涨价幅度很不一样。统计局十一月的初步估算显示，生鲜食品价格比一年前上涨9.4%，其他食品只涨了0.2%。把两者合在一起，食品价格的平均涨幅是1.3%。\n\n生鲜价格的涨幅还在扩大：十月同比上涨8%，十一月升到9.4%。这份估算仍是初步数据，最终结果将于十二月十一日公布。",
         "location": "法国",
-        "materialDate": "2026-11-10",
+        "materialDate": "2026-11-27",
         "category": "数据",
-        "evidenceType": "法国国家统计与经济研究所就业调查；采用15至29岁全体青年中的NEET占比，不与以劳动力人口为分母的失业率混用，不推断个人主观意愿。",
+        "evidenceType": "法国国家统计与经济研究所十一月消费价格指数初值；明确同比、食品分项与暂定性质，不将整体食品平均数代替生鲜价格变化。",
         "sources": [
           {
             "publisher": "法国国家统计与经济研究所",
-            "url": "https://www.insee.fr/fr/statistiques/9118603",
-            "evidence": "11月10日发布页La part des jeunes ni en emploi ni en formation est stable一节，第681至749行：2026年第三季15至29岁NEET比例13.3%，环比持平、同比高0.4个百分点、比2019年末高0.9个百分点；表格列2025Q3为12.9%，2019Q4为12.4%，口径为普通住户中的15至29岁人口。"
+            "url": "https://www.insee.fr/fr/statistiques/9161375",
+            "evidence": "11月27日Informations rapides第295号，消费价格表：十一月食品同比1.3%、生鲜9.4%、其他食品0.2%；十月生鲜8.0%。Avertissement注明数据暂定，最终结果12月11日发布。"
           }
         ],
         "image": {
-          "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/France_Travail_Nantes_Malakoff.jpg",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:France_Travail_Nantes_Malakoff.jpg",
-          "alt": "法国南特一处公共就业服务机构办公地点",
-          "credit": "Kalepom / Wikimedia Commons · CC0 1.0",
-          "caption": "法国南特公共就业服务机构，环境配图；摄于2025年，不代表统计中的青年都曾到此登记。",
-          "author": "Kalepom",
-          "date": "2025-03-21",
-          "license": "CC0 1.0",
-          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Vegetables_in_a_grocery_store%2C_Paris.JPG",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vegetables_in_a_grocery_store,_Paris.JPG",
+          "alt": "巴黎食品店里陈列的蔬菜",
+          "credit": "Daderot / Wikimedia Commons · Public domain",
+          "caption": "巴黎食品店的蔬菜，环境配图；摄于2008年，图中标价不代表当前价格。",
+          "author": "Daderot",
+          "date": "2008-02-05",
+          "license": "Public domain",
+          "licenseUrl": "https://commons.wikimedia.org/wiki/File:Vegetables_in_a_grocery_store,_Paris.JPG"
+        }
+      },
+      {
+        "id": "2026-12-10-new-zealand-short-term-graduate-visa",
+        "title": "新西兰部分非学位课程毕业生，可申请半年工签留下找工作",
+        "body": "在新西兰读完部分非学位课程的留学生，现在有了一段毕业后留下找工作的时间。十一月二十三日开放申请的短期毕业工签，允许持有人停留和工作最多六个月，可以为不同雇主工作。\n\n申请人须完成符合条件的五至七级非学位课程，在新西兰全日制学习至少二十四周，而且不符合常规毕业工签的资格。英语、预科等课程不在范围内。申请还要赶在相应学签到期后三个月内，并证明有至少五千新西兰元供自己生活。这种签证只能拿一次，不能续期。",
+        "location": "新西兰",
+        "materialDate": "2026-11-23",
+        "category": "规则",
+        "evidenceType": "新西兰移民局11月23日上线公告与当前签证资格、条件全文交叉核实；采用延后后的实际申请日期，明确课程范围、资金、申请时限及不可续期，不把半年工签等同长期身份。",
+        "sources": [
+          {
+            "publisher": "新西兰移民局",
+            "url": "https://www.immigration.govt.nz/about-us/news-centre/post-study-and-short-term-graduate-work-visas-now-on-enhanced-immigration-online/",
+            "evidence": "11月23日公告：短期毕业工签申请进入新系统；原计划11月16日上线，因微软全球系统故障延期至23日。"
+          },
+          {
+            "publisher": "新西兰移民局",
+            "url": "https://www.immigration.govt.nz/visas/short-term-graduate-work-visa/",
+            "evidence": "Who can apply：NZQCF五至七级非学位课程，在新西兰全日制至少24周，不含英语、预科、桥梁和微证书，不得是可申请常规毕业工签的课程；学签到期后三个月内申请、资金至少5000新元。Length/Work/Staying longer：最多六个月、可为任意雇主工作、仅可获一次且不可延长。"
+          }
+        ],
+        "image": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/NZ_AK_Queen_Street.jpg",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:NZ_AK_Queen_Street.jpg",
+          "alt": "新西兰奥克兰皇后街的商铺与行人",
+          "credit": "Itineris55 / Wikimedia Commons · CC BY-SA 4.0",
+          "caption": "奥克兰皇后街，环境配图；摄于2023年，不指认画中行人的签证身份。",
+          "author": "Itineris55",
+          "date": "2023-10-23",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      },
+      {
+        "id": "2026-12-10-singapore-cpf-retirement-top-up",
+        "title": "新加坡给退休储蓄较少的年长公民补钱，最多1500新元不能一次取现",
+        "body": "新加坡这次给年长者的补助，直接补进公积金账户。根据十一月公布的安排，超过七十八万名退休储蓄较少的公民，应在十二月八日前自动获得五百至一千五百新元，无须申请。\n\n对象是住在新加坡、今年满五十岁及以上的公民，去年底的公积金退休储蓄须低于十一万零二百新元，补多少还要看存款和住房条件，拥有超过一套房产者不在范围内。这笔补助不能一次提成现金；它会留在公积金里计息，成为以后每月退休金的一部分。",
+        "location": "新加坡",
+        "materialDate": "2026-11-20",
+        "category": "规则",
+        "evidenceType": "当地报道引述人力部与公积金局联合文告，并与政府福利网站资格表和提款问答交叉核实；按已公布的入账安排写作，未声称逐人核查到账。",
+        "sources": [
+          {
+            "publisher": "联合早报",
+            "url": "https://www.zaobao.com.sg/news/singapore/story20261120-10029425",
+            "evidence": "11月20日报道：超过782000名国人12月8日前获最高1500新元公积金填补，人力部与公积金局联合文告；依储蓄及住房年值分500、1000、1500三档。"
+          },
+          {
+            "publisher": "新加坡政府福利网站",
+            "url": "https://www.govbenefits.gov.sg/government-benefits-schemes/budget-2026-measures/",
+            "evidence": "B2026 CPF Top-Up资格与表格：居住本地公民、2026年50岁及以上、2025年底退休储蓄低于110200新元、住址年值不超过31000且房产不超过一套；12月8日前自动入账。问答Can I withdraw as a lump sum明确不得一次取现，将用于退休月付并计息。"
+          }
+        ],
+        "image": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/CPF_Bishan_Building.JPG",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:CPF_Bishan_Building.JPG",
+          "alt": "新加坡碧山公积金大楼外观",
+          "credit": "Terence Ong / Wikimedia Commons · CC BY 2.5",
+          "caption": "新加坡碧山公积金大楼，环境配图；摄于2006年。",
+          "author": "Terence Ong",
+          "date": "2006-05",
+          "license": "CC BY 2.5",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.5/"
+        }
+      },
+      {
+        "id": "2026-12-10-singapore-home-heat-windows",
+        "title": "新加坡居家热感调查：七成受访者不开空调时觉得热，开窗又有现实顾虑",
+        "body": "新加坡科技设计大学研究了四百一十六户家庭的居家热感，一千多名受访者中，七成表示不开空调时在家感到温热或炎热。研究人员除了做问卷，还进屋量温度、查看空间布局，并深入访问了十三户家庭。\n\n较常关窗、或家具杂物挡住空气流通的家庭，更容易说自己觉得热。但开窗并不只是顺手一推：噪音、蚊虫、空气污染和异味，都会让住户选择把窗关上。家人对冷气的感受也不一样，有的夫妻会调温度、加风扇，甚至分房睡。",
+        "location": "新加坡",
+        "materialDate": "2026-07-09",
+        "category": "数据",
+        "evidenceType": "新加坡科技设计大学研究发布页全文；问卷结合入户审查、温度测量与13户深访。七成仅指研究受访者；关窗与热感为关联，不作全国比例或因果推断。",
+        "sources": [
+          {
+            "publisher": "新加坡科技设计大学",
+            "url": "https://www.sutd.edu.sg/technical-release-listing/sutd-study-shows-why-comfort-at-home-is-more-than-a-temperature-issue/",
+            "evidence": "7月9日发布：416户、1000多名受访者、13户深访，七成不开空调感温热或炎热；关窗和家具阻挡气流的家庭更可能感热。正文列举噪音、昆虫、空气污染、异味等关窗原因，以及夫妻调温、用风扇、分房睡等访谈情况。"
+          }
+        ],
+        "image": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Seashell_windows_in_Pasir_Ris_HDB_block.jpg",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Seashell_windows_in_Pasir_Ris_HDB_block.jpg",
+          "alt": "新加坡白沙组屋外墙与窗户",
+          "credit": "Aadam 55 / Wikimedia Commons · CC BY-SA 4.0",
+          "caption": "新加坡白沙组屋窗户，环境配图；摄于2023年，不表示这栋楼参与了研究。",
+          "author": "Aadam 55",
+          "date": "2023-07-15",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
         }
       }
     ]
+  },
+  "runRecord": {
+    "startedAt": "2026-12-10T05:58:40+08:00",
+    "editorialSha": "512a7765c93f404d94dc0fbf93feb8c44402ae06",
+    "archiveWindow": "2026-11-26/2026-12-09",
+    "lowAttentionWindow": "2026-12-04/2026-12-10",
+    "previousSixDaysLowAttention": 0,
+    "currentLowAttention": 0,
+    "selection": [
+      [
+        "工作、收入与财富",
+        "税后工资与购买力"
+      ],
+      [
+        "住房与生活成本",
+        "日常基本开销"
+      ],
+      [
+        "签证、身份与准入门槛",
+        "工签/学签/数字游民签路径"
+      ],
+      [
+        "教育、医疗与社会保障",
+        "养老金与外国人福利资格"
+      ],
+      [
+        "城市环境、基建与治安",
+        "气候环境影响"
+      ]
+    ],
+    "sourceReadability": "五条全文可读；日本以政府PDF及两地公告互证；法国采用11月初值；新西兰使用延期后的实际开放公告。商业赞助的法国购物报道未采用。",
+    "imageChecks": "原文或官网无相关真实照片，或照片复用条件未明确，改用Commons同地点环境图；五张均实际下载、Pillow完整解码并打开核对；未复制图片入库。"
   }
 }
