@@ -182,31 +182,71 @@ def compute_chapters(timed_dialogue: list[dict]) -> list[dict]:
     return chapters
 
 
-def upload_to_github_release(mp3_path: Path, release_tag: str, base_url: str) -> str:
-    """Ensure release `roundtable-audio` exists and upload MP3 asset with `--clobber`."""
-    check = subprocess.run(
-        ["gh", "release", "view", release_tag],
+def publish_to_audio_cdn_branch(
+    mp3_path: Path,
+    branch: str = "roundtable-audio-cdn",
+    repo_slug: str = "aitestforbolin/aitestforbolin-Personal-blog",
+    keep_latest: int = 14,
+) -> str:
+    """Maintain a single-commit squashed orphan branch holding the latest N MP3s
+    so jsDelivr serves proper `Content-Type: audio/mpeg` + `Accept-Ranges: bytes`
+    without ever bloating `main` Git history."""
+    origin_url = subprocess.run(
+        ["git", "remote", "get-url", "origin"],
         cwd=str(ROOT),
         capture_output=True,
         text=True,
-        check=False,
-    )
-    if check.returncode != 0:
+        check=True,
+    ).stdout.strip()
+
+    tmpdir = Path(tempfile.mkdtemp(prefix="roundtable_cdn_"))
+    try:
+        # Clone existing CDN branch (depth 1) if present to retain recent episodes
+        clone = subprocess.run(
+            ["git", "clone", "--depth", "1", "--branch", branch, origin_url, str(tmpdir / "prev")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        stage = tmpdir / "stage"
+        stage.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["git", "init", "-q"], cwd=str(stage), check=True)
+        subprocess.run(["git", "config", "user.name", "github-actions[bot]"], cwd=str(stage), check=True)
         subprocess.run(
-            [
-                "gh", "release", "create", release_tag,
-                "--title", "Roundtable Podcast Audio Assets",
-                "--notes", "Automated audio storage for Bolin Brief 3-Person Roundtable Podcast.",
-            ],
-            cwd=str(ROOT),
+            ["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"],
+            cwd=str(stage),
             check=True,
         )
-    subprocess.run(
-        ["gh", "release", "upload", release_tag, str(mp3_path), "--clobber"],
-        cwd=str(ROOT),
-        check=True,
-    )
-    return f"{base_url.rstrip('/')}/{mp3_path.name}"
+
+        # Copy existing recent MP3s (sorted newest-first by filename date)
+        if clone.returncode == 0 and (tmpdir / "prev").exists():
+            existing_mp3s = sorted(
+                (tmpdir / "prev").glob("roundtable-*.mp3"),
+                key=lambda p: p.name,
+                reverse=True,
+            )
+            for old_mp3 in existing_mp3s[: max(0, keep_latest - 1)]:
+                if old_mp3.name != mp3_path.name:
+                    shutil.copy2(old_mp3, stage / old_mp3.name)
+
+        shutil.copy2(mp3_path, stage / mp3_path.name)
+        subprocess.run(["git", "add", "."], cwd=str(stage), check=True)
+        subprocess.run(["git", "commit", "-q", "-m", f"Publish {mp3_path.name}"], cwd=str(stage), check=True)
+        commit_sha = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=str(stage),
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        subprocess.run(
+            ["git", "push", "-f", origin_url, f"HEAD:refs/heads/{branch}"],
+            cwd=str(stage),
+            check=True,
+        )
+        return f"https://cdn.jsdelivr.net/gh/{repo_slug}@{commit_sha}/{mp3_path.name}"
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
 
 
 def build_rss_xml(podcast_cfg: dict, episodes_meta: list[dict]) -> str:
@@ -321,11 +361,7 @@ def main() -> int:
     elif args.local_audio_out:
         audio_url = f"./audio/{out_mp3.name}"
     else:
-        audio_url = upload_to_github_release(
-            out_mp3,
-            release_tag=podcast_cfg["releaseTag"],
-            base_url=podcast_cfg["releaseDownloadBase"],
-        )
+        audio_url = publish_to_audio_cdn_branch(out_mp3)
 
     now_iso = datetime.now(SHANGHAI).isoformat(timespec="seconds")
     chapters = compute_chapters(timed_dialogue)

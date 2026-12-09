@@ -18,18 +18,29 @@
   playBtn.addEventListener("click", () => {
     if (!audio.src) return;
     if (audio.paused) {
-      audio.play().catch(() => {});
+      playBtn.textContent = "⏳ 加载中…";
+      audio.play().catch(() => {
+        playBtn.textContent = "▶ 重试播放";
+      });
     } else {
       audio.pause();
     }
   });
 
-  audio.addEventListener("play", () => {
+  audio.addEventListener("waiting", () => {
+    playBtn.textContent = "⏳ 缓冲中…";
+  });
+
+  audio.addEventListener("playing", () => {
     playBtn.textContent = "⏸ 暂停收听";
   });
 
   audio.addEventListener("pause", () => {
     playBtn.textContent = "▶ 继续收听";
+  });
+
+  audio.addEventListener("error", () => {
+    playBtn.textContent = "⚠ 音频加载失败";
   });
 
   audio.addEventListener("timeupdate", () => {
@@ -45,6 +56,7 @@
       metaEl.textContent = `三人圆桌 · ${ep.date} ${ep.slotLabel || ""}`;
       titleEl.textContent = ep.title;
       timeEl.textContent = `00:00 / ${totalLabel}`;
+      audio.preload = "metadata";
       audio.src = ep.audioUrl;
       bar.hidden = false;
     })
