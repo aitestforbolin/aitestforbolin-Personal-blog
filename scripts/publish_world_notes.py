@@ -83,6 +83,13 @@ def resolve_country_links(items):
     return links
 
 
+def validate_replacement(request, existing):
+    """Allow an explicitly authorised replacement of exactly one known edition."""
+    expected = request.get('replaceRequestId')
+    if not isinstance(expected, str) or not expected or expected != existing.get('requestId'):
+        raise ValueError('daily archive already exists; matching replaceRequestId required')
+
+
 def main():
     request = json.loads((DATA / 'world-notes-publish-request.json').read_text())
     request_id = request.get('requestId', '')
@@ -97,13 +104,17 @@ def main():
         if existing.get('requestId') == request_id and existing.get('items') == payload['items']:
             print('Already published this request')
             return
-        raise ValueError('daily archive already exists')
+        validate_replacement(request, existing)
+    elif request.get('replaceRequestId'):
+        raise ValueError('cannot replace an archive that does not exist')
     validate(payload)
     current_path = DATA / 'world-notes.json'
     if current_path.exists() and json.loads(current_path.read_text())['reportDate'] > report_date:
         raise ValueError('cannot replace newer edition')
     # Catch repeated stories even when a new item ID was assigned.
     for path in (DATA / 'world-notes/archive').glob('*.json'):
+        if path == archive:
+            continue  # The explicitly authorised edition being replaced.
         previous = json.loads(path.read_text())
         if (date.fromisoformat(report_date) - date.fromisoformat(previous['reportDate'])).days > 14:
             continue
@@ -114,6 +125,8 @@ def main():
     payload['countryLinks'] = resolve_country_links(payload['items'])
     payload['requestId'] = request_id
     payload['publishedAt'] = datetime.now(ZoneInfo('Asia/Shanghai')).isoformat()
+    if request.get('replaceRequestId'):
+        payload['supersedesRequestId'] = request['replaceRequestId']
     payload.pop('initialEdition', None)
     archive.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(payload, ensure_ascii=False, indent=2) + '\n'
