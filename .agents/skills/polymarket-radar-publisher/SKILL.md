@@ -21,20 +21,23 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
      - Filters out sports, esports, short-term crypto price brackets, tweet-count recurring markets, weather, and entertainment/awards noise.
      - Computes `streakDays` for each candidate by comparing `slug` against the previous `data/polymarket-radar.json`.
 
-3. **Select 6 highest-signal global topics**
-   - Target **6 items** per edition (unless fewer than 6 genuinely high-signal topics exist).
+*3. **Shortlist 6 primary topics + 2 backups (with quotas & freshness rules)**
+   - From the 18 candidates, merge closely related markets into one cohesive entry (using the highest-volume `slug` as primary, e.g. "Israel PM" + "Israeli government formation") and drop pure meme/novelty bets (e.g. aliens).
    - Focus strictly on: **宏观/央行、地缘与国际政治、科技/AI、重大公共政策或商业事件**.
-   - Avoid pure meme/novelty bets (e.g., aliens) and avoid repeating near-identical markets (merge closely related events such as "Israel PM" + "Israeli government formation" or "Israel-Iran ceasefire" + "US-Iran ceasefire" into one cohesive entry, using the highest-volume slug as primary).
-   - Balance the 6 picks across:
-     - Top `volume24hUsd` events (`资金主线`)
-     - Largest `maxSwing24h` events (`概率异动` or `规则争议`)
-     - High-divergence tech/AI/policy events (`前沿分歧`)
+   - Build a shortlist of **6 primary picks + 2 backups** using a **2 + 2 + 2** target split:
+     - **2 Core Flow (`资金主线`)**: highest `volume24hUsd`. *Downgrade* any market whose leading outcome is already >95% with <1pp 24h move, **unless** today/tomorrow is its official decision or resolution day.
+     - **2 Big Movers (`概率异动`)**: largest `maxSwing24h` (not already picked above).
+     - **2 High-Divergence Picks (`前沿分歧`)**: leading outcome probability between **15% and 85%**, prioritizing **宏观、科技商业、AI 前沿、全球政策或地缘事件**.
+     *(If a bucket lacks qualified candidates, backfill from the strongest remaining candidates.)*
+   - **Category cap (anti-monotony)**: Allow **at most 2 items** from elections / national leadership races (e.g. presidential or PM nominations/elections) per edition so political races do not crowd out macro, tech/AI, or geopolitics.
+   - **Streak freshness (`streakDays >= 2`)**: Returning topics may stay only if they have a **material new development in the last 24–48h** or a meaningful odds shift; otherwise rotate them out for fresh topics.
 
-4. **Research real-world context & competing viewpoints**
-   - For every selected event, run focused web searches (`google_search`) including the current calendar year and month.
-   - Verify:
+4. **Research real-world context, swap weak picks, and finalize 6 items**
+   - For each shortlisted event, run focused web searches (`google_search`) including the current calendar year and month.
+   - **Drop-and-replace check**: If a primary pick has **no verifiable real-world catalyst or meaningful update in the last 48 hours** (e.g. stale news or unexplained wash volume), drop it and promote a backup so the final edition has **6 genuinely news-driven items**.
+   - Verify for every finalized item:
      1. **What actually triggered today's volume or probability swing?**
-     2. **Is the swing driven by real-world news, or by a Polymarket contract resolution / UMA rule dispute?** If it is primarily a rule dispute or clarification, explicitly set `"signalType": "规则争议"` and explain the exact rule boundary so readers are never misled.
+     2. **News vs. Rule Dispute**: Confirm whether the move is driven by real-world news or a Polymarket contract resolution / UMA rule dispute. Assign the final `signalType` *after* verification; if it is primarily a rule dispute or clarification, explicitly set `"signalType": "规则争议"` and explain the exact rule boundary so readers are never misled.
      3. **Balanced Pro vs. Con logic**: articulate the concrete evidence/thesis behind both sides of the market.
      4. **Verified news sources**: include 1–2 real, directly verified reporting URLs per item (`sources: [{publisher, url}]`). Never invent URLs.
 
