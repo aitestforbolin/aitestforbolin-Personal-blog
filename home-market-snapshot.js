@@ -3,7 +3,7 @@ import {markets} from "./home-yahoo-markets.mjs";
 const root = document.querySelector("[data-market-snapshot]");
 const grid = root.querySelector("[data-market-snapshot-grid]");
 const status = root.querySelector("[data-market-snapshot-status]");
-const latestQuotesUrl = "https://raw.githubusercontent.com/aitestforbolin/aitestforbolin-Personal-blog/home-yahoo-quotes/home-yahoo-quotes.json";
+const latestQuotesUrl = "https://update-home-yahoo-quotes.sth9z8wwrp.workers.dev";
 const streamUrl = "wss://streamer.finance.yahoo.com/?version=2";
 const cards = new Map();
 const quotes = new Map();
