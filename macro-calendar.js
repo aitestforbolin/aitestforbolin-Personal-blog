@@ -1,6 +1,6 @@
 (function () {
   // 部署 cloudflare/us-macro-calendar/worker.js 后，只需在这里填写最终 HTTPS 地址。
-  const MACRO_CALENDAR_WORKER_URL = "";
+  const MACRO_CALENDAR_WORKER_URL = "https://update-us-calender.sth9z8wwrp.workers.dev/";
   const MODEL = window.MacroCalendarModel;
   const HORIZON_DAYS = 7;
   const RELEASE_LOOKBACK_DAYS = 2;
