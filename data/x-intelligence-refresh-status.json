@@ -1,28 +1,28 @@
 {
   "schemaVersion": 2,
   "automation": "x-intelligence",
-  "runId": "x-intelligence:codex-x-20261209-v8q2m6kc-r4n7z1pa",
-  "requestId": "codex-x-20261209-v8q2m6kc-r4n7z1pa",
+  "runId": "x-intelligence:manual-48248545623",
+  "requestId": "manual-48248545623",
   "result": "failed",
   "lineage": {
-    "triggerType": "push",
-    "triggerSha": "91cb9f068f3905f067a8d41200d2d8f1f2485c92",
-    "githubRunId": 48200788586,
+    "triggerType": "workflow_dispatch",
+    "triggerSha": "45b3dcfd533489015deef57287864d61bda55f01",
+    "githubRunId": 48248545623,
     "githubRunAttempt": 1
   },
   "timestamps": {
     "scheduledAt": "2026-12-09T00:57:57Z",
-    "startedAt": "2026-12-09T00:58:44.987734+00:00",
-    "sourceCheckedAt": "2026-12-09T00:58:53.424147+00:00",
+    "startedAt": "2026-12-09T07:02:15.801278+00:00",
+    "sourceCheckedAt": "2026-12-09T07:02:23.639342+00:00",
     "sourceUpdatedAt": null,
-    "completedAt": "2026-12-09T00:58:53.424147+00:00",
+    "completedAt": "2026-12-09T07:02:23.639342+00:00",
     "publishedAt": null
   },
   "legacyRequestedAt": null,
   "stages": {
     "collection": {
       "status": "fetch_failed",
-      "completedAt": "2026-12-09T00:58:53.424147+00:00",
+      "completedAt": "2026-12-09T07:02:23.639342+00:00",
       "details": {
         "errorCode": "fetch_failed",
         "httpStatus": 500,
@@ -36,10 +36,7 @@
       "status": "not_run"
     },
     "notification": {
-      "status": "success",
-      "provider": "gmail",
-      "messageId": "1a25850246c2243b",
-      "completedAt": "2026-12-09T08:59:37+08:00"
+      "status": "not_run"
     }
   }
 }
