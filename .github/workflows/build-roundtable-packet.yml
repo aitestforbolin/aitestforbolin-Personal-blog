@@ -1,6 +1,7 @@
 # 用途：采集 RSS 和 YouTube 候选素材并去重，生成圆桌播客早间或晚间输入包。
 name: Build Roundtable Input Packet
 on:
+# 等待cloudflare接入
   workflow_dispatch:
     inputs:
       slot:
