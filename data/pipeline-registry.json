@@ -364,21 +364,13 @@
       "id": "us-macro",
       "name": "美国宏观日历与基本面",
       "category": "macro",
-      "triggerMode": "actions",
-      "schedule": "GitHub Actions 多时段高频轮询（美东数据发布窗加密）",
-      "summary": "从 Forex Factory 与 BEA 采集美国宏观日历和基本面指标，核验 FOMC 并合并生成前端日历与仪表盘数据。",
-      "workflows": [
-        ".github/workflows/update-us-macro-calendar.yml"
-      ],
+      "triggerMode": "worker",
+      "schedule": "浏览器直连 Cloudflare Worker；Edge Cache 缓存 6 小时",
+      "summary": "Cloudflare Worker 代理 Forex Factory 周更 JSON，仅展示美国中高影响日程、预期及前值；不回填 Actual。us-macro/ 与基本面数据静态保留，停止自动更新。",
+      "workflows": [],
       "skills": [],
-      "scripts": [
-        "scripts/fetch_forex_factory_calendar.py",
-        "scripts/merge_macro_calendars.py",
-        "scripts/update_us_macro_dashboard.py"
-      ],
+      "scripts": [],
       "dataFiles": [
-        "data/us-macro-calendar.json",
-        "data/macro-calendar.json",
         "data/us-macro-dashboard.json",
         "data/us-macro-history.json"
       ],
@@ -387,41 +379,26 @@
         "us-macro/",
         "index.html#macro-calendar"
       ],
-      "statusSource": {
-        "path": "data/us-macro-dashboard.json",
-        "type": "data-timestamp"
-      },
+      "statusSource": null,
       "stages": [
         {
           "role": "collect",
-          "label": "采集 Forex Factory",
-          "detail": "定时拉取美国经济日历并回填 Actual 实值",
+          "label": "Cloudflare Worker 纯代理",
+          "detail": "仅请求 Forex Factory 周更 JSON，缓存 6 小时；USD High / Medium 事件转换为美东与北京时间。",
           "files": [
-            ".github/workflows/update-us-macro-calendar.yml",
-            "scripts/fetch_forex_factory_calendar.py",
-            "data/us-macro-calendar.json"
-          ]
-        },
-        {
-          "role": "transform",
-          "label": "核验合并与基本面更新",
-          "detail": "核验 FOMC 转为前端格式，并结合 BEA 更新基本面历史",
-          "files": [
-            "scripts/merge_macro_calendars.py",
-            "scripts/update_us_macro_dashboard.py",
-            "data/macro-calendar.json",
-            "data/us-macro-dashboard.json",
-            "data/us-macro-history.json"
+            "cloudflare/us-macro-calendar/worker.js"
           ]
         },
         {
           "role": "output",
-          "label": "宏观页与首页日历",
-          "detail": "首页渲染未来日程，us-macro/ 展示完整宏观仪表盘",
+          "label": "首页直连与静态历史",
+          "detail": "前端直连 Worker 显示日程、预期与前值；us-macro/ 保留静态历史快照，不再更新。",
           "files": [
-            "us-macro/",
             "macro-calendar.js",
-            "macro-calendar-model.js"
+            "macro-calendar-model.js",
+            "us-macro/",
+            "data/us-macro-dashboard.json",
+            "data/us-macro-history.json"
           ]
         }
       ]
@@ -690,6 +667,73 @@
             "scripts/build_pipeline_map.py",
             "pipeline-map/",
             "README.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roundtable-podcast",
+      "name": "圆桌播客",
+      "category": "content",
+      "triggerMode": "hybrid",
+      "schedule": "每日北京时间 06:20 / 16:20 采集，发布请求触发音频合成",
+      "summary": "采集 RSS 与 YouTube 素材，Agent 编写三人对话后合成音频，发布节目归档与 RSS。",
+      "workflows": [
+        ".github/workflows/build-roundtable-packet.yml",
+        ".github/workflows/publish-roundtable-episode.yml"
+      ],
+      "skills": [
+        ".agents/skills/roundtable-podcast-publisher/SKILL.md"
+      ],
+      "scripts": [
+        "scripts/build_roundtable_packet.py",
+        "scripts/publish_roundtable_episode.py"
+      ],
+      "dataFiles": [
+        "data/roundtable/sources.json",
+        "data/roundtable/latest_input_packet.json",
+        "data/roundtable/seen_ledger.json",
+        "data/roundtable/publish_request.json",
+        "data/roundtable.json"
+      ],
+      "branches": [],
+      "pages": [
+        "roundtable/",
+        "index.html"
+      ],
+      "statusSource": {
+        "path": "data/roundtable.json",
+        "type": "data-timestamp"
+      },
+      "stages": [
+        {
+          "role": "collect",
+          "label": "素材采集与去重",
+          "detail": "按早晚时段生成 RSS 与 YouTube 候选输入包。",
+          "files": [
+            ".github/workflows/build-roundtable-packet.yml",
+            "scripts/build_roundtable_packet.py",
+            "data/roundtable/latest_input_packet.json"
+          ]
+        },
+        {
+          "role": "agent",
+          "label": "三人对话编写",
+          "detail": "Agent 根据素材包撰写节目并提交发布请求。",
+          "files": [
+            ".agents/skills/roundtable-podcast-publisher/SKILL.md",
+            "data/roundtable/publish_request.json"
+          ]
+        },
+        {
+          "role": "publish",
+          "label": "音频合成与发布",
+          "detail": "合成三人语音，上传 GitHub Releases 并更新归档及 RSS。",
+          "files": [
+            ".github/workflows/publish-roundtable-episode.yml",
+            "scripts/publish_roundtable_episode.py",
+            "data/roundtable.json",
+            "roundtable/feed.xml"
           ]
         }
       ]

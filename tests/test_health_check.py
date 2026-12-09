@@ -70,6 +70,14 @@ class HealthCheckTests(unittest.TestCase):
         self.assertEqual(checked, ["market briefing", "web3"])
         self.assertFalse(issues)
 
+    def test_static_macro_snapshots_are_not_monitored(self):
+        self.market(website_only=True)
+        baseline = check(self.root, self.now)
+        self.put("data/us-macro-dashboard.json", {"asOf": "2020-01-01"})
+        self.put("data/us-macro-history.json", {"updatedAt": "2020-01-01"})
+        self.assertEqual(check(self.root, self.now), baseline)
+        self.assertFalse(baseline[1])
+
     def test_recent_trigger_gets_grace_period(self):
         self.market()
         self.put("data/x-intelligence-trigger.json", {"requestId": "x-20260923-01", "scheduledAt": "2026-09-23T12:40:00Z"})

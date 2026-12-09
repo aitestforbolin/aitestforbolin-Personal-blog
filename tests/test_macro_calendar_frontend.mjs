@@ -1,4 +1,4 @@
-// 用途：验证日历前端的美国事件筛选、上海日期判断、逾期提示和刷新行为。
+// 用途：验证日历前端的美国事件筛选、上海日期判断、代理接入、预期/前值展示和刷新行为。
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
@@ -28,28 +28,55 @@ test("today status uses the Shanghai calendar day rather than a rolling upcoming
   assert.equal(model.dayDistance(events[1], today), 1);
 });
 
-test("overdue values render a warning and refresh an open calendar without browser cache", async () => {
-  const node = () => ({ children: [], dataset: {}, innerHTML: "", textContent: "", append(...children) { this.children.push(...children); }, setAttribute() {} });
+function mountCalendar({ configured = true, fail = false } = {}) {
+  const node = () => ({ children: [], dataset: {}, textContent: "", _html: "",
+    get innerHTML() { return this._html || this.textContent; },
+    set innerHTML(value) { this._html = value; if (!value) this.children = []; },
+    append(...children) { this.children.push(...children); }, setAttribute() {} });
   const eventList = node(), status = node(), listeners = {}, requests = [];
   const document = { hidden: false, querySelector(selector) { return selector === "[data-calendar-events]" ? eventList : selector === "[data-calendar-status]" ? status : null; }, querySelectorAll() { return []; }, createElement: node, createDocumentFragment: node, addEventListener(name, handler) { listeners[name] = handler; } };
   let interval;
   class Clock extends Date { constructor(...args) { super(...(args.length ? args : ["2026-10-10T06:00:00Z"])); } static now() { return Date.parse("2026-10-10T06:00:00Z"); } }
-  const payload = { status: "partial", events: [{ id: "claims", country: "US", eventType: "data", scheduledAt: "2026-10-08T20:30:00+08:00", title: "初请失业金", actualStatus: "overdue", metrics: [{ label: "初请", actual: null, forecast: "200K", previous: "197K" }] }] };
-  vm.runInNewContext(fs.readFileSync(new URL("../macro-calendar.js", import.meta.url), "utf8"), { window: { MacroCalendarModel: model }, document, Date: Clock, Intl, setInterval(fn, ms) { interval = { fn, ms }; }, async fetch(url, options) { requests.push({ url, options }); return { ok: true, async json() { return payload; } }; } });
+  const payload = { schemaVersion: 2, status: "healthy", events: [{ id: "claims", country: "US", eventType: "data", scheduledAt: "2026-10-08T20:30:00+08:00", title: "初请失业金", actualStatus: "overdue", metrics: [{ label: "初请", actual: null, forecast: "200K", previous: "197K" }] }] };
+  let source = fs.readFileSync(new URL("../macro-calendar.js", import.meta.url), "utf8");
+  if (configured) source = source.replace('const MACRO_CALENDAR_WORKER_URL = "";', 'const MACRO_CALENDAR_WORKER_URL = "https://calendar.example.workers.dev/";');
+  vm.runInNewContext(source, { window: { MacroCalendarModel: model }, document, Date: Clock, Intl, Promise, setInterval(fn, ms) { interval = { fn, ms }; }, async fetch(url, options) { requests.push({ url, options }); return { ok: !fail, status: fail ? 502 : 200, async json() { return payload; } }; } });
+  return { eventList, status, listeners, requests, document, get interval() { return interval; } };
+}
+
+test("proxy calendar shows Forecast/Previous without Actual warnings and uses a stable URL", async () => {
+  const app = mountCalendar();
   await new Promise(setImmediate);
-  assert.match(status.textContent, /1 项.*待补全实际值/);
-  assert.equal(status.dataset.state, "warning");
-  assert.match(JSON.stringify(eventList.children), /实际值待补全/);
-  assert.equal(requests[0].options.cache, "no-store");
-  assert.match(requests[0].url, /checked=\d+/);
-  assert.equal(interval.ms, 300000);
-  interval.fn();
-  listeners.visibilitychange();
+  assert.equal(app.status.dataset.state, "notice");
+  const html = JSON.stringify(app.eventList.children);
+  assert.doesNotMatch(html, /实际值待补全|macro-result-actual|<span>实际<\/span>/);
+  assert.match(html, /200K/);
+  assert.match(html, /197K/);
+  assert.match(html, /macro-metric-columns-3/);
+  assert.equal(app.requests[0].url, "https://calendar.example.workers.dev/");
+  assert.equal(app.requests[0].options, undefined);
+  assert.equal(app.interval.ms, 1800000);
+  app.interval.fn();
+  app.listeners.visibilitychange();
   await new Promise(setImmediate);
-  assert.equal(requests.length, 3);
-  document.hidden = true;
-  interval.fn();
-  listeners.visibilitychange();
-  assert.equal(requests.length, 3);
+  assert.equal(app.requests.length, 3);
+  assert.ok(app.requests.every(request => request.url === app.requests[0].url));
+  app.document.hidden = true;
+  app.interval.fn();
+  app.listeners.visibilitychange();
+  assert.equal(app.requests.length, 3);
 });
 
+test("unconfigured proxy gives a clear notice without fetching removed local JSON", async () => {
+  const app = mountCalendar({ configured: false });
+  await new Promise(setImmediate);
+  assert.equal(app.requests.length, 0);
+  assert.equal(app.status.textContent, "日历代理尚未配置。");
+});
+
+test("upstream 502 displays an availability warning without Actual backfill claims", async () => {
+  const app = mountCalendar({ fail: true });
+  await new Promise(setImmediate);
+  assert.equal(app.status.dataset.state, "warning");
+  assert.equal(app.status.textContent, "日历暂时不可用，请稍后重试。");
+});

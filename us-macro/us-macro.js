@@ -96,9 +96,9 @@
             <h3>${escapeHtml(card.title)}</h3>
             <span class="us-macro-period">${displayValue(card.period)}</span>
           </div>
-          <a class="us-macro-source" href="${escapeHtml(card.sourceUrl)}" target="_blank" rel="noreferrer">
-            ${escapeHtml(card.source)} ↗
-          </a>
+          ${card.sourceUrl
+            ? `<a class="us-macro-source" href="${escapeHtml(card.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(card.source)} ↗</a>`
+            : `<span class="us-macro-source">${escapeHtml(card.source)}</span>`}
         </header>
         <div class="us-macro-table">
           <div class="us-macro-row is-head">
@@ -198,7 +198,7 @@
       `;
     }).join("");
     if (data.asOf) {
-      homeRoot.querySelector("[data-us-macro-updated]").textContent = `数据截至 ${formatDate(data.asOf)}`;
+      homeRoot.querySelector("[data-us-macro-updated]").textContent = `静态历史快照 · 数据截至 ${formatDate(data.asOf)} · 已停止自动更新`;
     }
   }
 

@@ -109,7 +109,7 @@
       sources.className = 'wn-sources';
       item.sources.forEach((source, i) => {
         if (i) sources.append(document.createTextNode(' · '));
-        sources.append(link(`${source.publisher} 原文 ↗`, source.url));
+        sources.append(source.url ? link(`${source.publisher} 原文 ↗`, source.url) : node('span', source.publisher));
       });
       footer.append(sources, countryNoteLink(countryLinks[item.id]));
       article.append(footer);

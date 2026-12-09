@@ -1,0 +1,85 @@
+// 用途：验证 Worker 的时区、中文分组、仅日程输出、六小时缓存及上游失败行为。
+import assert from "node:assert/strict";
+import test from "node:test";
+import fs from "node:fs";
+const source = fs.readFileSync(new URL("../cloudflare/us-macro-calendar/worker.js", import.meta.url), "utf8");
+const { default: worker, buildPayload } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
+const row = (overrides = {}) => ({ country: "USD", impact: "High", date: "2026-12-09T14:00:00-05:00", title: "Federal Funds Rate", forecast: "4.0%", previous: "4.25%", actual: "3.75%", ...overrides });
+
+test("USD High/Medium filtering, original SERIES grouping, deterministic IDs, and no Actual", async () => {
+  const rows = [row(), row({ title: "FOMC Statement", forecast: "", previous: "" }),
+    row({ impact: "Medium", title: "Unknown USD Event" }), row({ country: "EUR" }), row({ impact: "Low" })];
+  const payload = await buildPayload(rows);
+  assert.equal(payload.schemaVersion, 2);
+  assert.equal(payload.status, "healthy");
+  assert.equal(payload.timezone, "Asia/Shanghai");
+  assert.equal(payload.events.length, 2);
+  const fomc = payload.events.find(event => event.legacy.title === "FOMC");
+  assert.equal(fomc.title, "FOMC 利率决议 / 经济预测");
+  assert.equal(fomc.metrics.length, 2);
+  assert.equal(fomc.metrics[0].label, "联邦基金利率");
+  assert.equal(fomc.metrics[0].forecast, "4.0%");
+  assert.equal(fomc.metrics[0].previous, "4.25%");
+  assert.equal(fomc.metrics[1].forecast, null);
+  assert.equal(fomc.scheduledAt, "2026-12-10T03:00:00+08:00");
+  assert.equal(fomc.scheduledAtEt, "2026-12-09T14:00:00-05:00");
+  assert.equal(payload.events.find(event => event.legacy.title.startsWith("FF::")).stars, 3);
+  assert.deepEqual(payload.events.map(event => event.id), (await buildPayload(rows)).events.map(event => event.id));
+  assert.doesNotMatch(JSON.stringify(payload), /actual|Actual|fomcValidation|overdue/);
+});
+
+test("summer DST, UTC input and Shanghai midnight are converted correctly", async () => {
+  const payload = await buildPayload([row({ date: "2026-07-15T18:00:00Z" })]);
+  assert.equal(payload.events[0].scheduledAt, "2026-07-16T02:00:00+08:00");
+  assert.equal(payload.events[0].scheduledAtEt, "2026-07-15T14:00:00-04:00");
+  assert.equal(payload.events[0].legacy.date_et, "2026-07-15");
+});
+
+test("empty weeks succeed; malformed upstream data fails instead of hiding missing events", async () => {
+  assert.deepEqual((await buildPayload([])).events, []);
+  await assert.rejects(buildPayload({ events: [] }));
+  await assert.rejects(buildPayload([row({ date: "bad" })]));
+  await assert.rejects(buildPayload([row({ date: "2026-12-09T14:00:00" })]));
+});
+
+test("edge cache reuses one normalized key across query strings, paths and HEAD", async () => {
+  const originalFetch = globalThis.fetch, originalCaches = globalThis.caches;
+  const entries = new Map(), requests = [];
+  globalThis.caches = { default: { async match(key) { return entries.get(key.url)?.clone(); }, async put(key, response) { entries.set(key.url, response); } } };
+  globalThis.fetch = async (url, options) => { requests.push({ url, options }); return Response.json([row()]); };
+  try {
+    const first = await worker.fetch(new Request("https://calendar.example/?checked=1"));
+    assert.equal(first.status, 200);
+    assert.equal(first.headers.get("Access-Control-Allow-Origin"), "*");
+    assert.match(first.headers.get("Cache-Control"), /s-maxage=21600/);
+    const firstBody = await first.json();
+    const second = await worker.fetch(new Request("https://calendar.example/another?checked=2"));
+    assert.deepEqual(await second.json(), firstBody);
+    const head = await worker.fetch(new Request("https://calendar.example/", { method: "HEAD" }));
+    assert.equal(await head.text(), "");
+    assert.equal(head.status, 200);
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].url, "https://nfs.faireconomy.media/ff_calendar_thisweek.json");
+    assert.ok(requests[0].options.headers["User-Agent"]);
+    assert.ok(entries.has("https://calendar.example/macro-calendar"));
+    const options = await worker.fetch(new Request("https://calendar.example/", { method: "OPTIONS" }));
+    assert.equal(options.status, 204);
+    assert.equal(options.headers.get("Access-Control-Allow-Origin"), "*");
+    assert.equal((await worker.fetch(new Request("https://calendar.example/", { method: "POST" }))).status, 405);
+  } finally { globalThis.fetch = originalFetch; globalThis.caches = originalCaches; }
+});
+
+test("upstream HTTP, network and JSON failures return uncached 502 with CORS", async () => {
+  const originalFetch = globalThis.fetch, originalCaches = globalThis.caches;
+  globalThis.caches = { default: { async match() {}, async put() { assert.fail("errors must never be cached"); } } };
+  try {
+    for (const fetcher of [async () => new Response("rate limit", { status: 429 }), async () => { throw new Error("timeout"); }, async () => new Response("not JSON"), async () => Response.json({ error: "bad data" })]) {
+      globalThis.fetch = fetcher;
+      const response = await worker.fetch(new Request("https://calendar.example/"));
+      assert.equal(response.status, 502);
+      assert.equal(response.headers.get("Cache-Control"), "no-store");
+      assert.equal(response.headers.get("Access-Control-Allow-Origin"), "*");
+      assert.equal((await response.json()).status, "unavailable");
+    }
+  } finally { globalThis.fetch = originalFetch; globalThis.caches = originalCaches; }
+});

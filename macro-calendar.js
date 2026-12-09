@@ -1,8 +1,8 @@
 (function () {
-  const DATA_URL = "data/macro-calendar.json?v=20260916-ff-impact-1";
+  // 部署 cloudflare/us-macro-calendar/worker.js 后，只需在这里填写最终 HTTPS 地址。
+  const MACRO_CALENDAR_WORKER_URL = "";
   const MODEL = window.MacroCalendarModel;
   const HORIZON_DAYS = 7;
-  const RELEASE_LOOKBACK_HOURS = 48;
   const RELEASE_LOOKBACK_DAYS = 2;
   const POLICY_LOOKBACK_DAYS = RELEASE_LOOKBACK_DAYS;
   const CATEGORY_LABELS = {
@@ -25,25 +25,6 @@
     party_plenum: "中央全会",
   };
   const COUNTRY_LABELS = { US: "美国" };
-  const FOMC_MEETINGS = [
-    { start: "2026-01-27", end: "2026-01-28" },
-    { start: "2026-03-17", end: "2026-03-18" },
-    { start: "2026-04-28", end: "2026-04-29" },
-    { start: "2026-06-16", end: "2026-06-17" },
-    { start: "2026-07-28", end: "2026-07-29" },
-    { start: "2026-09-15", end: "2026-09-16" },
-    { start: "2026-10-27", end: "2026-10-28" },
-    { start: "2026-12-08", end: "2026-12-09" },
-    { start: "2027-01-26", end: "2027-01-27" },
-    { start: "2027-03-16", end: "2027-03-17" },
-    { start: "2027-04-27", end: "2027-04-28" },
-    { start: "2027-06-08", end: "2027-06-09" },
-    { start: "2027-07-27", end: "2027-07-28" },
-    { start: "2027-09-14", end: "2027-09-15" },
-    { start: "2027-10-26", end: "2027-10-27" },
-    { start: "2027-12-07", end: "2027-12-08" },
-    { start: "2028-01-25", end: "2028-01-26", tentative: true },
-  ];
 
   const state = {
     events: [],
@@ -56,7 +37,6 @@
 
   const eventList = document.querySelector("[data-calendar-events]");
   const status = document.querySelector("[data-calendar-status]");
-  const nextFomcDate = document.querySelector("[data-next-fomc-date]");
   const filterButtons = Array.from(
     document.querySelectorAll("[data-macro-country]")
   );
@@ -108,54 +88,6 @@
     const start = formatShortDay(windowValue.start);
     const end = windowValue.end ? formatShortDay(windowValue.end) : start;
     return start === end ? `预计 ${start}` : `预计 ${start}—${end}`;
-  }
-
-  function parseDate(dateText) {
-    const [year, month, day] = dateText.split("-").map(Number);
-    return new Date(year, month - 1, day);
-  }
-
-  function getNextFomcMeeting() {
-    const today = parseDate(todayShanghai());
-    return FOMC_MEETINGS.find((meeting) => {
-      const meetingEnd = parseDate(meeting.end || meeting.start);
-      meetingEnd.setHours(23, 59, 59, 999);
-      return meetingEnd >= today;
-    });
-  }
-
-  function formatFomcMeeting(meeting) {
-    const start = parseDate(meeting.start);
-    const end = parseDate(meeting.end || meeting.start);
-    const sameYear = start.getFullYear() === end.getFullYear();
-    const sameMonth = sameYear && start.getMonth() === end.getMonth();
-    let dateText = "";
-    if (sameMonth) {
-      dateText = `${start.getFullYear()}年${
-        start.getMonth() + 1
-      }月${start.getDate()}-${end.getDate()}日`;
-    } else if (sameYear) {
-      dateText = `${start.getFullYear()}年${
-        start.getMonth() + 1
-      }月${start.getDate()}日-${end.getMonth() + 1}月${end.getDate()}日`;
-    } else {
-      dateText = `${start.getFullYear()}年${
-        start.getMonth() + 1
-      }月${start.getDate()}日-${end.getFullYear()}年${
-        end.getMonth() + 1
-      }月${end.getDate()}日`;
-    }
-    return `${dateText}${meeting.tentative ? "（暂定）" : ""}`;
-  }
-
-  function renderNextFomcDate() {
-    if (!nextFomcDate) {
-      return;
-    }
-    const meeting = getNextFomcMeeting();
-    nextFomcDate.textContent = meeting
-      ? `下次 FOMC：${formatFomcMeeting(meeting)}`
-      : "下次 FOMC：见美联储日历";
   }
 
   function escapeHtml(value) {
@@ -253,7 +185,6 @@
     }
     const metric = metrics[0];
     const parts = {
-      actual: splitCompositeMetric(metric.actual),
       forecast: splitCompositeMetric(metric.forecast),
       previous: splitCompositeMetric(metric.previous),
     };
@@ -265,7 +196,6 @@
     }
     return labels.map((label) => ({
       label,
-      actual: parts.actual?.get(label) || null,
       forecast: parts.forecast?.get(label) || null,
       previous: parts.previous?.get(label) || null,
       unit: "",
@@ -279,7 +209,7 @@
     }
     const metrics = displayRows
       .map((metric) => {
-        if (![metric.actual, metric.forecast, metric.previous].some(
+        if (![metric.forecast, metric.previous].some(
           (value) => value !== null && value !== undefined && value !== ""
         )) {
           return "";
@@ -287,13 +217,13 @@
         const value = (value, className, label) => `<strong class="${className}" data-label="${label}">${escapeHtml(
           value === null || value === undefined || value === "" ? "—" : formatMetricValue(value, metric.unit)
         )}</strong>`;
-        return `<div class="macro-metric macro-metric-columns-4"><span class="macro-metric-label">${escapeHtml(metric.label || "综合值")}</span>${value(metric.actual, "macro-result-actual", "实际")}${value(metric.forecast, "macro-result-forecast", "预期")}${value(metric.previous, "macro-result-previous", "前值")}</div>`;
+        return `<div class="macro-metric macro-metric-columns-3"><span class="macro-metric-label">${escapeHtml(metric.label || "综合值")}</span>${value(metric.forecast, "macro-result-forecast", "预期")}${value(metric.previous, "macro-result-previous", "前值")}</div>`;
       })
       .filter(Boolean);
     if (!metrics.length) {
       return "";
     }
-    return `<div class="macro-event-results" aria-label="数据公布结果">${metrics.join(
+    return `<div class="macro-event-results" aria-label="预期与前值">${metrics.join(
       ""
     )}</div>`;
   }
@@ -326,47 +256,9 @@
     );
   }
 
-  function releasedWithin48Hours(event) {
-    const releasedAt = event.releasedAt || event.scheduledAt;
-    let releasedTimestamp = releasedAt ? Date.parse(releasedAt) : NaN;
-
-    if (Number.isNaN(releasedTimestamp)) {
-      const releaseDay = MODEL.eventDisplayDay(event);
-      releasedTimestamp = releaseDay
-        ? Date.parse(`${releaseDay}T23:59:59+08:00`)
-        : NaN;
-    }
-
-    if (Number.isNaN(releasedTimestamp)) {
-      return false;
-    }
-
-    const ageMs = Date.now() - releasedTimestamp;
-    return ageMs >= 0 && ageMs <= RELEASE_LOOKBACK_HOURS * 60 * 60 * 1000;
-  }
-
   function eventStatusBadge(event) {
-    if (event.actualStatus === "overdue" || event.actualStatus === "pending") {
-      return '<small class="macro-upcoming-badge">实际值待补全</small>';
-    }
-    const distance = MODEL.dayDistance(event, todayShanghai());
-    const released = event.releaseStatus === "released" || Boolean(event.releasedAt);
-    const policyEvent = event.eventType === "policy_event";
-    const recentlyReleased = policyEvent
-      ? distance >= -POLICY_LOOKBACK_DAYS && distance <= 0
-      : releasedWithin48Hours(event);
-    if (released && recentlyReleased) {
-      return `<small class="macro-released-badge">${
-        policyEvent ? "已举行" : "已公布"
-      }</small>`;
-    }
-    if (!released && distance === 0) {
-      return '<small class="macro-upcoming-badge">今日公布</small>';
-    }
-    if (event.dateStatus === "expected_window") {
-      return '<small class="macro-window-badge">预计窗口</small>';
-    }
-    return "";
+    return MODEL.dayDistance(event, todayShanghai()) === 0
+      ? '<small class="macro-upcoming-badge">今日日程</small>' : "";
   }
 
   function visibleEvents(country, eventType) {
@@ -378,10 +270,7 @@
         eventType === "policy_event" ? POLICY_LOOKBACK_DAYS : RELEASE_LOOKBACK_DAYS,
       horizonDays: HORIZON_DAYS,
     });
-    return events.filter((event) => {
-      const released = event.releaseStatus === "released" || Boolean(event.releasedAt);
-      return eventType === "policy_event" || !released || releasedWithin48Hours(event);
-    });
+    return events;
   }
 
   function updateFilterCounts() {
@@ -412,22 +301,11 @@
       status.dataset.state = "empty";
       return;
     }
-    if (state.dataStatus === "stale") {
-      status.textContent = "Forex Factory 暂时不可用，当前保留上一份仍在展示窗口内的有效日历。";
-      status.dataset.state = "warning";
-      return;
-    }
-    if (state.dataStatus === "partial") {
-      const count = state.events.filter((event) => event.actualStatus === "overdue").length;
-      status.textContent = `${count} 项已到公布时间的数据仍待补全实际值，正在持续追补。`;
-      status.dataset.state = "warning";
-      return;
-    }
     const updatedAt = state.generatedAt
       ? new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(state.generatedAt))
       : "刚刚";
     status.textContent = events.length
-      ? `Forex Factory 橙色 / 红色重点日历 · 更新于 ${updatedAt}（北京时间）；FOMC 日期由美联储日历校验。`
+      ? `Forex Factory 橙色 / 红色重点日历 · 更新于 ${updatedAt}（北京时间）；仅展示日程、预期与前值。`
       : `更新于 ${updatedAt}（北京时间）；当前展示窗口暂无重点事项。`;
     status.dataset.state = events.length ? "notice" : "empty";
   }
@@ -450,28 +328,6 @@
     return `<div class="macro-policy-details">${summary}${scheduleNote}${outcomeLink}</div>`;
   }
 
-  function directOfficialReportUrl(event) {
-    const scheduledDay = event.scheduledAt && event.scheduledAt.slice(0, 10);
-    const isReleased =
-      event.releaseStatus === "released" ||
-      (scheduledDay && scheduledDay < todayShanghai());
-    if (!isReleased) return null;
-
-    const blsArchives = {
-      "美国CPI / 核心CPI": "cpi",
-      "美国PPI": "ppi",
-      "美国就业报告": "empsit",
-    };
-    const archive = blsArchives[event.title];
-    if (archive && scheduledDay) {
-      return `https://www.bls.gov/news.release/archives/${archive}_${scheduledDay.replaceAll("-", "")}.htm`;
-    }
-    if (event.title === "美国零售销售") {
-      return "https://www.census.gov/retail/sales.html";
-    }
-    return null;
-  }
-
   function renderCalendarItem(event) {
     const item = document.createElement("article");
     const eventType = event.eventType || "data";
@@ -482,13 +338,8 @@
     ).toLowerCase()}`;
     const date = eventDatePresentation(event);
     const sourceUrl = event.sourceUrl || "#";
-    const reportUrl = directOfficialReportUrl(event);
-    const primaryUrl = reportUrl || sourceUrl;
-    const sourceLabel = reportUrl
-      ? "官方报告 ↗"
-      : String(event.source || "").includes("Federal Reserve")
-      ? "美联储 ↗"
-      : "Forex Factory ↗";
+    const primaryUrl = sourceUrl;
+    const sourceLabel = "Forex Factory ↗";
     const fallbackLink = event.fallbackSourceUrl
       ? `<a class="macro-fallback-link" href="${escapeHtml(
           event.fallbackSourceUrl
@@ -544,7 +395,7 @@
     const tableHead = document.createElement("div");
     tableHead.className = "macro-calendar-table-head";
     tableHead.setAttribute("aria-hidden", "true");
-    tableHead.innerHTML = "<span>北京时间</span><span>事件 / 指标</span><span>实际</span><span>预期</span><span>前值</span>";
+    tableHead.innerHTML = "<span>北京时间</span><span>事件 / 指标</span><span>预期</span><span>前值</span>";
     group.append(heading, tableHead, list);
     fragment.append(group);
   }
@@ -562,7 +413,7 @@
     if (!events.length) {
       const empty = document.createElement("p");
       empty.className = "macro-empty";
-      empty.textContent = `最近 ${RELEASE_LOOKBACK_HOURS} 小时已公布的数据、最近 ${POLICY_LOOKBACK_DAYS} 天的政策事件及未来 ${HORIZON_DAYS} 天暂无重点事项。`;
+      empty.textContent = `最近 ${RELEASE_LOOKBACK_DAYS} 天及未来 ${HORIZON_DAYS} 天暂无重点日程。`;
       eventList.append(empty);
       return;
     }
@@ -592,9 +443,13 @@
     });
   });
 
-  renderNextFomcDate();
   function loadCalendar() {
-  return fetch(`${DATA_URL}&checked=${Math.floor(Date.now() / 60000)}`, { cache: "no-store" })
+    if (!MACRO_CALENDAR_WORKER_URL) {
+      status.textContent = "日历代理尚未配置。";
+      status.dataset.state = "notice";
+      return Promise.resolve();
+    }
+    return fetch(MACRO_CALENDAR_WORKER_URL)
     .then((response) => {
       if (!response.ok) {
         throw new Error(`Calendar request failed: ${response.status}`);
@@ -611,12 +466,12 @@
       renderEvents();
     })
     .catch(() => {
-      status.textContent = "日历数据暂时无法载入，请检查 data/macro-calendar.json。";
+      status.textContent = "日历暂时不可用，请稍后重试。";
       status.dataset.state = "warning";
     });
   }
   loadCalendar();
-  setInterval(() => { if (!document.hidden) loadCalendar(); }, 5 * 60 * 1000);
+  setInterval(() => { if (!document.hidden) loadCalendar(); }, 30 * 60 * 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) loadCalendar(); });
 })();
 
