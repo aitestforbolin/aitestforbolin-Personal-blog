@@ -1,5 +1,6 @@
 
 #!/usr/bin/env python3
+# 用途：合并 GPT 市场分析与可用的 Yahoo 行情，生成当日早报、历史归档和运行状态。
 """Merge commentary and Yahoo market data into the daily briefing."""
 
 import datetime as dt

@@ -1,3 +1,4 @@
+# 用途：验证 X 作者检索的用户名、关键词、查询条件、请求格式和帖子字段整理。
 from __future__ import annotations
 
 import unittest

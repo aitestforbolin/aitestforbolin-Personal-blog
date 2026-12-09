@@ -1,3 +1,4 @@
+# 用途：检查 Web3 筛选页面的数据格式、历史归档一致性和站点入口。
 import json
 from pathlib import Path
 

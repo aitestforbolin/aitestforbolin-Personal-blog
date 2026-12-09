@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：从 Polymarket Gamma API 获取并筛选全球热点预测市场，生成雷达候选数据。
 """Fetch and filter daily global hotspot candidates from Polymarket Gamma API."""
 
 from __future__ import annotations

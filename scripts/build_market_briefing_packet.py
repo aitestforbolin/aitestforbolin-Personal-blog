@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：从 Yahoo Finance 采集美股指数及行业 ETF 日线，生成市场早报行情数据包。
 """Build the Yahoo Finance daily-bar input packet for the daily market briefing."""
 
 from __future__ import annotations

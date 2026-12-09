@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：核对早报、X 情报和 Web3 的运行状态、当前内容与归档，并可发送异常通知。
 """Read-only business outcome check for the briefing, X and Web3 runs."""
 
 from __future__ import annotations

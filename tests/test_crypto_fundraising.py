@@ -1,3 +1,4 @@
+# 用途：验证五项目融资采集、事件去重、历史保留、来源回退及执行回执。
 from __future__ import annotations
 
 import importlib.util

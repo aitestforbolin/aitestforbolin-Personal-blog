@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：调用 SocialData 按作者、关键词和时间范围检索 X 帖子，整理为可保存的 JSON 结果。
 from __future__ import annotations
 
 import argparse

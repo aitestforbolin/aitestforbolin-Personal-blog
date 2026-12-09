@@ -1,3 +1,4 @@
+# 用途：检查链路登记是否覆盖全部工作流、脚本与技能，以及 README 地图是否同步。
 import unittest
 from pathlib import Path
 

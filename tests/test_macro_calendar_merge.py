@@ -1,3 +1,4 @@
+# 用途：验证统一日历仅保留美国事件，并正确保留指标与逾期缺失状态。
 from __future__ import annotations
 import importlib.util, sys, unittest
 from pathlib import Path

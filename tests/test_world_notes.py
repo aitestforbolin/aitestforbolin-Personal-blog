@@ -1,3 +1,4 @@
+# 用途：验证世界切片每期五条报道的完整校验、图片规则和整体发布行为。
 """World Notes editions must publish five verified items atomically."""
 import copy
 import importlib.util

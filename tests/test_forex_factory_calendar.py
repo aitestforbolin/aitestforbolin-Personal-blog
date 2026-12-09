@@ -1,3 +1,4 @@
+# 用途：验证美国经济日历解析、时区换算、已公布数值回填和逾期检查逻辑。
 from __future__ import annotations
 import importlib.util, json, sys, unittest
 from datetime import datetime

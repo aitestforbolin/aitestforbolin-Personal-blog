@@ -1,3 +1,4 @@
+# 用途：验证行情采集仅包含美股指数与行业 ETF，并按已完成交易日计算收盘变化。
 import datetime as dt
 import importlib.util
 import unittest

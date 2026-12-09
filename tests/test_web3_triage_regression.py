@@ -1,3 +1,4 @@
+# 用途：验证 Web3 标准案例、筛选规则和不同类型误判的评分逻辑。
 import importlib.util
 import json
 from pathlib import Path

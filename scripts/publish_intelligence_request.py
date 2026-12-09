@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：校验 X 情报或 Web3 发布请求，生成正文与归档的发布提交并记录回执。
 import argparse, json, re, subprocess, sys
 from pathlib import Path
 SAFE_ID=re.compile(r"^[A-Za-z0-9._-]+$")

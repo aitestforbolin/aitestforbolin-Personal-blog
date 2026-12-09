@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：将圆桌播客脚本合成为三人音频并上传 GitHub Releases，同时更新节目归档、去重记录和 RSS。
 """Synthesize 3-person Roundtable Podcast MP3 (Yunxi + Xiaoxiao + Yunjian), upload to GitHub Releases,
 update episode archive, anti-duplication ledger, and Podcast RSS 2.0 `roundtable/feed.xml`.
 

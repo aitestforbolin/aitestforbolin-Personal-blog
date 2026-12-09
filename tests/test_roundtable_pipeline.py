@@ -1,3 +1,4 @@
+# 用途：验证圆桌播客的素材去重、早晚时段排序、发布请求及 RSS 生成。
 import json
 from pathlib import Path
 import tempfile

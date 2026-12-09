@@ -1,3 +1,4 @@
+# 用途：验证执行来源、触发标识、各阶段时间和失败状态在回执中保持一致。
 from __future__ import annotations
 
 import json

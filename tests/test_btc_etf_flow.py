@@ -1,3 +1,4 @@
+# 用途：验证 ETF 资金流汇总、缺失数据保留和直接来源回退逻辑。
 import json
 import tempfile
 import unittest

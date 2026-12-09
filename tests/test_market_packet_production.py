@@ -1,3 +1,4 @@
+# 用途：验证行情包包含十六项标的、容忍单项采集失败并正确保存生产结果。
 import json
 import os
 import tempfile

@@ -1,3 +1,4 @@
+# 用途：验证 Web3 盲测请求隐藏标准答案，并正确解析模型的结构化结果。
 import importlib.util
 from pathlib import Path
 

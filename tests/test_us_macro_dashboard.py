@@ -1,3 +1,4 @@
+# 用途：验证宏观指标更新、PCE 来源回退、历史修订和趋势展示逻辑。
 import importlib.util
 import json
 import subprocess

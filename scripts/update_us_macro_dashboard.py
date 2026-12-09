@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：从 Forex Factory 已公布数据及 BEA 的 PCE 发布更新美国宏观指标看板与历史趋势。
 """Build the U.S. macro dashboard from released Forex Factory calendar data."""
 
 from __future__ import annotations

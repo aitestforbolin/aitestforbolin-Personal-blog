@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：从 Farside 或其桥接接口读取比特币 ETF 资金流，生成网站展示的汇总数据。
 """Build the static Bitcoin ETF flow JSON for the personal site."""
 
 from __future__ import annotations

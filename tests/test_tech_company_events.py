@@ -1,3 +1,4 @@
+# 用途：验证公司财报日程的来源识别、时区换算、事件筛选和数据校验。
 from __future__ import annotations
 
 import importlib.util

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：校验链路登记表中的文件归属，并生成 README 的工作流与脚本地图。
 """Validate data/pipeline-registry.json and generate the README pipeline map."""
 
 from __future__ import annotations

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：校验美国经济日历并生成网站使用的统一日历文件，保留数据来源与健康状态。
 """Publish the U.S.-only macro calendar envelope consumed by the website."""
 
 from __future__ import annotations

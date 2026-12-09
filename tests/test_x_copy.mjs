@@ -1,3 +1,4 @@
+// 用途：验证早报复制文案的内容完整性、剪贴板写入及回退时的焦点恢复。
 import assert from "node:assert/strict";
 import test from "node:test";
 await import("../daily-market-status/x-copy.js");

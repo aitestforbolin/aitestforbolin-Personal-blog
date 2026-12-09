@@ -1,3 +1,4 @@
+# 用途：验证行情缺失或过期时保留分析，并在行情有效时原样合并数据。
 import sys
 import unittest
 from pathlib import Path

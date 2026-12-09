@@ -1,3 +1,4 @@
+# 用途：检查早报行业分组、网页展示、首页行情及现行发布链路约定。
 import json
 from pathlib import Path
 import unittest

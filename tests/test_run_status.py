@@ -1,3 +1,4 @@
+# 用途：验证早报运行状态的必填字段、终态约束和暂停 X 发布时的网站成功状态。
 import datetime as dt
 import importlib.util
 import unittest

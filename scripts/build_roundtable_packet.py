@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：采集 RSS 与 YouTube 素材，按早晚时段筛选并去重后生成圆桌播客输入包。
 """Build morning (07:00) or evening (17:00) input packet for the 3-person Roundtable Podcast.
 
 Features:

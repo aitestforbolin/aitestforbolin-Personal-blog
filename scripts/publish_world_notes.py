@@ -1,3 +1,4 @@
+# 用途：校验世界切片的五条报道，将当期内容、日期归档和索引暂存为一次完整发布。
 """Validate a World Notes request and stage one atomic data publication."""
 import json
 import re

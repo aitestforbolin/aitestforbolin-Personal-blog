@@ -1,3 +1,4 @@
+# 用途：验证直接解析融资网站首页时能正确提取前五个项目。
 from __future__ import annotations
 
 import unittest

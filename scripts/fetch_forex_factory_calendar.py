@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：从 Forex Factory 采集美国经济日历，补齐已公布数值并检查逾期缺失数据。
 """Build the U.S. website calendar from Forex Factory's public weekly feed.
 
 This is deliberately a calendar adapter, not a macro-data warehouse. It keeps

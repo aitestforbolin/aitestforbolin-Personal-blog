@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：通过 OpenAI Responses API 对 Web3 标准案例执行不暴露答案的盲测并保存模型结果。
 """Run blind Web3 triage regression cases against the OpenAI Responses API."""
 
 from __future__ import annotations

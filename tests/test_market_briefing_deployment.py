@@ -1,3 +1,4 @@
+# 用途：验证早报部署会请求新构建、等待对应构建完成并识别失败。
 import unittest
 from unittest.mock import patch
 from scripts.deploy_market_briefing import deploy

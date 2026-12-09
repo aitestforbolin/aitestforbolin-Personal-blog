@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：汇总并校验 AI、云计算和半导体公司的财报日程，生成网站日历数据。
 """Build and validate the AI, cloud and semiconductor earnings calendar."""
 
 from __future__ import annotations

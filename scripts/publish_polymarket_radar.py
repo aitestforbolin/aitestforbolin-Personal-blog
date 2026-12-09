@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：校验预测市场雷达发布内容，更新当期数据、历史归档和索引。
 """Validate and publish a Polymarket Radar edition to data/polymarket-radar*."""
 
 from __future__ import annotations

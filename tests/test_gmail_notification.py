@@ -1,3 +1,4 @@
+# 用途：验证早报邮件使用 iCloud SMTP、正确表达运行结果并隐藏认证错误中的敏感信息。
 import importlib.util
 import smtplib
 import unittest

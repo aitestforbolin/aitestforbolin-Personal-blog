@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：将模型的 Web3 筛选结果与标准案例比对，计算准确率及不同误判的加权评分。
 """Score model triage labels against the Web3 golden-case fixture.
 
 Expected actual-results shape:

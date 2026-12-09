@@ -1,3 +1,4 @@
+# 用途：验证 X 采集回执保留触发来源，并区分有效空结果与 HTTP 失败。
 from __future__ import annotations
 
 import json

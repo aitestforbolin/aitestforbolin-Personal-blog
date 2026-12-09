@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：在预算与时间窗口限制内采集四个 X 列表，生成去重帖子输入包和执行回执。
 import json
 import os
 import sys

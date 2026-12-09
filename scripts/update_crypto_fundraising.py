@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：刷新网站展示的五个融资项目，保留融资事件历史并记录采集与校验结果。
 """Refresh the five displayed Crypto-Fundraising projects and retain observed event history."""
 
 from __future__ import annotations

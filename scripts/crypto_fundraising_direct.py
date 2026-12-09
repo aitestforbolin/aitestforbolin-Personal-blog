@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 用途：直接解析 Crypto-Fundraising 首页的五个融资项目，供主采集器在桥接接口失败时回退使用。
 """Direct fallback reader for the public Crypto-Fundraising homepage."""
 
 from __future__ import annotations

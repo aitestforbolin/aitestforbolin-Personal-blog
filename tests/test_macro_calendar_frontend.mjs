@@ -1,3 +1,4 @@
+// 用途：验证日历前端的美国事件筛选、上海日期判断、逾期提示和刷新行为。
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";

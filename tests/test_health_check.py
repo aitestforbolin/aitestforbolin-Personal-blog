@@ -1,3 +1,4 @@
+# 用途：验证巡检能识别发布缺失、数据不一致及有效的无需更新状态。
 import datetime as dt
 import json
 import tempfile
