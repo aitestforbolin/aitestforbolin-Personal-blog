@@ -1,29 +1,29 @@
 {
   "schemaVersion": 1,
-  "runDate": "2026-12-09",
-  "publishedAt": "2026-12-09T09:01:09.429+08:00",
-  "windowStart": "2026-12-08T01:02:23.237663+00:00",
-  "windowEnd": "2026-12-09T00:59:05.375289+00:00",
-  "sourceUpdatedAt": "2026-12-09T00:59:05+00:00",
+  "runDate": "2026-12-10",
+  "publishedAt": "2026-12-10T09:00:11.823+08:00",
+  "windowStart": "2026-12-09T00:59:05.375289+00:00",
+  "windowEnd": "2026-12-10T00:58:21.671617+00:00",
+  "sourceUpdatedAt": "2026-12-10T00:58:21+00:00",
   "status": "success",
   "executionLineage": {
-    "runId": "web3-daily-triage:codex-web3-20261209T005853990Z-kvqoac",
-    "requestId": "codex-web3-20261209T005853990Z-kvqoac",
-    "triggerSha": "408a47fcec17f0472024078a7e68ea4384e9e98f",
-    "githubRunId": 48200833338,
-    "scheduledAt": "2026-12-09T09:00:00+08:00",
-    "startedAt": "2026-12-09T00:59:04.132341+00:00",
-    "sourceCheckedAt": "2026-12-09T00:59:05.374183+00:00",
-    "sourceUpdatedAt": "2026-12-09T00:59:05+00:00",
-    "completedAt": "2026-12-09T00:59:05.375289+00:00",
-    "publishedAt": "2026-12-09T09:01:09.429+08:00"
+    "runId": "web3-daily-triage:codex-web3-20261210T005800602Z-a693cc",
+    "requestId": "codex-web3-20261210T005800602Z-a693cc",
+    "triggerSha": "d673f16bc0a7e8cc04fd197b9f959a3e6ad3c70a",
+    "githubRunId": 48444347675,
+    "scheduledAt": "2026-12-10T09:00:00+08:00",
+    "startedAt": "2026-12-10T00:58:20.172968+00:00",
+    "sourceCheckedAt": "2026-12-10T00:58:21.670381+00:00",
+    "sourceUpdatedAt": "2026-12-10T00:58:21+00:00",
+    "completedAt": "2026-12-10T00:58:21.671617+00:00",
+    "publishedAt": "2026-12-10T09:00:11.823+08:00"
   },
   "executionStatus": {
     "collection": "success",
     "validation": "success",
     "publication": "success"
   },
-  "deduplicationNote": "候选窗口从 2026-12-08 已核验成功发布的 windowEnd 接续至本次匹配采集回执的 completedAt，并用累计 reportedEventIds 去重；窗口内新增观测 4 条，其中 Hype Partners 明确为 M&A，按规则排除；完成研究的融资候选 3 个。历史仅为来源首页最近五条快照的累积观测，不代表完整覆盖全部融资事件。",
+  "deduplicationNote": "候选窗口从 2026-12-09 已核验成功发布的 windowEnd 接续至本次匹配采集回执的 completedAt，并用累计 reportedEventIds 去重；窗口内新增观测并完成研究 1 条，无 M&A 候选。历史仅为来源首页最近五条快照的累积观测，不代表完整覆盖全部融资事件。",
   "reportedEventIds": [
     "crypto-fundraising-ponygo--2026-09--round-unknown",
     "crypto-fundraising-velocity--2026-09--series-a",
@@ -144,198 +144,82 @@
     "crypto-fundraising-ozav--2026-12--pre-seed",
     "crypto-fundraising-qiz-security--2026-12--series-a",
     "crypto-fundraising-proto--2026-12--seed",
-    "crypto-fundraising-ethena--2026-12--round-unknown"
+    "crypto-fundraising-ethena--2026-12--round-unknown",
+    "crypto-fundraising-amadeus-protocol--2026-12--seed"
   ],
   "counts": {
-    "new": 3,
+    "new": 1,
     "action": 0,
-    "watch": 1,
-    "stop": 2
+    "watch": 0,
+    "stop": 1
   },
   "projects": [
     {
-      "event_id": "crypto-fundraising-proto--2026-12--seed",
-      "source_detail_url": "https://crypto-fundraising.info/projects/proto/",
-      "project_name": "Proto",
-      "decision": "WATCH",
-      "financing": {
-        "amount_usd": 5000000,
-        "round": "Seed",
-        "lead_investors": [
-          "Multicoin Capital"
-        ],
-        "announcement_date": "2026-12-08",
-        "confidence": "high"
-      },
-      "plain_explanation": "Proto 是一个基于 Solana 的数值型预测市场，让交易者直接押注公司营收、AI 数据中心收入等连续数值，而不是只做“是/否”判断。本轮 500 万美元种子轮由 Multicoin Capital 领投，Coinbase Ventures、Reverie 与多位行业天使参与。",
-      "mechanism_simple": "每个市场预先指定结算数据源和日期，用户用 USDC 对某个真实世界指标做多或做空，盈亏随预测数值变化，并可使用最高约 10 倍杠杆；结算依据公司披露或其他预定来源。",
-      "project_status": {
-        "category": "new_live_no_token",
-        "token_status": "no_token_found",
-        "note": "项目已开放分批邀请的私测，计划 2027 年 2 月公开上线；团队表示融资含 token warrant，但目前没有发币计划。"
-      },
-      "participation": {
-        "available_now": true,
-        "what_user_can_do": "可加入候补名单并等待私测邀请；获邀后可在支持地区用 USDC 体验数值型预测市场。",
-        "requires_real_funds": true,
-        "friction_or_risk": "私测准入有限，产品涉及真实 USDC、杠杆与事件结算风险；美国和加拿大不可用，全球监管边界仍不明确。"
-      },
-      "incentives": {
-        "status": "none_found",
-        "types": [],
-        "details": "未发现官方 Points、Season、Airdrop 或 Token 激励；公开信息称目前没有发币计划。"
-      },
-      "why": [
-        "产品机制有差异化，且私测已启动，但当前只向候补用户分批开放。",
-        "参与需要真实资金并承担最高约 10 倍杠杆、流动性、智能合约和结算风险，不适合仅为潜在激励而抢跑。",
-        "公开版与审计完成度尚待验证，2027 年 2 月公开上线是明确的再检查节点。"
-      ],
-      "next_step": null,
-      "recheck_trigger": "2027 年 2 月公开版上线且审计结果、支持地区和市场流动性可核验后，重新评估是否值得用小额 USDC 完成一次低杠杆全流程测试。",
-      "website_url": "https://useproto.xyz/",
-      "x_url": "https://x.com/proto_xyz",
-      "evidence": [
-        {
-          "claim": "Multicoin Capital 官方文章确认领投 500 万美元，并说明 Proto 交易连续数值型真实世界指标。",
-          "url": "https://multicoin.capital/2026/12/08/real-world-metrics/",
-          "source_type": "investor",
-          "confidence": "high"
-        },
-        {
-          "claim": "The Block 披露种子轮参投方、私测启动、2027 年 2 月公开上线、最高约 10 倍杠杆及目前无发币计划。",
-          "url": "https://www.theblock.co/news/deals/2026-12-08-solana-prediction-markets-platform-proto-10x-leverage-funding-451576",
-          "source_type": "other",
-          "confidence": "high"
-        },
-        {
-          "claim": "Proto 官网提供项目与私测入口。",
-          "url": "https://useproto.xyz/",
-          "source_type": "official_site",
-          "confidence": "medium"
-        }
-      ]
-    },
-    {
-      "event_id": "crypto-fundraising-ethena--2026-12--round-unknown",
-      "source_detail_url": "https://crypto-fundraising.info/projects/ethena/",
-      "project_name": "Ethena Labs",
+      "event_id": "crypto-fundraising-amadeus-protocol--2026-12--seed",
+      "source_detail_url": "https://crypto-fundraising.info/projects/amadeus-protocol/",
+      "project_name": "Amadeus Protocol",
       "decision": "STOP",
       "financing": {
-        "amount_usd": null,
-        "round": "Strategic（金额未披露）",
-        "lead_investors": [
-          "Tether"
-        ],
-        "announcement_date": "2026-12-08",
+        "amount_usd": 8000000,
+        "round": "Pre-seed + Seed（累计披露）",
+        "lead_investors": [],
+        "announcement_date": "2026-12-09",
         "confidence": "high"
       },
-      "plain_explanation": "Ethena Labs 构建合成美元 USDe 及相关 DeFi 基础设施。Tether 宣布计划战略投资 Ethena，金额未披露，并推动 USDT、USA₮ 与 XAU₮ 在 Ethena 生态中的使用。",
-      "mechanism_simple": "Ethena 通过现货资产与衍生品对冲来维持 USDe 的美元目标，并把稳定币流动性接入交易、借贷等链上应用；本次合作还计划扩展机构抵押借贷和 Tether 资产的 DeFi 分发。",
+      "plain_explanation": "Amadeus Protocol 是一条面向金融 AI 代理的隐私型 Layer 1，让自动化代理跨链交易、管理资产，同时把交易策略和凭证留在受保护的执行环境中。项目披露其 Pre-seed 与 Seed 累计融资 800 万美元；CodeCraft Capital 是本轮关键股东，Fundamental Labs、Figment Capital 与 Lyrik Ventures 则因 Bitte.ai 收购成为相关方，未确认明确领投方。",
+      "mechanism_simple": "代理在可信执行环境中运行，外部可以验证它执行了什么，却不必看到策略细节；链上用可重放记录和 Useful Proof of Work 维持结算与验证，AMA Hub 则让用户创建代理进行兑换、桥接和衍生品等操作。",
       "project_status": {
         "category": "existing_token",
         "token_status": "token_live",
-        "note": "Ethena 已有可用和可质押的原生治理代币 ENA；已发币是本工作流的硬性 STOP 条件。"
+        "note": "项目主网自 2025 年已运行；官方文档确认原生 AMA 已在主网上发行、用于手续费、验证者质押和现有锁仓。虽然首次公开交易所上市仍在规划中，但原生代币本身已实际存在并运作。"
       },
       "participation": {
         "available_now": true,
-        "what_user_can_do": "用户可使用 USDe、sUSDe 与 ENA 相关产品，但这属于已有成熟协议和已发币生态。",
+        "what_user_can_do": "用户可使用 AMA Hub 创建代理、做跨链兑换或衍生品操作，也可运行节点；这些路径涉及已有主网、AMA 手续费或真实交易资产。",
         "requires_real_funds": true,
-        "friction_or_risk": "涉及稳定币脱锚、衍生品对冲、托管/交易所、智能合约及地区限制等风险。"
+        "friction_or_risk": "代理交易、跨链、永续合约、智能合约与可信执行环境都带来资金和技术风险；项目仍属实验性协议，且公开上市与流动性状态未完全成熟。"
       },
       "incentives": {
         "status": "confirmed",
         "types": [
-          "token"
+          "points",
+          "campaign",
+          "other"
         ],
-        "details": "ENA 已正式上线并可质押；本次融资不构成新的发币前参与窗口。"
+        "details": "官方文档确认 Season Points、Prime Points 与 Agentic Credit 活动仍存在，但明确说明这些积分不会兑换为 AMA 或其他代币；部分活动以排行榜奖金为激励。"
       },
       "why": [
-        "ENA 已上线并可质押，按本工作流规则必须直接 STOP。",
-        "项目已有成熟产品和大规模生态，本次战略投资没有创造新的发币前机会。"
+        "原生 AMA 已在主网上发行并用于手续费、质押和网络运行，属于已存在的原生代币，触发本工作流的硬性 STOP 条件。",
+        "公开交易所上市尚未完成不等于处于无币阶段；项目已运行多年且已有完整主网和产品。",
+        "当前积分活动官方明确不兑换成 AMA，不能据此构成新的低成本发币前机会。"
       ],
       "next_step": null,
       "recheck_trigger": null,
-      "website_url": "https://ethena.fi/",
-      "x_url": "https://x.com/ethena_labs",
+      "website_url": "https://www.ama.one/",
+      "x_url": "https://x.com/ama_protocol",
       "evidence": [
         {
-          "claim": "Tether 官方公告确认计划战略投资 Ethena，并扩展 USDT、USA₮ 和 XAU₮ 在其 DeFi 生态中的使用；金额未披露。",
-          "url": "https://tether.io/news/tether-announces-planned-strategic-investment-in-ethena-labs-to-expand-digital-asset-liquidity-across-decentralized-finance/",
-          "source_type": "investor",
+          "claim": "项目官方账号确认累计完成 800 万美元 Pre-seed 与 Seed 融资，并列出 Fundamental Labs、Figment Capital、Lyrik Ventures 与 CodeCraft Capital 等支持者。",
+          "url": "https://x.com/ama_protocol",
+          "source_type": "official_x",
           "confidence": "high"
         },
         {
-          "claim": "Ethena 官方文档提供 ENA 质押指南，证明 ENA 已上线且可实际使用。",
-          "url": "https://docs.ethena.fi/video-guides/how-to-stake-ena",
-          "source_type": "docs",
-          "confidence": "high"
-        },
-        {
-          "claim": "Ethena 官方文档说明 USDe 的对冲机制与协议概况。",
-          "url": "https://docs.ethena.fi/",
-          "source_type": "docs",
-          "confidence": "high"
-        }
-      ]
-    },
-    {
-      "event_id": "crypto-fundraising-qiz-security--2026-12--series-a",
-      "source_detail_url": "https://crypto-fundraising.info/projects/qiz-security/",
-      "project_name": "QIZ Security",
-      "decision": "STOP",
-      "financing": {
-        "amount_usd": 19000000,
-        "round": "Series A",
-        "lead_investors": [
-          "Team8"
-        ],
-        "announcement_date": "2026-12-07",
-        "confidence": "high"
-      },
-      "plain_explanation": "QIZ Security 是面向企业安全团队的密码资产治理平台，帮助组织发现证书、密钥、算法和加密库，并规划向抗量子密码迁移。本轮 1,900 万美元 Series A 由 Team8 领投，使累计融资达到 3,600 万美元。",
-      "mechanism_simple": "平台扫描网络、运行系统、二进制文件和源代码，建立企业使用的密码资产清单，再把风险关联到具体应用和负责人，协助团队持续修复和替换不安全算法。",
-      "project_status": {
-        "category": "existing_no_token",
-        "token_status": "no_token_found",
-        "note": "这是 2025 年成立的企业网络安全公司，不是面向普通用户的链上协议；未发现原生代币或官方代币计划。"
-      },
-      "participation": {
-        "available_now": false,
-        "what_user_can_do": "普通用户没有直接产品、测试网或参与入口；产品面向企业、政府与安全团队采购和部署。",
-        "requires_real_funds": false,
-        "friction_or_risk": "使用依赖企业环境接入、合规评估和商业采购，个人无法低成本完成有效验证。"
-      },
-      "incentives": {
-        "status": "none_found",
-        "types": [],
-        "details": "未发现官方 Points、Season、Testnet、Campaign、Token 或 Airdrop 激励。"
-      },
-      "why": [
-        "核心客户是企业和政府安全团队，普通用户没有可执行路径。",
-        "没有原生代币、公开测试网或个人激励，本轮融资不形成早期用户机会。",
-        "“crypto”在此指密码学治理，不等同于面向用户的 Web3 项目。"
-      ],
-      "next_step": null,
-      "recheck_trigger": null,
-      "website_url": "https://qizsecurity.com/",
-      "x_url": null,
-      "evidence": [
-        {
-          "claim": "QIZ 官方公告确认 Series A 由 Team8 领投，累计融资 3,600 万美元，并列出 Bessemer、Merlin、Evolution、Qbeat 与 Singtel Innov8 等支持者。",
-          "url": "https://qizsecurity.com/blog/qiz-series-a-team8/",
-          "source_type": "official_blog",
-          "confidence": "high"
-        },
-        {
-          "claim": "TechCrunch 独立确认本轮金额为 1,900 万美元及 Team8 领投。",
-          "url": "https://techcrunch.com/2026/12/07/qiz-security-raises-19-million-series-a-promising-better-encryption-in-a-time-of-cyber-anxiety/",
+          "claim": "Tech.eu 核实融资为累计 800 万美元、CodeCraft Capital 为关键股东，并说明其他机构通过 Bitte.ai 收购成为相关方；未披露明确领投方。",
+          "url": "https://tech.eu/2026/12/09/amadeus-protocol-raises-8m-to-build-blockchain-infrastructure-for-agentic-finance/",
           "source_type": "other",
           "confidence": "high"
         },
         {
-          "claim": "QIZ 官方产品页说明其面向企业持续发现、归类、治理和修复密码资产。",
-          "url": "https://qizsecurity.com/product/",
-          "source_type": "official_site",
+          "claim": "官方文档确认 AMA 是主网原生代币，已用于手续费、质押与逐 epoch 发行，并提供实时主网供应接口。",
+          "url": "https://docs.ama.one/tokens-and-emissions/",
+          "source_type": "docs",
+          "confidence": "high"
+        },
+        {
+          "claim": "官方 AMA Hub 文档确认交易、代理和积分功能已上线，同时明确积分不会兑换成 AMA 或其他代币。",
+          "url": "https://docs.ama.one/amahub/plans-fees-rewards/",
+          "source_type": "docs",
           "confidence": "high"
         }
       ]
