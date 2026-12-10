@@ -23,6 +23,11 @@ on:
         type: choice
         options: [all, '0', '1']
         default: all
+      fixture:
+        description: 'Reviewed sample; Mandarin sample uses opinion-only prompt'
+        type: choice
+        options: [mandarin_commentary, documentary]
+        default: mandarin_commentary
 permissions:
   contents: read
 concurrency:
@@ -50,10 +55,12 @@ jobs:
           BILLING_REVIEWED: ${{ inputs.billing_reviewed }}
           PROBE_MODEL: ${{ inputs.model }}
           SEGMENT_INDEX: ${{ inputs.segment_index }}
+          PROBE_FIXTURE: ${{ inputs.fixture }}
         shell: bash
         run: |
           set -euo pipefail
-          probe_args=(--output-dir "$RUNNER_TEMP/roundtable-youtube-slices" --model "$PROBE_MODEL")
+          probe_args=(--output-dir "$RUNNER_TEMP/roundtable-youtube-slices" --model "$PROBE_MODEL" --fixture "$PROBE_FIXTURE")
+          if [[ "$PROBE_FIXTURE" == 'mandarin_commentary' ]]; then probe_args+=(--segment-seconds 1200); fi
           if [[ "$PREFLIGHT_ONLY" == 'true' ]]; then probe_args+=(--preflight-only); fi
           if [[ "$BILLING_REVIEWED" == 'true' ]]; then probe_args+=(--billing-reviewed); fi
           if [[ "$SEGMENT_INDEX" != 'all' ]]; then probe_args+=(--segment-index "$SEGMENT_INDEX"); fi

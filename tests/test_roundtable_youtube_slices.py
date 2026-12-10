@@ -89,6 +89,16 @@ class SliceProbeTests(unittest.TestCase):
                 self.assertEqual(run(self.args(tmp, preflight=preflight), factory), 0 if preflight else 2)
                 factory.assert_not_called()
 
+    def test_mandarin_fixture_uses_its_own_duration_and_opinion_prompt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = self.args(tmp, preflight=True)
+            args.fixture, args.video_url, args.segment_seconds = "mandarin_commentary", None, 1200
+            self.assertEqual(run(args, MagicMock()), 0)
+            report = json.loads((Path(tmp) / "report.json").read_text())
+            self.assertEqual(report["videoDurationSeconds"], 1923)
+            self.assertEqual(report["plannedWindows"], [[0, 1200], [1200, 1923]])
+            self.assertEqual(report["sourceRole"], "opinion_only")
+
 
 if __name__ == "__main__":
     unittest.main()
