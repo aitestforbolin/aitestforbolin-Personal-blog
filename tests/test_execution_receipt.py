@@ -110,7 +110,7 @@ class ExecutionReceiptTests(unittest.TestCase):
     def test_404_is_fetch_failed_not_unchanged(self):
         context = {
             "requestId": "req-404",
-            "runId": "web3-daily-triage:req-404",
+            "runId": "x-intelligence:req-404",
             "triggerSha": "c" * 40,
             "triggerType": "push",
             "scheduledAt": None,
@@ -118,7 +118,7 @@ class ExecutionReceiptTests(unittest.TestCase):
             "githubRunId": 11,
             "githubRunAttempt": 1,
         }
-        receipt = new_receipt("web3-daily-triage", context, "2026-09-21T05:30:00+00:00")
+        receipt = new_receipt("x-intelligence", context, "2026-09-21T05:30:00+00:00")
         set_collection(
             receipt,
             "fetch_failed",

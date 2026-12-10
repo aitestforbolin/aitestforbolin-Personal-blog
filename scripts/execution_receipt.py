@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 用途：为 X 和 Web3 任务统一生成、校验并保存执行来源、阶段状态与运行回执。
+# 用途：为 X 采集任务生成、校验并保存执行来源、阶段状态与运行回执。
 """Shared execution-lineage and run-receipt helpers for intelligence jobs."""
 
 from __future__ import annotations

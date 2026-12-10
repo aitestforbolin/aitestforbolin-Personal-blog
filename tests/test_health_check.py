@@ -38,12 +38,12 @@ class HealthCheckTests(unittest.TestCase):
             "reasonCode": "x_publication_paused" if website_only else None,
         })
 
-    def web3(self, payload_status="success", receipt_status="success"):
-        self.put("data/crypto-fundraising-trigger.json", {"requestId": "web3-20260923-01", "scheduledAt": "2026-09-23T06:00:00Z"})
-        self.put("data/crypto-fundraising-refresh-status.json", {"requestId": "web3-20260923-01", "lineage": {"triggerSha": "abc"}, "stages": {"collection": {"status": "unchanged"}, "validation": {"status": "success"}, "publication": {"status": receipt_status}}})
-        payload = {"runDate": "2026-09-23", "executionLineage": {"requestId": "web3-20260923-01", "triggerSha": "abc"}, "executionStatus": {"publication": payload_status}}
-        self.put("data/web3-daily-triage.json", payload)
-        self.put("data/web3-daily-triage/archive/2026-09-23.json", payload)
+    def x(self, payload_status="success", receipt_status="success"):
+        self.put("data/x-intelligence-trigger.json", {"requestId": "x-20260923-01", "scheduledAt": "2026-09-23T06:00:00Z"})
+        self.put("data/x-intelligence-refresh-status.json", {"requestId": "x-20260923-01", "lineage": {"triggerSha": "abc"}, "stages": {"collection": {"status": "unchanged"}, "validation": {"status": "success"}, "publication": {"status": receipt_status}}})
+        payload = {"reportDate": "2026-09-23", "executionLineage": {"requestId": "x-20260923-01", "triggerSha": "abc"}, "executionStatus": {"publication": payload_status}}
+        self.put("data/x-intelligence.json", payload)
+        self.put("data/x-intelligence/archive/2026-09-23.json", payload)
 
     def test_website_only_success_is_valid_while_x_is_paused(self):
         self.market(website_only=True)
@@ -51,23 +51,23 @@ class HealthCheckTests(unittest.TestCase):
         self.assertIn("market briefing", checked)
         self.assertFalse(issues)
 
-    def test_known_web3_mismatch_is_found(self):
+    def test_known_x_mismatch_is_found(self):
         self.market()
-        self.web3(payload_status="not_run")
+        self.x(payload_status="not_run")
         _, issues = check(self.root, self.now)
-        self.assertEqual([x[0] for x in issues], ["web3.display_status"])
+        self.assertEqual([x[0] for x in issues], ["x.display_status"])
 
     def test_collector_success_without_publication_is_found(self):
         self.market()
-        self.web3(receipt_status="not_run")
+        self.x(receipt_status="not_run")
         _, issues = check(self.root, self.now)
-        self.assertEqual([x[0] for x in issues], ["web3.publication_missing"])
+        self.assertEqual([x[0] for x in issues], ["x.publication_missing"])
 
     def test_unchanged_is_valid_and_no_trigger_means_no_obligation(self):
         self.market()
-        self.web3(payload_status="unchanged", receipt_status="unchanged")
+        self.x(payload_status="unchanged", receipt_status="unchanged")
         checked, issues = check(self.root, self.now)
-        self.assertEqual(checked, ["market briefing", "web3"])
+        self.assertEqual(checked, ["market briefing", "x"])
         self.assertFalse(issues)
 
     def test_static_macro_snapshots_are_not_monitored(self):

@@ -1,9 +1,9 @@
-# 用途：检查市场早报、X 情报和 Web3 筛选的发布结果，并通过邮件通知异常。
+# 用途：检查市场早报和 X 情报的发布结果，并通过邮件通知异常。
 name: Check published workflow outcomes
 
 on:
   schedule:
-    # 09:30 and 14:00 Asia/Shanghai; X/Web3 run only when a trigger exists.
+    # 09:30 and 14:00 Asia/Shanghai; X runs only when a trigger exists.
     - cron: '30 1 * * 2-6'
     - cron: '0 6 * * *'
   workflow_dispatch:

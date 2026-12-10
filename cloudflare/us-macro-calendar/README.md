@@ -12,7 +12,7 @@
 
 上游超时、429、非成功 HTTP 或无效数据返回 HTTP 502 和中文提示，不缓存错误，不伪装成 healthy。成功响应支持空事件列表（例如无符合条件的事件）。所有响应允许跨域，支持 GET / HEAD / OPTIONS。不存在过期 Actual 警告。
 
-`us-macro/`、`data/us-macro-dashboard.json` 与 `data/us-macro-history.json` 保留历史数据，停止自动更新；按清理范围去掉指定官网来源链接。融资与 ETF 的独立采集接口保留。
+`us-macro/`、`data/us-macro-dashboard.json` 与 `data/us-macro-history.json` 保留历史数据，停止自动更新；按清理范围去掉指定官网来源链接。ETF 的独立采集接口保留；融资板块已退役。
 
 离线验证：
 
@@ -23,4 +23,4 @@ python scripts/health_check.py
 python scripts/build_pipeline_map.py --check
 ```
 
-健康巡检只核对早报、X 与 Web3，不以静态宏观快照的日期告警。正式部署后可连续访问带不同查询参数的地址，检查返回的 `generatedAt` 在缓存有效期内保持一致。
+健康巡检只核对早报与 X，不以静态宏观快照的日期告警。正式部署后可连续访问带不同查询参数的地址，检查返回的 `generatedAt` 在缓存有效期内保持一致。

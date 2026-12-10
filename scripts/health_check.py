@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# 用途：核对早报、X 情报和 Web3 的运行状态、当前内容与归档，并可发送异常通知。
-"""Read-only business outcome check for the briefing, X and Web3 runs."""
+# 用途：核对早报和 X 情报的运行状态、当前内容与归档，并可发送异常通知。
+"""Read-only business outcome check for the briefing and X runs."""
 
 from __future__ import annotations
 
@@ -63,7 +63,6 @@ def check(root: Path, now: dt.datetime):
 
     for kind, trigger, receipt, current, archive_dir, day_field in (
         ("x", "data/x-intelligence-trigger.json", "data/x-intelligence-refresh-status.json", "data/x-intelligence.json", "data/x-intelligence/archive", "reportDate"),
-        ("web3", "data/crypto-fundraising-trigger.json", "data/crypto-fundraising-refresh-status.json", "data/web3-daily-triage.json", "data/web3-daily-triage/archive", "runDate"),
     ):
         t = read(root, trigger) or {}
         request = t.get("requestId")
