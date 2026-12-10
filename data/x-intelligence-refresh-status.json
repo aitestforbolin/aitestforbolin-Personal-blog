@@ -1,48 +1,44 @@
 {
   "schemaVersion": 2,
   "automation": "x-intelligence",
-  "runId": "x-intelligence:codex-x-20261210-r2m8q6vk-h5n3z9pa",
-  "requestId": "codex-x-20261210-r2m8q6vk-h5n3z9pa",
-  "result": "success",
+  "runId": "x-intelligence:manual-48498594885",
+  "requestId": "manual-48498594885",
+  "result": "in_progress",
   "lineage": {
-    "triggerType": "push",
-    "triggerSha": "d2010f1939d07573ba6e6ff095a7eb7c055196c7",
-    "githubRunId": 48490828601,
+    "triggerType": "workflow_dispatch",
+    "triggerSha": "827c6bd116edd014fdb4c040982bfa7bd41bd583",
+    "githubRunId": 48498594885,
     "githubRunAttempt": 1
   },
   "timestamps": {
     "scheduledAt": "2026-12-10T06:51:36Z",
-    "startedAt": "2026-12-10T06:52:21.662545+00:00",
-    "sourceCheckedAt": "2026-12-10T06:52:29.858078+00:00",
-    "sourceUpdatedAt": "2026-12-10T06:35:43+00:00",
-    "completedAt": "2026-12-10T06:52:29.858130+00:00",
-    "publishedAt": "2026-12-10T14:55:44.759+08:00"
+    "startedAt": "2026-12-10T07:46:59.236747+00:00",
+    "sourceCheckedAt": "2026-12-10T07:47:01.827730+00:00",
+    "sourceUpdatedAt": "2026-12-10T07:32:31+00:00",
+    "completedAt": "2026-12-10T07:47:01.827763+00:00",
+    "publishedAt": null
   },
   "legacyRequestedAt": null,
   "stages": {
     "collection": {
       "status": "success",
-      "completedAt": "2026-12-10T06:52:29.858130+00:00",
+      "completedAt": "2026-12-10T07:47:01.827763+00:00",
       "details": {
-        "listsRequested": 4,
-        "listsCompleted": 4,
-        "postCount": 150,
-        "estimatedCostUsd": 0.0712
+        "listsRequested": 1,
+        "listsCompleted": 1,
+        "postCount": 94,
+        "estimatedCostUsd": 0.019
       }
     },
     "validation": {
       "status": "success",
-      "completedAt": "2026-12-10T06:52:29.858130+00:00"
+      "completedAt": "2026-12-10T07:47:01.827763+00:00"
     },
     "publication": {
-      "status": "success",
-      "commitSha": "a3baf5d100001e53c52a35101e946977d0e88700"
+      "status": "not_run"
     },
     "notification": {
-      "status": "success",
-      "provider": "gmail",
-      "messageId": "1a25ebd4c6e685e2",
-      "completedAt": "2026-12-10T06:56:39.890Z"
+      "status": "not_run"
     }
   }
 }
