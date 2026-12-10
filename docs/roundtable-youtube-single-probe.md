@@ -10,7 +10,11 @@
 - 模型：`gemini-3.5-flash-lite`，以真实 API 响应的 `modelVersion` 为准；本阶段尚未验证账号能否调用。
 - 接口：官方 `google-genai` SDK，Gemini Developer API 的 `generate_content`，URL 作为视频输入。
 
-## 当前状态（2026-12-10 12:10 实测后）
+## 后续切片与模型对比（2026-12-10 12:29）
+
+16分钟切片实测成功，两段单次输入分别87782/85237 Token；标准Flash已对比同一首段。新提示词和模型替换仍未消除专名及时间线错误，事实准确性尚未验收通过。完整逐段原始结果及结论见 [切片对比记录](roundtable-youtube-probe/2026-12-10/slice-comparison.md)。免费层与正式链路保持原状，main临时入口已移除。
+
+## 初次全片验证（2026-12-10 12:10）
 
 用户已配置 GEMINI_API_KEY。Roundtable Podcast 项目在 AI Studio 显示免费层级，已完成一次真实视频请求：输入 172,534 Token，输出 603 Token，用时 12.718 秒；控制台与 Actions 用量一致。
 

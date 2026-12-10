@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "videoUrl": "https://www.youtube.com/watch?v=MInF4rMe9Ig",
+  "videoDurationSeconds": 1892,
+  "modelRequested": "gemini-3.5-flash-lite",
+  "sdkVersion": "3.9.0",
+  "promptVersion": "concrete-claims-uncertain-names-v2",
+  "timestampBasis": "absolute_video",
+  "startedAt": "2026-12-10T04:24:35.579127+00:00",
+  "githubRunId": "48471683541",
+  "githubSha": "0d7946f49cca836d68f8ed41ab80e841332e2a3d",
+  "plannedWindows": [
+    [
+      0,
+      960
+    ],
+    [
+      960,
+      1892
+    ]
+  ],
+  "selectedIndexes": [
+    0,
+    1
+  ],
+  "generationRequestLimit": 2,
+  "generationRequestsIssued": 2,
+  "sdkAttempts": 1,
+  "intervalSecondsAfterCompletion": 65,
+  "segments": [
+    {
+      "index": 0,
+      "startSeconds": 0,
+      "endSeconds": 960,
+      "usable": true,
+      "startedAt": "2026-12-10T04:24:35.589177+00:00",
+      "usageMetadata": {
+        "cache_tokens_details": null,
+        "cached_content_token_count": null,
+        "candidates_token_count": 818,
+        "candidates_tokens_details": null,
+        "prompt_token_count": 87782,
+        "prompt_tokens_details": [
+          {
+            "modality": "VIDEO",
+            "token_count": 87361
+          },
+          {
+            "modality": "TEXT",
+            "token_count": 421
+          }
+        ],
+        "thoughts_token_count": null,
+        "tool_use_prompt_token_count": null,
+        "tool_use_prompt_tokens_details": null,
+        "total_token_count": 88600,
+        "traffic_type": null,
+        "service_tier": "standard"
+      },
+      "modelVersion": "gemini-3.5-flash-lite",
+      "finishReasons": [
+        "STOP"
+      ],
+      "validationErrors": [],
+      "extraction": {
+        "extractStatus": "ok",
+        "extractError": "",
+        "outline": [
+          "[00:00] 介绍本期播客主题为宏福苑大火一周年后的心理创伤与相关经历，由端传媒编辑露露主持。",
+          "[01:17] 记者阿俊讲述11月26日大火一周年当天回到宏福苑现场的观察，大楼仍被封锁，窗框烧至变形，周边居民和媒体在现场悼念与采访的情况。",
+          "[04:41] 分析大火对居民精神上的深远影响，并以70岁的幸存者徐太及其丈夫徐先生的遭遇为例，描述灾后心理创伤与生活变化。",
+          "[05:38] 另一位居民欧太45岁、育有三子，大火后一家五口住在临时房屋，因担心未来及未公开的验楼报告而面临焦虑和失眠。",
+          "[08:36] 探讨宏福苑大火给幸存者带来的普遍不安全感，以及创伤心理咨询专家 Jennifer Wild 关于失去“家”所带来深层创伤的观点。",
+          "[09:40] 介绍宏福苑安置进展与业权收购情况，大部分业主选择出售业权，但部分居民在搬迁与选择新居时面临心理压力和不确定性。",
+          "[13:32] 分析部分业主不愿卖楼的原因，以及在失去家园和政府安置方案下的复杂心理与群体信任的流失。"
+        ],
+        "evidence": [
+          "[00:15] 去年11月26日，香港大埔宏福苑发生大火，168人遇难，一年后内八栋大楼仍然矗立在原地。",
+          "[01:34] 宏福苑外场经历一年的雨水洗刷，由当日的焦黑色变成惨白，收审最严重的单位窗框被烧至变形。",
+          "[02:40] 本地电视台的宏福苑周年专题节目在播出前被临时取消，部分传统媒体记者被禁止进行宏福苑在名的人物访问。",
+          "[03:00] 宏福苑的居民杰方表示火灾周年一个后一个月有居民接受访问，附近的警察有时会过来了解情况并查看记者证。",
+          "[09:41] 目前已经有99.1%的业主选择出售他们的业权，最后只剩下13户不卖。",
+          "[13:51] 居民 Betty 今年61岁，花了18年才公完她在宏生阁的家，原本希望在那里退休养老。",
+          "[14:35] 今年1月的时候政府做过一个安置意向的调查，当时只有9%的人选择只接受重建，直到2月政府公布的方案是收购业权并倾向拆除宏福苑。"
+        ],
+        "timestamps": [
+          "00:00 - 节目介绍与宏福苑大火背景",
+          "01:17 - 记者阿俊讲述一周年现场观察",
+          "04:41 - 幸存者徐太与徐先生的创伤经历",
+          "05:38 - 居民欧太一家的临时居住与焦虑状态",
+          "08:36 - 火灾带来的精神创伤与不安全感分析",
+          "09:40 - 宏福苑安置进展与业权收购数据",
+          "13:32 - 部分业主不愿出售业权的原因与心理"
+        ]
+      },
+      "status": "extracted_pending_review",
+      "elapsedSeconds": 14.667,
+      "completedAt": "2026-12-10T04:24:50.255911+00:00"
+    },
+    {
+      "index": 1,
+      "startSeconds": 960,
+      "endSeconds": 1892,
+      "usable": true,
+      "startedAt": "2026-12-10T04:25:55.344514+00:00",
+      "usageMetadata": {
+        "cache_tokens_details": null,
+        "cached_content_token_count": null,
+        "candidates_token_count": 987,
+        "candidates_tokens_details": null,
+        "prompt_token_count": 85237,
+        "prompt_tokens_details": [
+          {
+            "modality": "TEXT",
+            "token_count": 424
+          },
+          {
+            "modality": "VIDEO",
+            "token_count": 84813
+          }
+        ],
+        "thoughts_token_count": null,
+        "tool_use_prompt_token_count": null,
+        "tool_use_prompt_tokens_details": null,
+        "total_token_count": 86224,
+        "traffic_type": null,
+        "service_tier": "standard"
+      },
+      "modelVersion": "gemini-3.5-flash-lite",
+      "finishReasons": [
+        "STOP"
+      ],
+      "validationErrors": [],
+      "extraction": {
+        "extractStatus": "ok",
+        "extractError": "",
+        "outline": [
+          "[16:00] 作者指出受访者葉先生有重大顧慮，擔心將來小朋友長大後問他為何當時未等驗樓報告才做決定，他將難以回答，因為他不是要求所有人跟自己做一樣選擇，而是希望政府接納，雖然有人願意賣樓，但也有一些人不願意。",
+          "[16:52] 居民面臨安置和問責兩大困境：一方面承受大火帶來的心理創傷；另一方面安置問題未解決，問責者也沒有回應期望。",
+          "[17:00] 作者探討葉先生在一週年期間的經歷與心情：葉先生的妻子白瑞年在大火中去世，這一年來他沒有缺席大火的聽證會，並去聽被控污莎的庭審。",
+          "[17:50] 葉先生對於政府問責的失望：調查報告點名四個政府部門，提出120項改革建議，但涉及問責局長只有房屋局局長何永賢辭職，其餘局長沒有問責。",
+          "[19:06] 居民一年的處境：處於內外交困狀態，承受心理創傷，安置問題未解決，問責者未回應期望，這對他們意味著生活被大火打亂，不得不關注平時不會關心的公共事務。",
+          "[22:28] 追思彌撒讀出168位死難者的名字，包括老美寶、洪經綸、楊文英、勞曼光、鄔人照、黎秉威、陳曼婷、梁彥華、鄧玉萍、楊乃思、黎乃信、譚海成、曾炳根、何淑芬、張小玲、葉林文、鄧頭、楊坤興、梁百熙、唐燕萍、史蒂芬·麥利安·帕斯誇、張思鳳、周小君、莫家寶、鄧叔貞、張生元、張敏希、陳海威、方偉業、童金安、牟淑玲、王錦霞、陳海維、各偉安、王來坤、遠小珍、李峰、鍾盈華、張來華、湯銀芳、潘金岩、牟述林、王錦華、狄拿馬迪亞瓦蒂、何芝岩、何華生、黎健勇、陳梁汶、高感恩、索亞英、葉仁偉、伊拉瓦蒂、雷斯米、曾麗玲、唐玉萍、丁拿馬迪亞瓦蒂、狄拿馬迪亞瓦蒂、何芝岩、何華生、黎健勇、陳梁汶、高感恩、索亞英、葉仁偉、伊拉瓦蒂、雷斯米、曾麗玲、唐玉萍、黎來清、勞生、葉加利、勞素英、鄧叔平、蕭永成、蕭雪真、鍾肯甫、唐麗平、中、小金。"
+        ],
+        "evidence": [
+          "[17:58] 查報告點名四個政府部門，提出了120項的改革建議。",
+          "[18:08] 涉及問責局長只有房屋局局長何永賢辭職。",
+          "[18:13] 發生後的第一37天，首長李家超首次率領高官就這場大火去道歉。",
+          "[18:48] 希望包括妻子在內的168位死難者的犧牲，至少能讓香港有所改變。",
+          "[22:28] 追思彌撒逐一讀出了168位死難者的名字。"
+        ],
+        "timestamps": [
+          "16:00 - 葉先生對未來小朋友提問的顧慮",
+          "16:52 - 居民面對安置與問責的困境",
+          "17:00 - 葉先生一週年的聽證與庭審經歷",
+          "17:50 - 調查報告對政府問責的結果與局長辭職情況",
+          "19:06 - 居民一年的內外交困狀態",
+          "22:28 - 追思彌撒宣讀168位死難者名單"
+        ]
+      },
+      "status": "extracted_pending_review",
+      "elapsedSeconds": 16.698,
+      "completedAt": "2026-12-10T04:26:12.042956+00:00"
+    }
+  ],
+  "manualQualityReview": "pending",
+  "actualCharge": null,
+  "creditApplied": null,
+  "totals": {
+    "prompt_token_count": 173019,
+    "candidates_token_count": 1805,
+    "total_token_count": 174824
+  },
+  "status": "extracted_pending_manual_review",
+  "elapsedSeconds": 96.455,
+  "completedAt": "2026-12-10T04:26:12.044258+00:00"
+}
