@@ -8,6 +8,8 @@ import re
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
@@ -87,6 +89,26 @@ def merge_segments(records, count):
             **{k: list(dict.fromkeys(line for x in usable for line in x[k])) for k in FIELDS}}
 
 
+class DurationMetaParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.values = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag.lower() == "meta" and attrs.get("itemprop") == "duration":
+            self.values.append(attrs.get("content", ""))
+
+
+def iso_duration(value):
+    match = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", value)
+    if match:
+        seconds = sum(int(n or 0) * unit for n, unit in zip(match.groups(), (3600, 60, 1)))
+        if 0 < seconds <= 86400:
+            return seconds
+    raise ValueError("Invalid finite ISO duration")
+
+
 def duration_from_html(page: str) -> int:
     for pattern in (r'"lengthSeconds"\s*:\s*"?(\d+)"?', r'"approxDurationMs"\s*:\s*"?(\d+)"?'):
         match = re.search(pattern, page)
@@ -99,6 +121,13 @@ def duration_from_html(page: str) -> int:
         value = sum(int(n or 0) * unit for n, unit in zip(match.groups(), (3600, 60, 1)))
         if 0 < value <= 86400:
             return value
+    parser = DurationMetaParser()
+    parser.feed(page)
+    for value in parser.values:
+        try:
+            return iso_duration(value)
+        except ValueError:
+            pass
     raise ValueError("No finite duration in public video metadata")
 
 
@@ -148,12 +177,30 @@ class YoutubeExtractor:
         result = dict(item)
         cached = self.entries.get(item["fingerprint"], {})
         duration = cached.get("durationSeconds")
-        try:
-            if not isinstance(duration, int) or not 0 < duration <= 86400:
-                duration = duration_from_html(self.fetch_page(item["url"]))
+        if isinstance(duration, int) and 0 < duration <= 86400:
             result["durationSeconds"] = duration
-        except Exception:
-            result["metadataError"] = "公开页面未提供可读取的有限时长；未调用 Gemini"
+            return result
+        video_id = parse_qs(urlsplit(item["url"]).query).get("v", [""])[0]
+        urls = [("watch", item["url"])]
+        if re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+            urls.append(("embed", f"https://www.youtube.com/embed/{video_id}"))
+        attempts = []
+        for source, url in urls:
+            diagnostic = {"source": source}
+            try:
+                page = self.fetch_page(url)
+                diagnostic["pageChars"] = len(page)
+                diagnostic["durationMetaPresent"] = bool(re.search(r'itemprop=["\']duration', page))
+                result["durationSeconds"] = duration_from_html(page)
+                result["durationSource"] = source
+                return result
+            except Exception as exc:
+                diagnostic["errorType"] = type(exc).__name__
+                code = getattr(exc, "code", None)
+                diagnostic["httpStatus"] = code if isinstance(code, int) else None
+                attempts.append(diagnostic)
+        result["metadataError"] = "公开页面未提供可读取的有限时长；未调用 Gemini"
+        result["metadataDiagnostics"] = attempts
         return result
 
     @staticmethod

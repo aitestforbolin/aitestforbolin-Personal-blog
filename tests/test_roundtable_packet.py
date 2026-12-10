@@ -187,6 +187,21 @@ class DailyBudgetTests(unittest.TestCase):
         self.assertEqual([x['sourceId'] for x in result[:6]], ['a','b','c','a','b','c'])
         self.assertEqual(len(result),30)
 
+    def test_public_duration_meta_and_embed_fallback(self):
+        self.assertEqual(yt.duration_from_html('<meta content="PT1H2M3S" itemprop="duration">'),3723)
+        with tempfile.TemporaryDirectory() as folder:
+            ex=self.make(folder)
+            requested=[]
+            def fetch(url):
+                requested.append(url)
+                return 'title only' if '/watch?' in url else '<meta itemprop="duration" content="PT32M3S">'
+            ex.fetch_page=fetch
+            result=ex.inspect_duration({'fingerprint':'x','url':'https://www.youtube.com/watch?v=abcdefghijk'})
+            self.assertEqual(result['durationSeconds'],1923)
+            self.assertEqual(result['durationSource'],'embed')
+            self.assertEqual(len(requested),2)
+            self.assertEqual(ex.stats['apiCalls'],0)
+
     def test_sdk_request_has_offsets_single_attempt_and_no_continuation(self):
         from types import SimpleNamespace
         from google import genai
