@@ -1,45 +1,44 @@
 {
   "schemaVersion": 2,
   "automation": "x-intelligence",
-  "runId": "x-intelligence:codex-x-20261210-k7m3q9vd-p2n8z4ca",
-  "requestId": "codex-x-20261210-k7m3q9vd-p2n8z4ca",
-  "result": "failed",
+  "runId": "x-intelligence:manual-48489957591",
+  "requestId": "manual-48489957591",
+  "result": "in_progress",
   "lineage": {
-    "triggerType": "push",
-    "triggerSha": "0ff0aca4ea5e16959c5003ef4987b9433d363df7",
-    "githubRunId": 48444237972,
+    "triggerType": "workflow_dispatch",
+    "triggerSha": "f1b668056039f0b9ca1b403fa293029ae6c71930",
+    "githubRunId": 48489957591,
     "githubRunAttempt": 1
   },
   "timestamps": {
     "scheduledAt": "2026-12-10T00:55:40Z",
-    "startedAt": "2026-12-10T00:57:27.456329+00:00",
-    "sourceCheckedAt": "2026-12-10T00:57:35.301180+00:00",
-    "sourceUpdatedAt": null,
-    "completedAt": "2026-12-10T00:57:35.301180+00:00",
+    "startedAt": "2026-12-10T06:45:44.978625+00:00",
+    "sourceCheckedAt": "2026-12-10T06:45:51.919656+00:00",
+    "sourceUpdatedAt": "2026-12-10T06:35:43+00:00",
+    "completedAt": "2026-12-10T06:45:51.919707+00:00",
     "publishedAt": null
   },
   "legacyRequestedAt": null,
   "stages": {
     "collection": {
-      "status": "fetch_failed",
-      "completedAt": "2026-12-10T00:57:35.301180+00:00",
+      "status": "success",
+      "completedAt": "2026-12-10T06:45:51.919707+00:00",
       "details": {
-        "errorCode": "fetch_failed",
-        "httpStatus": 500,
-        "message": "HTTP 500: {\"status\":\"error\",\"message\":\"Failed to fetch data from Twitter\"}"
+        "listsRequested": 4,
+        "listsCompleted": 4,
+        "postCount": 150,
+        "estimatedCostUsd": 0.0712
       }
     },
     "validation": {
-      "status": "not_run"
+      "status": "success",
+      "completedAt": "2026-12-10T06:45:51.919707+00:00"
     },
     "publication": {
       "status": "not_run"
     },
     "notification": {
-      "status": "success",
-      "provider": "gmail",
-      "messageId": "1a25d75372ec15a1",
-      "completedAt": "2026-12-10T00:58:22.950Z"
+      "status": "not_run"
     }
   }
 }
