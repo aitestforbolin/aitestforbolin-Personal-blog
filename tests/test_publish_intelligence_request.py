@@ -1,4 +1,4 @@
-# 用途：验证 X 与 Web3 发布回执的成功状态及零候选、无变化情形。
+# 用途：验证 Web3 发布回执的成功状态及零候选、无变化情形。
 from __future__ import annotations
 
 import importlib.util
