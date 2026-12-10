@@ -1,0 +1,55 @@
+# 用途：手动验证单条 YouTube 视频的 Gemini 提炼与用量；默认只做离线检查，不触发正式播客。
+name: Diagnose Roundtable YouTube
+on:
+  workflow_dispatch:
+    inputs:
+      preflight_only:
+        description: 'Offline configuration check only (zero API requests)'
+        type: boolean
+        required: true
+        default: true
+      billing_reviewed:
+        description: 'Reviewed the actual API key project and billing; no billing changes by this workflow'
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: roundtable-youtube-single-probe
+  cancel-in-progress: false
+jobs:
+  single_video_probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install official Google SDK
+        run: python -m pip install --quiet -r scripts/roundtable_youtube_probe_requirements.txt
+      - name: Check response validation and one-request behavior without network access
+        run: python -m unittest discover -s tests -p 'test_roundtable_youtube_probe.py' -v
+      - name: Run isolated probe (one generation at most)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PREFLIGHT_ONLY: ${{ inputs.preflight_only }}
+          BILLING_REVIEWED: ${{ inputs.billing_reviewed }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe_args=(--output-dir "$RUNNER_TEMP/roundtable-youtube-probe")
+          if [[ "$PREFLIGHT_ONLY" == 'true' ]]; then probe_args+=(--preflight-only); fi
+          if [[ "$BILLING_REVIEWED" == 'true' ]]; then probe_args+=(--billing-reviewed); fi
+          python scripts/diagnose_roundtable_youtube.py "${probe_args[@]}"
+      - name: Keep JSON result and usage metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roundtable-youtube-probe-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/roundtable-youtube-probe/
+          if-no-files-found: warn
+          retention-days: 14
