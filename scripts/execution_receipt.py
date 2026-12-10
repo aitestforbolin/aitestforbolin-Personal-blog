@@ -60,10 +60,15 @@ def trigger_context(trigger_path: Path, automation: str) -> dict[str, Any]:
         raise RuntimeError(f"Missing requestId in {trigger_path}")
 
     scheduled_at = trigger.get("scheduledAt")
+    legacy_requested_at = trigger.get("requestedAt")
+    if event_name != "push":
+        # 非 push 触发（如 Cloudflare Cron → workflow_dispatch）时，trigger 文件是历史残留，
+        # 不能继承其中的时间；调度方可通过 SCHEDULED_AT（workflow_dispatch 输入）传入真实计划时间。
+        scheduled_at = os.environ.get("SCHEDULED_AT")
+        legacy_requested_at = None
     if not isinstance(scheduled_at, str) or not scheduled_at.strip():
         scheduled_at = None
 
-    legacy_requested_at = trigger.get("requestedAt")
     if not isinstance(legacy_requested_at, str) or not legacy_requested_at.strip():
         legacy_requested_at = None
 

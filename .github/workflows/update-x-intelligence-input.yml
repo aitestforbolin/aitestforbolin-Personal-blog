@@ -4,6 +4,11 @@ name: Update X intelligence input
 # 触发方式：仅支持手动点击或外部（如 Cloudflare Cron）通过 API 触发。
 on:
   workflow_dispatch:
+    inputs:
+      scheduled_at:
+        description: "可选：调度方的计划触发时间（ISO 8601，如 Cloudflare Cron 的 scheduledTime）"
+        required: false
+        default: ""
 
 # 权限配置：允许当前工作流向仓库提交并推送更新后的 JSON 文件。
 permissions:
@@ -53,6 +58,7 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
           GITHUB_SHA: ${{ github.sha }}
+          SCHEDULED_AT: ${{ inputs.scheduled_at }}
         run: python scripts/update_x_intelligence_input.py
 
       # 步骤 6：采集成功后，校验输出数据包与状态回执的格式、数量及血缘 ID 是否一致。

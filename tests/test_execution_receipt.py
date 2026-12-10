@@ -93,6 +93,20 @@ class ExecutionReceiptTests(unittest.TestCase):
 
         self.assertEqual(context["requestId"], "manual-456")
 
+    def test_manual_dispatch_ignores_stale_trigger_timestamps(self):
+        with tempfile.TemporaryDirectory() as directory:
+            trigger = self.make_trigger(directory, scheduledAt="2026-09-20T06:51:36Z")
+            env = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ID": "789", "GITHUB_SHA": "a" * 40}
+            with patch.dict(os.environ, env, clear=False):
+                os.environ.pop("SCHEDULED_AT", None)
+                context = trigger_context(trigger, "x-intelligence")
+            self.assertIsNone(context["scheduledAt"])
+            self.assertIsNone(context["legacyRequestedAt"])
+
+            with patch.dict(os.environ, {**env, "SCHEDULED_AT": "2026-09-21T00:45:00Z"}, clear=False):
+                context = trigger_context(trigger, "x-intelligence")
+            self.assertEqual(context["scheduledAt"], "2026-09-21T00:45:00Z")
+
     def test_404_is_fetch_failed_not_unchanged(self):
         context = {
             "requestId": "req-404",
