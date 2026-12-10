@@ -1,275 +1,245 @@
 #!/usr/bin/env python3
-# 用途：采集 RSS 与 YouTube 素材，按早晚时段筛选并去重后生成圆桌播客输入包。
-"""Build morning (07:00) or evening (17:00) input packet for the 3-person Roundtable Podcast.
-
-Features:
-- Fetches upstream global RSS feeds + recent video titles/descriptions/subtitles from the 7 seed YouTube channels.
-- Enforces strict physical deduplication against `data/roundtable/seen_ledger.json` so morning and evening
-  30-minute episodes never repeat stories already covered in previous runs.
--Prioritizes slot-matched items (`morning` = overnight US/Europe/macro; `evening` = Asia/China daytime & social currents).
-"""
-
+# 用途：每日采集过去24小时 RSS 正文与 YouTube 作者观点，不排序、不合并议题、不判断选题。
+"""Collect a daily raw packet. Editorial choices belong to the writing stage."""
 from __future__ import annotations
-
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
+from email.utils import parsedate_to_datetime
 import hashlib
 import html
 import json
+import os
 from pathlib import Path
 import re
-import subprocess
+import time
+from urllib.parse import urlsplit
 import urllib.request
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 
+from roundtable_youtube import YoutubeExtractor, save_json, stamp
+
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES_PATH = ROOT / "data" / "roundtable" / "sources.json"
-LEDGER_PATH = ROOT / "data" / "roundtable" / "seen_ledger.json"
-PACKET_PATH = ROOT / "data" / "roundtable" / "latest_input_packet.json"
+DATA = ROOT / "data" / "roundtable"
+SOURCES_PATH, LEDGER_PATH, PACKET_PATH, CACHE_PATH = [DATA / name for name in ("sources.json", "seen_ledger.json", "latest_input_packet.json", "youtube_cache.json")]
+ATOM = "{http://www.w3.org/2005/Atom}"
+YT = "{http://www.youtube.com/xml/schemas/2015}"
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; BolinRoundtable/2.0)"}
 
 
-def normalize_title(text: str) -> str:
-    cleaned = re.sub(r"\s+", " ", html.unescape(text or "")).strip().lower()
-    cleaned = re.sub(r"[^\w\u4e00-\u9fff ]+", "", cleaned)
-    return cleaned
-
-
-def item_fingerprint(url: str, title: str) -> str:
-    base = (url or "").strip() or normalize_title(title)
-    return hashlib.sha1(base.encode("utf-8")).hexdigest()[:16]
-
-
-def load_json(path: Path, default: dict) -> dict:
-    if not path.exists():
-        return default
+def load_json(path, default):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
+    except FileNotFoundError:
         return default
 
 
-def prune_ledger(ledger: dict, now: datetime, retention_days: int = 10) -> dict:
-    cutoff = (now - timedelta(days=retention_days)).isoformat()
-    seen_items = [
-        it for it in ledger.get("seenItems", [])
-        if (it.get("seenAt") or "") >= cutoff
-    ]
-    covered_topics = [
-        tp for tp in ledger.get("coveredTopics", [])
-        if (tp.get("coveredAt") or "") >= cutoff
-    ]
-    return {
-        "schemaVersion": 1,
-        "updatedAt": now.isoformat(timespec="seconds"),
-        "retentionDays": retention_days,
-        "seenItems": seen_items,
-        "coveredTopics": covered_topics,
-    }
+def normalize_title(text):
+    return re.sub(r"[^\w\u4e00-\u9fff ]+", "", re.sub(r"\s+", " ", html.unescape(text or "")).strip().lower())
 
 
-def strip_tags(raw: str) -> str:
-    text = re.sub(r"<[^>]+>", " ", raw or "")
-    return re.sub(r"\s+", " ", html.unescape(text)).strip()
+def item_fingerprint(url, title):
+    return hashlib.sha1(((url or "").strip() or normalize_title(title)).encode()).hexdigest()[:16]
 
 
-def parse_rss_xml(xml_bytes: bytes, source_meta: dict, limit: int = 12) -> list[dict]:
-    items: list[dict] = []
-    root = ET.fromstring(xml_bytes)
-    # RSS 2.0 <item> or Atom <entry>
-    nodes = root.findall(".//item")
-    is_atom = False
-    if not nodes:
-        nodes = root.findall(".//{http://www.w3.org/2005/Atom}entry")
-        is_atom = True
+def strip_tags(raw):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", raw or ""))).strip()
 
-    for node in nodes[:limit]:
-        if is_atom:
-            ns = "{http://www.w3.org/2005/Atom}"
-            title = (node.findtext(f"{ns}title") or "").strip()
-            summary = strip_tags(node.findtext(f"{ns}summary") or node.findtext(f"{ns}content") or "")
-            link_el = node.find(f"{ns}link")
-            link = (link_el.attrib.get("href") if link_el is not None else "") or ""
-            pub = (node.findtext(f"{ns}updated") or node.findtext(f"{ns}published") or "").strip()
-        else:
-            title = strip_tags(node.findtext("title") or "")
-            summary = strip_tags(node.findtext("description") or "")
-            link = (node.findtext("link") or "").strip()
-            pub = (node.findtext("pubDate") or "").strip()
 
-        if not title:
+def published_at(value):
+    result = stamp(value)
+    if result:
+        return result
+    try:
+        result = parsedate_to_datetime(value)
+        return result if result.tzinfo else None
+    except (ValueError, TypeError, IndexError):
+        return None
+
+
+def in_window(value, now):
+    parsed = published_at(value)
+    return parsed is not None and now - timedelta(hours=24) <= parsed <= now
+
+
+def prune_ledger(ledger, now, retention_days=10):
+    cutoff = now - timedelta(days=retention_days)
+    seen, topics, keys, fingerprints = [], [], set(), set()
+    for row in ledger.get("seenItems", []):
+        if (stamp(row.get("seenAt")) or cutoff - timedelta(seconds=1)) < cutoff:
             continue
-        items.append({
-            "fingerprint": item_fingerprint(link, title),
-            "titleHash": hashlib.sha1(normalize_title(title).encode("utf-8")).hexdigest()[:16],
-            "sourceId": source_meta["id"],
-            "sourceName": source_meta["name"],
-            "sourceType": "upstream_rss",
-            "slotAffinity": source_meta.get("slotAffinity", "both"),
-            "category": source_meta.get("category", "general"),
-            "title": title,
-            "summary": summary[:420],
-            "url": link,
-            "publishedRaw": pub,
-        })
+        if row.get("fingerprint") not in fingerprints:
+            seen.append(row)
+            fingerprints.add(row.get("fingerprint"))
+    for row in ledger.get("coveredTopics", []):
+        key = (row.get("episodeId"), row.get("topic"))
+        if key in keys or (stamp(row.get("coveredAt")) or cutoff - timedelta(seconds=1)) < cutoff:
+            continue
+        keys.add(key)
+        topics.append(row)
+    return {"schemaVersion": 1, "updatedAt": now.isoformat(timespec="seconds"), "retentionDays": retention_days,
+            "seenItems": seen, "coveredTopics": topics}
+
+
+def fetch_bytes(url, timeout=9, limit=5_000_000):
+    parsed = urlsplit(url)
+    if parsed.scheme not in ("https", "http") or not parsed.hostname:
+        raise ValueError("Expected HTTP URL")
+    with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=timeout) as response:
+        body = response.read(limit + 1)
+        if len(body) > limit:
+            raise ValueError("Response size exceeds collection limit")
+        return body
+
+
+def fetch_page(url):
+    return fetch_bytes(url).decode("utf-8", errors="replace")
+
+
+def base_item(meta, title, url, published, source_type):
+    return {"fingerprint": item_fingerprint(url, title),
+            "titleHash": hashlib.sha1(normalize_title(title).encode()).hexdigest()[:16],
+            "sourceId": meta["id"], "sourceName": meta["name"], "sourceType": source_type,
+            "title": title, "url": url, "publishedRaw": published,
+            "publishedAt": published_at(published).isoformat(), "summary": ""}
+
+
+def parse_rss_xml(xml_bytes, source_meta, now):
+    root = ET.fromstring(xml_bytes)
+    nodes = root.findall(".//item")
+    atom = not nodes
+    if atom:
+        nodes = root.findall(f".//{ATOM}entry")
+    items = []
+    for node in nodes:
+        if atom:
+            title = strip_tags(node.findtext(f"{ATOM}title") or "")
+            links = node.findall(f"{ATOM}link")
+            link = next((x.get("href", "") for x in links if x.get("rel", "alternate") == "alternate"), "")
+            published = node.findtext(f"{ATOM}published") or node.findtext(f"{ATOM}updated") or ""
+            summary = strip_tags(node.findtext(f"{ATOM}summary") or node.findtext(f"{ATOM}content") or "")
+        else:
+            title, link = strip_tags(node.findtext("title") or ""), (node.findtext("link") or "").strip()
+            published, summary = node.findtext("pubDate") or "", strip_tags(node.findtext("description") or "")
+        if title and link and in_window(published, now):
+            item = base_item(source_meta, title, link, published, "upstream_rss")
+            item.update(summary=summary[:420], category=source_meta.get("category", "general"))
+            items.append(item)
     return items
 
 
-def fetch_rss_feeds(feeds: list[dict]) -> tuple[list[dict], list[str]]:
-    collected: list[dict] = []
-    errors: list[str] = []
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; BolinBriefRoundtable/1.0)"}
-    for feed in feeds:
+def parse_youtube_atom(xml_bytes, meta, now):
+    items = []
+    for entry in ET.fromstring(xml_bytes).findall(f"{ATOM}entry"):
+        published = entry.findtext(f"{ATOM}published") or ""  # Never substitute <updated>.
+        video_id = entry.findtext(f"{YT}videoId") or ""
+        title = (entry.findtext(f"{ATOM}title") or "").strip()
+        if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id) or not title or not in_window(published, now):
+            continue
+        item = base_item(meta, title, f"https://www.youtube.com/watch?v={video_id}", published, "seed_youtube")
+        item.update(sourceRole="opinion_only", lens=meta.get("lens", ""))
+        items.append(item)
+    return items
+
+
+def collect_feeds(sources, parser, now, url_key):
+    def one(meta):
         try:
-            req = urllib.request.Request(feed["url"], headers=headers)
-            with urllib.request.urlopen(req, timeout=12) as resp:
-                xml_bytes = resp.read()
-            collected.extend(parse_rss_xml(xml_bytes, feed))
+            return parser(fetch_bytes(meta[url_key]), meta, now), None
         except Exception as exc:
-            errors.append(f"{feed['id']}: {exc}")
-    return collected, errors
+            return [], f"{meta['id']}: {type(exc).__name__}"
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        results = list(pool.map(one, sources))  # Preserve configured source order, no ranking.
+    return [row for rows, _ in results for row in rows], [error for _, error in results if error]
 
 
-def fetch_youtube_seed_channels(channels: list[dict], max_per_channel: int = 3) -> tuple[list[dict], list[str]]:
-    """Use yt-dlp flat-playlist + metadata extraction if available; degrade cleanly if blocked."""
-    collected: list[dict] = []
-    errors: list[str] = []
-    for ch in channels:
-        try:
-            cmd = [
-                "yt-dlp",
-                "--flat-playlist",
-                "--playlist-end",
-                str(max_per_channel),
-                "--dump-single-json",
-                "--no-warnings",
-                ch["handleUrl"],
-            ]
-            res = subprocess.run(cmd, capture_output=True, text=True, timeout=20, check=False)
-            if res.returncode != 0 or not res.stdout.strip():
-                errors.append(f"{ch['id']}: yt-dlp exit {res.returncode}")
-                continue
-            payload = json.loads(res.stdout)
-            for entry in (payload.get("entries") or [])[:max_per_channel]:
-                vid = entry.get("id") or ""
-                title = (entry.get("title") or "").strip()
-                if not title:
-                    continue
-                url = entry.get("url") or (f"https://www.youtube.com/watch?v={vid}" if vid else "")
-                if url and not url.startswith("http"):
-                    url = f"https://www.youtube.com/watch?v={vid}"
-                desc = strip_tags(entry.get("description") or "")[:400]
-                collected.append({
-                    "fingerprint": item_fingerprint(url, title),
-                    "titleHash": hashlib.sha1(normalize_title(title).encode("utf-8")).hexdigest()[:16],
-                    "sourceId": ch["id"],
-                    "sourceName": ch["name"],
-                    "sourceType": "seed_youtube",
-                    "slotAffinity": ch.get("slotAffinity", "both"),
-                    "lens": ch.get("lens", ""),
-                    "title": title,
-                    "summary": desc,
-                    "url": url,
-                })
-        except FileNotFoundError:
-            errors.append("yt-dlp not installed")
-            break
-        except Exception as exc:
-            errors.append(f"{ch['id']}: {exc}")
-    return collected, errors
-
-
-def filter_and_rank_candidates(
-    raw_items: list[dict],
-    ledger: dict,
-    slot: str,
-) -> list[dict]:
-    seen_fps = {it.get("fingerprint") for it in ledger.get("seenItems", [])}
-    seen_title_hashes = {it.get("titleHash") for it in ledger.get("seenItems", []) if it.get("titleHash")}
-
-    batch_fps: set[str] = set()
-    batch_titles: set[str] = set()
-    fresh: list[dict] = []
-
-    for item in raw_items:
+def fresh_candidates(items, ledger):
+    seen = {x.get("fingerprint") for x in ledger.get("seenItems", [])}
+    result = []
+    for item in items:
         fp = item["fingerprint"]
-        th = item.get("titleHash", "")
-        if fp in seen_fps or (th and th in seen_title_hashes):
-            continue
-        if fp in batch_fps or (th and th in batch_titles):
-            continue
-        batch_fps.add(fp)
-        if th:
-            batch_titles.add(th)
-        fresh.append(item)
-
-    def sort_key(it: dict) -> tuple[int, int]:
-        aff = it.get("slotAffinity", "both")
-        aff_score = 0 if aff == slot else (1 if aff == "both" else 2)
-        type_score = 0 if it.get("sourceType") == "seed_youtube" else 1
-        return (aff_score, type_score)
-
-    fresh.sort(key=sort_key)
-    return fresh
+        if fp not in seen:
+            result.append(item)
+            seen.add(fp)
+    return result
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Build deduplicated roundtable input packet.")
-    parser.add_argument("--slot", choices=["morning", "evening", "auto"], default="auto")
+def enrich_rss(item):
+    # This is a direct body excerpt, never a model summary. Failures preserve the RSS summary verbatim.
+    item["contentExcerpt"] = ""
+    try:
+        import trafilatura
+        body = trafilatura.extract(fetch_bytes(item["url"]), url=item["url"], fast=True,
+            favor_precision=True, include_comments=False, include_tables=False, output_format="txt")
+        if body:
+            item["contentExcerpt"] = body.strip()[:1500]
+    except Exception:
+        pass
+    return item
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--slot", choices=["daily", "auto", "evening"], default="daily", help="auto/evening are legacy aliases for daily")
     parser.add_argument("--skip-youtube", action="store_true")
+    parser.add_argument("--max-yt-gemini", type=int, default=None, help="Optional per-run new-video limit; default has no count cap, 0 is discovery only")
     parser.add_argument("--validate-only", action="store_true")
+    parser.add_argument("--refresh-ledger-only", action="store_true", help="Reconcile packet with latest publication ledger without network/API calls")
+    parser.add_argument("--time-budget-seconds", type=int, default=960)
     args = parser.parse_args()
-
+    if args.max_yt_gemini is not None and args.max_yt_gemini < 0:
+        parser.error("--max-yt-gemini must be nonnegative")
+    if not 120 <= args.time_budget_seconds <= 1080:
+        parser.error("time budget must be 120..1080 seconds")
+    tick, now = time.monotonic(), datetime.now(SHANGHAI)
     cfg = load_json(SOURCES_PATH, {})
     if not cfg.get("cast") or not cfg.get("upstreamRssFeeds"):
-        raise SystemExit("Invalid data/roundtable/sources.json")
-
-    now = datetime.now(SHANGHAI)
-    slot = args.slot
-    if slot == "auto":
-        slot = "morning" if now.hour < 12 else "evening"
-
-    ledger = prune_ledger(
-        load_json(LEDGER_PATH, {"schemaVersion": 1, "seenItems": [], "coveredTopics": []}),
-        now,
-        retention_days=int(cfg.get("podcast", {}).get("dedupRetentionDays", 10)),
-    )
-
+        raise SystemExit("Invalid sources.json")
+    for ch in cfg.get("seedYoutubeChannels", []):
+        if not re.fullmatch(r"UC[A-Za-z0-9_-]{22}", ch.get("channelId", "")) or ch.get("feedUrl") != f"https://www.youtube.com/feeds/videos.xml?channel_id={ch['channelId']}":
+            raise SystemExit(f"Invalid official channel feed: {ch['id']}")
+    ledger = prune_ledger(load_json(LEDGER_PATH, {}), now)
     if args.validate_only:
-        print(f"VALIDATE_OK slot={slot} cast={list(cfg['cast'].keys())} feeds={len(cfg['upstreamRssFeeds'])}")
+        print(f"VALIDATE_OK slot=daily feeds={len(cfg['upstreamRssFeeds'])} channels={len(cfg['seedYoutubeChannels'])}")
         return 0
-
-    rss_items, rss_errors = fetch_rss_feeds(cfg.get("upstreamRssFeeds", []))
-    yt_items, yt_errors = ([], []) if args.skip_youtube else fetch_youtube_seed_channels(cfg.get("seedYoutubeChannels", []))
-
-    fresh_candidates = filter_and_rank_candidates(rss_items + yt_items, ledger, slot)
-    episode_id = f"{now.strftime('%Y-%m-%d')}-{slot}"
-
-    packet = {
-        "schemaVersion": 1,
-        "episodeId": episode_id,
-        "date": now.strftime("%Y-%m-%d"),
-        "slot": slot,
-        "slotLabel": "早间档 07:00（隔夜欧美与全球政经）" if slot == "morning" else "晚间档 17:00（亚太白天盘与社会暗流）",
-        "generatedAt": now.isoformat(timespec="seconds"),
-        "targetDurationMinutes": 30,
-        "targetCharRange": cfg.get("podcast", {}).get("targetCharRange", [6800, 8500]),
-        "recentlyCoveredTopicsDoNotRepeat": ledger.get("coveredTopics", [])[-20:],
-        "stats": {
-            "rawRssCount": len(rss_items),
-            "rawYoutubeCount": len(yt_items),
-            "freshCandidateCount": len(fresh_candidates),
-            "rssErrors": rss_errors,
-            "youtubeErrors": yt_errors,
-        },
-        "candidates": fresh_candidates[:45],
-    }
-
-    PACKET_PATH.parent.mkdir(parents=True, exist_ok=True)
-    PACKET_PATH.write_text(json.dumps(packet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    LEDGER_PATH.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"PACKET_OK episode={episode_id} fresh={len(fresh_candidates)}")
+    if args.refresh_ledger_only:
+        packet = load_json(PACKET_PATH, {})
+        packet["candidates"] = fresh_candidates(packet["candidates"], ledger)
+        packet["recentlyCoveredTopicsDoNotRepeat"] = ledger["coveredTopics"]
+        packet["stats"]["freshCandidateCount"] = len(packet["candidates"])
+        save_json(PACKET_PATH, packet)
+        save_json(LEDGER_PATH, ledger)
+        return 0
+    rss, rss_errors = collect_feeds(cfg["upstreamRssFeeds"], parse_rss_xml, now, "url")
+    yt, yt_errors = ([], []) if args.skip_youtube else collect_feeds(cfg.get("seedYoutubeChannels", []), parse_youtube_atom, now, "feedUrl")
+    candidates = fresh_candidates(rss + yt, ledger)
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(enrich_rss, (x for x in candidates if x["sourceType"] == "upstream_rss")))
+    extractor = YoutubeExtractor(CACHE_PATH, now, os.getenv("GEMINI_API_KEY", ""), fetch_page,
+                                max_videos=args.max_yt_gemini, deadline=tick + args.time_budget_seconds)
+    for item in candidates:
+        if item["sourceType"] == "seed_youtube":
+            item.update(extractor.extract(item))
+    extractor.persist()
+    extraction_counts = {status: sum(x.get("extractStatus") == status for x in candidates) for status in ("ok", "partial", "failed", "skipped")}
+    packet = {"schemaVersion": 2, "episodeId": f"{now:%Y-%m-%d}-daily", "date": f"{now:%Y-%m-%d}",
+        "slot": "daily", "slotLabel": "每日一更（16:00采集，目标17:00发布）", "generatedAt": now.isoformat(timespec="seconds"),
+        "collectionWindow": {"start": (now - timedelta(hours=24)).isoformat(), "end": now.isoformat()},
+        "targetDurationMinutes": 30, "targetCharRange": cfg["podcast"].get("targetCharRange", [8500, 9800]),
+        "recentlyCoveredTopicsDoNotRepeat": ledger["coveredTopics"],
+        "sourcePolicy": {"youtube": "仅作者观点与逻辑；论据未独立核实，硬事实以新闻正文和必要原始来源为准",
+                         "rss": "contentExcerpt为正文直摘；为空则仅有summary，写稿时按证据不足处理"},
+        "stats": {"rawRssCount": len(rss), "rawYoutubeCount": len(yt), "freshCandidateCount": len(candidates),
+                  "rssErrors": rss_errors, "youtubeErrors": yt_errors, "youtubeExtraction": extractor.stats,
+                  "youtubeStatuses": extraction_counts,
+                  "collectionIncomplete": bool(extractor.stop_reason) or any(extraction_counts[x] for x in ("partial", "failed", "skipped")),
+                  "incompleteReason": extractor.stop_reason},
+        "candidates": candidates}
+    save_json(PACKET_PATH, packet)
+    save_json(LEDGER_PATH, ledger)
+    print(json.dumps({"status": "PACKET_OK", "episode": packet["episodeId"], "stats": packet["stats"]}, ensure_ascii=False))
     return 0
 
 
