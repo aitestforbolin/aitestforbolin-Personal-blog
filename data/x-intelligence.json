@@ -1,23 +1,22 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "status": "success",
   "reportDate": "2026-12-10",
-  "generatedAt": "2026-12-10T14:55:44.759+08:00",
-  "sourceGeneratedAt": "2026-12-10T06:52:21.663039+00:00",
-  "sourcePostCount": 150,
-  "sourceListCount": 4,
+  "generatedAt": "2026-12-10T17:28:03.025220+08:00",
+  "sourceGeneratedAt": "2026-12-10T07:58:46.084141+00:00",
+  "sourcePostCount": 94,
+  "sourceListCount": 1,
   "executionLineage": {
-    "schemaVersion": 2,
-    "runId": "x-intelligence:codex-x-20261210-r2m8q6vk-h5n3z9pa",
-    "requestId": "codex-x-20261210-r2m8q6vk-h5n3z9pa",
-    "triggerSha": "d2010f1939d07573ba6e6ff095a7eb7c055196c7",
-    "githubRunId": 48490828601,
+    "runId": "x-intelligence:manual-48500312881",
+    "requestId": "manual-48500312881",
+    "triggerSha": "d2ee45cd86cab541a184d19c60f83e3d98d817f9",
+    "githubRunId": 48500312881,
     "scheduledAt": "2026-12-10T06:51:36Z",
-    "startedAt": "2026-12-10T06:52:21.662545+00:00",
-    "sourceCheckedAt": "2026-12-10T06:52:29.858078+00:00",
-    "sourceUpdatedAt": "2026-12-10T06:35:43+00:00",
-    "completedAt": "2026-12-10T06:52:29.858130+00:00",
-    "publishedAt": "2026-12-10T14:55:44.759+08:00"
+    "startedAt": "2026-12-10T07:58:46.083709+00:00",
+    "sourceCheckedAt": "2026-12-10T07:58:48.515793+00:00",
+    "sourceUpdatedAt": "2026-12-10T07:56:39+00:00",
+    "completedAt": "2026-12-10T07:58:48.515829+00:00",
+    "publishedAt": "2026-12-10T17:28:03.025220+08:00"
   },
   "executionStatus": {
     "collection": "success",
@@ -26,397 +25,284 @@
       "status": "success"
     }
   },
-  "overview": "过去 24 小时的信息流由三条主线主导：美联储加息 25 个基点并抬高后续利率预期，风险资产面对更长的高利率窗口；比特币的量子安全讨论从“是否存在威胁”转向“现实硬件距离与治理迁移成本”，同时现货 ETF 连续三日回流，市场对 BTC 的中期资金支撑与相对 ETH、Solana 的长期表现出现分歧；链上金融继续向传统资产扩张，代币化股票开始叠加借贷收益、托管和 24/7 杠杆交易，钱包与 Perp DEX 也在争夺交易入口。项目层面，Saturn TGE 集中暴露了估值、空投分配、产品护城河和二级筹码的争议；币安推送通知漏洞的二手披露则提醒，交易基础设施的数据泄露可能直接转化为策略优势。",
+  "overview": "今天共整理出 5 个可参与事项，最近的是 PREDICT 空投选择与 12 月 11 日 TGE。信息主线集中在后量子安全升级、链上交易安全与资金流、AI 工具和算力商业化，以及美联储加息和英伟达信息披露引发的市场波动。",
   "homeHighlights": [
-    "美联储加息 25 个基点至 4.00%—4.25%，市场开始重新定价 2027 年更长的紧缩周期。",
-    "谷歌量子论文的讨论显示理论攻击速度可显著提升，但所需硬件尚不存在，争议转向迁移治理。",
-    "比特币现货 ETF 连续三个交易日净流入，资金边际改善但 12 月累计仍为净流出。",
-    "代币化股票正从单纯交易扩展到抵押借贷、复利收益、机构托管与全天候杠杆产品。",
-    "Saturn 上线后围绕估值、空投分配和产品护城河出现明显多空分歧。"
+    "PREDICT 将于 12 月 11 日 17:00 TGE，空投领取方式需在此前两小时完成选择。",
+    "83 家加密机构承诺推进后量子路线图，Vitalik 同时提出以太坊底层安全升级方向。",
+    "Hyperliquid 四个账户疑因 API 密钥泄露，被攻击者通过对敲转走约 492 万美元。",
+    "OpenAI 公布 ChatGPT 与 Codex 的用电、用水和碳排研究数据。",
+    "美联储加息至 4.00%—4.25%，市场开始讨论 2027 年进一步加息的可能。"
   ],
-  "topics": [
+  "actionItems": [
     {
-      "title": "美联储加息落地，2027 年紧缩预期升温",
-      "importance": "high",
-      "summary": "信息流确认美联储将目标利率上调 25 个基点至 4.00%—4.25%。媒体账号的会后概览称投票为 12 比 0，点阵图对 2027 年末利率的中位预测升至 4.6%；此前市场已几乎完全定价本次加息，注意力随即转向后续 CPI、沃什的沟通方式和白宫降息压力。",
-      "whyItMatters": "利率路径而非本次动作本身决定美元、美债和加密资产的再定价。若通胀维持高位而就业转弱，风险资产会同时面对融资成本上升与增长预期下修。",
-      "facts": [
-        "bwenews 的快讯称美联储加息 25 个基点，目标区间升至 4.00%—4.25%。",
-        "同一账号的 AI 概览称本次投票为 12 比 0，并将 2027 年末利率预测中位数描述为 4.6%。",
-        "会前帖子显示市场对加息本身已有高度定价，后续 CPI 被视为更直接的二次定价节点。"
-      ],
-      "interpretations": [
-        "市场争论已从“是否加息”转向“高利率会维持多久”，这是媒体与交易者的判断。",
-        "特朗普公开要求降息与美联储紧缩立场形成政策张力，但 packet 不足以判断其对实际决策的影响。"
-      ],
-      "authors": [
-        "bwenews",
-        "TechFlowPost",
-        "_FORAB"
-      ],
+      "title": "PREDICT TGE 与空投领取选择",
+      "type": "TGE",
+      "project": "PREDICT",
+      "detail": "素材称 12 月 11 日 17:00（北京时间）开始交易并开放领取；可选立即领取个人额度的 35%，或按 12 个月归属。领取方式选择预计在 TGE 前两小时截止。",
+      "deadline": "2026-12-11T15:00:00+08:00",
       "sourceUrls": [
-        "https://x.com/bwenews/status/2130739268889055351",
-        "https://x.com/bwenews/status/2130747373844611226",
-        "https://x.com/TechFlowPost/status/2130574922372256153"
-      ],
-      "sourceCount": 3,
-      "confidence": "medium"
-    },
-    {
-      "title": "量子威胁从末日叙事转向硬件距离与治理迁移",
-      "importance": "high",
-      "summary": "谷歌量子团队论文被多账号解读为：若未来有 13 台足够强的量子计算机并行，理论上可在公钥暴露后的约 21 秒内推导私钥；但 packet 同时强调这类机器目前不存在，公开硬件距离所需规模仍很远。另一条讨论线索转向比特币治理：技术升级未必是最大难点，旧币处理和去中心化协调可能更棘手。",
-      "whyItMatters": "这弱化了“明天即可破解”的恐慌，却没有消除长期迁移义务。对投资研究而言，核心变量应从单一硬件倒计时扩展为签名方案、钱包迁移、旧地址处理和跨链治理效率。",
-      "facts": [
-        "TechFlowPost 提供了 packet 内的论文链接，并转述 13 台机器、21 秒的理论结果。",
-        "相关帖子同时说明论文假设依赖当前并不存在的高规格量子硬件。",
-        "BlockBeats 回顾比特币历史危机，把当前争论视为网络制衡机制的一次新测试。"
-      ],
-      "interpretations": [
-        "渣打数字资产研究主管的观点是 ETH、Solana 等具备核心协调方的网络可能更易升级，BTC 或因此相对跑输；这是机构分析师判断，不是既定事实。",
-        "强调比特币历史韧性的观点认为争吵本身体现治理仍在运行，但历史不能保证本次迁移一定成功。"
-      ],
-      "authors": [
-        "TechFlowPost",
-        "_FORAB",
-        "BlockBeatsAsia"
-      ],
-      "sourceUrls": [
-        "https://x.com/TechFlowPost/status/2130660753376235690",
-        "https://x.com/_FORAB/status/2130680048546205918",
-        "https://x.com/BlockBeatsAsia/status/2130866957679542358",
-        "https://x.com/TechFlowPost/status/2130876697109033395"
-      ],
-      "sourceCount": 4,
-      "confidence": "medium"
-    },
-    {
-      "title": "BTC ETF 连续回流，但相对资产配置仍有分歧",
-      "importance": "high",
-      "summary": "BlockBeats 转述 Farside 数据称，比特币现货 ETF 在 12 月 7—9 日连续三个交易日净流入，累计约 7.519 亿美元，其中 FBTC 是主要贡献者；但 12 月整体仍约净流出 6.24 亿美元。与此同时，市场观点分化为“机构回流支撑 BTC 中期表现”与“量子迁移协调使 ETH、Solana、DeFi 更具相对吸引力”。",
-      "whyItMatters": "连续流入表明边际资金面改善，但尚不足以抵消月初撤资。资金流若不能扩散到 IBIT 等更广泛产品，短期反弹仍可能依赖单一发行商。",
-      "facts": [
-        "帖子列出的三日 ETF 净流入分别为 2.14 亿、4.182 亿和暂计 1.197 亿美元。",
-        "三日累计净流入约 7.519 亿美元，但 12 月累计仍约净流出 6.24 亿美元。",
-        "FBTC 被描述为本轮回流的主要来源。"
-      ],
-      "interpretations": [
-        "机构资金回流被视为 BTC 中期价格的重要支撑。",
-        "部分研究者更看好 ETH、Solana 和 DeFi，理由集中在升级协调效率，而非否认 BTC 仍可能上涨。"
-      ],
-      "authors": [
-        "BlockBeatsAsia",
-        "TechFlowPost",
-        "brucexu_eth"
-      ],
-      "sourceUrls": [
-        "https://x.com/BlockBeatsAsia/status/2130839674205933767",
-        "https://x.com/TechFlowPost/status/2130876697109033395",
-        "https://x.com/brucexu_eth/status/2130789983669899344"
-      ],
-      "sourceCount": 3,
-      "confidence": "medium"
-    },
-    {
-      "title": "代币化证券进入收益、托管与全天候交易阶段",
-      "importance": "high",
-      "summary": "xStocks 与 Kamino、Kraken 推出 SPYx、QQQx、NVDAx 金库，目标收益最高 5%，其机制是将代币化股票作为抵押品借出稳定币并部署收益策略；Base 与 Deblock 则把 USDC 收益和美国账户入口整合进应用。另有消息称 Cboe 与 Ondo 探索代币化合作，Bitget 接入 Copper 冷存储托管，多个平台继续增加 24/7 股票永续或代币化标的。",
-      "whyItMatters": "RWA 正从“把股票搬上链”升级为抵押、收益、托管和交易的一体化结构。可组合性提高资本效率，也叠加了预言机、借贷、清算、托管和发行方多层风险。",
-      "facts": [
-        "xStocks 官方称相关金库目标收益最高 5%，收益可复投为对应 xStock。",
-        "Kamino 的传播帖解释了以 xStock 作抵押、借出稳定币并部署收益策略的流程。",
-        "Base 官方称 Deblock 用户可在应用内通过 Base 借贷市场获取 USDC 收益。",
-        "bwenews 转述 Bloomberg 称 Cboe 与 Ondo 正探索代币化合作。"
-      ],
-      "interpretations": [
-        "官方账号将这些进展描述为代币化胜利，但收益率是可变且不保证的。",
-        "机构托管与零售链上收益同时扩张，说明竞争重点正在从标的数量转向完整资金闭环。"
-      ],
-      "authors": [
-        "xStocksFi",
-        "base",
-        "bwenews",
-        "_FORAB",
-        "binancezh"
-      ],
-      "sourceUrls": [
-        "https://x.com/xStocksFi/status/2130604791420400040",
-        "https://x.com/xStocksFi/status/2130702410226225518",
-        "https://x.com/base/status/2130725538625204729",
-        "https://x.com/bwenews/status/2130577639937380582",
-        "https://x.com/_FORAB/status/2130643072019300514",
-        "https://x.com/binancezh/status/2130567372688052409"
-      ],
-      "sourceCount": 6,
-      "confidence": "high"
-    },
-    {
-      "title": "交易入口向钱包与 Perp DEX 外溢",
-      "importance": "high",
-      "summary": "BlockBeats 汇总的 11 月数据称，CEX 现货量与访问、下载均下降，而 Perp DEX 交易量环比增长 20.96%；Hyperliquid 贡献了七家样本约 84% 的增量。钱包端也在加速交易化：Trust Wallet 的 Builder 手续费据转述 30 天达到 332 万美元，Coinbase Wallet 扩展永续、预测市场、代币化股票和桌面终端，Base 则称 x402 交易量达到 5000 万美元。",
-      "whyItMatters": "钱包、链上衍生品和 Agent 支付正争夺原本属于交易所的流量与手续费。若增长持续，用户入口会从资产保管工具转变为多产品交易界面。",
-      "facts": [
-        "帖子称 Perp DEX 11 月交易量环比增长 20.96%，CEX 现货量环比下降 3.90%。",
-        "Hyperliquid 被描述为贡献了样本内约 84% 的增量。",
-        "Coinbase Wallet 官方转发列出永续、预测市场、代币化股票和 Terminal 等新增能力。",
-        "Base 官方称 x402 累计交易量达到 5000 万美元。"
-      ],
-      "interpretations": [
-        "单月数据与网页流量不足以证明用户已结构性迁移，且机器人交易可能放大量。",
-        "钱包交易化提高留存和收入，但也把执行、风控与合规责任带入原本的自托管界面。"
-      ],
-      "authors": [
-        "BlockBeatsAsia",
-        "CoinbaseWallet",
-        "base",
-        "TradingBeatsX"
-      ],
-      "sourceUrls": [
-        "https://x.com/BlockBeatsAsia/status/2130626008772702611",
-        "https://x.com/CoinbaseWallet/status/2130714437040701736",
-        "https://x.com/base/status/2130642377677357442",
-        "https://x.com/BlockBeatsAsia/status/2130586799433306345"
-      ],
-      "sourceCount": 4,
-      "confidence": "medium"
-    },
-    {
-      "title": "币安推送漏洞暴露交易数据侧信道风险",
-      "importance": "high",
-      "summary": "bwenews 的二手概览称，研究人员发现币安推送通知系统未正确验证接收者身份，可读取包含交易、持仓与充提信息的实时通知；帖子称币安在收到报告后已修复，用户资金未受影响。packet 中没有币安或研究组织的直接原帖，因此细节仍需谨慎对待。",
-      "whyItMatters": "即使资产不被直接盗取，实时仓位与交易数据泄露也可能形成可交易的信息优势，并影响高频用户与机构对交易所隐私边界的判断。",
-      "facts": [
-        "帖子称漏洞同时影响网站和移动端推送通知。",
-        "研究者被转述在 200 秒内接收了 63,485 条实时通知，涉及约 2,300—3,900 个不同用户标识。",
-        "帖子称币安已修复问题，用户资金未受影响。"
-      ],
-      "interpretations": [
-        "模拟交易优于公共信息组的结果提示数据泄露可能被策略化利用，但实验设计无法从 packet 独立核验。"
-      ],
-      "authors": [
-        "bwenews"
-      ],
-      "sourceUrls": [
-        "https://x.com/bwenews/status/2130689402209017878"
-      ],
-      "sourceCount": 1,
-      "confidence": "low"
-    },
-    {
-      "title": "Saturn TGE 暴露估值、分配与护城河争议",
-      "importance": "high",
-      "summary": "Saturn（STRN）在多家平台上线后成为信息流最集中的项目事件。直接产品介绍显示其围绕 USDat、STRC 收益和分级金库构建产品；KOL 对其初始流通、空投延迟解锁、项目方宣发和估值出现强烈分歧。部分观点认可其 RWA 合作与风险分层，另一些认为产品只是对现有资产再封装、护城河浅且 TGE 后 TVL 可能流失。",
-      "whyItMatters": "这不仅是新币价格争议，也检验“代币化美股收益层”是否真正创造新增需求。空投分配与多层封装风险会直接影响社区留存、TVL 和二级流动性。",
-      "facts": [
-        "多条帖子将初始流通描述为约 15.5%，并列出币安 Alpha、OKX、Bithumb 等上线渠道。",
-        "Aspecta 官方说明了 TGE 后的交割窗口与跨链结算风险。",
-        "0xSleepinRain 介绍 USDat、分级金库及基于 STRC 的收益结构。",
-        "aLiiDeez 声称项目方多签资金经中转流向 KuCoin；这是链上观察者说法，packet 未提供独立验证。"
-      ],
-      "interpretations": [
-        "看多方认为逆市 TGE、合作方与风险分层设计为项目提供短期支撑。",
-        "看空方认为开盘估值偏高、社区分配不透明、产品可替代性强，TGE 后 TVL 流失概率高。"
-      ],
-      "authors": [
-        "0xSleepinRain",
-        "EleveResearch",
-        "aLiiDeez",
-        "aspecta_ai",
-        "spark888"
-      ],
-      "sourceUrls": [
-        "https://x.com/0xSleepinRain/status/2130667066747465767",
-        "https://x.com/EleveResearch/status/2130584248210112917",
-        "https://x.com/EleveResearch/status/2130642406353883184",
-        "https://x.com/aLiiDeez/status/2130706037955313735",
-        "https://x.com/aspecta_ai/status/2130588166621208685"
-      ],
-      "sourceCount": 5,
-      "confidence": "medium"
-    },
-    {
-      "title": "Amber Group 寻求折价出售，做市商牌照与客户资产待重估",
-      "importance": "medium",
-      "summary": "BlockBeats 转述 CoinDesk 称，曾估值 30 亿美元的 Amber Group 正寻找买家，潜在售价可能远低于上一轮估值。帖子列出的核心资产包括约 10 亿美元财富管理资产、超过 130 项活跃做市委托，以及新加坡、香港和迪拜牌照。",
-      "whyItMatters": "潜在交易将为经历 FTX 冲击后的加密做市、财富管理客户资源和多地牌照重新定价，也能观察传统牌照与实际盈利能力之间的折价程度。",
-      "facts": [
-        "帖子称 Amber 正寻找买家并考虑低于上一轮估值出售。",
-        "求售材料被转述包含约 10 亿美元财富管理资产、130 多项做市委托和三地牌照。",
-        "Amber 近期被描述为缩减部分做市与交易业务，并增加 AI 投资与孵化资源。"
-      ],
-      "interpretations": [
-        "客户资产规模并不等于企业价值，最终估值取决于留存、管理费、资金占用和监管审批。",
-        "目前只有媒体转述，尚无公司直接确认出现在 packet 中。"
-      ],
-      "authors": [
-        "BlockBeatsAsia"
-      ],
-      "sourceUrls": [
-        "https://x.com/BlockBeatsAsia/status/2130563094434750688"
-      ],
-      "sourceCount": 1,
-      "confidence": "low"
-    }
-  ],
-  "watchlist": [
-    {
-      "signal": "美国 11 月 CPI 与后续加息路径",
-      "reason": "检验 4.00%—4.25% 利率区间是否只是单次调整，还是连续紧缩的起点。",
-      "authors": [
-        "TechFlowPost",
-        "bwenews"
-      ],
-      "sourceUrls": [
-        "https://x.com/TechFlowPost/status/2130574922372256153",
-        "https://x.com/bwenews/status/2130747373844611226"
+        "https://x.com/0xXIAOc/status/2130879630706098376",
+        "https://x.com/spark888/status/2130688518561399227"
       ]
     },
     {
-      "signal": "谷歌量子论文的工程假设与抗量子迁移方案",
-      "reason": "继续区分理论速度、现实硬件距离和各链治理执行能力。",
-      "authors": [
-        "TechFlowPost"
-      ],
+      "title": "RWAlpha AI 五倍积分活动",
+      "type": "质押理财",
+      "project": "RWAlpha AI",
+      "detail": "通过币安钱包 RWA 理财，在 BNB 链 bAI 资金池申购至少 100 USDT，可获得 5 倍 RWAlpha 积分。",
+      "deadline": "2027-02-08T07:59:00+08:00",
       "sourceUrls": [
-        "https://x.com/TechFlowPost/status/2130660753376235690"
+        "https://x.com/binancezh/status/2130914338823414164"
       ]
     },
     {
-      "signal": "BTC ETF 回流是否扩散至更多发行商",
-      "reason": "FBTC 主导的三日回流尚未扭转 12 月累计净流出。",
-      "authors": [
-        "BlockBeatsAsia"
-      ],
+      "title": "Variational TGE 前登记",
+      "type": "空投",
+      "project": "Variational",
+      "detail": "0xStudy 提醒用户在官网完成条款签名与登记，以便未来 TGE 时领取；素材未提供明确截止时间，并提到 KYC 与女巫审查要求。",
+      "deadline": null,
       "sourceUrls": [
-        "https://x.com/BlockBeatsAsia/status/2130839674205933767"
+        "https://x.com/0xStudy/status/2130649962883281026",
+        "https://x.com/0xStudy/status/2127841098987192576"
       ]
     },
     {
-      "signal": "币安推送漏洞的官方技术披露",
-      "reason": "确认暴露范围、时间窗口、受影响数据与修复方式。",
-      "authors": [
-        "bwenews"
-      ],
+      "title": "Gemini 免费体验 Nano Banana 3",
+      "type": "活动",
+      "project": "Gemini",
+      "detail": "Gemini 已开放 Nano Banana 3 图片生成与局部编辑，可免费尝试选择、改色、缩放或擦除图片元素。",
+      "deadline": null,
       "sourceUrls": [
-        "https://x.com/bwenews/status/2130689402209017878"
+        "https://x.com/GeminiApp/status/2130728393855398019",
+        "https://x.com/GeminiApp/status/2130767693049643369"
       ]
     },
     {
-      "signal": "Aavenomics 3.0 最终版本",
-      "reason": "Stani 称回购等代币经济升级处于最后审核阶段，需等待正式参数。",
-      "authors": [
-        "StaniKulechov",
-        "bwenews"
-      ],
+      "title": "Agent Cast 多智能体调度工具",
+      "type": "其他",
+      "project": "Agent Cast",
+      "detail": "Khazix 开源了一个用极简 Skill 调度多个官方或国内 Agent 的方案，面向不想学习复杂 ADE 产品的用户，可直接查看仓库试用。",
+      "deadline": null,
       "sourceUrls": [
-        "https://x.com/StaniKulechov/status/2130709156365775140",
-        "https://x.com/bwenews/status/2130709204776468575"
-      ]
-    },
-    {
-      "signal": "PREDICT 12 月 11 日 TGE 与空投选择",
-      "reason": "官方设定即时领取 35% 或 12 个月归属，选择窗口在 TGE 前两小时关闭。",
-      "authors": [
-        "predictdotfun",
-        "BinanceWallet"
-      ],
-      "sourceUrls": [
-        "https://x.com/predictdotfun/status/2130671378827468807",
-        "https://x.com/BinanceWallet/status/2130860119139500485"
-      ]
-    },
-    {
-      "signal": "Saturn 上线后的 TVL、筹码转移与社区留存",
-      "reason": "验证分级收益产品需求能否抵消空投分配和估值争议。",
-      "authors": [
-        "0xSleepinRain",
-        "EleveResearch",
-        "aLiiDeez"
-      ],
-      "sourceUrls": [
-        "https://x.com/0xSleepinRain/status/2130667066747465767",
-        "https://x.com/EleveResearch/status/2130584248210112917",
-        "https://x.com/aLiiDeez/status/2130706037955313735"
-      ]
-    },
-    {
-      "signal": "Amber Group 求售的公司确认与交易条款",
-      "reason": "核验真实报价、买方、牌照范围与财富管理资产留存。",
-      "authors": [
-        "BlockBeatsAsia"
-      ],
-      "sourceUrls": [
-        "https://x.com/BlockBeatsAsia/status/2130563094434750688"
+        "https://x.com/Khazix0918/status/2130923479755305402"
       ]
     }
   ],
-  "disagreements": [
+  "categories": [
     {
-      "topic": "量子威胁是近期安全危机还是长期迁移议题",
-      "positions": [
-        "部分传播把 21 秒理论结果描述为比特币与以太坊转账的直接威胁。",
-        "论文解读同时指出所需机器目前不存在，现实重点应是提前迁移而非即时恐慌。"
-      ],
-      "sourceUrls": [
-        "https://x.com/TechFlowPost/status/2130660753376235690",
-        "https://x.com/_FORAB/status/2130680048546205918"
+      "id": "crypto",
+      "name": "币圈 / Web3",
+      "items": [
+        {
+          "title": "Upbit 完成比特币冷钱包迁移",
+          "summary": "Upbit 表示已完成托管 BTC 向新冷钱包迁移；监测账号估算链上转移约 1.8 万至 2.4 万枚 BTC。平台称超过 99% 用户资产按价值存于冷钱包。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2130934705881235943"
+          ]
+        },
+        {
+          "title": "Hyperliquid 账户遭 API 密钥滥用",
+          "summary": "Bitquery 调查被转述称，四个账户疑因 API 密钥泄露，在数分钟内被用于高价买入攻击者代币，约 492 万美元经对敲转移；账户归属及泄露原因仍不明确。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2130899308228845864"
+          ]
+        },
+        {
+          "title": "以太坊讨论最后一轮底层大改",
+          "summary": "Vitalik 建议执行层和共识层考虑升级至 SHA3-384，把区块结构和状态树安全强度提高到 128 位以上，并希望在 2027—2028 年完成最后一轮底层大改。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2130834693604188339",
+            "https://x.com/VitalikButerin/status/2130830849767829834"
+          ]
+        },
+        {
+          "title": "83 家机构承诺推进后量子安全",
+          "summary": "Blockchain Association 与交易所、钱包、网络和托管机构等 83 家组织承诺参考 NIST 标准，并公开各自产品与基础设施的后量子路线图。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2130829169789739033",
+            "https://x.com/BlockchainAssn/status/2130744288065781772"
+          ]
+        },
+        {
+          "title": "量子论文缓和短期破解恐慌",
+          "summary": "谷歌量子论文被解读为理论攻击可能压缩至约 21 秒，但需要 13 台目前不存在的高规格量子计算机。讨论焦点转向各链升级时间表和治理协调。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2130660753376235690",
+            "https://x.com/_FORAB/status/2130680048546205918",
+            "https://x.com/PANewsCN/status/2130638688157942118"
+          ]
+        },
+        {
+          "title": "BTC ETF 连续三日净流入",
+          "summary": "Farside 数据被转述称，12 月 7—9 日累计净流入约 7.519 亿美元，主要由 FBTC 推动；但 12 月整体仍约净流出 6.24 亿美元。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2130839674205933767"
+          ]
+        },
+        {
+          "title": "PREDICT 确定 TGE 与空投方案",
+          "summary": "关注账号称 PREDICT 将于 12 月 11 日 17:00 TGE；领取方式分为立即取得 35% 或按月归属，盘前价格在公告后走弱。",
+          "sourceUrls": [
+            "https://x.com/0xXIAOc/status/2130879630706098376",
+            "https://x.com/spark888/status/2130688518561399227"
+          ]
+        },
+        {
+          "title": "Saturn 上线后评价分化",
+          "summary": "部分账号认可其 STRC 收益分层、合作方和较低初始流通；另一些账号认为开盘估值偏高、社区分配不佳，产品多层封装且护城河有限。",
+          "sourceUrls": [
+            "https://x.com/0xSleepinRain/status/2130667066747465767",
+            "https://x.com/EleveResearch/status/2130642406353883184",
+            "https://x.com/EleveResearch/status/2130600366400315900"
+          ]
+        },
+        {
+          "title": "Optimism 被曝大规模裁员",
+          "summary": "OP Labs 员工称公司裁掉约一半人员。快速提款零知识证明原拟在 Sepolia 后激活，但因 BN254 安全问题需更换曲线，裁员后优先级尚不明确。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2130836055096201386"
+          ]
+        },
+        {
+          "title": "Perp DEX 交易量逆势增长",
+          "summary": "11 月数据被转述为 CEX 现货量下降、Perp DEX 交易量环比增长 20.96%；Hyperliquid 贡献七家样本约 84% 的增量，但机器人交易可能影响数据。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2130626008772702611"
+          ]
+        },
+        {
+          "title": "孙宇晨父亲关联公司减持 TRON",
+          "summary": "SEC Form 4 被转述显示，Weike Sun 关联公司场外出售 6730 万股 TRON Inc.，套现约 1.08 亿美元，交易后仍持有约 2.83 亿股。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2130917726646571183"
+          ]
+        },
+        {
+          "title": "Bitget 接入 Copper 机构托管",
+          "summary": "Bitget 披露由 Copper 为新托管服务提供冷存储与独立子账本，VIP 和机构用户可在 App 内开启，并获得对应 1:1 交易余额。",
+          "sourceUrls": [
+            "https://x.com/_FORAB/status/2130643072019300514",
+            "https://x.com/bitget/status/2130618474439569715"
+          ]
+        }
       ]
     },
     {
-      "topic": "BTC 是否会相对 ETH、Solana 与 DeFi 跑输",
-      "positions": [
-        "机构分析师认为 BTC 的去中心化治理使升级更难，其他网络协调效率更高。",
-        "另一派强调 ETF 资金回流和比特币历史韧性仍提供中期支撑。"
-      ],
-      "sourceUrls": [
-        "https://x.com/TechFlowPost/status/2130876697109033395",
-        "https://x.com/BlockBeatsAsia/status/2130839674205933767",
-        "https://x.com/BlockBeatsAsia/status/2130866957679542358"
+      "id": "ai",
+      "name": "AI / 科技",
+      "items": [
+        {
+          "title": "OpenAI 公布 AI 能耗与用水研究",
+          "summary": "OpenAI 披露典型 ChatGPT、Codex 查询的能源、水和碳排数据；媒体解读称日常查询的直接机房耗水很低，发电环节和少数重任务拉高整体均值。",
+          "sourceUrls": [
+            "https://x.com/OpenAI/status/2130769873542205743",
+            "https://x.com/TechFlowPost/status/2130910054240895394"
+          ]
+        },
+        {
+          "title": "OpenAI 与 Mazda 测试工程 Agent",
+          "summary": "OpenAI 介绍 Astra 在 Mazda 现有工具中完成设计、网格、模拟和优化，并在研究数据上用模型筛选 1200 多个设计方案，预测阻力的平均误差低于 1%。",
+          "sourceUrls": [
+            "https://x.com/OpenAI/status/2130698932653363576",
+            "https://x.com/OpenAI/status/2130698938101682525"
+          ]
+        },
+        {
+          "title": "中国模型流量与收入出现错位",
+          "summary": "Vercel 年度报告被转述称，中国开源模型在企业生产环境迅速增加，但大量推理收入流向美国托管服务商；模型能力、算力托管和收费入口正在分离。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2130894887369515215"
+          ]
+        },
+        {
+          "title": "中国大厂把 AI 收归核心管理层",
+          "summary": "字节 CEO 梁汝波接管 Seed，阿里整合多个 AI 产品团队；讨论认为高算力和高资本投入正在迫使互联网公司从内部赛马转向集中资源。",
+          "sourceUrls": [
+            "https://x.com/_FORAB/status/2130649592337461751",
+            "https://x.com/BlockBeatsAsia/status/2130643624865972278"
+          ]
+        },
+        {
+          "title": "宇树称具身智能临近 GPT 时刻",
+          "summary": "宇树科技王兴兴称，头部模型公司正加大机器人制造与数据采集投入，具身智能可能接近临界点；他同时看好太空算力的长期意义。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2130928633116311907"
+          ]
+        },
+        {
+          "title": "Gemini 上线 Nano Banana 3",
+          "summary": "Gemini 开放 Nano Banana 3 图片生成和局部编辑，并展示将儿童创意转成可玩游戏等案例；官方称当前可免费尝试。",
+          "sourceUrls": [
+            "https://x.com/GeminiApp/status/2130728393855398019",
+            "https://x.com/GeminiApp/status/2130767693049643369"
+          ]
+        },
+        {
+          "title": "Chrome 修复 WebAudio 严重漏洞",
+          "summary": "brucexu_eth 提醒 Chrome 159 修复 CVE-2026-147937，特制网页可能在浏览器沙盒内执行代码；帖子称目前没有已知在野利用，仍建议尽快更新。",
+          "sourceUrls": [
+            "https://x.com/brucexu_eth/status/2130788657544183939"
+          ]
+        },
+        {
+          "title": "Agent Cast 简化多智能体调度",
+          "summary": "Khazix 开源了基于极简 Skill 的 Agent 调度方式，目标是在 Claude、Antigravity、Codex 及国内 Agent 间提供更简单的协作入口。",
+          "sourceUrls": [
+            "https://x.com/Khazix0918/status/2130923479755305402"
+          ]
+        }
       ]
     },
     {
-      "topic": "Saturn 的估值与产品护城河",
-      "positions": [
-        "看多观点强调 RWA 合作、分级风险结构、初始流通较低和逆市 TGE。",
-        "看空观点认为产品是多层封装、估值偏高、空投分配不透明且 TVL 易流失。"
-      ],
-      "sourceUrls": [
-        "https://x.com/0xSleepinRain/status/2130667066747465767",
-        "https://x.com/EleveResearch/status/2130584248210112917",
-        "https://x.com/EleveResearch/status/2130642406353883184"
-      ]
-    },
-    {
-      "topic": "链上衍生品增长是否代表结构性迁移",
-      "positions": [
-        "Perp DEX 交易量和访问量增长、钱包手续费提升支持交易入口链上化。",
-        "单月样本、机器人交易和 Hyperliquid 高度集中意味着趋势仍可能被放大。"
-      ],
-      "sourceUrls": [
-        "https://x.com/BlockBeatsAsia/status/2130626008772702611",
-        "https://x.com/BlockBeatsAsia/status/2130586799433306345"
-      ]
-    },
-    {
-      "topic": "代币化股票收益是资本效率还是风险叠层",
-      "positions": [
-        "官方产品方强调持有股票敞口同时获得最高 5% 目标收益。",
-        "收益来自抵押借贷和稳定币策略，增加协议、清算与收益不保证等风险。"
-      ],
-      "sourceUrls": [
-        "https://x.com/xStocksFi/status/2130604791420400040",
-        "https://x.com/xStocksFi/status/2130702410226225518"
+      "id": "macro",
+      "name": "宏观 / 美股",
+      "items": [
+        {
+          "title": "美联储加息至 4.00%—4.25%",
+          "summary": "本次加息 25 个基点后，关注账号开始讨论 2027 年是否继续加息两次；特朗普则公开要求降息，把近期市场疲弱归咎于美联储。",
+          "sourceUrls": [
+            "https://x.com/_FORAB/status/2130841684930167074",
+            "https://x.com/_FORAB/status/2130834614151438339"
+          ]
+        },
+        {
+          "title": "英伟达误读快讯引发剧烈波动",
+          "summary": "延期提交的 10-Q 提到黄仁勋此前的短暂辞职，被部分交易员误读为再次辞职，NVDA 一度快速下跌后反弹，显示机器快讯与标题交易风险。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2130825475069206864",
+            "https://x.com/_FORAB/status/2130831788759298391"
+          ]
+        },
+        {
+          "title": "英伟达披露调查与高管薪酬",
+          "summary": "文件被转述为黄仁勋年薪降至 1 美元并放弃部分股权，多项政府调查仍在继续；临时 CEO Colette Kress 获得 2025 万美元补偿及额外留任股票。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2130818310338134429",
+            "https://x.com/BlockBeatsAsia/status/2130825310396731696"
+          ]
+        },
+        {
+          "title": "博通强劲财报仍难消远期疑虑",
+          "summary": "关注账号称博通营收、EPS 和下一季度指引表现强劲，但机构仍反复追问 2028 年预期，反映市场在悲观下修和踏空风险之间摇摆。",
+          "sourceUrls": [
+            "https://x.com/nbblock/status/2130869301318172894"
+          ]
+        },
+        {
+          "title": "年轻人转向预测市场与博彩",
+          "summary": "FT 专栏被转述称，美国年轻投资者开户率上升，但更多资金流向预测市场、体育博彩和杠杆产品；低收入家庭的博彩投入可能挤出长期储蓄。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2130920912669356352"
+          ]
+        },
+        {
+          "title": "华尔街展望普遍不提比特币",
+          "summary": "PANews 汇总称，19 家机构的 2027 展望多看好股债、黄金和另类资产并低配现金，但没有一家把比特币纳入配置建议。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2130599084042100932"
+          ]
+        }
       ]
     }
-  ],
-  "noiseSummary": [
-    "交易竞赛、返佣、抽奖与 VIP 推广",
-    "缺少文字上下文的图片、短链接与直播入口",
-    "个人仓位、短线点位和盘中情绪",
-    "重复的 TGE 倒计时与自动上币快讯",
-    "AI 代充、中转站和灰色套利讨论",
-    "生活、政治与社会事件的非 Web3 评论",
-    "未经核验的宏大数字和标题党量子叙事",
-    "同一官方消息的多账号重复转述"
   ]
 }
