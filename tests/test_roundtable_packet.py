@@ -196,7 +196,7 @@ class DailyBudgetTests(unittest.TestCase):
             values,status=packet.youtube_api_durations([row],'fake-key')
             self.assertEqual(values,{'abcdefghijk':1923})
             self.assertEqual(status['status'],'ok')
-            self.assertNotIn('fake-key',call.call_args.args[0].full_url)
+            self.assertEqual(packet.parse_qs(packet.urlsplit(call.call_args.args[0].full_url).query)['key'], ['fake-key'])
         error=urllib.error.HTTPError('https://youtube.googleapis.com',403,'Denied',{},BytesIO(b'{"error":{"details":[{"reason":"SERVICE_DISABLED"}]}}'))
         with patch.object(packet.urllib.request,'urlopen',side_effect=error):
             values,status=packet.youtube_api_durations([row],'fake-key')

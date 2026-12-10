@@ -201,9 +201,9 @@ def youtube_api_durations(items, api_key):
     ids = list(dict.fromkeys(parse_qs(urlsplit(x["url"]).query)["v"][0] for x in items))
     found = {}
     for start in range(0, len(ids), 50):
-        query = urlencode({"part": "contentDetails", "id": ",".join(ids[start:start+50])})
+        query = urlencode({"part": "contentDetails", "id": ",".join(ids[start:start+50]), "key": api_key})
         req = urllib.request.Request("https://youtube.googleapis.com/youtube/v3/videos?" + query,
-                                     headers={**HEADERS, "X-Goog-Api-Key": api_key})
+                                     headers=HEADERS)
         try:
             with urllib.request.urlopen(req, timeout=9) as response:
                 payload = json.loads(response.read(1_000_000))
