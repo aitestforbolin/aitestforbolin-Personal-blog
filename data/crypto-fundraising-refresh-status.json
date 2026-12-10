@@ -1,52 +1,45 @@
 {
   "schemaVersion": 2,
   "automation": "web3-daily-triage",
-  "runId": "web3-daily-triage:codex-web3-20261209T005853990Z-kvqoac",
-  "requestId": "codex-web3-20261209T005853990Z-kvqoac",
-  "result": "success",
+  "runId": "web3-daily-triage:codex-web3-20261210T005800602Z-a693cc",
+  "requestId": "codex-web3-20261210T005800602Z-a693cc",
+  "result": "in_progress",
   "lineage": {
     "triggerType": "push",
-    "triggerSha": "408a47fcec17f0472024078a7e68ea4384e9e98f",
-    "githubRunId": 48200833338,
+    "triggerSha": "d673f16bc0a7e8cc04fd197b9f959a3e6ad3c70a",
+    "githubRunId": 48444347675,
     "githubRunAttempt": 1
   },
   "timestamps": {
-    "scheduledAt": "2026-12-09T09:00:00+08:00",
-    "startedAt": "2026-12-09T00:59:04.132341+00:00",
-    "sourceCheckedAt": "2026-12-09T00:59:05.374183+00:00",
-    "sourceUpdatedAt": "2026-12-09T00:59:05+00:00",
-    "completedAt": "2026-12-09T00:59:05.375289+00:00",
-    "publishedAt": "2026-12-09T09:01:09.429+08:00"
+    "scheduledAt": "2026-12-10T09:00:00+08:00",
+    "startedAt": "2026-12-10T00:58:20.172968+00:00",
+    "sourceCheckedAt": "2026-12-10T00:58:21.670381+00:00",
+    "sourceUpdatedAt": "2026-12-10T00:58:21+00:00",
+    "completedAt": "2026-12-10T00:58:21.671617+00:00",
+    "publishedAt": null
   },
   "legacyRequestedAt": null,
   "stages": {
     "collection": {
       "status": "success",
-      "completedAt": "2026-12-09T00:59:05.375289+00:00",
+      "completedAt": "2026-12-10T00:58:21.671617+00:00",
       "details": {
         "feedChanged": true,
         "historyChanged": true,
         "projectCount": 5,
-        "eventCount": 149,
+        "eventCount": 150,
         "coverage": "observed snapshots of the five-item homepage feed; not a complete source-wide archive"
       }
     },
     "validation": {
       "status": "success",
-      "completedAt": "2026-12-09T00:59:05.375289+00:00"
+      "completedAt": "2026-12-10T00:58:21.671617+00:00"
     },
     "publication": {
-      "status": "success",
-      "commitSha": "5700ab906c412063851c01dd76e06ac5260bfa8d"
+      "status": "not_run"
     },
     "notification": {
-      "status": "success",
-      "completedAt": "2026-12-09T09:02:45.683+08:00",
-      "details": {
-        "provider": "Gmail",
-        "messageId": "1a25852ab75f12e9",
-        "recipient": "laibocszd@gmail.com"
-      }
+      "status": "not_run"
     }
   }
 }
