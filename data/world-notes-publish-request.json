@@ -270,6 +270,13 @@
     "currentLowAttention": 0,
     "lowAttentionWindow": "2026-12-05/2026-12-11",
     "sourceReadability": "五条正文均读到全文依据；日本研究机构解释含申请未休者；新州采用当前官方说明及假设例子；新加坡中英报道与官方问答核对；荷兰核对方法与分项表；德国采用八月走访并明确报道时间。",
-    "imageChecks": "先检查原文分享及正文图；日本只有统计图，新州是Logo/动画；新加坡、荷兰、德国原图复用范围未明确，均改用Commons开放环境图。Commons HTML直取403后改用网页读取获取原图直链并实际下载解码打开。东京低清夜景与德国教堂局部图已弃用，换较清晰街道/村落图。"
+    "imageChecks": "先检查原文分享及正文图；日本只有统计图，新州是Logo/动画；新加坡、荷兰、德国原图复用范围未明确，均改用Commons开放环境图。Commons HTML直取403后改用网页读取获取原图直链并实际下载解码打开。东京低清夜景与德国教堂局部图已弃用，换较清晰街道/村落图。",
+    "recovery": {
+      "failedRun": 48658853388,
+      "cause": "countries/new-zealand.md中的12月10日正文位于YAML头部，导致safe_load失败。只移动头部结束分隔符，保留全部正文。",
+      "repairCommit": "0090ed5eae0b39d4c0d93b719fbd3641bcf5d299",
+      "countryFrontMatterValidated": 27,
+      "notificationId": "1a261ff7c8c6fcdb"
+    }
   }
 }
