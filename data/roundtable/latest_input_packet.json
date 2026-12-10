@@ -4,10 +4,10 @@
   "date": "2026-12-10",
   "slot": "daily",
   "slotLabel": "每日一更（16:00采集，目标17:00发布）",
-  "generatedAt": "2026-12-10T17:24:08+08:00",
+  "generatedAt": "2026-12-10T17:28:08+08:00",
   "collectionWindow": {
-    "start": "2026-12-09T17:24:08.774134+08:00",
-    "end": "2026-12-10T17:24:08.774134+08:00"
+    "start": "2026-12-09T17:28:08.685697+08:00",
+    "end": "2026-12-10T17:28:08.685697+08:00"
   },
   "targetDurationMinutes": 30,
   "targetCharRange": [
@@ -53,7 +53,7 @@
   "stats": {
     "rawRssCount": 173,
     "rawYoutubeCount": 15,
-    "freshCandidateCount": 181,
+    "freshCandidateCount": 180,
     "rssErrors": [],
     "youtubeErrors": [],
     "youtubeExtraction": {
@@ -71,11 +71,16 @@
       "promptTokens": 0,
       "outputTokens": 0
     },
-    "excludedShortVideoCount": 1,
+    "excludedShortVideoCount": 2,
+    "youtubeMetadataApi": {
+      "status": "failed",
+      "httpStatus": 401,
+      "reason": "CREDENTIALS_MISSING"
+    },
     "youtubeStatuses": {
       "ok": 0,
       "partial": 0,
-      "failed": 14,
+      "failed": 13,
       "skipped": 0
     },
     "collectionIncomplete": true,
@@ -83,11 +88,19 @@
   },
   "excludedYoutubeVideos": [
     {
-      "fingerprint": "5264adbcf302ba9c",
+      "fingerprint": "604ec930dca9f354",
       "sourceId": "wongkim728",
-      "title": "习近平不敢退休的真正原因是什么？/王剑每日观察 #shortsvideo #shortsviral #shortsfeed #shortvideo",
-      "url": "https://www.youtube.com/watch?v=-DqrQxXWG8Q",
-      "durationSeconds": 178,
+      "title": "美国智库揭示解放军的软肋：政治忠诚压倒军事能力/王剑每日观察 #shortsvideo #shortsviral #shortsfeed",
+      "url": "https://www.youtube.com/watch?v=4vGnIS9HqWk",
+      "durationSeconds": 177,
+      "reason": "duration_le_180"
+    },
+    {
+      "fingerprint": "8c44a2879c554655",
+      "sourceId": "wongkim728",
+      "title": "中国仍是世界最大记者监狱/王剑每日观察 #shortsvideo #shortsviral #shortsfeed",
+      "url": "https://www.youtube.com/watch?v=wNfEE1ELS-I",
+      "durationSeconds": 77,
       "reason": "duration_le_180"
     }
   ],
@@ -146,7 +159,7 @@
       "publishedAt": "2026-12-10T07:27:46+00:00",
       "summary": "The latest abduction adds to growing concerns over the safety of schoolchildren in Nigeria, where armed groups have repeatedly targeted schools.",
       "category": "global_geopolitics",
-      "contentExcerpt": "- Published\nGunmen have killed a teacher and abducted at least 25 students in an attack on a secondary school in north-central Nigeria, police say.\nThe attack took place on Tuesday at Agunbelewo Secondary School in Kogi State but only became public on Wednesday.\nPolice said the gunmen kidnapped 14 girls and 11 boys, although they were still working to establish the exact number of students taken. A total of 85 students were enrolled at the school, according to police spokesperson Saliu Oyiza Afusat.\nMass kidnappings have become a recurring security threat in the country, with armed groups often demanding ransoms for the release of their captives.\n\"Preliminary investigations established that the school had a total population of 85 students. Investigation showed that a total of 25 students were affected, comprising14 females and 11 males,\" she said in a statement.\nIt is unclear how old the abducted students are, although secondary school pupils in Nigeria are typically aged between 12 and 18.\nPolice identified the teacher killed in the attack as Seun Abraham.\nPolice also said additional security personnel had been deployed to the area, with a search operation under way to rescue the students and arrest those responsible.\nThey urged residents to remain calm and vigilant, warning against the spread of misinformation.\nThe attackers have not been identified and no group has said it is behind the kidnapping. It is also unclear whether they were criminal gangs seeking ransom or Islam"
+      "contentExcerpt": "- Published\nGunmen have killed a teacher and abducted at least 25 students in an attack on a secondary school in north-central Nigeria, police say.\nThe attack took place on Tuesday at Agunbelewo Secondary School in Kogi State but only became public on Wednesday.\nPolice said the gunmen kidnapped 14 girls and 11 boys, although they were still working to establish the exact number of students taken. A total of 85 students were enrolled at the school, according to police spokesperson Saliu Oyiza Afusat.\nMass kidnappings have become a recurring security threat in the country, with armed groups often demanding ransoms for the release of their captives.\n\"Preliminary investigations established that the school had a total population of eighty-five (85) students. Investigation showed that a total of 25 students were affected, comprising fourteen (14) females and eleven (11) males,\" she said in a statement.\nIt is unclear how old the abducted students are, although secondary school pupils in Nigeria are typically aged between 12 and 18.\nPolice identified the teacher killed in the attack as Seun Abraham.\nPolice also said additional security personnel had been deployed to the area, with a search operation under way to rescue the students and arrest those responsible.\nThey urged residents to remain calm and vigilant, warning against the spread of misinformation.\nThe attackers have not been identified and no group has claimed responsibility. It is also unclear whether they were criminal gang"
     },
     {
       "fingerprint": "b5d66989a0bc3c92",
@@ -538,7 +551,7 @@
       "publishedAt": "2026-12-10T09:23:30+00:00",
       "summary": "The company said it opposes Russia's war in Ukraine and has acted within 'the letter and the spirit of the law'.",
       "category": "global_economy",
-      "contentExcerpt": "- Published\nJCB has been dropped from a planned event to launch new defence contracts following allegations about the firm's machinery being used by Russia for its war against Ukraine, No 10 has said.\nDefence Secretary Wes Streeting had been due to announce a £4m contract with JCB to develop autonomous vehicles but this now looks likely to have been put on hold while the government investigates the allegations.\nIt follows a Channel 4 News report, external claiming Russia has received £200m worth of JCB equipment since sanctions were imposed after the 2022 invasion.\nJCB said: \"We take these issues extremely seriously and utterly reject any suggestion that we have not obeyed both the letter and the spirit of the law.\"\nThe prime minister's spokeswoman told reporters: \"We were appalled to see the Channel 4 report last night on JCB machines and parts being used by Russia as part of its illegal and barbaric invasion of Ukraine.\"\nShe added: \"It is clear that JCB have serious questions to answer.\n\"We have been clear about our expectations of UK exporters and the sanctions due diligence that they must conduct on those they do business with.\n\"And make no mistake: where there is evidence of wrongdoing, we won't hesitate to take action.\"\nAsked about the planned event with Streeting on Thursday, the PM's spokeswoman said JCB would \"no longer be taking part while we seek further details\".\nChannel 4's report, which was based on leaked customs data, said more than 2,000 JCB construction vehi"
+      "contentExcerpt": "- Published\nJCB has been dropped from a planned event to launch new defence contracts following allegations about the firm's machinery being used by Russia for its war against Ukraine, No 10 has said.\nDefence Secretary Wes Streeting had been due to announce a £4m contract with JCB to develop autonomous vehicles but this now looks likely to have been put on hold while the government investigates the allegations.\nIt follows a Channel 4 News report, external claiming Russia has received £200m worth of JCB equipment since sanctions were imposed after the 2022 invasion.\nJCB said: \"We take these issues extremely seriously and utterly reject any suggestion that we have not obeyed both the letter and the spirit of the law.\"\nThe company said later it was considering \"the right legal response\" to the reports.\nThe prime minister's spokeswoman told reporters: \"We were appalled to see the Channel 4 report last night on JCB machines and parts being used by Russia as part of its illegal and barbaric invasion of Ukraine.\"\nShe added: \"It is clear that JCB have serious questions to answer.\n\"We have been clear about our expectations of UK exporters and the sanctions due diligence that they must conduct on those they do business with.\n\"And make no mistake: where there is evidence of wrongdoing, we won't hesitate to take action.\"\nAsked about the planned event with Streeting on Thursday, the PM's spokeswoman said JCB would \"no longer be taking part while we seek further details\".\nChannel 4's repor"
     },
     {
       "fingerprint": "60bb70f3615e23e2",
@@ -2447,14 +2460,14 @@
       "metadataDiagnostics": [
         {
           "source": "watch",
-          "pageChars": 1387415,
+          "pageChars": 1391989,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
         },
         {
           "source": "embed",
-          "pageChars": 140408,
+          "pageChars": 140763,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
@@ -2483,14 +2496,14 @@
       "metadataDiagnostics": [
         {
           "source": "watch",
-          "pageChars": 1316669,
+          "pageChars": 1311136,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
         },
         {
           "source": "embed",
-          "pageChars": 139970,
+          "pageChars": 139973,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
@@ -2519,50 +2532,14 @@
       "metadataDiagnostics": [
         {
           "source": "watch",
-          "pageChars": 1422041,
+          "pageChars": 1419170,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
         },
         {
           "source": "embed",
-          "pageChars": 140700,
-          "durationMetaPresent": false,
-          "errorType": "ValueError",
-          "httpStatus": null
-        }
-      ],
-      "extractStatus": "failed",
-      "extractError": "公开页面未提供可读取的有限时长；未调用 Gemini",
-      "outline": [],
-      "evidence": [],
-      "timestamps": []
-    },
-    {
-      "fingerprint": "604ec930dca9f354",
-      "titleHash": "d6d11d1579661c10",
-      "sourceId": "wongkim728",
-      "sourceName": "王剑每日观察",
-      "sourceType": "seed_youtube",
-      "title": "美国智库揭示解放军的软肋：政治忠诚压倒军事能力/王剑每日观察 #shortsvideo #shortsviral #shortsfeed",
-      "url": "https://www.youtube.com/watch?v=4vGnIS9HqWk",
-      "publishedRaw": "2026-12-10T07:24:20+00:00",
-      "publishedAt": "2026-12-10T07:24:20+00:00",
-      "summary": "",
-      "sourceRole": "opinion_only",
-      "lens": "高频宏观财经数据、财政债务与供应链算账",
-      "metadataError": "公开页面未提供可读取的有限时长；未调用 Gemini",
-      "metadataDiagnostics": [
-        {
-          "source": "watch",
-          "pageChars": 1400884,
-          "durationMetaPresent": false,
-          "errorType": "ValueError",
-          "httpStatus": null
-        },
-        {
-          "source": "embed",
-          "pageChars": 140668,
+          "pageChars": 140210,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
@@ -2591,14 +2568,14 @@
       "metadataDiagnostics": [
         {
           "source": "watch",
-          "pageChars": 1390580,
+          "pageChars": 1406345,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
         },
         {
           "source": "embed",
-          "pageChars": 140262,
+          "pageChars": 140284,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
@@ -2627,14 +2604,14 @@
       "metadataDiagnostics": [
         {
           "source": "watch",
-          "pageChars": 1382342,
+          "pageChars": 1386999,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
         },
         {
           "source": "embed",
-          "pageChars": 139919,
+          "pageChars": 140450,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
@@ -2663,14 +2640,14 @@
       "metadataDiagnostics": [
         {
           "source": "watch",
-          "pageChars": 1394426,
+          "pageChars": 1392158,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
         },
         {
           "source": "embed",
-          "pageChars": 142202,
+          "pageChars": 139917,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
@@ -2699,14 +2676,14 @@
       "metadataDiagnostics": [
         {
           "source": "watch",
-          "pageChars": 1392773,
+          "pageChars": 1393340,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
         },
         {
           "source": "embed",
-          "pageChars": 140363,
+          "pageChars": 139986,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
@@ -2735,14 +2712,14 @@
       "metadataDiagnostics": [
         {
           "source": "watch",
-          "pageChars": 1425658,
+          "pageChars": 1420418,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
         },
         {
           "source": "embed",
-          "pageChars": 140684,
+          "pageChars": 140700,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
@@ -2771,14 +2748,50 @@
       "metadataDiagnostics": [
         {
           "source": "watch",
-          "pageChars": 1392349,
+          "pageChars": 1411330,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
         },
         {
           "source": "embed",
-          "pageChars": 139870,
+          "pageChars": 140891,
+          "durationMetaPresent": false,
+          "errorType": "ValueError",
+          "httpStatus": null
+        }
+      ],
+      "extractStatus": "failed",
+      "extractError": "公开页面未提供可读取的有限时长；未调用 Gemini",
+      "outline": [],
+      "evidence": [],
+      "timestamps": []
+    },
+    {
+      "fingerprint": "5264adbcf302ba9c",
+      "titleHash": "86a7e779b9616115",
+      "sourceId": "wongkim728",
+      "sourceName": "王剑每日观察",
+      "sourceType": "seed_youtube",
+      "title": "习近平不敢退休的真正原因是什么？/王剑每日观察 #shortsvideo #shortsviral #shortsfeed #shortvideo",
+      "url": "https://www.youtube.com/watch?v=-DqrQxXWG8Q",
+      "publishedRaw": "2026-12-09T19:28:02+00:00",
+      "publishedAt": "2026-12-09T19:28:02+00:00",
+      "summary": "",
+      "sourceRole": "opinion_only",
+      "lens": "高频宏观财经数据、财政债务与供应链算账",
+      "metadataError": "公开页面未提供可读取的有限时长；未调用 Gemini",
+      "metadataDiagnostics": [
+        {
+          "source": "watch",
+          "pageChars": 1403119,
+          "durationMetaPresent": false,
+          "errorType": "ValueError",
+          "httpStatus": null
+        },
+        {
+          "source": "embed",
+          "pageChars": 141202,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
@@ -2807,14 +2820,14 @@
       "metadataDiagnostics": [
         {
           "source": "watch",
-          "pageChars": 1402290,
+          "pageChars": 1404541,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
         },
         {
           "source": "embed",
-          "pageChars": 140856,
+          "pageChars": 140256,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
@@ -2843,50 +2856,14 @@
       "metadataDiagnostics": [
         {
           "source": "watch",
-          "pageChars": 1401918,
+          "pageChars": 1391715,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
         },
         {
           "source": "embed",
-          "pageChars": 140107,
-          "durationMetaPresent": false,
-          "errorType": "ValueError",
-          "httpStatus": null
-        }
-      ],
-      "extractStatus": "failed",
-      "extractError": "公开页面未提供可读取的有限时长；未调用 Gemini",
-      "outline": [],
-      "evidence": [],
-      "timestamps": []
-    },
-    {
-      "fingerprint": "8c44a2879c554655",
-      "titleHash": "5f8b584b48a26707",
-      "sourceId": "wongkim728",
-      "sourceName": "王剑每日观察",
-      "sourceType": "seed_youtube",
-      "title": "中国仍是世界最大记者监狱/王剑每日观察 #shortsvideo #shortsviral #shortsfeed",
-      "url": "https://www.youtube.com/watch?v=wNfEE1ELS-I",
-      "publishedRaw": "2026-12-09T18:41:12+00:00",
-      "publishedAt": "2026-12-09T18:41:12+00:00",
-      "summary": "",
-      "sourceRole": "opinion_only",
-      "lens": "高频宏观财经数据、财政债务与供应链算账",
-      "metadataError": "公开页面未提供可读取的有限时长；未调用 Gemini",
-      "metadataDiagnostics": [
-        {
-          "source": "watch",
-          "pageChars": 1408786,
-          "durationMetaPresent": false,
-          "errorType": "ValueError",
-          "httpStatus": null
-        },
-        {
-          "source": "embed",
-          "pageChars": 140648,
+          "pageChars": 140599,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
@@ -2915,14 +2892,14 @@
       "metadataDiagnostics": [
         {
           "source": "watch",
-          "pageChars": 1353817,
+          "pageChars": 1353750,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
         },
         {
           "source": "embed",
-          "pageChars": 140877,
+          "pageChars": 140037,
           "durationMetaPresent": false,
           "errorType": "ValueError",
           "httpStatus": null
