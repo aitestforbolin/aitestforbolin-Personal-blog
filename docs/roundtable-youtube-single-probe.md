@@ -10,14 +10,13 @@
 - 模型：`gemini-3.5-flash-lite`，以真实 API 响应的 `modelVersion` 为准；本阶段尚未验证账号能否调用。
 - 接口：官方 `google-genai` SDK，Gemini Developer API 的 `generate_content`，URL 作为视频输入。
 
-## 当前阻塞（2026-12-10）
+## 当前状态（2026-12-10 12:10 实测后）
 
-1. 仓库 Actions Secrets 尚无 `GEMINI_API_KEY`。
-2. 当前 AI Studio 导入的 Default Gemini Project 处于免费层级，显示“设置结算信息”。
-3. AI Studio 结算页显示 HK$78.38 符合条件的 GCP 赠金，同时明确显示“此账号必须使用预付款结算方式”“必须为此结算账号设置预付款”，结算账号下显示 0 个项目。
+用户已配置 GEMINI_API_KEY。Roundtable Podcast 项目在 AI Studio 显示免费层级，已完成一次真实视频请求：输入 172,534 Token，输出 603 Token，用时 12.718 秒；控制台与 Actions 用量一致。
 
-因此尚未调用真实 Gemini API；没有 Token 实测、费用实测或质量验收结果。
-不得把现有赠金余额当成接口已能用的证明，也不得自动充值、升级试用或修改结算绑定。
+接口与 JSON 校验通过，提炼质量尚未通过独立验收。未充值、未升级试用、未验证月度赠金抵扣；每日条数上限仍待定。
+
+原始报告、提炼 JSON 和质量检查见 [本次实测记录](roundtable-youtube-probe/2026-12-10/review.md)。main 临时注册入口已在运行后删除，独立工作流仍保留在测试分支。
 
 ## 手动工作流
 
