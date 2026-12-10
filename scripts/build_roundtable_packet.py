@@ -14,12 +14,13 @@ import os
 from pathlib import Path
 import re
 import time
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs, urlencode
 import urllib.request
+import urllib.error
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 
-from roundtable_youtube import YoutubeExtractor, save_json, stamp, MIN_VIDEO_SECONDS
+from roundtable_youtube import YoutubeExtractor, save_json, stamp, MIN_VIDEO_SECONDS, iso_duration
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 ROOT = Path(__file__).resolve().parents[1]
@@ -193,11 +194,56 @@ def round_robin(items, channels):
     return ordered
 
 
-def inspect_youtube(items, extractor):
+def youtube_api_durations(items, api_key):
+    """Read finite durations in one public videos.list batch; never enable services or change key restrictions."""
+    if not api_key or not items:
+        return {}, {"status": "not_requested"}
+    ids = list(dict.fromkeys(parse_qs(urlsplit(x["url"]).query)["v"][0] for x in items))
+    found = {}
+    for start in range(0, len(ids), 50):
+        query = urlencode({"part": "contentDetails", "id": ",".join(ids[start:start+50])})
+        req = urllib.request.Request("https://youtube.googleapis.com/youtube/v3/videos?" + query,
+                                     headers={**HEADERS, "X-Goog-Api-Key": api_key})
+        try:
+            with urllib.request.urlopen(req, timeout=9) as response:
+                payload = json.loads(response.read(1_000_000))
+            for row in payload.get("items", []):
+                try:
+                    found[row["id"]] = iso_duration(row["contentDetails"]["duration"])
+                except (ValueError, KeyError):
+                    pass
+        except urllib.error.HTTPError as exc:
+            reason = ""
+            try:
+                error = json.loads(exc.read(20_000)).get("error", {})
+                reason = next((x["reason"] for x in error.get("details", []) if "reason" in x), "")
+                reason = reason or next((x["reason"] for x in error.get("errors", []) if "reason" in x), "")
+            except (ValueError, TypeError, KeyError):
+                pass
+            return found, {"status": "failed", "httpStatus": exc.code, "reason": reason}
+        except Exception as exc:
+            return found, {"status": "failed", "errorType": type(exc).__name__}
+    return found, {"status": "ok", "videosWithDuration": len(found)}
+
+
+def inspect_youtube(items, extractor, api_key=""):
+    missing = [x for x in items if not extractor.entries.get(x["fingerprint"], {}).get("durationSeconds")]
+    durations, diagnostic = youtube_api_durations(missing, api_key)
+    extractor.metadata_api_status = diagnostic
+    prepared = []
+    for original in items:
+        item = dict(original)
+        video_id = parse_qs(urlsplit(item["url"]).query).get("v", [""])[0]
+        if video_id in durations:
+            item.update(durationSeconds=durations[video_id], durationSource="youtube_data_api")
+        prepared.append(item)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        inspected = list(pool.map(extractor.inspect_duration, items))
+        inspected = list(pool.map(extractor.inspect_duration, prepared))
     kept, excluded = [], []
     for item in inspected:
+        if item.get("durationSeconds"):
+            cached = extractor.entries.setdefault(item["fingerprint"], {})
+            cached.update(durationSeconds=item["durationSeconds"], cachedAt=extractor.current_time().isoformat())
         if item.get("durationSeconds", MIN_VIDEO_SECONDS + 1) <= MIN_VIDEO_SECONDS:
             excluded.append({k: item[k] for k in ("fingerprint", "sourceId", "title", "url", "durationSeconds")} | {"reason": "duration_le_180"})
         else:
@@ -242,7 +288,7 @@ def main():
     extractor = YoutubeExtractor(CACHE_PATH, datetime.now(SHANGHAI), os.getenv("GEMINI_API_KEY", ""), fetch_page,
                                 max_videos=args.max_yt_gemini, deadline=tick + args.time_budget_seconds)
     yt_fresh = fresh_candidates(round_robin(yt, cfg.get("seedYoutubeChannels", [])), ledger)
-    yt_eligible, excluded_shorts = inspect_youtube(yt_fresh, extractor)
+    yt_eligible, excluded_shorts = inspect_youtube(yt_fresh, extractor, os.getenv("YOUTUBE_API_KEY") or os.getenv("GEMINI_API_KEY", ""))
     candidates = fresh_candidates(rss + yt_eligible, ledger)
     with ThreadPoolExecutor(max_workers=6) as pool:
         list(pool.map(enrich_rss, (x for x in candidates if x["sourceType"] == "upstream_rss")))
@@ -260,7 +306,7 @@ def main():
                          "rss": "contentExcerpt为正文直摘；为空则仅有summary，写稿时按证据不足处理"},
         "stats": {"rawRssCount": len(rss), "rawYoutubeCount": len(yt), "freshCandidateCount": len(candidates),
                   "rssErrors": rss_errors, "youtubeErrors": yt_errors, "youtubeExtraction": extractor.stats, "youtubeDailyBudget": extractor.usage_summary(),
-                  "excludedShortVideoCount": len(excluded_shorts),
+                  "excludedShortVideoCount": len(excluded_shorts), "youtubeMetadataApi": extractor.metadata_api_status,
                   "youtubeStatuses": extraction_counts,
                   "collectionIncomplete": bool(extractor.stop_reason) or any(extraction_counts[x] for x in ("partial", "failed", "skipped")),
                   "incompleteReason": extractor.stop_reason},

@@ -176,7 +176,7 @@ class YoutubeExtractor:
         """No API calls or cache writes; safe to inspect public pages concurrently."""
         result = dict(item)
         cached = self.entries.get(item["fingerprint"], {})
-        duration = cached.get("durationSeconds")
+        duration = item.get("durationSeconds") or cached.get("durationSeconds")
         if isinstance(duration, int) and 0 < duration <= 86400:
             result["durationSeconds"] = duration
             return result

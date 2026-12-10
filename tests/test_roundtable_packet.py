@@ -187,6 +187,22 @@ class DailyBudgetTests(unittest.TestCase):
         self.assertEqual([x['sourceId'] for x in result[:6]], ['a','b','c','a','b','c'])
         self.assertEqual(len(result),30)
 
+    def test_official_api_duration_batch_and_sanitized_denial(self):
+        from io import BytesIO
+        import urllib.error
+        row={'fingerprint':'x','url':'https://www.youtube.com/watch?v=abcdefghijk'}
+        response=BytesIO(b'{"items":[{"id":"abcdefghijk","contentDetails":{"duration":"PT32M3S"}}]}')
+        with patch.object(packet.urllib.request,'urlopen',return_value=response) as call:
+            values,status=packet.youtube_api_durations([row],'fake-key')
+            self.assertEqual(values,{'abcdefghijk':1923})
+            self.assertEqual(status['status'],'ok')
+            self.assertNotIn('fake-key',call.call_args.args[0].full_url)
+        error=urllib.error.HTTPError('https://youtube.googleapis.com',403,'Denied',{},BytesIO(b'{"error":{"details":[{"reason":"SERVICE_DISABLED"}]}}'))
+        with patch.object(packet.urllib.request,'urlopen',side_effect=error):
+            values,status=packet.youtube_api_durations([row],'fake-key')
+            self.assertEqual(status['reason'],'SERVICE_DISABLED')
+            self.assertNotIn('fake-key',json.dumps(status))
+
     def test_public_duration_meta_and_embed_fallback(self):
         self.assertEqual(yt.duration_from_html('<meta content="PT1H2M3S" itemprop="duration">'),3723)
         with tempfile.TemporaryDirectory() as folder:
