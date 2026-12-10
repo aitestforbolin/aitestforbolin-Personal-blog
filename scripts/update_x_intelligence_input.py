@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 用途：在预算与时间窗口限制内采集四个 X 列表，生成去重帖子输入包和执行回执。
+# 用途：在预算与时间窗口限制内采集配置的 X 列表，生成去重帖子输入包和执行回执。
 import json
 import os
 import sys
@@ -21,7 +21,7 @@ try:
         validate_receipt,
         write_json_atomic,
     )
-except ModuleNotFoundError:  # Direct execution: python scripts/update_x_intelligence_input.py
+except ModuleNotFoundError:  # 兼容直接运行：python scripts/update_x_intelligence_input.py
     from execution_receipt import (
         lineage_for_payload,
         new_receipt,
@@ -34,21 +34,24 @@ except ModuleNotFoundError:  # Direct execution: python scripts/update_x_intelli
     )
 
 API_BASE = "https://api.socialdata.tools/twitter/list/{list_id}/tweets"
-PRICE_PER_TWEET = 0.0002
+PRICE_PER_TWEET = 0.0002  # SocialData 单条推文估算成本（美元）
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES_PATH = ROOT / "data" / "x-intelligence-sources.json"
-OUTPUT_PATH = ROOT / "data" / "x-intelligence-input.json"
-TRIGGER_PATH = ROOT / "data" / "x-intelligence-trigger.json"
-RECEIPT_PATH = ROOT / "data" / "x-intelligence-refresh-status.json"
+SOURCES_PATH = ROOT / "data" / "x-intelligence-sources.json"       # 列表配置文件
+OUTPUT_PATH = ROOT / "data" / "x-intelligence-input.json"          # 输出的去重帖子包
+TRIGGER_PATH = ROOT / "data" / "x-intelligence-trigger.json"       # 兼容历史回执上下文（workflow_dispatch 下不强依赖）
+RECEIPT_PATH = ROOT / "data" / "x-intelligence-refresh-status.json"  # 执行状态回执文件
 
 
 class SourceFetchError(RuntimeError):
+    """自定义抓取异常：用于在失败回执中区分“上游接口抓取失败”与“本地代码异常”，并保留 HTTP 状态码。"""
+
     def __init__(self, message, *, http_status=None):
         super().__init__(message)
         self.http_status = http_status
 
 
 def parse_dt(value):
+    """将推文中的 ISO 时间字符串解析为带 UTC 时区的 datetime 对象，解析失败则返回 None。"""
     if not value:
         return None
     try:
@@ -58,10 +61,18 @@ def parse_dt(value):
 
 
 def get_page(api_key, list_id, cursor=None):
+    """
+    向 SocialData 请求单个 X List 的一页推文。
+    业务逻辑：
+    - 200 正常返回 JSON；
+    - 402 余额不足直接报错终止；
+    - 429/500/502/503/504 或网络异常时，最多尝试 5 次，按 5s/10s/20s/40s 指数退避重试。
+    """
     headers = {"Authorization": "Bearer " + api_key, "Accept": "application/json"}
     params = {"cursor": cursor} if cursor else {}
     last_error = None
-    for attempt in range(3):
+    max_attempts = 5
+    for attempt in range(max_attempts):
         try:
             response = requests.get(
                 API_BASE.format(list_id=list_id),
@@ -75,12 +86,13 @@ def get_page(api_key, list_id, cursor=None):
                 raise SourceFetchError(
                     "SocialData balance is insufficient (HTTP 402)", http_status=402
                 )
-            if response.status_code in (429, 500, 502, 503):
+            if response.status_code in (429, 500, 502, 503, 504):
                 last_error = SourceFetchError(
                     "HTTP %s: %s" % (response.status_code, response.text[:300]),
                     http_status=response.status_code,
                 )
-                time.sleep(2 ** attempt)
+                if attempt < max_attempts - 1:
+                    time.sleep(5 * (2 ** attempt))
                 continue
             raise SourceFetchError(
                 "HTTP %s: %s" % (response.status_code, response.text[:500]),
@@ -88,13 +100,13 @@ def get_page(api_key, list_id, cursor=None):
             )
         except requests.RequestException as exc:
             last_error = SourceFetchError(str(exc))
-            time.sleep(2 ** attempt)
-    if isinstance(last_error, SourceFetchError):
-        raise last_error
-    raise SourceFetchError("SocialData request failed after retries: %s" % last_error)
+            if attempt < max_attempts - 1:
+                time.sleep(5 * (2 ** attempt))
+    raise last_error or SourceFetchError("Failed to fetch list %s" % list_id)
 
 
 def tweet_url(tweet):
+    """根据推文作者的 screen_name 和推文 ID，拼接标准的 x.com 帖子原文链接。"""
     if not isinstance(tweet, dict):
         return ""
     user = tweet.get("user") or {}
@@ -104,12 +116,14 @@ def tweet_url(tweet):
 
 
 def quote_flag(tweet):
+    """判断一条推文是否属于“引用推文（Quote Tweet）”。"""
     if not isinstance(tweet, dict):
         return False
     return bool(tweet.get("is_quote_status") or tweet.get("quoted_status_id_str") or tweet.get("quoted_status_id"))
 
 
 def external_urls(tweet):
+    """提取推文正文中附带的外部链接（自动过滤掉 x.com / twitter.com 站内链接，去重后最多保留 6 条）。"""
     if not isinstance(tweet, dict):
         return []
     result = []
@@ -127,46 +141,8 @@ def external_urls(tweet):
     return result[:6]
 
 
-def media(tweet):
-    if not isinstance(tweet, dict):
-        return {"types": [], "urls": []}
-    groups = []
-    entities = tweet.get("entities") or {}
-    extended = tweet.get("extended_entities") or {}
-    if isinstance(entities.get("media"), list):
-        groups.append(entities["media"])
-    if isinstance(extended.get("media"), list):
-        groups.append(extended["media"])
-
-    seen = set()
-    types = []
-    urls = []
-    for group in groups:
-        for item in group:
-            if not isinstance(item, dict):
-                continue
-            key = str(item.get("id_str") or item.get("media_url_https") or item.get("media_url") or "")
-            if key and key in seen:
-                continue
-            if key:
-                seen.add(key)
-            mtype = item.get("type") or "unknown"
-            if mtype not in types:
-                types.append(mtype)
-            image_url = item.get("media_url_https") or item.get("media_url")
-            if image_url and image_url not in urls:
-                urls.append(image_url)
-            for variant in ((item.get("video_info") or {}).get("variants") or []):
-                if not isinstance(variant, dict):
-                    continue
-                url = variant.get("url")
-                content_type = variant.get("content_type") or ""
-                if url and ("video" in content_type or url.endswith(".m3u8")) and url not in urls:
-                    urls.append(url)
-    return {"types": types[:4], "urls": urls[:8]}
-
-
 def context(tweet):
+    """将“被引用”或“被转发”的嵌套原推文，清洗为精简的纯文本上下文结构（不含图片/视频链接）。"""
     if not isinstance(tweet, dict):
         return None
     user = tweet.get("user") or {}
@@ -178,11 +154,16 @@ def context(tweet):
         "created_at": tweet.get("tweet_created_at") or tweet.get("created_at") or "",
         "url": tweet_url(tweet),
         "external_urls": external_urls(tweet),
-        "media": media(tweet),
     }
 
 
 def normalize(tweet, list_name, list_id):
+    """
+    将 SocialData 返回的原始推文标准化为项目内部格式：
+    - 判定推文类型（original 原创 / reply 回复 / quote 引用 / retweet 转发）；
+    - 提取互动数据（浏览、点赞、回复、转发、引用）与外部链接；
+    - 展开嵌套的引用/转发上下文，并标记是否存在上下文缺失。
+    """
     user = tweet.get("user") or {}
     tweet_id = str(tweet.get("id_str") or tweet.get("id") or "")
     username = user.get("screen_name") or ""
@@ -222,7 +203,6 @@ def normalize(tweet, list_name, list_id):
             "quotes": tweet.get("quote_count"),
         },
         "external_urls": external_urls(tweet),
-        "media": media(tweet),
         "quote": context(tweet.get("quoted_status")) if is_quote else None,
         "quote_context_missing": bool(is_quote and not isinstance(tweet.get("quoted_status"), dict)),
         "retweet": context(retweeted) if is_retweet else None,
@@ -233,6 +213,14 @@ def normalize(tweet, list_name, list_id):
 
 
 def main():
+    """
+    核心采集主流程：
+    1. 初始化执行回执（receipt）并读取环境变量（API Key、预算上限 0.50U、防死循环页数上限 50、时间窗口 24h）；
+    2. 读取 x-intelligence-sources.json 中的列表配置（至少 1 个）；
+    3. 逐个列表翻页拉取推文，遇到超出时间窗口、无下一页、cursor 重复或触及预算上限时停止；
+    4. 按 tweet_id 全局去重、过滤掉窗口外旧帖，并按发布时间倒序排列；
+    5. 统计成本与内容构成，原子写入输入包（x-intelligence-input.json）与成功回执。
+    """
     started_at = utc_now()
     context = trigger_context(TRIGGER_PATH, "x-intelligence")
     receipt = new_receipt("x-intelligence", context, started_at)
@@ -242,14 +230,14 @@ def main():
     if not api_key:
         raise RuntimeError("Missing SOCIALDATA_API_KEY")
 
-    max_cost = float(os.environ.get("X_INTELLIGENCE_MAX_COST_USD", "0.10"))
-    max_pages = int(os.environ.get("X_INTELLIGENCE_MAX_PAGES", "10"))
+    max_cost = float(os.environ.get("X_INTELLIGENCE_MAX_COST_USD", "0.50"))
+    max_pages = int(os.environ.get("X_INTELLIGENCE_MAX_PAGES", "50"))
     window_hours = int(os.environ.get("X_INTELLIGENCE_WINDOW_HOURS", "24"))
 
     config = json.loads(SOURCES_PATH.read_text(encoding="utf-8"))
     lists = config.get("lists") or []
-    if len(lists) != 4:
-        raise RuntimeError("Expected exactly 4 X Lists")
+    if not lists:
+        raise RuntimeError("Expected at least 1 X List")
 
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(hours=window_hours)
@@ -264,6 +252,7 @@ def main():
         list_id = str(source["id"])
         list_name = str(source.get("name") or list_id)
         cursor = None
+        seen_cursors = set()
         returned = 0
         pages = 0
         list_rows = []
@@ -291,7 +280,11 @@ def main():
                 break
             if not tweets or not next_cursor or crossed_cutoff:
                 break
-            cursor = str(next_cursor)
+            next_cursor_str = str(next_cursor)
+            if next_cursor_str in seen_cursors:
+                break
+            seen_cursors.add(next_cursor_str)
+            cursor = next_cursor_str
 
         within = []
         for row in list_rows:
@@ -369,7 +362,6 @@ def main():
                 "replies": sum(1 for item in posts if item["kind"] == "reply"),
                 "direct_quotes": sum(1 for item in posts if item["kind"] == "quote"),
                 "retweets": sum(1 for item in posts if item["kind"] == "retweet"),
-                "posts_with_media": sum(1 for item in posts if (item.get("media") or {}).get("urls")),
             },
         },
         "perList": per_list,
@@ -388,6 +380,11 @@ def main():
 
 
 def run_main():
+    """
+    外层异常兜底入口：
+    调用 main()，一旦中途抛出任何异常，自动把错误类型、HTTP 状态码和报错摘要
+    持久化写入执行回执（x-intelligence-refresh-status.json），方便前端面板展示失败原因，随后重新抛出异常让 GitHub Actions 标红。
+    """
     try:
         main()
     except Exception as exc:
