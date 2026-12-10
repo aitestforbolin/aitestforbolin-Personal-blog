@@ -21,8 +21,9 @@
     <link rel="stylesheet" href="polymarket-radar/polymarket-radar.css?v=20261209-streak" />
     <link rel="stylesheet" href="new-findings/new-findings.css?v=20261127" />
     <link rel="stylesheet" href="home-roundtable.css?v=20261208-1" />
+    <link rel="stylesheet" href="home-layout.css?v=20261210-reading-order" />
   </head>
-  <body>
+  <body class="home-page">
     <header class="site-header">
       <div class="header-brand-group">
         <a class="brand" href="#" aria-label="回到首页">
@@ -46,18 +47,7 @@
     </header>
 
     <main>
-      <a
-        class="mobile-briefing-entry"
-        href="daily-market-status/"
-        aria-label="打开最新每日市场早报"
-      >
-        <span class="mobile-briefing-entry-copy">
-          <small>Daily Market Brief</small>
-          <strong>每日市场早报</strong>
-        </span>
-        <span class="mobile-briefing-entry-action">打开最新早报 →</span>
-      </a>
-
+      <!-- 首页按盘面、催化、专题、广角阅读和静态参考排列。 -->
       <section class="home-rt-bar" id="homeRoundtableBar" aria-label="三人圆桌快捷收听" hidden>
         <div class="home-rt-left">
           <button type="button" class="home-rt-play" id="homeRtPlayBtn">▶ 点击即听</button>
@@ -77,90 +67,10 @@
         <div class="hero-copy">
           <p class="eyebrow">Independent Financial Notes · Beijing</p>
           <h1 id="hero-title">Do the next right thing</h1>
-          <p class="hero-intro">
-            做下一件正确的事情
-          </p>
-          <div class="hero-actions">
-            <a class="button primary" href="daily-market-status/">每日市场早报</a>
-            <a class="button" href="roundtable/">🎙️ 三人圆桌播客</a>
-</div>
-          <div class="hero-topics" aria-label="网站核心内容">
-            <span>跨资产市场</span>
-            <span>关键事件</span>
-          </div>
-        </div>
-
-      </section>
-
-      <section
-        class="section briefing-home"
-        id="daily-market-status"
-        aria-labelledby="daily-market-status-title"
-      >
-        <div class="briefing-home-copy">
-          <p class="eyebrow">Daily Market Brief</p>
-          <h2 id="daily-market-status-title">每日市场早报</h2>
-          <p>
-            用固定四段结构查看美股宽度、板块与个股驱动，以及宏观资产、事件和市场定性。
-          </p>
-        </div>
-        <div class="briefing-home-cards">
-          <article class="briefing-home-card" data-channel="daily-market-status">
-            <div>
-              <div class="post-meta"><span class="post-tag">市场</span></div>
-              <h3>每日市场早报</h3>
-              <p>查看最新完整美股交易日的市场状态与关键驱动。</p>
-            </div>
-            <div class="briefing-home-actions">
-              <a class="button primary" href="daily-market-status/">查看最新早报</a>
-              <a class="button secondary" href="markets/index.html">历史综述</a>
-            </div>
-          </article>
+          <p class="hero-intro">做下一件正确的事情</p>
         </div>
       </section>
 
-      <section class="section world-notes wn-home" id="world-notes" data-world-notes="home" aria-labelledby="world-notes-title">
-        <div class="wn-home-head">
-          <p class="eyebrow">World Notes</p>
-          <h2 id="world-notes-title">世界切片</h2>
-          <p class="wn-home-intro">每天五条，看看世界各地的人怎样过日子。</p>
-          <a class="wn-home-cta" href="world-notes/" data-wn-link>
-            <span><small>World Notes</small><strong>阅读本期世界切片</strong></span>
-            <span aria-hidden="true">→</span>
-          </a>
-          <a class="wn-country-cta" href="countries/">
-            <span><small>Country Notes</small><strong>查看国家笔记</strong></span>
-          </a>
-        </div>
-        <div class="wn-home-panel">
-          <div class="wn-home-meta"><span data-wn-date>正在读取…</span><span data-wn-count></span></div>
-          <ul class="wn-headlines" data-wn-items aria-live="polite"></ul>
-        </div>
-      </section>
-
-      <section
-        class="section polymarket-radar pm-home"
-        id="polymarket-radar"
-        data-polymarket-radar="home"
-        aria-labelledby="polymarket-radar-title"
-      >
-        <div class="pm-home-head">
-          <p class="eyebrow">Polymarket Radar</p>
-          <h2 id="polymarket-radar-title">全球热点雷达</h2>
-          <p class="pm-home-intro">追踪 Polymarket 资金最集中的国际焦点，不参与押注，只看市场共识与分歧。</p>
-          <a class="pm-home-cta" href="polymarket-radar/" data-pm-link>
-            <span><small>Polymarket Radar</small><strong>阅读完整背景与正反观点</strong></span>
-            <span aria-hidden="true">→</span>
-          </a>
-        </div>
-        <div class="pm-home-panel">
-          <div class="pm-home-meta">
-            <span data-pm-date>正在读取…</span>
-            <span data-pm-count></span>
-          </div>
-          <ul class="pm-headlines" data-pm-items aria-live="polite"></ul>
-        </div>
-      </section>
       <section
         class="section market-prices"
         id="market-prices"
@@ -194,6 +104,24 @@
           </div>
         </div>
       </section>
+
+      <section
+        class="section daily-brief-entry"
+        id="daily-market-status"
+        aria-labelledby="daily-market-status-title"
+        data-channel="daily-market-status"
+      >
+        <div class="daily-brief-copy">
+          <p class="eyebrow">Daily Market Brief</p>
+          <h2 id="daily-market-status-title">每日市场早报</h2>
+          <p>看过盘面，再看最新完整美股交易日的关键驱动与市场判断。</p>
+        </div>
+        <div class="daily-brief-actions">
+          <a class="button primary" href="daily-market-status/">查看最新早报 →</a>
+          <a class="button secondary" href="markets/index.html">历史综述</a>
+        </div>
+      </section>
+
       <section
         class="section macro-calendar"
         id="macro-calendar"
@@ -240,25 +168,6 @@
           </div>
           <div class="macro-event-list" data-calendar-events></div>
         </div>
-      </section>
-
-      <section
-        class="section us-macro-home"
-        id="us-macro"
-        aria-labelledby="us-macro-title"
-        data-us-macro-home
-      >
-        <div class="us-macro-home-head">
-          <div>
-            <p class="eyebrow">US Macro Core Dashboard</p>
-            <h2 id="us-macro-title">美国宏观核心数据</h2>
-          </div>
-          <a class="button secondary" href="us-macro/">查看15项指标</a>
-        </div>
-        <div class="us-macro-home-grid" data-us-macro-home-grid aria-live="polite">
-          <p class="us-macro-home-status">正在载入美国宏观数据…</p>
-        </div>
-        <p class="us-macro-home-footer" data-us-macro-updated></p>
       </section>
 
       <section
@@ -379,6 +288,86 @@
         </section>
       </section>
 
+      <section
+        class="section polymarket-radar pm-home"
+        id="polymarket-radar"
+        data-polymarket-radar="home"
+        aria-labelledby="polymarket-radar-title"
+      >
+        <div class="pm-home-head">
+          <p class="eyebrow">Polymarket Radar</p>
+          <h2 id="polymarket-radar-title">全球热点雷达</h2>
+          <p class="pm-home-intro">追踪 Polymarket 资金最集中的国际焦点，不参与押注，只看市场共识与分歧。</p>
+          <a class="pm-home-cta" href="polymarket-radar/" data-pm-link>
+            <span><small>Polymarket Radar</small><strong>阅读完整背景与正反观点</strong></span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="pm-home-panel">
+          <div class="pm-home-meta">
+            <span data-pm-date>正在读取…</span>
+            <span data-pm-count></span>
+          </div>
+          <ul class="pm-headlines" data-pm-items aria-live="polite"></ul>
+        </div>
+      </section>
+
+      <section class="section world-notes wn-home" id="world-notes" data-world-notes="home" aria-labelledby="world-notes-title">
+        <div class="wn-home-head">
+          <p class="eyebrow">World Notes</p>
+          <h2 id="world-notes-title">世界切片</h2>
+          <p class="wn-home-intro">每天五条，看看世界各地的人怎样过日子。</p>
+          <a class="wn-home-cta" href="world-notes/" data-wn-link>
+            <span><small>World Notes</small><strong>阅读本期世界切片</strong></span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a class="wn-country-cta" href="countries/">
+            <span><small>Country Notes</small><strong>查看国家笔记</strong></span>
+          </a>
+        </div>
+        <div class="wn-home-panel">
+          <div class="wn-home-meta"><span data-wn-date>正在读取…</span><span data-wn-count></span></div>
+          <ul class="wn-headlines" data-wn-items aria-live="polite"></ul>
+        </div>
+      </section>
+
+      <section class="section nf-home" id="new-findings" data-new-findings="home" aria-labelledby="new-findings-title">
+        <div class="nf-panel">
+          <header class="nf-panel-head">
+            <div>
+              <p class="eyebrow">New Findings</p>
+              <h2 id="new-findings-title">新发现</h2>
+            </div>
+            <span class="nf-meta" data-nf-meta></span>
+          </header>
+          <p class="nf-empty" data-nf-status role="status">正在读取新发现…</p>
+          <div data-nf-items></div>
+          <footer class="nf-panel-footer">
+            <span class="nf-meta">新基础设施、实用工具和机会</span>
+            <a href="new-findings/">查看本期与往期</a>
+          </footer>
+        </div>
+      </section>
+
+      <section
+        class="section us-macro-home"
+        id="us-macro"
+        aria-labelledby="us-macro-title"
+        data-us-macro-home
+      >
+        <div class="us-macro-home-head">
+          <div>
+            <p class="eyebrow">US Macro Core Dashboard</p>
+            <h2 id="us-macro-title">美国宏观核心数据</h2>
+          </div>
+          <a class="button secondary" href="us-macro/">查看15项指标</a>
+        </div>
+        <div class="us-macro-home-grid" data-us-macro-home-grid aria-live="polite">
+          <p class="us-macro-home-status">正在载入美国宏观数据…</p>
+        </div>
+        <p class="us-macro-home-footer" data-us-macro-updated></p>
+      </section>
+
       <section class="section about" id="about" aria-labelledby="about-title">
         <div>
           <p class="eyebrow">About the Desk</p>
@@ -399,23 +388,6 @@
         <div class="contact-links">
           <a href="https://github.com/aitestforbolin" target="_blank" rel="noreferrer">GitHub</a>
           <a href="#">回到顶部</a>
-        </div>
-      </section>
-      <section class="section nf-home" id="new-findings" data-new-findings="home" aria-labelledby="new-findings-title">
-        <div class="nf-panel">
-          <header class="nf-panel-head">
-            <div>
-              <p class="eyebrow">New Findings</p>
-              <h2 id="new-findings-title">新发现</h2>
-            </div>
-            <span class="nf-meta" data-nf-meta></span>
-          </header>
-          <p class="nf-empty" data-nf-status role="status">正在读取新发现…</p>
-          <div data-nf-items></div>
-          <footer class="nf-panel-footer">
-            <span class="nf-meta">新基础设施、实用工具和机会</span>
-            <a href="new-findings/">查看本期与往期</a>
-          </footer>
         </div>
       </section>
     </main>
