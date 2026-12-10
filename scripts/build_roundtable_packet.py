@@ -202,7 +202,7 @@ def youtube_api_durations(items, api_key):
     found = {}
     for start in range(0, len(ids), 50):
         query = urlencode({"part": "contentDetails", "id": ",".join(ids[start:start+50]), "key": api_key})
-        req = urllib.request.Request("https://youtube.googleapis.com/youtube/v3/videos?" + query,
+        req = urllib.request.Request("https://www.googleapis.com/youtube/v3/videos?" + query,
                                      headers=HEADERS)
         try:
             with urllib.request.urlopen(req, timeout=9) as response:
