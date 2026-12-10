@@ -69,11 +69,11 @@ class YoutubeTests(unittest.TestCase):
             self.assertTrue(ex.extract({'fingerprint':'x','url':'https://example.org'})['cacheHit'])
             self.assertNotIn('expired', ex.entries)
 
-    def test_max_zero_is_explicit_discovery_and_default_is_unlimited(self):
+    def test_max_zero_is_discovery_and_default_daily_limit_is_six(self):
         with tempfile.TemporaryDirectory() as folder:
             ex = self.make(folder, max_videos=0, generate=lambda *a: self.fail('discovery must not call API'))
             self.assertEqual(ex.extract({'fingerprint':'x','url':'https://example.org'})['extractStatus'], 'skipped')
-            self.assertIsNone(self.make(folder).max_videos)
+            self.assertEqual(self.make(folder).max_videos, 6)
 
     def test_rate_pause_persist_and_cache_reuse(self):
         def generate(url, start, end, key):
@@ -117,6 +117,92 @@ class YoutubeTests(unittest.TestCase):
         self.assertEqual(yt.duration_from_html('{"duration":"PT1H2M3S"}'), 3723)
         with self.assertRaises(ValueError):
             yt.duration_from_html('title only')
+
+class DailyBudgetTests(unittest.TestCase):
+    def make(self, folder, now=NOW, **kwargs):
+        return yt.YoutubeExtractor(Path(folder)/'cache.json', now, 'fake-key', lambda _: '\"lengthSeconds\":\"600\"',
+                                   generate=lambda *args: (dict(VALUE), {'prompt_token_count':10,'candidates_token_count':2}),
+                                   clock=lambda:0, sleeper=lambda _:None, **kwargs)
+
+    def test_daily_six_persists_across_processes_and_cache_is_free(self):
+        with tempfile.TemporaryDirectory() as folder:
+            ex=self.make(folder)
+            for n in range(6):
+                self.assertEqual(ex.extract({'fingerprint':str(n),'url':'https://example.org'})['extractStatus'], 'ok')
+            ex2=self.make(folder, now=NOW+timedelta(minutes=10))
+            self.assertTrue(ex2.extract({'fingerprint':'0','url':'https://example.org'})['cacheHit'])
+            self.assertEqual(ex2.extract({'fingerprint':'7','url':'https://example.org'})['extractStatus'], 'skipped')
+            self.assertEqual(ex2.stats['apiCalls'], 0)
+            self.assertEqual(ex2.usage_summary()['videosUsed'], 6)
+            ex3=self.make(folder, now=NOW+timedelta(days=1))
+            self.assertEqual(ex3.extract({'fingerprint':'7','url':'https://example.org'})['extractStatus'], 'ok')
+            self.assertEqual(ex3.usage_summary()['videosUsed'], 1)
+
+    def test_beijing_midnight_not_utc_controls_reset(self):
+        with tempfile.TemporaryDirectory() as folder:
+            before=datetime(2026,12,10,15,59,tzinfo=timezone.utc)
+            ex=self.make(folder, now=before, max_videos=1)
+            ex.extract({'fingerprint':'x','url':'https://example.org'})
+            ex2=self.make(folder, now=before+timedelta(minutes=2), max_videos=1)
+            self.assertEqual(ex2.extract({'fingerprint':'y','url':'https://example.org'})['extractStatus'],'ok')
+            self.assertEqual(ex2.usage_summary()['date'],'2026-12-11')
+
+    def test_short_video_filtered_before_quota_or_api(self):
+        with tempfile.TemporaryDirectory() as folder:
+            ex=self.make(folder, max_videos=1)
+            short={'fingerprint':'s','url':'https://example.org','durationSeconds':180}
+            long={'fingerprint':'l','url':'https://example.org','durationSeconds':181}
+            self.assertEqual(ex.extract(short)['extractStatus'],'skipped')
+            self.assertEqual(ex.usage_summary()['videosUsed'],0)
+            self.assertEqual(ex.extract(long)['extractStatus'],'ok')
+            self.assertEqual(ex.usage_summary()['videosUsed'],1)
+
+    def test_unknown_duration_is_not_mislabeled_short_or_charged(self):
+        with tempfile.TemporaryDirectory() as folder:
+            ex=self.make(folder)
+            ex.fetch_page=lambda _: 'metadata unavailable'
+            kept, excluded=packet.inspect_youtube([{'fingerprint':'u','url':'https://example.org'}],ex)
+            self.assertEqual(excluded,[])
+            self.assertEqual(ex.extract(kept[0])['extractStatus'],'failed')
+            self.assertEqual(ex.stats['apiCalls'],0)
+            self.assertEqual(ex.usage_summary()['videosUsed'],0)
+
+    def test_reservation_written_before_request_and_failure_not_retried(self):
+        with tempfile.TemporaryDirectory() as folder:
+            ex=self.make(folder, max_videos=1)
+            def fail(*args):
+                saved=json.loads((Path(folder)/'cache.json').read_text())
+                self.assertEqual(saved['dailyUsage']['2026-12-10']['videoFingerprints'], ['x'])
+                raise TimeoutError()
+            ex.generate=fail
+            self.assertEqual(ex.extract({'fingerprint':'x','url':'https://example.org'})['extractStatus'],'failed')
+            again=self.make(folder, now=NOW+timedelta(minutes=10), max_videos=1)
+            self.assertEqual(again.extract({'fingerprint':'x','url':'https://example.org'})['extractStatus'],'skipped')
+            self.assertEqual(again.stats['apiCalls'],0)
+            self.assertEqual(again.usage_summary()['videosUsed'],1)
+
+    def test_round_robin_no_channel_occupies_all_six_slots(self):
+        rows=[{'sourceId':s,'fingerprint':f'{s}{n}'} for s in ['a','b','c'] for n in range(10)]
+        result=packet.round_robin(rows,[{'id':s} for s in ['a','b','c']])
+        self.assertEqual([x['sourceId'] for x in result[:6]], ['a','b','c','a','b','c'])
+        self.assertEqual(len(result),30)
+
+    def test_sdk_request_has_offsets_single_attempt_and_no_continuation(self):
+        from types import SimpleNamespace
+        from google import genai
+        response=SimpleNamespace(candidates=[SimpleNamespace(finish_reason='STOP')], usage_metadata=None,
+                                 text=json.dumps(VALUE))
+        with patch.object(genai,'Client') as client:
+            client.return_value.__enter__.return_value.models.generate_content.return_value=response
+            value,usage=yt.YoutubeExtractor._generate('https://www.youtube.com/watch?v=abcdefghijk',961,1923,'fake-key')
+            config=client.call_args.kwargs['http_options']
+            self.assertEqual(config.retry_options.attempts,1)
+            request=client.return_value.__enter__.return_value.models.generate_content.call_args.kwargs
+            self.assertFalse(request['config'].automatic_continuation)
+            metadata=request['contents'][0].parts[0].video_metadata
+            self.assertEqual(metadata.start_offset,'961s')
+            self.assertEqual(metadata.end_offset,'1923s')
+            self.assertEqual(value,VALUE)
 
 if __name__ == '__main__':
     unittest.main()

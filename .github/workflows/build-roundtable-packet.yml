@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       max_yt_gemini:
-        description: '可选：本次新视频提炼数；留空不限数量，0仅发现（测试用）'
+        description: '北京时间当日新视频提炼上限；默认6，0仅发现（测试用）'
         required: false
-        default: ''
+        default: '6'
         type: string
       commit_results:
         description: '提交素材包与缓存；关闭时仅上传验收工件'
@@ -22,7 +22,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,7 +44,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          args=(--slot daily)
+          args=(--slot daily --time-budget-seconds 1440)
           if [[ -n "$MAX_YT_GEMINI" ]]; then args+=(--max-yt-gemini "$MAX_YT_GEMINI"); fi
           python scripts/build_roundtable_packet.py "${args[@]}"
       - name: Preserve packet and cache for review or recovery

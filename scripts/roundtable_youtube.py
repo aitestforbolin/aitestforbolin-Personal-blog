@@ -8,6 +8,10 @@ import re
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+SHANGHAI = ZoneInfo("Asia/Shanghai")
+MIN_VIDEO_SECONDS = 180
 
 from roundtable_youtube_prompt import OPINION_PROMPT, PROMPT_VERSION
 
@@ -99,10 +103,13 @@ def duration_from_html(page: str) -> int:
 
 
 class YoutubeExtractor:
-    def __init__(self, path, now, api_key, fetch_page, *, max_videos=None, deadline=None, sleeper=time.sleep, clock=time.monotonic, generate=None):
+    def __init__(self, path, now, api_key, fetch_page, *, max_videos=6, deadline=None, sleeper=time.sleep, clock=time.monotonic, generate=None):
+        if not isinstance(max_videos, int) or max_videos < 0:
+            raise ValueError("Daily video limit must be a nonnegative integer")
         self.path, self.now, self.key, self.fetch_page = path, now, api_key, fetch_page
         self.max_videos, self.deadline = max_videos, deadline
         self.sleep, self.clock, self.generate = sleeper, clock, generate or self._generate
+        self.started = self.clock()
         self.last_end, self.stop_reason = None, ""
         self.stats = {"cacheHits": 0, "newVideosAttempted": 0, "apiCalls": 0, "promptTokens": 0, "outputTokens": 0}
         try:
@@ -112,9 +119,42 @@ class YoutubeExtractor:
         cutoff = now - timedelta(days=10)
         self.entries = {fp: entry for fp, entry in data.get("entries", {}).items()
                         if isinstance(entry, dict) and (stamp(entry.get("cachedAt")) or datetime.min.replace(tzinfo=timezone.utc)) >= cutoff}
+        self.daily_usage = {day: usage for day, usage in data.get("dailyUsage", {}).items()
+                            if cutoff.astimezone(SHANGHAI).date().isoformat() <= day <= now.astimezone(SHANGHAI).date().isoformat()}
+        self.last_request_finished_at = stamp(data.get("lastRequestFinishedAt"))
+        self.last_request_started_at = stamp(data.get("lastRequestStartedAt"))
+
+    def current_time(self):
+        return self.now + timedelta(seconds=self.clock() - self.started)
+
+    def today_usage(self):
+        day = self.current_time().astimezone(SHANGHAI).date().isoformat()
+        return self.daily_usage.setdefault(day, {"videoFingerprints": [], "requestsIssued": 0, "promptTokens": 0, "outputTokens": 0})
+
+    def usage_summary(self):
+        usage = self.today_usage()
+        return {"date": self.current_time().astimezone(SHANGHAI).date().isoformat(),
+                "limit": self.max_videos, "videosUsed": len(usage["videoFingerprints"]),
+                "requestsIssued": usage["requestsIssued"], "promptTokens": usage["promptTokens"], "outputTokens": usage["outputTokens"]}
 
     def persist(self):
-        save_json(self.path, {"schemaVersion": 1, "retentionDays": 10, "updatedAt": self.now.isoformat(), "entries": self.entries})
+        save_json(self.path, {"schemaVersion": 2, "retentionDays": 10, "updatedAt": self.current_time().isoformat(),
+                             "entries": self.entries, "dailyUsage": self.daily_usage,
+                             "lastRequestStartedAt": self.last_request_started_at.isoformat() if self.last_request_started_at else None,
+                             "lastRequestFinishedAt": self.last_request_finished_at.isoformat() if self.last_request_finished_at else None})
+
+    def inspect_duration(self, item):
+        """No API calls or cache writes; safe to inspect public pages concurrently."""
+        result = dict(item)
+        cached = self.entries.get(item["fingerprint"], {})
+        duration = cached.get("durationSeconds")
+        try:
+            if not isinstance(duration, int) or not 0 < duration <= 86400:
+                duration = duration_from_html(self.fetch_page(item["url"]))
+            result["durationSeconds"] = duration
+        except Exception:
+            result["metadataError"] = "公开页面未提供可读取的有限时长；未调用 Gemini"
+        return result
 
     @staticmethod
     def _generate(url, start, end, key):
@@ -140,31 +180,36 @@ class YoutubeExtractor:
     def extract(self, item):
         fp = item["fingerprint"]
         cached = self.entries.get(fp, {})
+        item = item if "durationSeconds" in item or "metadataError" in item else self.inspect_duration(item)
+        if item.get("metadataError"):
+            value = empty("failed", item["metadataError"])
+            self.entries[fp] = dict(value, model=MODEL, promptVersion=PROMPT_VERSION, cachedAt=self.current_time().isoformat())
+            self.persist()
+            return value
+        duration = item["durationSeconds"]
+        if duration <= MIN_VIDEO_SECONDS:
+            return empty("skipped", "时长不超过180秒，按短视频规则排除")
         version_matches = cached.get("model") == MODEL and cached.get("promptVersion") == PROMPT_VERSION
         if version_matches and cached.get("extractStatus") in ("ok", "partial") and cached.get("outline"):
             self.stats["cacheHits"] += 1
-            return {k: cached[k] for k in SCHEMA["required"]} | {"cacheHit": True}
+            return {k: cached[k] for k in SCHEMA["required"]} | {"cacheHit": True, "durationSeconds": duration}
         if self.deadline is not None and self.clock() + 120 >= self.deadline:
             self.stop_reason = self.stop_reason or "达到本次运行时间预算；已有切片已缓存"
         reason = self.stop_reason or ("GEMINI_API_KEY 未配置" if not self.key else "")
-        if self.max_videos is not None and self.stats["newVideosAttempted"] >= self.max_videos:
-            reason = reason or "达到本次手动指定的视频上限"
+        usage = self.today_usage()
+        if self.max_videos == 0:
+            reason = reason or "本次为仅发现模式，未调用 Gemini"
+        elif fp not in usage["videoFingerprints"] and len(usage["videoFingerprints"]) >= self.max_videos:
+            reason = reason or "达到北京时间当日新视频提炼上限"
+        elif fp in usage["videoFingerprints"] and cached.get("extractStatus") == "failed":
+            reason = reason or "此视频当天已尝试失败；不自动重复调用"
         if reason:
             return empty("skipped", reason)
-        self.stats["newVideosAttempted"] += 1
-        try:
-            duration = duration_from_html(self.fetch_page(item["url"]))
-        except Exception:
-            value = empty("failed", "公开页面未提供可读取的有限时长；未调用 Gemini")
-            self.entries[fp] = dict(value, model=MODEL, promptVersion=PROMPT_VERSION, cachedAt=self.now.isoformat())
-            self.persist()
-            return value
         windows = plan_segments(duration)
         records = []
-        # A failed previous run can resume already successful slices, with exact model/prompt/duration identity.
         prior = cached.get("segments", []) if version_matches and cached.get("durationSeconds") == duration else []
         previous = {(r.get("start"), r.get("end")): r for r in prior if isinstance(r, dict)}
-        entry = {"model": MODEL, "promptVersion": PROMPT_VERSION, "cachedAt": self.now.isoformat(),
+        entry = {"model": MODEL, "promptVersion": PROMPT_VERSION, "cachedAt": self.current_time().isoformat(),
                  "durationSeconds": duration, "segments": records}
         self.entries[fp] = entry
         for start, end in windows:
@@ -172,19 +217,35 @@ class YoutubeExtractor:
             if validate(old.get("extraction"), start, end) and old["extraction"]["extractStatus"] in ("ok", "partial"):
                 records.append(old)
                 continue
-            wait = max(0, 65 - (self.clock() - self.last_end)) if self.last_end is not None else 0
+            prior_call = self.last_request_finished_at or self.last_request_started_at
+            wait = max(0, 65 - (self.current_time() - prior_call).total_seconds()) if prior_call else 0
+            if self.last_end is not None:
+                wait = max(wait, 65 - (self.clock() - self.last_end))
             if self.deadline is not None and self.clock() + wait + 120 >= self.deadline:
                 self.stop_reason = "达到本次运行时间预算；已有切片已缓存"
                 break
             if wait:
                 self.sleep(wait)
-            record = {"start": start, "end": end}
+            # Reserve BEFORE issuing a request, so errors still consume a daily video slot.
+            usage = self.today_usage()
+            if fp not in usage["videoFingerprints"]:
+                if len(usage["videoFingerprints"]) >= self.max_videos:
+                    break
+                usage["videoFingerprints"].append(fp)
+                self.stats["newVideosAttempted"] += 1
+            usage["requestsIssued"] += 1
             self.stats["apiCalls"] += 1
+            self.last_request_started_at = self.current_time()
+            self.persist()
+            record = {"start": start, "end": end}
             try:
-                value, usage = self.generate(item["url"], start, end, self.key)
-                record["usageMetadata"] = usage
-                self.stats["promptTokens"] += usage.get("prompt_token_count") or 0
-                self.stats["outputTokens"] += usage.get("candidates_token_count") or 0
+                value, tokens = self.generate(item["url"], start, end, self.key)
+                record["usageMetadata"] = tokens
+                input_tokens, output_tokens = tokens.get("prompt_token_count") or 0, tokens.get("candidates_token_count") or 0
+                self.stats["promptTokens"] += input_tokens
+                self.stats["outputTokens"] += output_tokens
+                usage["promptTokens"] += input_tokens
+                usage["outputTokens"] += output_tokens
                 if not validate(value, start, end):
                     raise ValueError("Extraction schema or timestamp validation failed")
                 record["extraction"] = value
@@ -196,6 +257,7 @@ class YoutubeExtractor:
                     self.stop_reason = f"API 返回 {code}；本次不重试、不再发起新请求"
             finally:
                 self.last_end = self.clock()
+                self.last_request_finished_at = self.current_time()
                 records.append(record)
                 entry.update(merge_segments(records, len(windows)))
                 self.persist()

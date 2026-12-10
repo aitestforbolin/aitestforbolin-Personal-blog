@@ -4,6 +4,7 @@
 from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from collections import deque
 from datetime import datetime, timedelta
 from email.utils import parsedate_to_datetime
 import hashlib
@@ -18,7 +19,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 
-from roundtable_youtube import YoutubeExtractor, save_json, stamp
+from roundtable_youtube import YoutubeExtractor, save_json, stamp, MIN_VIDEO_SECONDS
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 ROOT = Path(__file__).resolve().parents[1]
@@ -180,19 +181,43 @@ def enrich_rss(item):
     return item
 
 
+def round_robin(items, channels):
+    groups = {ch["id"]: deque() for ch in channels}
+    for item in items:
+        groups[item["sourceId"]].append(item)
+    ordered = []
+    while any(groups.values()):
+        for rows in groups.values():
+            if rows:
+                ordered.append(rows.popleft())
+    return ordered
+
+
+def inspect_youtube(items, extractor):
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        inspected = list(pool.map(extractor.inspect_duration, items))
+    kept, excluded = [], []
+    for item in inspected:
+        if item.get("durationSeconds", MIN_VIDEO_SECONDS + 1) <= MIN_VIDEO_SECONDS:
+            excluded.append({k: item[k] for k in ("fingerprint", "sourceId", "title", "url", "durationSeconds")} | {"reason": "duration_le_180"})
+        else:
+            kept.append(item)
+    return kept, excluded
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--slot", choices=["daily", "auto", "evening"], default="daily", help="auto/evening are legacy aliases for daily")
     parser.add_argument("--skip-youtube", action="store_true")
-    parser.add_argument("--max-yt-gemini", type=int, default=None, help="Optional per-run new-video limit; default has no count cap, 0 is discovery only")
+    parser.add_argument("--max-yt-gemini", type=int, default=6, help="Beijing daily new-video limit, persisted across reruns; default 6, 0 is discovery only")
     parser.add_argument("--validate-only", action="store_true")
     parser.add_argument("--refresh-ledger-only", action="store_true", help="Reconcile packet with latest publication ledger without network/API calls")
-    parser.add_argument("--time-budget-seconds", type=int, default=960)
+    parser.add_argument("--time-budget-seconds", type=int, default=1440)
     args = parser.parse_args()
     if args.max_yt_gemini is not None and args.max_yt_gemini < 0:
         parser.error("--max-yt-gemini must be nonnegative")
-    if not 120 <= args.time_budget_seconds <= 1080:
-        parser.error("time budget must be 120..1080 seconds")
+    if not 120 <= args.time_budget_seconds <= 1440:
+        parser.error("time budget must be 120..1440 seconds")
     tick, now = time.monotonic(), datetime.now(SHANGHAI)
     cfg = load_json(SOURCES_PATH, {})
     if not cfg.get("cast") or not cfg.get("upstreamRssFeeds"):
@@ -214,11 +239,13 @@ def main():
         return 0
     rss, rss_errors = collect_feeds(cfg["upstreamRssFeeds"], parse_rss_xml, now, "url")
     yt, yt_errors = ([], []) if args.skip_youtube else collect_feeds(cfg.get("seedYoutubeChannels", []), parse_youtube_atom, now, "feedUrl")
-    candidates = fresh_candidates(rss + yt, ledger)
+    extractor = YoutubeExtractor(CACHE_PATH, datetime.now(SHANGHAI), os.getenv("GEMINI_API_KEY", ""), fetch_page,
+                                max_videos=args.max_yt_gemini, deadline=tick + args.time_budget_seconds)
+    yt_fresh = fresh_candidates(round_robin(yt, cfg.get("seedYoutubeChannels", [])), ledger)
+    yt_eligible, excluded_shorts = inspect_youtube(yt_fresh, extractor)
+    candidates = fresh_candidates(rss + yt_eligible, ledger)
     with ThreadPoolExecutor(max_workers=6) as pool:
         list(pool.map(enrich_rss, (x for x in candidates if x["sourceType"] == "upstream_rss")))
-    extractor = YoutubeExtractor(CACHE_PATH, now, os.getenv("GEMINI_API_KEY", ""), fetch_page,
-                                max_videos=args.max_yt_gemini, deadline=tick + args.time_budget_seconds)
     for item in candidates:
         if item["sourceType"] == "seed_youtube":
             item.update(extractor.extract(item))
@@ -232,10 +259,12 @@ def main():
         "sourcePolicy": {"youtube": "仅作者观点与逻辑；论据未独立核实，硬事实以新闻正文和必要原始来源为准",
                          "rss": "contentExcerpt为正文直摘；为空则仅有summary，写稿时按证据不足处理"},
         "stats": {"rawRssCount": len(rss), "rawYoutubeCount": len(yt), "freshCandidateCount": len(candidates),
-                  "rssErrors": rss_errors, "youtubeErrors": yt_errors, "youtubeExtraction": extractor.stats,
+                  "rssErrors": rss_errors, "youtubeErrors": yt_errors, "youtubeExtraction": extractor.stats, "youtubeDailyBudget": extractor.usage_summary(),
+                  "excludedShortVideoCount": len(excluded_shorts),
                   "youtubeStatuses": extraction_counts,
                   "collectionIncomplete": bool(extractor.stop_reason) or any(extraction_counts[x] for x in ("partial", "failed", "skipped")),
                   "incompleteReason": extractor.stop_reason},
+        "excludedYoutubeVideos": excluded_shorts,
         "candidates": candidates}
     save_json(PACKET_PATH, packet)
     save_json(LEDGER_PATH, ledger)
