@@ -136,7 +136,7 @@
       "category": "content",
       "triggerMode": "hybrid",
       "schedule": "08:45 Cloudflare Cron 触发采集 → 09:00 Agent 分类整理 → 原子发布",
-      "summary": "Cloudflare Cron 通过 workflow_dispatch 启动 Actions 采集 24h X List 推文包，Agent 按币圈 / AI / 宏观分类并提取可参与机会生成发布请求，再由发布工作流原子写入主数据和归档。",
+      "summary": "Cloudflare Cron 触发采集 24h X List 素材包；GPT 只提交分类摘要和可参与机会，Actions 自动校验、补齐元数据、写入主数据与归档、发送邮件并终结回执。",
       "workflows": [
         ".github/workflows/update-x-intelligence-input.yml",
         ".github/workflows/publish-intelligence-request.yml"
@@ -147,7 +147,9 @@
       "scripts": [
         "scripts/update_x_intelligence_input.py",
         "scripts/publish_intelligence_request.py",
-        "scripts/execution_receipt.py"
+        "scripts/execution_receipt.py",
+        "scripts/x_intelligence_publication.py",
+        "scripts/finalize_x_intelligence.py"
       ],
       "dataFiles": [
         "data/x-intelligence-sources.json",
@@ -187,13 +189,15 @@
         },
         {
           "role": "publish",
-          "label": "分类整理与原子发布",
-          "detail": "09:00 Agent 按 Skill 分类整理并提取可参与机会，提交 publish-request，Actions 校验并原子写入主数据与归档",
+          "label": "写作提交与自动发布",
+          "detail": "09:00 GPT 只写 overview、homeHighlights、actionItems、categories 并复制 requestId；Actions 校验素材和正文、补齐元数据、发布归档、回读核验、发送 iCloud 邮件并保存终结回执。",
           "files": [
             ".agents/skills/x-intelligence-publisher/SKILL.md",
             "data/x-intelligence-publish-request.json",
             ".github/workflows/publish-intelligence-request.yml",
-            "scripts/publish_intelligence_request.py"
+            "scripts/publish_intelligence_request.py",
+            "scripts/x_intelligence_publication.py",
+            "scripts/finalize_x_intelligence.py"
           ]
         },
         {

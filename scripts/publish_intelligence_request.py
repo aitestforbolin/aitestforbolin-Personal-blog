@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 # 用途：校验 X 情报或 Web3 发布请求，生成正文与归档的发布提交并记录回执。
 import argparse, json, re, subprocess, sys
+from datetime import datetime
 from pathlib import Path
+try:
+ from scripts.x_intelligence_publication import SHANGHAI, prepare_x_request
+except ModuleNotFoundError:
+ from x_intelligence_publication import SHANGHAI, prepare_x_request
 SAFE_ID=re.compile(r"^[A-Za-z0-9._-]+$")
 CONFIG={
  "x":{"request":Path("data/x-intelligence-publish-request.json"),"current":Path("data/x-intelligence.json"),"archive_dir":Path("data/x-intelligence/archive"),"receipt":Path("data/x-intelligence-refresh-status.json"),"receipt_dir":Path("data/x-intelligence/run-receipts"),"date_field":"reportDate"},
@@ -21,8 +26,15 @@ def normalize_web3_status(payload,collection):
  if not isinstance(counts,dict) or type(counts.get("new")) is not int or counts["new"]<0:fail("invalid Web3 candidate count")
  payload["status"]="success" if counts["new"]>0 or collection=="success" else "unchanged"
 def main():
- ap=argparse.ArgumentParser();ap.add_argument("--kind",choices=CONFIG);a=ap.parse_args();c=CONFIG[a.kind]
- req=load(c["request"]);receipt=load(c["receipt"]);payload=req.get("payload")
+ ap=argparse.ArgumentParser();ap.add_argument("--kind",choices=CONFIG);ap.add_argument("--request-file",type=Path);a=ap.parse_args();c=CONFIG[a.kind]
+ req=load(a.request_file or c["request"]);receipt=load(c["receipt"])
+ if a.kind=="x":
+  today_archive=c["archive_dir"]/f"{datetime.now(SHANGHAI).date().isoformat()}.json"
+  if today_archive.exists():
+   print(f"already_published={today_archive}");return
+  try:req=prepare_x_request(req,receipt,load(Path("data/x-intelligence-input.json")))
+  except (ValueError,TypeError,KeyError,AttributeError) as exc:fail(f"X publication rejected: {exc}")
+ payload=req.get("payload")
  if not isinstance(payload,dict):fail("request payload missing")
  rid=req.get("requestId");tsha=req.get("triggerSha")
  if not rid or not SAFE_ID.fullmatch(rid):fail("invalid requestId")
@@ -49,7 +61,10 @@ def main():
  subprocess.run(["git","add","--",str(c["current"]),str(archive)],check=True);subprocess.run(["git","commit","-m",f"Publish {a.kind} intelligence for {date}"],check=True)
  sha=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
  receipt.setdefault("timestamps",{})["publishedAt"]=published;receipt.setdefault("stages",{}).setdefault("publication",{}).update({"status":"success","commitSha":sha})
+ if a.kind=="x":
+  receipt["stages"]["notification"]={"status":"not_run"};receipt["result"]="in_progress"
  ra=c["receipt_dir"]/f"{date}--{rid}.json";ra.parent.mkdir(parents=True,exist_ok=True);rt=json.dumps(receipt,ensure_ascii=False,indent=2)+"\n";c["receipt"].write_text(rt);ra.write_text(rt)
  subprocess.run(["git","add","--",str(c["receipt"]),str(ra)],check=True);subprocess.run(["git","commit","-m",f"Finalize {a.kind} publication receipt for {date}"],check=True)
  print(f"publication_commit={sha}");print(f"current={c['current']}");print(f"archive={archive}")
 if __name__=="__main__":main()
+

@@ -1,4 +1,4 @@
-# 用途：响应 X 情报或 Web3 筛选发布请求，校验并提交正文、归档和执行回执。
+# 用途：发布 X 写作结果或 Web3 请求；X 的校验、元数据、通知和终结回执全部由程序处理。
 name: Publish intelligence request
 on:
   push:
@@ -26,23 +26,85 @@ jobs:
       - name: Detect request kind
         id: kind
         run: |
-          git fetch origin main
           changed="$(git diff-tree --root --no-commit-id --name-only -r "$GITHUB_SHA")"
           if grep -Fx 'data/x-intelligence-publish-request.json' <<< "$changed" >/dev/null; then echo 'kind=x' >> "$GITHUB_OUTPUT"; fi
           if grep -Fx 'data/web3-daily-triage-publish-request.json' <<< "$changed" >/dev/null; then
             if grep -Fx 'data/x-intelligence-publish-request.json' <<< "$changed" >/dev/null; then echo 'Multiple publication requests in one commit are not allowed'; exit 2; fi
             echo 'kind=web3' >> "$GITHUB_OUTPUT"
           fi
-      - name: Validate and create atomic publication commit
-        id: publish
-        if: steps.kind.outputs.kind != ''
+
+      # 固定触发本次运行的原始写作请求，避免排队时误用后来的请求。
+      - name: Snapshot X writing request
+        id: snapshot
+        if: steps.kind.outputs.kind == 'x'
+        run: git show "$GITHUB_SHA:data/x-intelligence-publish-request.json" > /tmp/x-writing-request.json
+
+      # 推送冲突时从最新 main 重新校验与生成，避免 rebase 改写回执中的发布 SHA。
+      - name: Publish X writing and verify push
+        id: x_publish
+        if: steps.kind.outputs.kind == 'x'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python scripts/publish_intelligence_request.py --kind '${{ steps.kind.outputs.kind }}' | tee /tmp/publish.out
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python scripts/publish_intelligence_request.py --kind x --request-file /tmp/x-writing-request.json
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          exit 1
+
+      # 读取已经推送的远端版本，核对正文、归档和发布提交后再发邮件。
+      - name: Verify X publication and send notification
+        id: notify
+        if: always() && steps.kind.outputs.kind == 'x' && steps.snapshot.outcome == 'success'
+        env:
+          ICLOUD_SMTP_USER: ${{ secrets.ICLOUD_SMTP_USER }}
+          ICLOUD_APP_PASSWORD: ${{ secrets.ICLOUD_APP_PASSWORD }}
+          EMAIL_NOTIFY_TO: ${{ secrets.EMAIL_NOTIFY_TO }}
+          PUBLICATION_OUTCOME: ${{ steps.x_publish.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          git fetch origin main
+          git reset --hard origin/main
+          args=()
+          if [ "$PUBLICATION_OUTCOME" = 'success' ]; then args+=(--published); fi
+          python scripts/finalize_x_intelligence.py \
+            --request-file /tmp/x-writing-request.json \
+            --result-file /tmp/x-terminal-receipt.json \
+            --run-url "$RUN_URL" "${args[@]}"
+
+      # 邮件仅发送一次；冲突只重试保存回执，并保留其他采集任务的最新状态。
+      - name: Save X terminal receipt
+        if: always() && steps.kind.outputs.kind == 'x' && steps.notify.outcome == 'success'
+        run: |
+          if [ ! -f /tmp/x-terminal-receipt.json ]; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python scripts/finalize_x_intelligence.py --apply --result-file /tmp/x-terminal-receipt.json
+            git add -- data/x-intelligence-refresh-status.json data/x-intelligence/run-receipts
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Finalize X notification receipt"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          exit 1
+
+      # Web3 继续使用原有发布契约。
+      - name: Validate and create Web3 publication commit
+        id: publish
+        if: steps.kind.outputs.kind == 'web3'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python scripts/publish_intelligence_request.py --kind web3 | tee /tmp/publish.out
           grep '^publication_commit=' /tmp/publish.out >> "$GITHUB_OUTPUT"
-      - name: Push publication and receipt commits
-        if: steps.kind.outputs.kind != ''
+      - name: Push Web3 publication and receipt commits
+        if: steps.kind.outputs.kind == 'web3'
         run: |
           for attempt in 1 2 3; do
             if git push origin HEAD:main; then exit 0; fi
@@ -51,3 +113,4 @@ jobs:
             sleep $((attempt * 5))
           done
           exit 1
+
