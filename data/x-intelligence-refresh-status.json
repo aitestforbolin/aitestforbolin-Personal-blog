@@ -1,28 +1,28 @@
 {
   "schemaVersion": 2,
   "automation": "x-intelligence",
-  "runId": "x-intelligence:manual-48489957591",
-  "requestId": "manual-48489957591",
+  "runId": "x-intelligence:codex-x-20261210-r2m8q6vk-h5n3z9pa",
+  "requestId": "codex-x-20261210-r2m8q6vk-h5n3z9pa",
   "result": "in_progress",
   "lineage": {
-    "triggerType": "workflow_dispatch",
-    "triggerSha": "f1b668056039f0b9ca1b403fa293029ae6c71930",
-    "githubRunId": 48489957591,
+    "triggerType": "push",
+    "triggerSha": "d2010f1939d07573ba6e6ff095a7eb7c055196c7",
+    "githubRunId": 48490828601,
     "githubRunAttempt": 1
   },
   "timestamps": {
-    "scheduledAt": "2026-12-10T00:55:40Z",
-    "startedAt": "2026-12-10T06:45:44.978625+00:00",
-    "sourceCheckedAt": "2026-12-10T06:45:51.919656+00:00",
+    "scheduledAt": "2026-12-10T06:51:36Z",
+    "startedAt": "2026-12-10T06:52:21.662545+00:00",
+    "sourceCheckedAt": "2026-12-10T06:52:29.858078+00:00",
     "sourceUpdatedAt": "2026-12-10T06:35:43+00:00",
-    "completedAt": "2026-12-10T06:45:51.919707+00:00",
+    "completedAt": "2026-12-10T06:52:29.858130+00:00",
     "publishedAt": null
   },
   "legacyRequestedAt": null,
   "stages": {
     "collection": {
       "status": "success",
-      "completedAt": "2026-12-10T06:45:51.919707+00:00",
+      "completedAt": "2026-12-10T06:52:29.858130+00:00",
       "details": {
         "listsRequested": 4,
         "listsCompleted": 4,
@@ -32,7 +32,7 @@
     },
     "validation": {
       "status": "success",
-      "completedAt": "2026-12-10T06:45:51.919707+00:00"
+      "completedAt": "2026-12-10T06:52:29.858130+00:00"
     },
     "publication": {
       "status": "not_run"
