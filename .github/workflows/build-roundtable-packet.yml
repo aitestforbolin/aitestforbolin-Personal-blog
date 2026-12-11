@@ -10,6 +10,16 @@ on:
         required: false
         default: '6'
         type: string
+      retry_failed_youtube:
+        description: '手动重试失败视频及partial缺失切片；成功缓存保留'
+        required: true
+        default: false
+        type: boolean
+      retry_video_ids:
+        description: '可选：限定重试的视频ID，多个用逗号分隔'
+        required: false
+        default: ''
+        type: string
       commit_results:
         description: '提交素材包与缓存；关闭时仅上传验收工件'
         required: true
@@ -51,11 +61,15 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           MAX_YT_GEMINI: ${{ inputs.max_yt_gemini }}
+          RETRY_FAILED_YOUTUBE: ${{ inputs.retry_failed_youtube }}
+          RETRY_VIDEO_IDS: ${{ inputs.retry_video_ids }}
         shell: bash
         run: |
           set -euo pipefail
           args=(--slot daily --time-budget-seconds 1440)
           if [[ -n "$MAX_YT_GEMINI" ]]; then args+=(--max-yt-gemini "$MAX_YT_GEMINI"); fi
+          if [[ "$RETRY_FAILED_YOUTUBE" == "true" ]]; then args+=(--retry-failed-youtube); fi
+          if [[ -n "$RETRY_VIDEO_IDS" ]]; then args+=(--retry-video-ids "$RETRY_VIDEO_IDS"); fi
           python scripts/build_roundtable_packet.py "${args[@]}"
       # 保留素材包、缓存和台账，供验收及提交失败时恢复。
       - name: Preserve packet and cache for review or recovery

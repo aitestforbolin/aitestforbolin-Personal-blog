@@ -199,19 +199,25 @@ def youtube_api_durations(items, api_key):
     if not api_key or not items:
         return {}, {"status": "not_requested"}
     ids = list(dict.fromkeys(parse_qs(urlsplit(x["url"]).query)["v"][0] for x in items))
-    found = {}
+    found, states = {}, {video_id: "unavailable" for video_id in ids}
     for start in range(0, len(ids), 50):
-        query = urlencode({"part": "contentDetails", "id": ",".join(ids[start:start+50]), "key": api_key})
+        query = urlencode({"part": "snippet,contentDetails,liveStreamingDetails", "id": ",".join(ids[start:start+50]), "key": api_key})
         req = urllib.request.Request("https://www.googleapis.com/youtube/v3/videos?" + query,
                                      headers=HEADERS)
         try:
             with urllib.request.urlopen(req, timeout=9) as response:
                 payload = json.loads(response.read(1_000_000))
             for row in payload.get("items", []):
+                video_id = row.get("id", "")
+                broadcast = row.get("snippet", {}).get("liveBroadcastContent", "none")
+                if broadcast in ("live", "upcoming"):
+                    states[video_id] = broadcast
+                    continue
                 try:
-                    found[row["id"]] = iso_duration(row["contentDetails"]["duration"])
+                    found[video_id] = iso_duration(row["contentDetails"]["duration"])
+                    states[video_id] = "ready"
                 except (ValueError, KeyError):
-                    pass
+                    states[video_id] = "processing" if row.get("liveStreamingDetails", {}).get("actualEndTime") else "duration_pending"
         except urllib.error.HTTPError as exc:
             reason = ""
             try:
@@ -220,20 +226,42 @@ def youtube_api_durations(items, api_key):
                 reason = reason or next((x["reason"] for x in error.get("errors", []) if "reason" in x), "")
             except (ValueError, TypeError, KeyError):
                 pass
-            return found, {"status": "failed", "httpStatus": exc.code, "reason": reason}
+            return found, {"status": "failed", "httpStatus": exc.code, "reason": reason, "videoStates": states}
         except Exception as exc:
-            return found, {"status": "failed", "errorType": type(exc).__name__}
-    return found, {"status": "ok", "videosWithDuration": len(found)}
+            return found, {"status": "failed", "errorType": type(exc).__name__, "videoStates": states}
+    return found, {"status": "ok", "videosWithDuration": len(found), "videoStates": states}
 
 
-def inspect_youtube(items, extractor, api_key=""):
-    missing = [x for x in items if not extractor.entries.get(x["fingerprint"], {}).get("durationSeconds")]
-    durations, diagnostic = youtube_api_durations(missing, api_key)
-    extractor.metadata_api_status = diagnostic
+def inspect_youtube(items, extractor, api_key="", *, sleeper=time.sleep, retry_delays=(30, 60)):
+    # 仅对未知/处理中元数据重试；已明确直播中的节目留给后续运行，不等待整场直播结束。
+    pending = [x for x in items if not extractor.entries.get(x["fingerprint"], {}).get("durationSeconds")
+               or extractor.entries.get(x["fingerprint"], {}).get("metadataState") in ("live", "upcoming", "processing", "duration_pending", "unavailable")]
+    durations, states, attempts = {}, {}, []
+    for attempt in range(len(retry_delays) + 1):
+        if not pending or not api_key:
+            break
+        if attempt:
+            delay = retry_delays[attempt-1]
+            if extractor.deadline is not None and extractor.clock() + delay + 9 >= extractor.deadline:
+                break
+            sleeper(delay)
+        found, diagnostic = youtube_api_durations(pending, api_key)
+        durations.update(found)
+        states.update(diagnostic.get("videoStates", {}))
+        attempts.append({"attempt": attempt + 1, **diagnostic})
+        if diagnostic.get("httpStatus") in (400, 401, 403):
+            break
+        pending = [x for x in pending if (video_id := parse_qs(urlsplit(x["url"]).query).get("v", [""])[0]) not in durations
+                   and states.get(video_id) not in ("live", "upcoming")]
+    extractor.metadata_api_status = ({**attempts[-1], "attempts": attempts, "videosWithDuration": len(durations)}
+                                    if attempts else {"status": "not_requested", "attempts": []})
     prepared = []
     for original in items:
         item = dict(original)
         video_id = parse_qs(urlsplit(item["url"]).query).get("v", [""])[0]
+        state = states.get(video_id) or extractor.entries.get(item["fingerprint"], {}).get("metadataState")
+        if state:
+            item["metadataState"] = state
         if video_id in durations:
             item.update(durationSeconds=durations[video_id], durationSource="youtube_data_api")
         prepared.append(item)
@@ -241,9 +269,12 @@ def inspect_youtube(items, extractor, api_key=""):
         inspected = list(pool.map(extractor.inspect_duration, prepared))
     kept, excluded = [], []
     for item in inspected:
+        cached = extractor.entries.setdefault(item["fingerprint"], {})
+        cached.update(metadataState=item.get("metadataState", "unknown"), cachedAt=extractor.current_time().isoformat())
         if item.get("durationSeconds"):
-            cached = extractor.entries.setdefault(item["fingerprint"], {})
-            cached.update(durationSeconds=item["durationSeconds"], cachedAt=extractor.current_time().isoformat())
+            cached["durationSeconds"] = item["durationSeconds"]
+        elif item.get("metadataState") in ("live", "upcoming"):
+            cached.pop("durationSeconds", None)
         if item.get("durationSeconds", MIN_VIDEO_SECONDS + 1) <= MIN_VIDEO_SECONDS:
             excluded.append({k: item[k] for k in ("fingerprint", "sourceId", "title", "url", "durationSeconds")} | {"reason": f"duration_le_{MIN_VIDEO_SECONDS}"})
         else:
@@ -256,6 +287,8 @@ def main():
     parser.add_argument("--slot", choices=["daily", "auto", "evening"], default="daily", help="auto/evening are legacy aliases for daily")
     parser.add_argument("--skip-youtube", action="store_true")
     parser.add_argument("--max-yt-gemini", type=int, default=6, help="Beijing daily new-video limit, persisted across reruns; default 6, 0 is discovery only")
+    parser.add_argument("--retry-failed-youtube", action="store_true", help="Manual retry: failed videos and missing slices in partial caches only")
+    parser.add_argument("--retry-video-ids", default="", help="Optional comma-separated YouTube IDs to restrict manual retries")
     parser.add_argument("--validate-only", action="store_true")
     parser.add_argument("--refresh-ledger-only", action="store_true", help="Reconcile packet with latest publication ledger without network/API calls")
     parser.add_argument("--time-budget-seconds", type=int, default=1440)
@@ -264,6 +297,11 @@ def main():
         parser.error("--max-yt-gemini must be nonnegative")
     if not 120 <= args.time_budget_seconds <= 1440:
         parser.error("time budget must be 120..1440 seconds")
+    retry_ids = {x.strip() for x in args.retry_video_ids.split(",") if x.strip()}
+    if any(not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id) for video_id in retry_ids):
+        parser.error("retry video IDs must be 11-character YouTube IDs")
+    if retry_ids and not args.retry_failed_youtube:
+        parser.error("--retry-video-ids requires --retry-failed-youtube")
     tick, now = time.monotonic(), datetime.now(SHANGHAI)
     cfg = load_json(SOURCES_PATH, {})
     if not cfg.get("cast") or not cfg.get("upstreamRssFeeds"):
@@ -286,7 +324,8 @@ def main():
     rss, rss_errors = collect_feeds(cfg["upstreamRssFeeds"], parse_rss_xml, now, "url")
     yt, yt_errors = ([], []) if args.skip_youtube else collect_feeds(cfg.get("seedYoutubeChannels", []), parse_youtube_atom, now, "feedUrl")
     extractor = YoutubeExtractor(CACHE_PATH, datetime.now(SHANGHAI), os.getenv("GEMINI_API_KEY", ""), fetch_page,
-                                max_videos=args.max_yt_gemini, deadline=tick + args.time_budget_seconds)
+                                max_videos=args.max_yt_gemini, deadline=tick + args.time_budget_seconds,
+                                retry_failed=args.retry_failed_youtube, retry_video_ids=retry_ids)
     yt_fresh = fresh_candidates(round_robin(yt, cfg.get("seedYoutubeChannels", [])), ledger)
     yt_eligible, excluded_shorts = inspect_youtube(yt_fresh, extractor, os.getenv("YOUTUBE_API_KEY") or os.getenv("GEMINI_API_KEY", ""))
     candidates = fresh_candidates(rss + yt_eligible, ledger)
@@ -310,6 +349,9 @@ def main():
                   "youtubeStatuses": extraction_counts,
                   "collectionIncomplete": bool(extractor.stop_reason) or any(extraction_counts[x] for x in ("partial", "failed", "skipped")),
                   "incompleteReason": extractor.stop_reason},
+        "retryPolicy": {"manualFailedRetry": args.retry_failed_youtube, "targetVideoIds": sorted(retry_ids),
+                        "metadataMaxAttempts": 3, "metadataRetryDelaysSeconds": [30, 60],
+                        "targetsNotFoundInWindow": sorted(retry_ids - {parse_qs(urlsplit(x["url"]).query).get("v", [""])[0] for x in yt})},
         "shortVideoFilter": {"maxDurationSeconds": MIN_VIDEO_SECONDS},
         "excludedYoutubeVideos": excluded_shorts,
         "candidates": candidates}

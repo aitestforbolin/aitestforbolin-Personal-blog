@@ -174,7 +174,7 @@ class DailyBudgetTests(unittest.TestCase):
             ex.fetch_page=lambda _: 'metadata unavailable'
             kept, excluded=packet.inspect_youtube([{'fingerprint':'u','url':'https://example.org'}],ex)
             self.assertEqual(excluded,[])
-            self.assertEqual(ex.extract(kept[0])['extractStatus'],'failed')
+            self.assertEqual(ex.extract(kept[0])['extractStatus'],'skipped')
             self.assertEqual(ex.stats['apiCalls'],0)
             self.assertEqual(ex.usage_summary()['videosUsed'],0)
 
@@ -264,6 +264,112 @@ class DiagnosticTests(unittest.TestCase):
         errors=yt.validation_errors(VALUE,600,1200)
         self.assertTrue(any('outside slice' in x for x in errors))
         self.assertEqual(yt.validation_errors(None,0,600), ['response is not a JSON object'])
+
+class RetryControlTests(unittest.TestCase):
+    def extractor(self, folder, **kwargs):
+        return yt.YoutubeExtractor(Path(folder)/'cache.json', NOW, 'fake-key', lambda _: '\"lengthSeconds\":\"960\"',
+                                   clock=lambda:0, sleeper=lambda _:None, **kwargs)
+
+    def test_metadata_pending_retries_only_missing_ids(self):
+        rows=[{'fingerprint':v,'sourceId':'x','title':v,'url':'https://www.youtube.com/watch?v='+v} for v in ['abcdefghijk','12345678901']]
+        answers=[({'abcdefghijk':960},{'status':'ok','videoStates':{'abcdefghijk':'ready','12345678901':'duration_pending'}}),
+                 ({},{'status':'ok','videoStates':{'12345678901':'processing'}}),
+                 ({'12345678901':1800},{'status':'ok','videoStates':{'12345678901':'ready'}})]
+        with tempfile.TemporaryDirectory() as folder, patch.object(packet,'youtube_api_durations',side_effect=answers) as call:
+            ex=self.extractor(folder)
+            pauses=[]
+            kept,excluded=packet.inspect_youtube(rows,ex,'fake-key',sleeper=pauses.append)
+            self.assertEqual(pauses,[30,60])
+            self.assertEqual([len(c.args[0]) for c in call.call_args_list],[2,1,1])
+            self.assertEqual([x['durationSeconds'] for x in kept],[960,1800])
+            self.assertEqual(excluded,[])
+            self.assertEqual(ex.stats['apiCalls'],0)
+
+    def test_live_is_deferred_then_ready_on_next_run(self):
+        row={'fingerprint':'live','sourceId':'x','title':'live','url':'https://www.youtube.com/watch?v=abcdefghijk'}
+        with tempfile.TemporaryDirectory() as folder:
+            ex=self.extractor(folder,generate=lambda *a:self.fail('live must not call model'))
+            with patch.object(packet,'youtube_api_durations',return_value=({}, {'status':'ok','videoStates':{'abcdefghijk':'live'}})) as call:
+                kept,_=packet.inspect_youtube([row],ex,'fake-key',sleeper=lambda _:self.fail('do not wait for a live broadcast'))
+                result=ex.extract(kept[0])
+                self.assertEqual(result['extractStatus'],'skipped')
+                self.assertTrue(result['metadataRetryable'])
+                self.assertEqual(call.call_count,1)
+                self.assertEqual(ex.usage_summary()['videosUsed'],0)
+            again=self.extractor(folder,generate=lambda *a:(dict(VALUE),{}))
+            with patch.object(packet,'youtube_api_durations',return_value=({'abcdefghijk':960},{'status':'ok','videoStates':{'abcdefghijk':'ready'}})):
+                kept,_=packet.inspect_youtube([row],again,'fake-key')
+                self.assertEqual(again.extract(kept[0])['extractStatus'],'ok')
+
+    def test_known_live_state_overrides_a_numeric_duration(self):
+        with tempfile.TemporaryDirectory() as folder:
+            ex=self.extractor(folder,generate=lambda *a:self.fail('still live'))
+            result=ex.extract({'fingerprint':'live','url':'https://www.youtube.com/watch?v=abcdefghijk',
+                               'metadataState':'live','durationSeconds':1800})
+            self.assertEqual(result['extractStatus'],'skipped')
+            self.assertTrue(result['metadataRetryable'])
+            self.assertEqual(ex.usage_summary()['videosUsed'],0)
+
+    def test_metadata_retries_obey_deadline_and_auth_errors(self):
+        row={'fingerprint':'p','sourceId':'x','title':'p','url':'https://www.youtube.com/watch?v=abcdefghijk'}
+        with tempfile.TemporaryDirectory() as folder:
+            ex=self.extractor(folder,deadline=20)
+            with patch.object(packet,'youtube_api_durations',return_value=({}, {'status':'ok','videoStates':{'abcdefghijk':'duration_pending'}})) as call:
+                packet.inspect_youtube([row],ex,'fake-key',sleeper=lambda _:self.fail('deadline'))
+                self.assertEqual(call.call_count,1)
+            ex.entries.clear()
+            with patch.object(packet,'youtube_api_durations',return_value=({}, {'status':'failed','httpStatus':403})) as call:
+                packet.inspect_youtube([row],ex,'fake-key',sleeper=lambda _:self.fail('auth error'))
+                self.assertEqual(call.call_count,1)
+
+    def test_manual_failed_retry_preserves_daily_counter(self):
+        row={'fingerprint':'x','url':'https://www.youtube.com/watch?v=abcdefghijk'}
+        with tempfile.TemporaryDirectory() as folder:
+            ex=self.extractor(folder,max_videos=1,generate=lambda *a:(dict(VALUE,outline=['bad']),{'prompt_token_count':10}))
+            self.assertEqual(ex.extract(row)['extractStatus'],'failed')
+            retry=self.extractor(folder,max_videos=1,retry_failed=True,retry_video_ids={'abcdefghijk'},
+                                 generate=lambda *a:(dict(VALUE),{'prompt_token_count':10}))
+            self.assertEqual(retry.extract(row)['extractStatus'],'ok')
+            self.assertEqual(retry.stats['manualRetryVideos'],1)
+            self.assertEqual(retry.stats['retryApiCalls'],1)
+            self.assertEqual(retry.usage_summary()['videosUsed'],1)
+            self.assertEqual(retry.usage_summary()['requestsIssued'],2)
+            self.assertEqual(retry.usage_summary()['promptTokens'],20)
+
+    def test_manual_retry_only_missing_partial_slices(self):
+        row={'fingerprint':'x','url':'https://www.youtube.com/watch?v=abcdefghijk','durationSeconds':1923}
+        initial=dict(VALUE, model=yt.MODEL,promptVersion=PROMPT_VERSION,cachedAt=NOW.isoformat(),durationSeconds=1923,
+                     extractStatus='partial',extractError='missing second slice',
+                     segments=[{'start':0,'end':961,'extraction':dict(VALUE)}, {'start':961,'end':1923,'errorType':'ValueError'}])
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder)/'cache.json').write_text(json.dumps({'entries':{'x':initial}}))
+            calls=[]
+            def generate(url,start,end,key):
+                calls.append((start,end))
+                return dict(VALUE,outline=['[16:01] 作者判断'],evidence=[],timestamps=['16:01 - 作者判断']),{}
+            ex=self.extractor(folder,retry_failed=True,retry_video_ids={'abcdefghijk'},generate=generate)
+            self.assertEqual(ex.extract(row)['extractStatus'],'ok')
+            self.assertEqual(calls,[(961,1923)])
+            self.assertEqual(ex.entries['x']['segments'][0],initial['segments'][0])
+
+    def test_manual_flag_never_discards_success_or_bypasses_short_filter(self):
+        with tempfile.TemporaryDirectory() as folder:
+            initial=dict(VALUE,model=yt.MODEL,promptVersion=PROMPT_VERSION,cachedAt=NOW.isoformat(),durationSeconds=960)
+            (Path(folder)/'cache.json').write_text(json.dumps({'entries':{'ok':initial}}))
+            ex=self.extractor(folder,retry_failed=True,generate=lambda *a:self.fail('success cache must survive'))
+            self.assertTrue(ex.extract({'fingerprint':'ok','url':'https://www.youtube.com/watch?v=abcdefghijk'})['cacheHit'])
+            self.assertEqual(ex.extract({'fingerprint':'short','url':'https://www.youtube.com/watch?v=12345678901','durationSeconds':900})['extractStatus'],'skipped')
+            self.assertEqual(ex.stats['apiCalls'],0)
+
+    def test_targeted_manual_run_does_not_call_other_videos_or_reset_full_quota(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder)/'cache.json').write_text(json.dumps({'entries':{},'dailyUsage':{'2026-12-10':{
+                'videoFingerprints':['old'],'requestsIssued':1,'promptTokens':0,'outputTokens':0}}}))
+            ex=self.extractor(folder,max_videos=1,retry_failed=True,retry_video_ids={'abcdefghijk'},generate=lambda *a:self.fail('full quota'))
+            self.assertEqual(ex.extract({'fingerprint':'other','url':'https://www.youtube.com/watch?v=12345678901'})['extractStatus'],'skipped')
+            self.assertEqual(ex.extract({'fingerprint':'new','url':'https://www.youtube.com/watch?v=abcdefghijk'})['extractStatus'],'skipped')
+            self.assertEqual(ex.usage_summary()['videosUsed'],1)
+            self.assertEqual(ex.stats['apiCalls'],0)
 
 if __name__ == '__main__':
     unittest.main()

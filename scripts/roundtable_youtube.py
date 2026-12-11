@@ -150,15 +150,17 @@ def duration_from_html(page: str) -> int:
 
 
 class YoutubeExtractor:
-    def __init__(self, path, now, api_key, fetch_page, *, max_videos=6, deadline=None, sleeper=time.sleep, clock=time.monotonic, generate=None):
+    def __init__(self, path, now, api_key, fetch_page, *, max_videos=6, deadline=None, retry_failed=False, retry_video_ids=None, sleeper=time.sleep, clock=time.monotonic, generate=None):
         if not isinstance(max_videos, int) or max_videos < 0:
             raise ValueError("Daily video limit must be a nonnegative integer")
         self.path, self.now, self.key, self.fetch_page = path, now, api_key, fetch_page
         self.max_videos, self.deadline = max_videos, deadline
+        self.retry_failed = retry_failed
+        self.retry_video_ids = set(retry_video_ids or [])
         self.sleep, self.clock, self.generate = sleeper, clock, generate or self._generate
         self.started = self.clock()
         self.last_end, self.stop_reason = None, ""
-        self.stats = {"cacheHits": 0, "newVideosAttempted": 0, "apiCalls": 0, "promptTokens": 0, "outputTokens": 0}
+        self.stats = {"cacheHits": 0, "newVideosAttempted": 0, "apiCalls": 0, "promptTokens": 0, "outputTokens": 0, "manualRetryVideos": 0, "retryApiCalls": 0}
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except FileNotFoundError:
@@ -193,10 +195,14 @@ class YoutubeExtractor:
     def inspect_duration(self, item):
         """No API calls or cache writes; safe to inspect public pages concurrently."""
         result = dict(item)
+        if result.get("metadataState") in ("live", "upcoming"):
+            result.pop("durationSeconds", None)
+            return result
         cached = self.entries.get(item["fingerprint"], {})
         duration = item.get("durationSeconds") or cached.get("durationSeconds")
         if isinstance(duration, int) and 0 < duration <= 86400:
             result["durationSeconds"] = duration
+            result["metadataState"] = "ready"
             return result
         video_id = parse_qs(urlsplit(item["url"]).query).get("v", [""])[0]
         urls = [("watch", item["url"])]
@@ -211,13 +217,15 @@ class YoutubeExtractor:
                 diagnostic["durationMetaPresent"] = bool(re.search(r'itemprop=["\']duration', page))
                 result["durationSeconds"] = duration_from_html(page)
                 result["durationSource"] = source
+                result["metadataState"] = "ready"
                 return result
             except Exception as exc:
                 diagnostic["errorType"] = type(exc).__name__
                 code = getattr(exc, "code", None)
                 diagnostic["httpStatus"] = code if isinstance(code, int) else None
                 attempts.append(diagnostic)
-        result["metadataError"] = "公开页面未提供可读取的有限时长；未调用 Gemini"
+        result["metadataError"] = "暂未取得可用的有限时长；保留待重查，不调用 Gemini"
+        result["metadataState"] = result.get("metadataState", "duration_pending")
         result["metadataDiagnostics"] = attempts
         return result
 
@@ -250,6 +258,17 @@ class YoutubeExtractor:
         fp = item["fingerprint"]
         cached = self.entries.get(fp, {})
         item = item if "durationSeconds" in item or "metadataError" in item else self.inspect_duration(item)
+        metadata_state = item.get("metadataState")
+        if metadata_state in ("live", "upcoming") or (metadata_state in ("processing", "duration_pending", "unavailable") and not item.get("durationSeconds")):
+            reasons = {"live": "直播尚未结束，等待结束后下次运行复查", "upcoming": "直播或首映尚未开始，等待结束后下次运行复查",
+                       "processing": "直播已结束但有限时长尚未就绪，后续运行重新检查", "duration_pending": "本次重查后时长仍未就绪，后续运行重新检查",
+                       "unavailable": "官方接口暂未提供此视频的可用时长，后续运行重新检查"}
+            saved = self.entries.setdefault(fp, {})
+            saved.update(metadataState=metadata_state, cachedAt=self.current_time().isoformat())
+            if metadata_state in ("live", "upcoming"):
+                saved.pop("durationSeconds", None)
+            self.persist()
+            return empty("skipped", reasons[metadata_state]) | {"metadataRetryable": True}
         if item.get("metadataError"):
             value = empty("failed", item["metadataError"])
             self.entries[fp] = dict(value, model=MODEL, promptVersion=PROMPT_VERSION, cachedAt=self.current_time().isoformat())
@@ -259,9 +278,14 @@ class YoutubeExtractor:
         if duration <= MIN_VIDEO_SECONDS:
             return empty("skipped", "时长不超过15分钟（900秒），按短视频规则排除")
         version_matches = cached.get("model") == MODEL and cached.get("promptVersion") == PROMPT_VERSION
-        if version_matches and cached.get("extractStatus") in ("ok", "partial") and cached.get("outline"):
+        video_id = parse_qs(urlsplit(item["url"]).query).get("v", [""])[0]
+        retry_selected = self.retry_failed and (not self.retry_video_ids or video_id in self.retry_video_ids)
+        # 成功缓存始终复用；只有显式手动重试才重新处理 partial 中缺失的切片。
+        if version_matches and cached.get("extractStatus") in ("ok", "partial") and cached.get("outline") and not (retry_selected and cached.get("extractStatus") == "partial"):
             self.stats["cacheHits"] += 1
             return {k: cached[k] for k in SCHEMA["required"]} | {"cacheHit": True, "durationSeconds": duration}
+        if self.retry_failed and self.retry_video_ids and not retry_selected:
+            return empty("skipped", "本次手动调试只处理指定视频；未调用模型")
         if self.deadline is not None and self.clock() + 120 >= self.deadline:
             self.stop_reason = self.stop_reason or "达到本次运行时间预算；已有切片已缓存"
         reason = self.stop_reason or ("GEMINI_API_KEY 未配置" if not self.key else "")
@@ -270,7 +294,7 @@ class YoutubeExtractor:
             reason = reason or "本次为仅发现模式，未调用 Gemini"
         elif fp not in usage["videoFingerprints"] and len(usage["videoFingerprints"]) >= self.max_videos:
             reason = reason or "达到北京时间当日新视频提炼上限"
-        elif fp in usage["videoFingerprints"] and cached.get("extractStatus") == "failed":
+        elif fp in usage["videoFingerprints"] and cached.get("extractStatus") == "failed" and not retry_selected:
             reason = reason or "此视频当天已尝试失败；不自动重复调用"
         if reason:
             return empty("skipped", reason)
@@ -280,7 +304,11 @@ class YoutubeExtractor:
         previous = {(r.get("start"), r.get("end")): r for r in prior if isinstance(r, dict)}
         entry = {"model": MODEL, "promptVersion": PROMPT_VERSION, "cachedAt": self.current_time().isoformat(),
                  "durationSeconds": duration, "segments": records}
+        retrying_cached = retry_selected and version_matches and cached.get("extractStatus") in ("failed", "partial")
+        if retrying_cached:
+            entry["retryOfCachedAt"] = cached.get("cachedAt")
         self.entries[fp] = entry
+        retry_counted = False
         for start, end in windows:
             old = previous.get((start, end), {})
             if validate(old.get("extraction"), start, end) and old["extraction"]["extractStatus"] in ("ok", "partial"):
@@ -302,6 +330,11 @@ class YoutubeExtractor:
                     break
                 usage["videoFingerprints"].append(fp)
                 self.stats["newVideosAttempted"] += 1
+            if retrying_cached:
+                self.stats["retryApiCalls"] += 1
+                if not retry_counted:
+                    self.stats["manualRetryVideos"] += 1
+                    retry_counted = True
             usage["requestsIssued"] += 1
             self.stats["apiCalls"] += 1
             self.last_request_started_at = self.current_time()
