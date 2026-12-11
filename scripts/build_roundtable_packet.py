@@ -245,7 +245,7 @@ def inspect_youtube(items, extractor, api_key=""):
             cached = extractor.entries.setdefault(item["fingerprint"], {})
             cached.update(durationSeconds=item["durationSeconds"], cachedAt=extractor.current_time().isoformat())
         if item.get("durationSeconds", MIN_VIDEO_SECONDS + 1) <= MIN_VIDEO_SECONDS:
-            excluded.append({k: item[k] for k in ("fingerprint", "sourceId", "title", "url", "durationSeconds")} | {"reason": "duration_le_180"})
+            excluded.append({k: item[k] for k in ("fingerprint", "sourceId", "title", "url", "durationSeconds")} | {"reason": f"duration_le_{MIN_VIDEO_SECONDS}"})
         else:
             kept.append(item)
     return kept, excluded
@@ -310,6 +310,7 @@ def main():
                   "youtubeStatuses": extraction_counts,
                   "collectionIncomplete": bool(extractor.stop_reason) or any(extraction_counts[x] for x in ("partial", "failed", "skipped")),
                   "incompleteReason": extractor.stop_reason},
+        "shortVideoFilter": {"maxDurationSeconds": MIN_VIDEO_SECONDS},
         "excludedYoutubeVideos": excluded_shorts,
         "candidates": candidates}
     save_json(PACKET_PATH, packet)

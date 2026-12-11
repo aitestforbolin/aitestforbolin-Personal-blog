@@ -120,7 +120,7 @@ class YoutubeTests(unittest.TestCase):
 
 class DailyBudgetTests(unittest.TestCase):
     def make(self, folder, now=NOW, **kwargs):
-        return yt.YoutubeExtractor(Path(folder)/'cache.json', now, 'fake-key', lambda _: '\"lengthSeconds\":\"600\"',
+        return yt.YoutubeExtractor(Path(folder)/'cache.json', now, 'fake-key', lambda _: '\"lengthSeconds\":\"960\"',
                                    generate=lambda *args: (dict(VALUE), {'prompt_token_count':10,'candidates_token_count':2}),
                                    clock=lambda:0, sleeper=lambda _:None, **kwargs)
 
@@ -150,12 +150,23 @@ class DailyBudgetTests(unittest.TestCase):
     def test_short_video_filtered_before_quota_or_api(self):
         with tempfile.TemporaryDirectory() as folder:
             ex=self.make(folder, max_videos=1)
-            short={'fingerprint':'s','url':'https://example.org','durationSeconds':180}
-            long={'fingerprint':'l','url':'https://example.org','durationSeconds':181}
+            short={'fingerprint':'s','url':'https://example.org','durationSeconds':900}
+            long={'fingerprint':'l','url':'https://example.org','durationSeconds':901}
             self.assertEqual(ex.extract(short)['extractStatus'],'skipped')
             self.assertEqual(ex.usage_summary()['videosUsed'],0)
             self.assertEqual(ex.extract(long)['extractStatus'],'ok')
             self.assertEqual(ex.usage_summary()['videosUsed'],1)
+
+    def test_cached_short_video_is_filtered_before_cache_reuse(self):
+        with tempfile.TemporaryDirectory() as folder:
+            cached=dict(VALUE, durationSeconds=539, cachedAt=NOW.isoformat(), model=yt.MODEL, promptVersion=PROMPT_VERSION)
+            (Path(folder)/'cache.json').write_text(json.dumps({'entries':{'short':cached}}))
+            ex=self.make(folder)
+            result=ex.extract({'fingerprint':'short','url':'https://example.org'})
+            self.assertEqual(result['extractStatus'],'skipped')
+            self.assertEqual(ex.stats['cacheHits'],0)
+            self.assertEqual(ex.stats['apiCalls'],0)
+            self.assertEqual(ex.usage_summary()['videosUsed'],0)
 
     def test_unknown_duration_is_not_mislabeled_short_or_charged(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -239,7 +250,7 @@ class DailyBudgetTests(unittest.TestCase):
 class DiagnosticTests(unittest.TestCase):
     def test_timestamp_error_is_specific_and_preserved_in_cache(self):
         with tempfile.TemporaryDirectory() as folder:
-            ex=yt.YoutubeExtractor(Path(folder)/'cache.json', NOW, 'fake-key', lambda _: '\"lengthSeconds\":\"600\"',
+            ex=yt.YoutubeExtractor(Path(folder)/'cache.json', NOW, 'fake-key', lambda _: '\"lengthSeconds\":\"960\"',
                 generate=lambda *a:(dict(VALUE, outline=['bad prefix']), {'prompt_token_count':10}, {'finishReasons':['STOP']}))
             result=ex.extract({'fingerprint':'bad','url':'https://example.org'})
             saved=json.loads((Path(folder)/'cache.json').read_text())['entries']['bad']['segments'][0]

@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
-MIN_VIDEO_SECONDS = 180
+MIN_VIDEO_SECONDS = 900
 
 from roundtable_youtube_prompt import OPINION_PROMPT, PROMPT_VERSION
 
@@ -257,7 +257,7 @@ class YoutubeExtractor:
             return value
         duration = item["durationSeconds"]
         if duration <= MIN_VIDEO_SECONDS:
-            return empty("skipped", "时长不超过180秒，按短视频规则排除")
+            return empty("skipped", "时长不超过15分钟（900秒），按短视频规则排除")
         version_matches = cached.get("model") == MODEL and cached.get("promptVersion") == PROMPT_VERSION
         if version_matches and cached.get("extractStatus") in ("ok", "partial") and cached.get("outline"):
             self.stats["cacheHits"] += 1
