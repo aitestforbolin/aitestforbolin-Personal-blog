@@ -33,10 +33,12 @@ STAGE_RESULTS = {
 }
 
 
+# 返回带 UTC 时区的当前时间，统一回执时间格式。
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+# 读取历史触发文件，文件不存在时返回空对象。
 def load_trigger(path: Path) -> dict[str, Any]:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
@@ -49,6 +51,7 @@ def load_trigger(path: Path) -> dict[str, Any]:
     return payload
 
 
+# 结合触发文件与 Actions 环境变量，确定本次执行来源。
 def trigger_context(trigger_path: Path, automation: str) -> dict[str, Any]:
     trigger = load_trigger(trigger_path)
     event_name = os.environ.get("GITHUB_EVENT_NAME", "local")
@@ -84,6 +87,7 @@ def trigger_context(trigger_path: Path, automation: str) -> dict[str, Any]:
     }
 
 
+# 初始化执行回执，预设各阶段为尚未运行。
 def new_receipt(automation: str, context: dict[str, Any], started_at: str) -> dict[str, Any]:
     return {
         "schemaVersion": 2,
@@ -117,6 +121,7 @@ def new_receipt(automation: str, context: dict[str, Any], started_at: str) -> di
     }
 
 
+# 更新采集结果和时间，并同步本次运行的总体状态。
 def set_collection(
     receipt: dict[str, Any],
     status: str,
@@ -149,6 +154,7 @@ def set_collection(
         receipt["result"] = "in_progress"
 
 
+# 记录校验结果及原因，校验失败时同步标记任务失败。
 def set_validation(
     receipt: dict[str, Any], status: str, *, completed_at: str, reason: str | None = None
 ) -> None:
@@ -162,6 +168,7 @@ def set_validation(
         receipt["result"] = "failed"
 
 
+# 提取请求、提交和时间信息，随业务数据保存供追踪。
 def lineage_for_payload(receipt: dict[str, Any]) -> dict[str, Any]:
     return {
         "schemaVersion": receipt["schemaVersion"],
@@ -173,6 +180,7 @@ def lineage_for_payload(receipt: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# 检查回执版本、请求编号、时间和阶段状态是否符合约定。
 def validate_receipt(receipt: dict[str, Any]) -> None:
     if receipt.get("schemaVersion") != 2:
         raise ValueError("receipt.schemaVersion must be 2")
@@ -222,6 +230,7 @@ def validate_receipt(receipt: dict[str, Any]) -> None:
             raise ValueError(f"receipt.stages.{stage_name} is invalid")
 
 
+# 先写临时文件再替换目标，避免留下不完整的 JSON。
 def write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"

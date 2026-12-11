@@ -19,15 +19,18 @@ CONTENT_FIELDS = ("overview", "homeHighlights", "actionItems", "categories")
 CATEGORIES = (("crypto", "币圈 / Web3"), ("ai", "AI / 科技"), ("macro", "宏观 / 美股"))
 
 
+# 条件不满足时立即报错，终止不合规内容的发布。
 def require(condition, message):
     if not condition:
         raise ValueError(message)
 
 
+# 读取 UTF-8 编码的 JSON 输入文件。
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+# 创建目标目录并以统一格式保存 JSON。
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -44,6 +47,7 @@ def validate_writing(request, packet):
     require(isinstance(request["homeHighlights"], list) and all(isinstance(s, str) and s.strip() for s in request["homeHighlights"]), "homeHighlights must be a list of text")
     allowed_urls = set()
 
+    # 收集原帖及引用、转发上下文中的链接，供来源校验。
     def collect(post):
         if not isinstance(post, dict):
             return
@@ -56,6 +60,7 @@ def validate_writing(request, packet):
     for post in packet["posts"]:
         collect(post)
 
+    # 核对单条内容的必填文本与原帖来源链接。
     def validate_item(item, fields):
         require(isinstance(item, dict), "item must be an object")
         for field in fields:
@@ -80,6 +85,7 @@ def validate_writing(request, packet):
         require(not actions and not request["homeHighlights"] and all(not c["items"] for c in categories), "empty input cannot produce news or opportunities")
 
 
+# 将写稿结果、采集信息和执行回执组装成网站内容及状态。
 def build_publication(request, packet, receipt, now=None):
     validate_writing(request, packet)
     now = (now or datetime.now(SHANGHAI)).astimezone(SHANGHAI)
@@ -109,6 +115,7 @@ def build_publication(request, packet, receipt, now=None):
     return payload, status
 
 
+# 校验输入后生成当前简报、当日归档和发布状态。
 def publish(root=ROOT, now=None):
     data = root / "data"
     payload, status = build_publication(
@@ -156,6 +163,7 @@ def notify(result, run_url, root=ROOT):
     print(f"X {result} email sent; no repository files changed.")
 
 
+# 根据命令行参数执行发布或发送结果通知。
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--notify", choices=("success", "failure"))

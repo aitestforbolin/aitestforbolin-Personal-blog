@@ -49,6 +49,7 @@ def build_message(payload: dict, run_url: str, sender: str, recipient: str) -> E
     message["To"] = recipient
 
     if status == "success" and payload.get("reasonCode") == "x_publication_paused":
+        # 网站发布成功但 X 暂停时，邮件只确认网站发布结果。
         message["Subject"] = f"✅ 每日市场早报网站发布成功（X 暂停）｜{as_of}"
         lines = [
             f"{as_of} 的每日市场早报已完成网站发布。",
@@ -65,6 +66,7 @@ def build_message(payload: dict, run_url: str, sender: str, recipient: str) -> E
         if post_url:
             lines.extend(["", f"查看 X：{post_url}"])
     elif status == "no_new_session":
+        # 没有新交易日时，说明无需更新的日期和原因。
         message["Subject"] = f"ℹ️ 每日市场早报无需更新｜{run_date}"
         lines = [
             f"{run_date} 没有需要发布的新交易日早报。",
@@ -73,6 +75,7 @@ def build_message(payload: dict, run_url: str, sender: str, recipient: str) -> E
             f"当前最新交易日：{as_of}",
         ]
     else:
+        # 失败通知列出停留阶段、原因代码和工作流入口。
         message["Subject"] = f"⚠️ 每日市场早报异常｜{run_date}"
         lines = [
             f"{run_date} 的每日市场早报自动化未完成。",

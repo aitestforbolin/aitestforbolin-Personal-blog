@@ -33,11 +33,13 @@ CATEGORY_LABELS = {
 }
 
 
+# 读取各业务链路的文件归属登记表。
 def load_registry(path: Path = REGISTRY_PATH) -> dict[str, Any]:
     with path.open("r", encoding="utf-8") as fh:
         return json.load(fh)
 
 
+# 扫描仓库中的工作流、脚本和技能文件。
 def discover_repo_assets(repo_root: Path = REPO_ROOT) -> dict[str, set[str]]:
     workflows = {
         p.relative_to(repo_root).as_posix()
@@ -57,6 +59,7 @@ def discover_repo_assets(repo_root: Path = REPO_ROOT) -> dict[str, set[str]]:
     return {"workflows": workflows, "scripts": scripts, "skills": skills}
 
 
+# 检查登记路径、重复编号和未登记文件，汇总错误。
 def validate_registry(
     registry: dict[str, Any], repo_root: Path = REPO_ROOT
 ) -> list[str]:
@@ -70,6 +73,7 @@ def validate_registry(
     reg_scripts: set[str] = set()
     reg_skills: set[str] = set()
 
+    # 去掉链接锚点后，检查登记的文件是否存在。
     def check_exists(rel_path: str, context: str) -> None:
         clean = rel_path.split("#", 1)[0]
         if not clean:
@@ -106,6 +110,7 @@ def validate_registry(
             for sf in stage.get("files", []):
                 check_exists(sf, f"{pid}.stages[{idx}].files")
 
+    # 把仓库实际文件与登记表对照，找出未登记的工作流、脚本和技能。
     actual = discover_repo_assets(repo_root)
     missing_wf = sorted(actual["workflows"] - reg_workflows)
     missing_sc = sorted(actual["scripts"] - reg_scripts)
@@ -121,11 +126,13 @@ def validate_registry(
     return errors
 
 
+# 把文件路径转换成 Markdown 链接。
 def _md_link(path: str, label: str | None = None) -> str:
     text = label or Path(path).name
     return f"[`{text}`]({path})"
 
 
+# 将同一链路的多个文件链接拼成表格单元格。
 def _md_links(paths: list[str], use_skill_dir: bool = False) -> str:
     if not paths:
         return "—"
@@ -141,6 +148,7 @@ def _md_links(paths: list[str], use_skill_dir: bool = False) -> str:
     return "<br>".join(parts)
 
 
+# 根据触发方式、业务链路和产出生成 Mermaid 图。
 def render_mermaid(pipelines: list[dict[str, Any]]) -> str:
     lines = [
         "```mermaid",
@@ -195,6 +203,7 @@ def render_mermaid(pipelines: list[dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
+# 汇总链路数量、索引表和脚本归属，生成 README 区块。
 def render_readme_section(registry: dict[str, Any]) -> str:
     pipelines = registry["pipelines"]
     site_url = registry.get("siteUrl", "").rstrip("/")
@@ -262,6 +271,7 @@ def render_readme_section(registry: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+# 仅替换 README 中两个标记之间的自动生成内容。
 def sync_readme(readme_text: str, generated_block: str) -> str:
     if START_MARKER in readme_text and END_MARKER in readme_text:
         before = readme_text.split(START_MARKER, 1)[0]
@@ -272,6 +282,7 @@ def sync_readme(readme_text: str, generated_block: str) -> str:
     )
 
 
+# 校验登记表，并按参数检查或更新 README 链路地图。
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Validate pipeline registry and sync README pipeline map."
@@ -293,10 +304,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {err}", file=sys.stderr)
         return 1
 
+    # 生成新链路地图，并与 README 中现有区块比较。
     generated = render_readme_section(registry)
     current_readme = README_PATH.read_text(encoding="utf-8")
     updated_readme = sync_readme(current_readme, generated)
 
+    # 检查模式只报告是否过期，正常模式才写入 README。
     if args.check:
         if current_readme != updated_readme:
             print(

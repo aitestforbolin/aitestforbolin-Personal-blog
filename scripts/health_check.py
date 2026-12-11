@@ -18,6 +18,7 @@ SH = ZoneInfo("Asia/Shanghai")
 REPO = "aitestforbolin/aitestforbolin-Personal-blog"
 
 
+# 读取指定状态或内容文件，缺失或损坏时返回空值。
 def read(root: Path, name: str):
     try:
         return json.loads((root / name).read_text(encoding="utf-8"))
@@ -25,6 +26,7 @@ def read(root: Path, name: str):
         return None
 
 
+# 将时间转换为北京时间日期，无法解析时返回空值。
 def date_of(value):
     try:
         return dt.datetime.fromisoformat(str(value).replace("Z", "+00:00")).astimezone(SH).date()
@@ -32,12 +34,14 @@ def date_of(value):
         return None
 
 
+# 核对到期任务的状态、当前内容、归档和执行来源。
 def check(root: Path, now: dt.datetime):
     day = now.astimezone(SH).date()
     stamp = day.isoformat()
     issues = []
     checked = []
     # Tuesday–Saturday, after the 09:00 scheduled briefing and 09:30 watchdog.
+    # 在北京时间周二至周六九点后，检查当天早报是否完成。
     if day.weekday() in (1, 2, 3, 4, 5) and now.astimezone(SH).hour >= 9:
         checked.append("market briefing")
         status = read(root, "data/run-status.json") or {}
@@ -61,6 +65,7 @@ def check(root: Path, now: dt.datetime):
         elif status.get("status") != "no_new_session":
             issues.append(("briefing.unknown", "Briefing status is invalid or unfinished."))
 
+    # 只对当天实际发起且已超过等待期的 X 请求检查发布结果。
     for kind, trigger, receipt, current, archive_dir, day_field in (
         ("x", "data/x-intelligence-trigger.json", "data/x-intelligence-refresh-status.json", "data/x-intelligence.json", "data/x-intelligence/archive", "reportDate"),
     ):
@@ -99,6 +104,7 @@ def check(root: Path, now: dt.datetime):
         if c.get(day_field) != stamp or archived is None or archived != c:
             issues.append((f"{kind}.archive_mismatch", "Published date/current/immutable archive disagree."))
             continue
+        # 核对发布内容是否对应同一次请求和采集提交。
         lineage = c.get("executionLineage") or {}
         if lineage.get("requestId") != request or lineage.get("triggerSha") != (r.get("lineage") or {}).get("triggerSha"):
             issues.append((f"{kind}.lineage", "Published content does not match collector requestId and trigger SHA."))
@@ -112,6 +118,7 @@ def check(root: Path, now: dt.datetime):
     return checked, issues
 
 
+# 执行检查、输出 Actions 摘要，并在需要时发送异常邮件。
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
@@ -130,9 +137,11 @@ def main():
         lines.append("No contract mismatch found. This does not verify the editorial accuracy of the published content.")
     summary = "\n".join(lines) + "\n"
     print(summary)
+    # 把检查结果同时写入 Actions 页面摘要。
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
             out.write(summary)
+    # 只有发现异常且启用通知时，读取邮箱配置并发送邮件。
     if issues and args.notify:
         sender = os.getenv("ICLOUD_SMTP_USER")
         password = os.getenv("ICLOUD_APP_PASSWORD")

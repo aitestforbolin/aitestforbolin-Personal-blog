@@ -26,6 +26,7 @@ class IncompleteFlowError(RuntimeError):
     """A total needed for the five-day summary has not been published yet."""
 
 
+# 从网页各标签中收集非空文本，供表格解析。
 class TextExtractor(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
@@ -37,6 +38,7 @@ class TextExtractor(HTMLParser):
             self.parts.append(text)
 
 
+# 抓取桥接接口或原始网页，网络失败时最多尝试三次。
 def fetch_text(url: str) -> str:
     request = Request(
         url,
@@ -56,12 +58,14 @@ def fetch_text(url: str) -> str:
     raise RuntimeError(f"Could not fetch {url}") from last_error
 
 
+# 将 HTML 转换为按标签提取的非空文本列表。
 def html_text_lines(html: str) -> list[str]:
     parser = TextExtractor()
     parser.feed(html)
     return parser.parts
 
 
+# 解析千位分隔和括号负数，缺失或无效金额返回空值。
 def parse_money(value: str) -> float | None:
     text = value.strip()
     if text in {"", "-"}:
@@ -82,6 +86,7 @@ def parse_money(value: str) -> float | None:
     return -parsed if negative else parsed
 
 
+# 把 Farside 的英文日期转换为标准年月日。
 def parse_date(value: str) -> str | None:
     try:
         return datetime.strptime(value, "%d %b %Y").date().isoformat()
@@ -89,6 +94,7 @@ def parse_date(value: str) -> str | None:
         return None
 
 
+# 定位表头并读取每日总计，按日期从新到旧排序。
 def parse_farside_rows(lines: list[str]) -> list[dict[str, object]]:
     try:
         start = lines.index("Date")
@@ -117,6 +123,7 @@ def parse_farside_rows(lines: list[str]) -> list[dict[str, object]]:
     return sorted(rows, key=lambda row: str(row["date"]), reverse=True)
 
 
+# 要求最近五行均有已公布总计，并统计连续同向流入或流出天数。
 def summarize_rows(source_rows: list[dict[str, object]]) -> tuple[list[dict[str, object]], int]:
     """Use published daily totals; missing individual fund values do not remove a day."""
     rows: list[dict[str, object]] = []
@@ -145,6 +152,7 @@ def summarize_rows(source_rows: list[dict[str, object]]) -> tuple[list[dict[str,
     if len(rows) < SUMMARY_DAYS or any(row["total"] is None for row in rows[:SUMMARY_DAYS]):
         raise IncompleteFlowError("Farside has not published five consecutive daily totals")
 
+    # 以最新一天的流向为基准，向前统计连续同向天数。
     direction = (rows[0]["total"] > 0) - (rows[0]["total"] < 0)
     streak_days = 0
     if direction:
@@ -156,6 +164,7 @@ def summarize_rows(source_rows: list[dict[str, object]]) -> tuple[list[dict[str,
     return rows[:SUMMARY_DAYS], streak_days
 
 
+# 优先请求桥接接口，失败时读取原站，再生成五日汇总。
 def build_payload() -> dict[str, object]:
     try:
         bridge_payload = json.loads(fetch_text(FARSIDE_BRIDGE_URL))
@@ -187,6 +196,7 @@ def build_payload() -> dict[str, object]:
     }
 
 
+# 总计未齐时保留旧文件，数据完整时保存新的资金流 JSON。
 def main() -> None:
     try:
         payload = build_payload()
@@ -194,6 +204,7 @@ def main() -> None:
         print(f"{error}. Keeping the previous dataset; a later run will retry.")
         return
 
+    # 只有汇总数据完整时才覆盖网站数据文件。
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n",

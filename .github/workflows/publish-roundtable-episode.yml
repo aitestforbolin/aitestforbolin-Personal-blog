@@ -1,31 +1,39 @@
 # 用途：根据圆桌播客发布请求合成三人语音，上传音频并更新节目归档和 RSS。
 name: Publish Roundtable Episode
+# 配置此工作流接受的触发方式和输入参数。
 on:
   push:
     branches: [main]
     paths: [data/roundtable/publish_request.json]
   workflow_dispatch:
+# 声明任务执行所需的仓库与部署权限。
 permissions:
   contents: write
+# 按业务分组控制并发，避免任务同时写入同一份数据。
 concurrency:
   group: roundtable-episode-publication
   cancel-in-progress: false
+# 定义任务的运行环境、超时和执行步骤。
 jobs:
   synthesize_and_publish:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      # 获取仓库代码，供本次任务读取和执行。
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
+      # 安装此任务指定版本的 Python 运行环境。
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # 安装音频拼接工具与语音合成依赖。
       - name: Install ffmpeg and edge-tts
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           python -m pip install --quiet edge-tts
+      # 运行节目合成与发布脚本，将节目索引、归档、去重记录和 RSS 提交到 main。
       - name: Synthesize 3-voice MP3, upload to GitHub Releases, and update RSS & archive
         shell: bash
         env:

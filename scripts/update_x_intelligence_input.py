@@ -221,6 +221,7 @@ def main():
     4. 按 tweet_id 全局去重、过滤掉窗口外旧帖，并按发布时间倒序排列；
     5. 统计成本与内容构成，原子写入输入包（x-intelligence-input.json）与成功回执。
     """
+    # 先保存运行中的初始回执，使后续失败也能追踪本次请求。
     started_at = utc_now()
     context = trigger_context(TRIGGER_PATH, "x-intelligence")
     receipt = new_receipt("x-intelligence", context, started_at)
@@ -230,6 +231,7 @@ def main():
     if not api_key:
         raise RuntimeError("Missing SOCIALDATA_API_KEY")
 
+    # 读取费用、分页和时间窗口上限，控制采集范围。
     max_cost = float(os.environ.get("X_INTELLIGENCE_MAX_COST_USD", "0.50"))
     max_pages = int(os.environ.get("X_INTELLIGENCE_MAX_PAGES", "50"))
     window_hours = int(os.environ.get("X_INTELLIGENCE_WINDOW_HOURS", "24"))
@@ -246,6 +248,7 @@ def main():
     per_list = []
     stopped = False
 
+    # 按列表分页拉取帖子，遇到旧帖、游标结束或预算限制时停止。
     for source in lists:
         if stopped:
             break
@@ -308,6 +311,7 @@ def main():
             % (len(per_list), len(lists), billed * PRICE_PER_TWEET)
         )
 
+    # 按帖子编号跨列表去重，再过滤窗口外内容并按时间排序。
     unique = {}
     for row in all_rows:
         tweet_id = row.get("tweet_id")
@@ -321,6 +325,7 @@ def main():
             posts.append(row)
     posts.sort(key=lambda item: item.get("created_at") or "", reverse=True)
 
+    # 计算来源最新时间并填写采集和校验阶段的回执。
     source_checked_at = utc_now()
     source_dates = [parse_dt(row.get("created_at")) for row in posts]
     source_dates = [value for value in source_dates if value is not None]
@@ -343,6 +348,7 @@ def main():
     set_validation(receipt, "success", completed_at=completed_at)
     validate_receipt(receipt)
 
+    # 汇总帖子、成本、内容统计和执行来源，生成输入包。
     output = {
         "schemaVersion": 1,
         "source": "SocialData X List Tweets",
@@ -369,6 +375,7 @@ def main():
         "executionLineage": lineage_for_payload(receipt),
     }
 
+    # 原子保存输入包及回执，避免文件只写入一部分。
     write_json_atomic(OUTPUT_PATH, output)
     write_json_atomic(RECEIPT_PATH, receipt)
     print(json.dumps({

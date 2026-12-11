@@ -30,17 +30,20 @@ LEDGER_PATH = ROOT / "data" / "roundtable" / "seen_ledger.json"
 PACKET_PATH = ROOT / "data" / "roundtable" / "latest_input_packet.json"
 
 
+# 清理标题的空白和标点，用于识别重复素材。
 def normalize_title(text: str) -> str:
     cleaned = re.sub(r"\s+", " ", html.unescape(text or "")).strip().lower()
     cleaned = re.sub(r"[^\w\u4e00-\u9fff ]+", "", cleaned)
     return cleaned
 
 
+# 优先用链接生成素材指纹，无链接时改用标题。
 def item_fingerprint(url: str, title: str) -> str:
     base = (url or "").strip() or normalize_title(title)
     return hashlib.sha1(base.encode("utf-8")).hexdigest()[:16]
 
 
+# 读取 JSON 配置或记录，缺失或解析失败时返回默认值。
 def load_json(path: Path, default: dict) -> dict:
     if not path.exists():
         return default
@@ -50,6 +53,7 @@ def load_json(path: Path, default: dict) -> dict:
         return default
 
 
+# 删除超过保留期限的素材和话题记录。
 def prune_ledger(ledger: dict, now: datetime, retention_days: int = 10) -> dict:
     cutoff = (now - timedelta(days=retention_days)).isoformat()
     seen_items = [
@@ -69,11 +73,13 @@ def prune_ledger(ledger: dict, now: datetime, retention_days: int = 10) -> dict:
     }
 
 
+# 去除 HTML 标签并还原实体字符，保留纯文本。
 def strip_tags(raw: str) -> str:
     text = re.sub(r"<[^>]+>", " ", raw or "")
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
 
 
+# 兼容 RSS 和 Atom 格式，提取候选报道及来源信息。
 def parse_rss_xml(xml_bytes: bytes, source_meta: dict, limit: int = 12) -> list[dict]:
     items: list[dict] = []
     root = ET.fromstring(xml_bytes)
@@ -116,6 +122,7 @@ def parse_rss_xml(xml_bytes: bytes, source_meta: dict, limit: int = 12) -> list[
     return items
 
 
+# 逐个抓取订阅源，汇总候选素材和各源错误。
 def fetch_rss_feeds(feeds: list[dict]) -> tuple[list[dict], list[str]]:
     collected: list[dict] = []
     errors: list[str] = []
@@ -131,6 +138,7 @@ def fetch_rss_feeds(feeds: list[dict]) -> tuple[list[dict], list[str]]:
     return collected, errors
 
 
+# 调用 yt-dlp 读取频道近期视频元数据，记录无法采集的频道。
 def fetch_youtube_seed_channels(channels: list[dict], max_per_channel: int = 3) -> tuple[list[dict], list[str]]:
     """Use yt-dlp flat-playlist + metadata extraction if available; degrade cleanly if blocked."""
     collected: list[dict] = []
@@ -180,6 +188,7 @@ def fetch_youtube_seed_channels(channels: list[dict], max_per_channel: int = 3) 
     return collected, errors
 
 
+# 排除历史和本批重复素材，按早晚档偏好排序。
 def filter_and_rank_candidates(
     raw_items: list[dict],
     ledger: dict,
@@ -214,6 +223,7 @@ def filter_and_rank_candidates(
     return fresh
 
 
+# 读取时段和来源配置，采集素材并保存输入包与去重记录。
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build deduplicated roundtable input packet.")
     parser.add_argument("--slot", choices=["morning", "evening", "auto"], default="auto")
@@ -230,6 +240,7 @@ def main() -> int:
     if slot == "auto":
         slot = "morning" if now.hour < 12 else "evening"
 
+    # 按配置的保留天数清理已使用素材和已覆盖话题。
     ledger = prune_ledger(
         load_json(LEDGER_PATH, {"schemaVersion": 1, "seenItems": [], "coveredTopics": []}),
         now,
@@ -240,9 +251,11 @@ def main() -> int:
         print(f"VALIDATE_OK slot={slot} cast={list(cfg['cast'].keys())} feeds={len(cfg['upstreamRssFeeds'])}")
         return 0
 
+    # 分别采集 RSS 和 YouTube，将单个来源错误汇总到输入包。
     rss_items, rss_errors = fetch_rss_feeds(cfg.get("upstreamRssFeeds", []))
     yt_items, yt_errors = ([], []) if args.skip_youtube else fetch_youtube_seed_channels(cfg.get("seedYoutubeChannels", []))
 
+    # 合并候选素材，去除重复并按当前档位排序。
     fresh_candidates = filter_and_rank_candidates(rss_items + yt_items, ledger, slot)
     episode_id = f"{now.strftime('%Y-%m-%d')}-{slot}"
 
@@ -266,6 +279,7 @@ def main() -> int:
         "candidates": fresh_candidates[:45],
     }
 
+    # 保存本档输入包及清理后的去重记录。
     PACKET_PATH.parent.mkdir(parents=True, exist_ok=True)
     PACKET_PATH.write_text(json.dumps(packet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     LEDGER_PATH.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

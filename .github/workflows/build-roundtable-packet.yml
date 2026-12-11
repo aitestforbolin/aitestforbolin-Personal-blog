@@ -1,5 +1,6 @@
 # 用途：采集 RSS 和 YouTube 候选素材并去重，生成圆桌播客早间或晚间输入包。
 name: Build Roundtable Input Packet
+# 配置此工作流接受的触发方式和输入参数。
 on:
 # 等待cloudflare接入
   workflow_dispatch:
@@ -8,25 +9,32 @@ on:
         description: 'Edition slot (morning, evening, or auto)'
         required: false
         default: 'auto'
+# 声明任务执行所需的仓库与部署权限。
 permissions:
   contents: write
+# 按业务分组控制并发，避免任务同时写入同一份数据。
 concurrency:
   group: roundtable-input-packet
   cancel-in-progress: false
+# 定义任务的运行环境、超时和执行步骤。
 jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
+      # 获取仓库代码，供本次任务读取和执行。
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
+      # 安装此任务指定版本的 Python 运行环境。
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # 安装 yt-dlp，供脚本读取 YouTube 频道元数据。
       - name: Install yt-dlp for seed YouTube channel metadata
         run: python -m pip install --quiet yt-dlp
+      # 采集新素材并清理去重记录，推送冲突时基于最新 main 重试。
       - name: Collect fresh candidates and prune deduplication ledger
         shell: bash
         env:

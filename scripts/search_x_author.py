@@ -24,10 +24,12 @@ class SocialDataError(RuntimeError):
     pass
 
 
+# 取当前 UTC 时间作为检索时间窗口的基准。
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+# 清理用户名并校验格式，避免生成无效查询。
 def normalize_username(value: str) -> str:
     username = (value or "").strip().lstrip("@")
     if not USERNAME_RE.fullmatch(username):
@@ -35,6 +37,7 @@ def normalize_username(value: str) -> str:
     return username
 
 
+# 合并关键词参数和逗号分隔输入，并去重。
 def parse_keywords(values: list[str] | None, csv_value: str | None) -> list[str]:
     result: list[str] = []
     raw_values = list(values or [])
@@ -48,6 +51,7 @@ def parse_keywords(values: list[str] | None, csv_value: str | None) -> list[str]
     return result
 
 
+# 整理搜索词的引号和转义，供查询表达式使用。
 def quote_term(value: str) -> str:
     term = value.strip()
     if not term:
@@ -57,6 +61,7 @@ def quote_term(value: str) -> str:
     return term
 
 
+# 组合作者、关键词、时间窗口及回复过滤条件。
 def build_query(
     username: str,
     keywords: list[str],
@@ -85,6 +90,7 @@ def build_query(
     return " ".join(parts)
 
 
+# 校验请求 JSON 中的检索条件并转换为内部参数。
 def parse_request_payload(payload: dict) -> dict:
     if not isinstance(payload, dict):
         raise ValueError("Request JSON must be an object")
@@ -124,11 +130,13 @@ def parse_request_payload(payload: dict) -> dict:
     }
 
 
+# 读取检索请求文件，并执行字段校验。
 def load_request(path: Path) -> dict:
     payload = json.loads(path.read_text(encoding="utf-8"))
     return parse_request_payload(payload)
 
 
+# 请求 SocialData 搜索接口，对临时错误按重试策略处理。
 def request_json(api_key: str, query: str, *, search_type: str, cursor: str | None) -> dict:
     params = {"query": query, "type": search_type}
     if cursor:
@@ -170,6 +178,7 @@ def request_json(api_key: str, query: str, *, search_type: str, cursor: str | No
     raise SocialDataError(f"SocialData request failed after retries: {last_error}")
 
 
+# 根据作者和帖子编号生成原帖链接。
 def tweet_url(tweet: dict) -> str:
     user = tweet.get("user") or {}
     username = user.get("screen_name") or ""
@@ -179,6 +188,7 @@ def tweet_url(tweet: dict) -> str:
     return ""
 
 
+# 提取并去重帖子中的外部链接。
 def external_urls(tweet: dict) -> list[str]:
     result: list[str] = []
     for item in ((tweet.get("entities") or {}).get("urls") or []):
@@ -195,6 +205,7 @@ def external_urls(tweet: dict) -> list[str]:
     return result[:8]
 
 
+# 整理图片和视频等媒体信息，供结果文件保存。
 def media(tweet: dict) -> dict:
     groups = []
     entities = tweet.get("entities") or {}
@@ -225,6 +236,7 @@ def media(tweet: dict) -> dict:
     return {"types": types[:4], "urls": urls[:8]}
 
 
+# 提取被引用或转发原帖的精简上下文。
 def tweet_context(tweet: dict | None) -> dict | None:
     if not isinstance(tweet, dict):
         return None
@@ -243,6 +255,7 @@ def tweet_context(tweet: dict | None) -> dict | None:
     }
 
 
+# 将接口返回的帖子整理为统一结果字段。
 def normalize(tweet: dict) -> dict:
     user = tweet.get("user") or {}
     tweet_id = str(tweet.get("id_str") or tweet.get("id") or "")
@@ -276,6 +289,7 @@ def normalize(tweet: dict) -> dict:
     }
 
 
+# 先写临时文件再替换结果，避免读取到半写入数据。
 def write_json_atomic(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -283,6 +297,7 @@ def write_json_atomic(path: Path, payload: dict) -> None:
     tmp.replace(path)
 
 
+# 分页检索作者帖子，按时间、去重和数量限制汇总结果。
 def collect(
     *,
     api_key: str,
@@ -318,6 +333,7 @@ def collect(
     pages = 0
     unique: dict[str, dict] = {}
 
+    # 逐页获取搜索结果，只保留目标作者并按帖子编号去重。
     for _ in range(max_pages):
         payload = request_json(api_key, query, search_type=search_type, cursor=cursor)
         tweets = payload.get("tweets") or []
@@ -345,11 +361,13 @@ def collect(
         if len(unique) >= max_results:
             break
 
+        # 达到数量上限或没有下一页时停止继续请求。
         next_cursor = payload.get("next_cursor")
         if not tweets or not next_cursor:
             break
         cursor = str(next_cursor)
 
+    # 裁剪到结果上限，并附带查询条件、页数和抓取数量。
     posts = list(unique.values())[:max_results]
 
     return {
@@ -371,6 +389,7 @@ def collect(
     }
 
 
+# 读取作者、关键词、时间范围和结果上限等命令行参数。
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Search one X author's posts by keyword using the existing SocialData API key."
@@ -417,12 +436,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+# 读取密钥与检索条件，执行搜索并原子保存结果。
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     api_key = os.environ.get("SOCIALDATA_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("Missing SOCIALDATA_API_KEY")
 
+    # 优先读取请求文件，否则使用手动传入的检索条件。
     if args.request_file:
         config = load_request(Path(args.request_file))
     else:
@@ -438,6 +459,7 @@ def main(argv: list[str] | None = None) -> int:
             "request_id": None,
         }
 
+    # 按统一参数执行检索并保存结果 JSON。
     payload = collect(api_key=api_key, **config)
 
     output = Path(args.output)
