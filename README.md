@@ -115,36 +115,17 @@ flowchart LR
 
 ## 圆桌播客当前完整流程
 
-调度：周一至周五北京时间16:00由Cloudflare Cron触发采集；目标17:00发布，须等当日素材就绪；GPT自动写稿尚未接通。以下为2026-12-11核对的代码链路；账号侧Cron首次生产仍待验收。
+周一至周五北京时间 **16:00 采集 → 16:30 GPT 写稿 → Actions 合成发布**。
 
-```mermaid
-flowchart TD
-  A["Cloudflare工作日16:00"] --> B["GitHub采集RSS与YouTube"]
-  B --> C["回放筛选、Gemini提炼与缓存"]
-  C --> D["提交当日素材包与统计"]
-  D -. "自动写稿入口尚未接通" .-> E["GPT核验、选题与三人写稿"]
-  E --> F["提交publish_request.json"]
-  F --> G["Actions合成音频与时间轴"]
-  G --> H["音频分支与jsDelivr"]
-  G --> I["节目归档、索引、台账与RSS"]
-  H --> J["Pages播放器与订阅"]
-  I --> J
-```
+| 环节 | 职责 |
+|---|---|
+| Cloudflare 定时触发 | 16:00 启动 GitHub 采集工作流 |
+| 素材采集与提炼 | 采集 RSS 正文与 YouTube 回放，Gemini 提炼观点并保存素材包 |
+| GPT 编写三人对话 | 16:30 读取最新 Skill，核验素材、选题并提交发布请求 |
+| 音频合成与发布 | Actions 合成三人音频，更新节目归档与 RSS |
+| 播放器与订阅 | 首页及圆桌页面展示音频、逐字稿、章节和订阅入口 |
 
-| 阶段 | 环节 | 实际行为与边界 |
-|---|---|---|
-| 1 | Cloudflare定时触发（首次生产待验收） | 周一至周五16:00（UTC 08:00），Worker通过workflow_dispatch启动main采集。当前固定max_yt_gemini=6、retry_failed=false、commit_results=true；仓库源码不等同于账号侧部署回执。 |
-| 2 | RSS正文与YouTube候选发现 | 读取10个RSS源与王剑、三個水槍手两个频道，发现过去24小时素材，并按已发布指纹去重；RSS直摘正文，抓取失败时保留摘要。 |
-| 3 | 筛选已结束直播回放 | YouTube Data API核对actualEndTime、直播状态和有限时长；排除普通上传及≤15分钟视频。直播中或元数据未就绪暂缓，不调用Gemini、不占视频尝试上限。 |
-| 4 | Gemini提取作者观点 | gemini-4-hydrogen、LOW思考：TRANSCRIPT→AUDIO→0.1fps低分辨率回退。≤150分钟整条，超长均分两段且全部成功才算ok；429/503等待15/30秒，Flex→Flex→Standard。输出观点、作者论据与时间戳，硬事实仍由新闻来源核验。 |
-| 5 | 素材包、缓存与实际消耗 | 提交latest_input_packet.json、10天缓存和去重台账，并留10天Actions工件；提交冲突只重推，不重复提炼。北京时间每日默认6个不同视频、代码最多8个，是项目自设上限；失败占名额，测试与生产共用计数。视频数、HTTP次数、Token分别记录。旧版本当天失败缓存可能阻止新版重试，此问题待修正。 |
-| 6 | GPT选题与三人写稿（自动入口未接通） | 目前需显式运行GPT写稿交接，采集完成不会自动唤起GPT。先核对当天daily素材包及16:00后生成时间、完整性和可用来源，查10天话题避免重复；核实事实后写五幕、8500–9800字、95–120话轮，提交publish_request.json。素材不足时停止。 |
-| 7 | 发布请求触发三人音频合成 | main上的publish_request.json变更触发发布工作流，也支持手动启动。发布器校验请求，Edge TTS按A/B/C声线合成对白，ffmpeg拼接MP3并计算逐字稿时间轴与章节；已兼容daily。 |
-| 8 | 独立音频分支与节目归档 | MP3存roundtable-audio-cdn独立分支，当前代码保留最近14期并重建单提交分支，返回带提交SHA的jsDelivr音频URL；实际主路径不上传GitHub Releases。完整逐字稿存episodes/<episodeId>.json，并更新索引、去重台账和RSS。 |
-| 9 | GitHub Pages播放器与订阅 | 首页圆桌卡片、roundtable/播放器读取节目索引与详情；支持音频、章节、逐字稿和RSS订阅。须核验发布Actions、Pages部署与实际页面，旧节目更新时间不能证明当日全链路成功。 |
-| 10 | 离线契约检查与手动诊断（辅助） | 辅助工具不属于每日自动生产步骤：契约CI执行离线检查；单视频测试与两类诊断工作流仅手动运行，可能产生额外Gemini消耗，其结果不等同于正式素材包。 |
-
-链路详情与全部文件入口见[链路透视仪](https://aitestforbolin.github.io/aitestforbolin-Personal-blog/pipeline-map/)中的“圆桌播客”；[登记数据](data/pipeline-registry.json)为页面事实源。当前页面运行状态取自节目索引，只表示最近一次节目数据更新时间，不表示当日采集或自动写稿成功。
+文件入口见[链路透视仪](https://aitestforbolin.github.io/aitestforbolin-Personal-blog/pipeline-map/)中的“圆桌播客”。
 
 ## 日常维护
 

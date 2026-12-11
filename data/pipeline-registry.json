@@ -587,8 +587,8 @@
       "name": "圆桌播客",
       "category": "content",
       "triggerMode": "hybrid",
-      "schedule": "工作日16:00 Cloudflare Cron采集；提交发布请求后合成音频",
-      "summary": "Cloudflare定时采集RSS与YouTube素材，Gemini提炼观点；GPT编写三人对话后，由Actions合成音频并更新节目与RSS。GPT自动写稿尚未接通。",
+      "schedule": "工作日北京时间16:00 Cloudflare采集 → 16:30 GPT写稿 → Actions合成发布",
+      "summary": "Cloudflare定时采集RSS与YouTube素材，Gemini提炼观点；GPT定时编写三人对话并提交发布请求，由Actions合成音频、更新节目与RSS。",
       "workflows": [
         ".github/workflows/build-roundtable-packet.yml",
         ".github/workflows/publish-roundtable-episode.yml",
@@ -652,7 +652,7 @@
         {
           "role": "agent",
           "label": "GPT 编写三人对话",
-          "detail": "按写稿规范核验素材、选题并提交发布请求；自动入口尚未接通",
+          "detail": "工作日北京时间16:30按最新Skill核验素材、选题并提交发布请求",
           "files": [
             ".agents/skills/roundtable-podcast-publisher/SKILL.md",
             "data/roundtable/publish_request.json"
