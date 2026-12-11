@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-11",
+  "branch": "test/roundtable-youtube-single-20261210",
+  "configuration": {
+    "youtubeChannels": [
+      "wongkim728",
+      "wuyuesanren",
+      "three_water_gunners"
+    ],
+    "maxNewVideosPerBeijingDay": 6,
+    "excludeDurationSecondsAtMost": 180,
+    "workflowTimeoutMinutes": 30,
+    "softBudgetSeconds": 1440,
+    "model": "gemini-3.5-flash-lite",
+    "promptUnchanged": true
+  },
+  "firstRun": {
+    "id": 48691801381,
+    "url": "https://github.com/aitestforbolin/aitestforbolin-Personal-blog/actions/runs/48691801381",
+    "stats": {
+      "rawRssCount": 175,
+      "rawYoutubeCount": 16,
+      "freshCandidateCount": 176,
+      "rssErrors": [],
+      "youtubeErrors": [],
+      "youtubeExtraction": {
+        "cacheHits": 0,
+        "newVideosAttempted": 4,
+        "apiCalls": 12,
+        "promptTokens": 1049181,
+        "outputTokens": 10875
+      },
+      "youtubeDailyBudget": {
+        "date": "2026-12-11",
+        "limit": 6,
+        "videosUsed": 4,
+        "requestsIssued": 12,
+        "promptTokens": 1049181,
+        "outputTokens": 10875
+      },
+      "excludedShortVideoCount": 12,
+      "youtubeMetadataApi": {
+        "status": "ok",
+        "videosWithDuration": 15
+      },
+      "youtubeStatuses": {
+        "ok": 1,
+        "partial": 2,
+        "failed": 1,
+        "skipped": 0
+      },
+      "collectionIncomplete": true,
+      "incompleteReason": ""
+    },
+    "window": {
+      "start": "2026-12-10T09:38:53.003132+08:00",
+      "end": "2026-12-11T09:38:53.003132+08:00"
+    },
+    "videos": [
+      {
+        "fingerprint": "3054e724f3adb839",
+        "sourceId": "wuyuesanren",
+        "title": "要不要参加中共组织的华人游行：我得到确实消息，中共要借着纽约华人厨师事件，组织更多国家与地区的华人游行抗议",
+        "url": "https://www.youtube.com/watch?v=6-H_OjC_D8A",
+        "publishedAt": "2026-12-10T04:11:51+00:00",
+        "durationSeconds": 1794,
+        "extractStatus": "failed",
+        "extractError": "没有可用观点切片；不得凭标题补写",
+        "cacheHit": false
+      },
+      {
+        "fingerprint": "597ac9ea03d0ac60",
+        "sourceId": "wongkim728",
+        "title": "中央经济会议的乐观与焦虑/美国联邦政府可能停摆/走私英伟达芯片的邵树伟露面了/王剑每日观察/0261210",
+        "url": "https://www.youtube.com/watch?v=EF5lhbIMhGs",
+        "publishedAt": "2026-12-10T18:26:22+00:00",
+        "durationSeconds": 5045,
+        "extractStatus": "partial",
+        "extractError": "仅 3/5 个切片可用，缺失部分不得补写",
+        "cacheHit": false
+      },
+      {
+        "fingerprint": "4e0f6881cd2ed115",
+        "sourceId": "wongkim728",
+        "title": "从张又侠看解放军的真实战斗力/新闻8分钟/王剑每日观察",
+        "url": "https://www.youtube.com/watch?v=oe_0Nl31QSs",
+        "publishedAt": "2026-12-10T16:20:18+00:00",
+        "durationSeconds": 539,
+        "extractStatus": "ok",
+        "extractError": "",
+        "cacheHit": false
+      },
+      {
+        "fingerprint": "badb888c93409d79",
+        "sourceId": "wongkim728",
+        "title": "从张又侠看解放军的真实战斗力/美联储加息0.25%/黄仁勋年薪降至1美元/王剑每日观察/0261209",
+        "url": "https://www.youtube.com/watch?v=xou3VZSYP1o",
+        "publishedAt": "2026-12-10T05:57:25+00:00",
+        "durationSeconds": 4088,
+        "extractStatus": "partial",
+        "extractError": "仅 2/4 个切片可用，缺失部分不得补写",
+        "cacheHit": false
+      }
+    ],
+    "artifact": {
+      "id": 16478252188,
+      "name": "roundtable-packet-48691801381-1",
+      "size_in_bytes": 122231,
+      "url": "https://api.github.com/repos/aitestforbolin/aitestforbolin-Personal-blog/actions/artifacts/16478252188",
+      "archive_download_url": "https://api.github.com/repos/aitestforbolin/aitestforbolin-Personal-blog/actions/artifacts/16478252188/zip",
+      "expired": false,
+      "created_at": "2026-12-11T01:53:27Z",
+      "expires_at": "2026-12-21T01:53:26Z",
+      "updated_at": "2026-12-11T01:53:27Z",
+      "digest": "sha256:2783b7e5e045c558029bd8f1886ba0dab4ee860cfee839ed570870675dc6bb4b",
+      "workflow_run": {
+        "id": 48691801381,
+        "repository_id": 1244589237,
+        "head_repository_id": 1244589237,
+        "head_branch": "test/roundtable-youtube-single-20261210",
+        "head_sha": "cd0ef5d361fba78acc5202137479a83f4b30ccdf"
+      }
+    }
+  },
+  "replay": {
+    "id": 48694383695,
+    "url": "https://github.com/aitestforbolin/aitestforbolin-Personal-blog/actions/runs/48694383695",
+    "stats": {
+      "rawRssCount": 175,
+      "rawYoutubeCount": 17,
+      "freshCandidateCount": 177,
+      "rssErrors": [],
+      "youtubeErrors": [],
+      "youtubeExtraction": {
+        "cacheHits": 3,
+        "newVideosAttempted": 0,
+        "apiCalls": 0,
+        "promptTokens": 0,
+        "outputTokens": 0
+      },
+      "youtubeDailyBudget": {
+        "date": "2026-12-11",
+        "limit": 6,
+        "videosUsed": 4,
+        "requestsIssued": 12,
+        "promptTokens": 1049181,
+        "outputTokens": 10875
+      },
+      "excludedShortVideoCount": 12,
+      "youtubeMetadataApi": {
+        "status": "ok",
+        "videosWithDuration": 0
+      },
+      "youtubeStatuses": {
+        "ok": 1,
+        "partial": 2,
+        "failed": 1,
+        "skipped": 1
+      },
+      "collectionIncomplete": true,
+      "incompleteReason": ""
+    },
+    "window": {
+      "start": "2026-12-10T09:58:22.547753+08:00",
+      "end": "2026-12-11T09:58:22.547753+08:00"
+    },
+    "videos": [
+      {
+        "fingerprint": "3054e724f3adb839",
+        "sourceId": "wuyuesanren",
+        "title": "要不要参加中共组织的华人游行：我得到确实消息，中共要借着纽约华人厨师事件，组织更多国家与地区的华人游行抗议",
+        "url": "https://www.youtube.com/watch?v=6-H_OjC_D8A",
+        "publishedAt": "2026-12-10T04:11:51+00:00",
+        "durationSeconds": 1794,
+        "extractStatus": "skipped",
+        "extractError": "此视频当天已尝试失败；不自动重复调用",
+        "cacheHit": false
+      },
+      {
+        "fingerprint": "f6c84018ca2433e5",
+        "sourceId": "three_water_gunners",
+        "title": "2026.12.11 三枪内参144 • 梁傑財募捐超千萬美金/新浪微博史詩級裁員/多地拆聖誕樹/中國汽車出口突破千萬輛/武漢封城電影即將上映",
+        "url": "https://www.youtube.com/watch?v=OUTCeKdPZ24",
+        "publishedAt": "2026-12-11T01:35:51+00:00",
+        "durationSeconds": null,
+        "extractStatus": "failed",
+        "extractError": "公开页面未提供可读取的有限时长；未调用 Gemini",
+        "cacheHit": false
+      },
+      {
+        "fingerprint": "597ac9ea03d0ac60",
+        "sourceId": "wongkim728",
+        "title": "中央经济会议的乐观与焦虑/美国联邦政府可能停摆/走私英伟达芯片的邵树伟露面了/王剑每日观察/0261210",
+        "url": "https://www.youtube.com/watch?v=EF5lhbIMhGs",
+        "publishedAt": "2026-12-10T18:26:22+00:00",
+        "durationSeconds": 5045,
+        "extractStatus": "partial",
+        "extractError": "仅 3/5 个切片可用，缺失部分不得补写",
+        "cacheHit": true
+      },
+      {
+        "fingerprint": "4e0f6881cd2ed115",
+        "sourceId": "wongkim728",
+        "title": "从张又侠看解放军的真实战斗力/新闻8分钟/王剑每日观察",
+        "url": "https://www.youtube.com/watch?v=oe_0Nl31QSs",
+        "publishedAt": "2026-12-10T16:20:18+00:00",
+        "durationSeconds": 539,
+        "extractStatus": "ok",
+        "extractError": "",
+        "cacheHit": true
+      },
+      {
+        "fingerprint": "badb888c93409d79",
+        "sourceId": "wongkim728",
+        "title": "从张又侠看解放军的真实战斗力/美联储加息0.25%/黄仁勋年薪降至1美元/王剑每日观察/0261209",
+        "url": "https://www.youtube.com/watch?v=xou3VZSYP1o",
+        "publishedAt": "2026-12-10T05:57:25+00:00",
+        "durationSeconds": 4088,
+        "extractStatus": "partial",
+        "extractError": "仅 2/4 个切片可用，缺失部分不得补写",
+        "cacheHit": true
+      }
+    ],
+    "artifact": {
+      "id": 16477944692,
+      "name": "roundtable-packet-48694383695-1",
+      "size_in_bytes": 122716,
+      "url": "https://api.github.com/repos/aitestforbolin/aitestforbolin-Personal-blog/actions/artifacts/16477944692",
+      "archive_download_url": "https://api.github.com/repos/aitestforbolin/aitestforbolin-Personal-blog/actions/artifacts/16477944692/zip",
+      "expired": false,
+      "created_at": "2026-12-11T01:58:33Z",
+      "expires_at": "2026-12-21T01:58:33Z",
+      "updated_at": "2026-12-11T01:58:33Z",
+      "digest": "sha256:276ec07d2dbfe2472ed0c6e897a6934be95eaa089e1482419a3463fd2137c1dc",
+      "workflow_run": {
+        "id": 48694383695,
+        "repository_id": 1244589237,
+        "head_repository_id": 1244589237,
+        "head_branch": "test/roundtable-youtube-single-20261210",
+        "head_sha": "eba198344a67aa216a14290f3288295be4d990a6"
+      }
+    }
+  },
+  "checks": {
+    "metadataApiWorking": true,
+    "allShortsExcludedFromCandidates": true,
+    "cachePayloadUnchanged": true,
+    "noNewGeminiRequests": true,
+    "noNewTokens": true,
+    "dailyBudgetPreserved": true,
+    "localAndActionsTestsPassed": 23
+  },
+  "limitations": [
+    "首轮6个切片返回未通过校验；旧日志仅有ValueError，无法进一步定位具体JSON、字段、结束原因或时间戳问题。",
+    "本次仅补充逐段validationErrors、finishReasons与不合规原始返回保存，不修改提示词、不为旧切片追加模型调用。",
+    "重跑新出现一条三個水槍手视频，无法获得有限时长，未调用Gemini；不能宣称全部候选可提炼。",
+    "发布器尚不接受daily，文本留档、音频清理与定时调度仍未上线。"
+  ]
+}
