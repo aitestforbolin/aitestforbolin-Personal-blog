@@ -49,9 +49,10 @@ class PacketIntegrationTests(unittest.TestCase):
     def test_weekday_shell_and_all_embedded_bash_parse(self):
         # 无需增加生产依赖，使用Python标准库提取工作流run块做bash语法检查。
         workflow=(Path(__file__).resolve().parents[1]/'.github/workflows/build-roundtable-packet.yml').read_text()
-        self.assertIn("cron: '0 8 * * 1-5'",workflow)
+        self.assertNotIn('  schedule:',workflow)
+        self.assertIn('workflow_dispatch:',workflow)
         self.assertIn('retry_failed:',workflow)
-        self.assertIn("github.event_name == 'schedule' || inputs.commit_results",workflow)
+        self.assertIn('&& inputs.commit_results',workflow)
         blocks=[]; current=None
         for line in workflow.splitlines():
             if line.strip()=='run: |': current=[];blocks.append(current)
