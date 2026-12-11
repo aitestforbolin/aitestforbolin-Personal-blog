@@ -1,0 +1,114 @@
+name: Manual Test Single YouTube
+
+on:
+  workflow_dispatch:
+    inputs:
+      youtube_url:
+        description: '完整 YouTube 视频链接（已结束直播的长视频）'
+        required: true
+        type: string
+      model:
+        description: '模型名称（可直接保留默认，或改成你当前工作流用的模型）'
+        required: false
+        default: 'gemini-3.5-flash-lite'
+        type: string
+
+jobs:
+  test-full-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install google-genai
+        run: pip install -U google-genai
+
+      - name: Run single video test
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_URL: ${{ inputs.youtube_url }}
+          MODEL_NAME: ${{ inputs.model }}
+        run: |
+          python - <<'EOF'
+          import os
+          import time
+          from google import genai
+          from google.genai import types
+
+          api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+          url = os.environ["YOUTUBE_URL"].strip()
+          model = os.environ["MODEL_NAME"].strip()
+
+          if not api_key:
+              raise SystemExit("错误：未读取到 GEMINI_API_KEY，请检查仓库 Secrets 配置。")
+
+          prompt = """请按时间轴提炼这条时政评论视频的全部核心论点、事实依据与结论。
+          要求：
+          1. 每条要点前标注 [MM:SS] 时间戳；
+          2. 覆盖开头、中段、结尾全程，不要遗漏中后段讨论；
+          3. 滤掉口水话和重复寒暄，输出 20-40 条高信息密度要点。"""
+
+          client = genai.Client(
+              api_key=api_key,
+              http_options=types.HttpOptions(timeout=300000),
+          )
+
+          t0 = time.time()
+          mode_used = ""
+          output_text = ""
+          usage_info = None
+
+          if hasattr(client, "interactions"):
+              try:
+                  interaction = client.interactions.create(
+                      model=model,
+                      input=[
+                          {
+                              "type": "video",
+                              "uri": url,
+                              "processing": {
+                                  "type": "static",
+                                  "content_layers": ["audio"],
+                              },
+                          },
+                          {"type": "text", "text": prompt},
+                      ],
+                  )
+                  mode_used = "interactions (audio only)"
+                  output_text = getattr(interaction, "output_text", "") or str(interaction)
+                  usage_info = getattr(interaction, "usage", None)
+              except Exception as e:
+                  print(f"[提示] 纯音频模式未启用（原因：{e}），自动切换为低帧率模式...")
+
+          if not mode_used:
+              response = client.models.generate_content(
+                  model=model,
+                  contents=types.Content(
+                      parts=[
+                          types.Part(
+                              file_data=types.FileData(file_uri=url),
+                              video_metadata=types.VideoMetadata(fps=0.1),
+                          ),
+                          types.Part(text=prompt),
+                      ]
+                  ),
+                  config=types.GenerateContentConfig(
+                      media_resolution=types.MediaResolution.MEDIA_RESOLUTION_LOW,
+                  ),
+              )
+              mode_used = "generate_content (fps=0.1, low resolution)"
+              output_text = response.text or ""
+              usage_info = getattr(response, "usage_metadata", None)
+
+          elapsed = time.time() - t0
+          print("=" * 60)
+          print(f"模型：{model}")
+          print(f"生效模式：{mode_used}")
+          print(f"总耗时：{elapsed:.1f} 秒")
+          print(f"Token 用量：{usage_info}")
+          print("=" * 60)
+          print(output_text)
+          EOF
