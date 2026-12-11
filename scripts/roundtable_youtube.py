@@ -2,6 +2,8 @@
 # 用途：整条提取 YouTube 作者观点，记录 Flex/Standard 调用、Token 与每日额度。
 """Full-video opinion extraction; bounded retries and a ten-day durable cache."""
 from __future__ import annotations
+
+# 1. 依赖与输出契约配置：引入标准库与提示词，锁定上海时区、15分钟短视频阈值、gemini-4-hydrogen 模型及严格 JSON 结构。
 import json
 import re
 import time
@@ -9,19 +11,26 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
+
 from roundtable_youtube_prompt import OPINION_PROMPT, PROMPT_VERSION
 
 SHANGHAI = ZoneInfo('Asia/Shanghai')
 MIN_VIDEO_SECONDS = 900
 MODEL = 'gemini-4-hydrogen'
 FIELDS = ('outline', 'evidence', 'timestamps')
-SCHEMA = {'type': 'object', 'additionalProperties': False, 'properties': {
-    'extractStatus': {'type': 'string', 'enum': ['ok', 'failed']},
-    'extractError': {'type': 'string'},
-    **{k: {'type': 'array', 'items': {'type': 'string'}} for k in FIELDS},
-}, 'required': ['extractStatus', 'extractError', *FIELDS]}
+SCHEMA = {
+    'type': 'object',
+    'additionalProperties': False,
+    'properties': {
+        'extractStatus': {'type': 'string', 'enum': ['ok', 'failed']},
+        'extractError': {'type': 'string'},
+        **{k: {'type': 'array', 'items': {'type': 'string'}} for k in FIELDS},
+    },
+    'required': ['extractStatus', 'extractError', *FIELDS],
+}
 
 
+# 2. 基础工具与链接/分段清洗：解析时间戳、原子写入 JSON、清洗标准 YouTube 链接，并将 150 分钟内视频设为整条不分段。
 def stamp(value):
     try:
         parsed = datetime.fromisoformat(value.replace('Z', '+00:00'))
@@ -72,6 +81,7 @@ def plan_segments(duration):
     return [(0, duration)] if duration <= 9000 else [(0, duration // 2), (duration // 2, duration)]
 
 
+# 3. 输出校验与延后/降级判定：校验模型输出的时间戳与字段格式，识别未完结直播延后补录，以及区分无字幕降级与真报错。
 def validation_errors(value, start, end):
     if not isinstance(value, dict):
         return ['response is not a JSON object']
@@ -126,17 +136,31 @@ def layer_unavailable(exc, mode):
     if not eligible:
         return False
     layer_error = any(word in text for word in ('content_layers', 'contentlayers', 'content layer', 'audio layer', 'transcript layer'))
-    no_transcript = mode == 'transcript' and any(word in text for word in (
-        'no transcript', 'no caption', 'no subtitle', 'transcript unavailable', 'transcript not available',
-        'transcript is not available', 'transcript is unavailable', 'captions unavailable', 'subtitles unavailable',
-        'subtitles are not available', '无字幕', '没有字幕', '字幕不可用', '未提供字幕'))
+    no_transcript = mode == 'transcript' and any(
+        word in text
+        for word in (
+            'no transcript',
+            'no caption',
+            'no subtitle',
+            'transcript unavailable',
+            'transcript not available',
+            'transcript is not available',
+            'transcript is unavailable',
+            'captions unavailable',
+            'subtitles unavailable',
+            'subtitles are not available',
+            '无字幕',
+            '没有字幕',
+            '字幕不可用',
+            '未提供字幕',
+        )
+    )
     return layer_error or no_transcript
 
 
-
+# 4. 提取器初始化与 10 天缓存管理：加载并清理 10 天内的提炼缓存与每日调用统计，提供当日额度汇总和缓存持久化。
 class YoutubeExtractor:
-    def __init__(self, path, now, api_key, fetch_page=None, *, max_videos=6, retry_failed=False,
-                 retry_video_ids=None, sleeper=time.sleep, clock=time.monotonic, generate=None):
+    def __init__(self, path, now, api_key, fetch_page=None, *, max_videos=6, retry_failed=False, retry_video_ids=None, sleeper=time.sleep, clock=time.monotonic, generate=None):
         if not isinstance(max_videos, int) or not 0 <= max_videos <= 8:
             raise ValueError('Daily video limit must be 0..8')
         self.path, self.now, self.key = path, now, api_key
@@ -146,54 +170,84 @@ class YoutubeExtractor:
         self.started = self.clock()
         self.last_end, self.stop_reason = None, ''
         self.unsupported_layers = set()
-        self.stats = {'cacheHits': 0, 'newVideosAttempted': 0, 'apiCalls': 0, 'promptTokens': 0,
-                      'outputTokens': 0, 'total_token_count': 0, 'manualRetryVideos': 0, 'retryApiCalls': 0,
-                      'service_tier': {}, 'mode_used': {}, 'unknownUsageCalls': 0, 'calls': []}
+        self.stats = {
+            'cacheHits': 0,
+            'newVideosAttempted': 0,
+            'apiCalls': 0,
+            'promptTokens': 0,
+            'outputTokens': 0,
+            'total_token_count': 0,
+            'manualRetryVideos': 0,
+            'retryApiCalls': 0,
+            'service_tier': {},
+            'mode_used': {},
+            'unknownUsageCalls': 0,
+            'calls': [],
+        }
         try:
             data = json.loads(path.read_text(encoding='utf-8'))
         except FileNotFoundError:
             data = {}
         cutoff = now - timedelta(days=10)
-        self.entries = {fp: entry for fp, entry in data.get('entries', {}).items()
-                        if isinstance(entry, dict) and (stamp(entry.get('cachedAt')) or datetime.min.replace(tzinfo=timezone.utc)) >= cutoff}
-        self.daily_usage = {day: usage for day, usage in data.get('dailyUsage', {}).items()
-                            if cutoff.astimezone(SHANGHAI).date().isoformat() <= day <= now.astimezone(SHANGHAI).date().isoformat()}
+        self.entries = {
+            fp: entry
+            for fp, entry in data.get('entries', {}).items()
+            if isinstance(entry, dict) and (stamp(entry.get('cachedAt')) or datetime.min.replace(tzinfo=timezone.utc)) >= cutoff
+        }
+        self.daily_usage = {
+            day: usage
+            for day, usage in data.get('dailyUsage', {}).items()
+            if cutoff.astimezone(SHANGHAI).date().isoformat() <= day <= now.astimezone(SHANGHAI).date().isoformat()
+        }
 
     def current_time(self):
         return self.now + timedelta(seconds=self.clock() - self.started)
 
     def today_usage(self):
         day = self.current_time().astimezone(SHANGHAI).date().isoformat()
-        return self.daily_usage.setdefault(day, {'videoFingerprints': [], 'requestsIssued': 0,
-                                                'promptTokens': 0, 'outputTokens': 0, 'total_token_count': 0})
+        return self.daily_usage.setdefault(day, {'videoFingerprints': [], 'requestsIssued': 0, 'promptTokens': 0, 'outputTokens': 0, 'total_token_count': 0})
 
     def usage_summary(self):
         usage = self.today_usage()
-        return {'date': self.current_time().astimezone(SHANGHAI).date().isoformat(), 'limit': self.max_videos,
-                'videosUsed': len(usage['videoFingerprints']), **{k: usage.get(k, 0) for k in
-                ('requestsIssued', 'promptTokens', 'outputTokens', 'total_token_count')}}
+        return {
+            'date': self.current_time().astimezone(SHANGHAI).date().isoformat(),
+            'limit': self.max_videos,
+            'videosUsed': len(usage['videoFingerprints']),
+            **{k: usage.get(k, 0) for k in ('requestsIssued', 'promptTokens', 'outputTokens', 'total_token_count')},
+        }
 
     def persist(self):
-        save_json(self.path, {'schemaVersion': 3, 'retentionDays': 10, 'updatedAt': self.current_time().isoformat(),
-                             'entries': self.entries, 'dailyUsage': self.daily_usage})
+        save_json(self.path, {'schemaVersion': 3, 'retentionDays': 10, 'updatedAt': self.current_time().isoformat(), 'entries': self.entries, 'dailyUsage': self.daily_usage})
 
+    # 5. Gemini 底层单次调用：以 600 秒超时调用 gemini-4-hydrogen，配置 Flex/Standard 层级、LOW 思考深度及字幕/音频/低帧率元数据。
     @staticmethod
     def _generate(url, start, end, key, *, mode, tier, clipped):
         from google import genai
         from google.genai import types
+
         http = types.HttpOptions(timeout=600_000, retry_options=types.HttpRetryOptions(attempts=1))
-        config = types.GenerateContentConfig(response_mime_type='application/json', response_json_schema=SCHEMA,
-            max_output_tokens=16384, candidate_count=1, automatic_continuation=False,
-            service_tier=tier, thinking_config=types.ThinkingConfig(thinking_level='LOW'),
+        config = types.GenerateContentConfig(
+            response_mime_type='application/json',
+            response_json_schema=SCHEMA,
+            max_output_tokens=16384,
+            candidate_count=1,
+            automatic_continuation=False,
+            service_tier=tier,
+            thinking_config=types.ThinkingConfig(thinking_level='LOW'),
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
-            media_resolution='MEDIA_RESOLUTION_LOW' if mode == 'low_fps' else None)
+            media_resolution='MEDIA_RESOLUTION_LOW' if mode == 'low_fps' else None,
+        )
         meta = {'content_layers': ['TRANSCRIPT' if mode == 'transcript' else 'AUDIO']} if mode != 'low_fps' else {'fps': 0.1}
         if clipped:
             meta.update(start_offset=f'{start}s', end_offset=f'{end}s')
         part = types.Part(file_data=types.FileData(file_uri=canonical_url(url)), video_metadata=types.VideoMetadata(**meta))
         scope = f'\n范围 {start // 60:02d}:{start % 60:02d} 至 {end // 60:02d}:{end % 60:02d}，时间戳必须是原视频绝对时间；覆盖开头、中段和结尾。'
         with genai.Client(api_key=key, http_options=http) as client:
-            response = client.models.generate_content(model=MODEL, contents=[types.Content(role='user', parts=[part, types.Part.from_text(text=OPINION_PROMPT + scope)])], config=config)
+            response = client.models.generate_content(
+                model=MODEL,
+                contents=[types.Content(role='user', parts=[part, types.Part.from_text(text=OPINION_PROMPT + scope)])],
+                config=config,
+            )
         reasons = [str(getattr(c.finish_reason, 'value', c.finish_reason)) for c in response.candidates or []]
         usage = response.usage_metadata.model_dump(mode='json') if response.usage_metadata else {}
         debug = {'finishReasons': reasons}
@@ -206,10 +260,13 @@ class YoutubeExtractor:
             debug['rawResponseText'] = response.text or ''
         return value, usage, debug
 
+    # 6. 自动降级与拥堵重试循环：按“字幕 → 纯音频 → 低帧率”顺序自动回退，遇到 429/503 退避重试 2 次并最终切回 Standard 兜底。
     def request(self, item, start, end, *, clipped):
         # 无字幕是视频自身状态，不能让一个无字幕视频永久关闭后续视频的字幕尝试。
         from google.genai import types
+
         modes = ['transcript', 'audio_only', 'low_fps']
+
         def supported(candidate):
             if candidate in self.unsupported_layers:
                 return False
@@ -224,7 +281,9 @@ class YoutubeExtractor:
             except (TypeError, ValueError, AttributeError):
                 self.unsupported_layers.add(candidate)
                 return False
+
         mode_index = 0
+
         def next_mode():
             nonlocal mode_index
             while mode_index < len(modes):
@@ -233,12 +292,21 @@ class YoutubeExtractor:
                 if supported(candidate):
                     return candidate
             raise RuntimeError('No video reading mode available')
+
         mode = next_mode()
         retry = 0
         while True:
             tier = 'standard' if retry == 2 else 'flex'
-            record = {'start': start, 'end': end, 'requested_mode': mode, 'mode_used': None, 'requested_service_tier': tier,
-                      'service_tier': None, 'total_token_count': None, 'retry': retry}
+            record = {
+                'start': start,
+                'end': end,
+                'requested_mode': mode,
+                'mode_used': None,
+                'requested_service_tier': tier,
+                'service_tier': None,
+                'total_token_count': None,
+                'retry': retry,
+            }
             usage = self.today_usage()
             usage['requestsIssued'] += 1
             self.stats['apiCalls'] += 1
@@ -249,8 +317,7 @@ class YoutubeExtractor:
             # 在发出 HTTP 前持久化每日占位和请求计数，失败也不能重置额度。
             self.persist()
             try:
-                value, tokens, debug = self.generate(item['url'], start, end, self.key,
-                                                    mode=mode, tier=tier, clipped=clipped)
+                value, tokens, debug = self.generate(item['url'], start, end, self.key, mode=mode, tier=tier, clipped=clipped)
                 record.update(debug, usageMetadata=tokens, usageReported=True)
                 actual_tier = tokens.get('service_tier')
                 record['service_tier'] = getattr(actual_tier, 'value', actual_tier) or tier
@@ -300,6 +367,7 @@ class YoutubeExtractor:
                 print(json.dumps({'event': 'youtube_generate', 'model': MODEL, **record}, ensure_ascii=False))
                 self.persist()
 
+    # 7. 单条视频提取总入口：依次执行元数据就绪检查、短视频过滤、成功缓存复用、每日上限与间隔控制，并汇总最终提炼结果。
     def extract(self, item):
         fp = item['fingerprint']
         deferred = metadata_deferred(item)
@@ -317,8 +385,7 @@ class YoutubeExtractor:
         version_matches = cached.get('model') == MODEL and cached.get('promptVersion') == PROMPT_VERSION
         if version_matches and cached.get('extractStatus') == 'ok' and cached.get('durationSeconds') == duration and validate({k: cached.get(k) for k in SCHEMA['required']}, 0, duration):
             self.stats['cacheHits'] += 1
-            return {k: cached[k] for k in SCHEMA['required']} | {'cacheHit': True, 'durationSeconds': duration,
-                **{k: cached.get(k) for k in ('service_tier', 'mode_used', 'total_token_count')}}
+            return {k: cached[k] for k in SCHEMA['required']} | {'cacheHit': True, 'durationSeconds': duration, **{k: cached.get(k) for k in ('service_tier', 'mode_used', 'total_token_count')}}
         video_id = parse_qs(urlsplit(item['url']).query)['v'][0]
         retry_selected = self.retry_failed and (not self.retry_video_ids or video_id in self.retry_video_ids)
         usage = self.today_usage()
@@ -340,8 +407,7 @@ class YoutubeExtractor:
             self.stats['newVideosAttempted'] += 1
         elif retry_selected and cached.get('extractStatus') in ('failed', 'in_flight'):
             self.stats['manualRetryVideos'] += 1
-        entry = {'model': MODEL, 'promptVersion': PROMPT_VERSION, 'cachedAt': self.current_time().isoformat(),
-                 'durationSeconds': duration, 'extractStatus': 'in_flight', 'calls': []}
+        entry = {'model': MODEL, 'promptVersion': PROMPT_VERSION, 'cachedAt': self.current_time().isoformat(), 'durationSeconds': duration, 'extractStatus': 'in_flight', 'calls': []}
         self.entries[fp] = entry
         offset = len(self.stats['calls'])
         # 150分钟内无剪裁元数据；超长视频仅均分两段，两段都成功才输出ok。
@@ -353,8 +419,11 @@ class YoutubeExtractor:
             if result['extractStatus'] != 'ok':
                 break
         complete = len(results) == len(windows) and all(x['extractStatus'] == 'ok' for x in results)
-        result = ({'extractStatus': 'ok', 'extractError': '', **{k: [line for value in results for line in value[k]] for k in FIELDS}}
-                  if complete else empty('failed', next((x['extractError'] for x in results if x['extractStatus'] != 'ok'), '超长视频未完整提炼')))
+        result = (
+            {'extractStatus': 'ok', 'extractError': '', **{k: [line for value in results for line in value[k]] for k in FIELDS}}
+            if complete
+            else empty('failed', next((x['extractError'] for x in results if x['extractStatus'] != 'ok'), '超长视频未完整提炼'))
+        )
         entry.update(result, calls=self.stats['calls'][offset:])
         entry['service_tier'] = list(dict.fromkeys(r['service_tier'] for r in entry['calls'] if r.get('service_tier')))
         entry['mode_used'] = list(dict.fromkeys(r['mode_used'] for r in entry['calls'] if r.get('mode_used')))
@@ -362,5 +431,4 @@ class YoutubeExtractor:
         entry['total_token_count'] = sum(r.get('total_token_count') or 0 for r in entry['calls'])
         self.last_end = self.clock()
         self.persist()
-        return result | {'cacheHit': False, 'durationSeconds': duration,
-                         **{k: entry[k] for k in ('service_tier', 'mode_used', 'total_token_count')}}
+        return result | {'cacheHit': False, 'durationSeconds': duration, **{k: entry[k] for k in ('service_tier', 'mode_used', 'total_token_count')}}
