@@ -1,21 +1,21 @@
 ---
 name: roundtable-podcast-publisher
-description: Generate and publish the twice-daily (07:00 & 17:00 Asia/Shanghai) 30-minute colloquial 3-person Roundtable Podcast episode from data/roundtable/latest_input_packet.json without repeating prior topics.
+description: Write the weekday daily 3-person Roundtable Podcast from the latest verified 16:00 Asia/Shanghai collection packet; submit one daily publish request without duplicating topics.
 ---
 
-# Roundtable Podcast Publisher (三人圆桌每日早晚双档编剧与发布规范)
+# Roundtable Podcast Publisher（三人圆桌工作日每日一更编剧规范）
 
 ## Goal
-Read the fresh deduplicated candidate packet at `data/roundtable/latest_input_packet.json` in `aitestforbolin/aitestforbolin-Personal-blog` (`main` branch), write a ~30-minute (7,200–8,200 Chinese characters) lively, zero-jargon 3-person roundtable dialogue script into `data/roundtable/publish_request.json`, and let `.github/workflows/publish-roundtable-episode.yml` automatically synthesize the multi-voice MP3 (`Yunxi` + `Xiaoxiao` + `Yunjian`), upload it to GitHub Releases (`roundtable-audio`), and update `/roundtable/` + `roundtable/feed.xml`.
+Read the *current day* collected `data/roundtable/latest_input_packet.json` on `main` (schemaVersion 2), select and verify supported stories, compose one ~30-minute 3-person conversation (8,500–9,800 Chinese characters), and commit `data/roundtable/publish_request.json` (schemaVersion 1). That commit triggers the existing publishing workflow. Do not run the TTS script yourself.
+
+Collection is intentionally raw: YouTube author arguments come first for editorial consideration, while RSS full-text excerpts supply reported facts. The writer, not Gemini or the collector, performs story selection and cross-source synthesis.
 
 ## Schedule & Anti-Duplication Contract
-- **Twice Daily Schedule (`Asia/Shanghai`)**:
-  - **Morning Edition (`slot = "morning"`)**: Collector runs at `06:20`, writer runs at `06:35`, audio live by `07:00`. Focuses on overnight US/Europe geopolitics, macro markets, tech hearings, and North America-based Chinese commentary angles.
-  - **Evening Edition (`slot = "evening"`)**: Collector runs at `16:20`, writer runs at `16:35`, audio live by `17:00`. Focuses on daytime China/Asia policy releases, A-share/HK/Nikkei market close reactions, domestic social incidents, and Asia-based commentary angles.
-- **Zero Repetition Hard Rule**:
-  - Read `recentlyCoveredTopicsDoNotRepeat` in `data/roundtable/latest_input_packet.json` and `data/roundtable.json` (`episodes[0..3]`).
-  - **Never** repeat a story or topic covered in the previous 10 days unless there is a major factual reversal in the last 10 hours (and if so, spend 0 seconds repeating old background—jump straight to the new development).
-  - Include every candidate's `fingerprint` you used in `usedFingerprints`, and list concise topic names in `coveredTopics` so `publish_roundtable_episode.py` locks them into `seen_ledger.json`.
+- **One edition per Beijing weekday**: `slot="daily"`, `episodeId="YYYY-MM-DD-daily"`. The source collector is triggered at 16:00 Asia/Shanghai. Writing must wait until the new packet exists; 17:00 is an aspiration, **not** a reason to publish stale or incomplete data.
+- **Freshness gate**: Before writing, verify `packet.schemaVersion == 2`, `packet.slot == "daily"`, and `packet.date` equals the current Asia/Shanghai date. Verify `generatedAt` is today's collector run (at or after 16:00 Beijing). If not, stop without modifying `publish_request.json`.
+- **Readiness gate**: Check `stats.collectionIncomplete`, `stats.incompleteReason`, and `stats.youtubeStatuses`. A failed/skipped extraction does not authorize using that video's title as content. If usable sources are insufficient, stop rather than fabricate a 30-minute show.
+- **Zero-repeat rule**: Read `recentlyCoveredTopicsDoNotRepeat` and `data/roundtable.json` previous episodes. Do not repeat a topic from the last 10 days absent a significant new factual reversal. Attach actual used candidate `fingerprint` values to `usedFingerprints`, and short topic identifiers to `coveredTopics`.
+- **Idempotency**: If today's `episodeId` already appears in `data/roundtable.json` or `publish_request.json`, inspect existing status and do not silently overwrite or issue a second edition.
 
 ## Source Roles & Fact Boundary（写稿防编造红线）
 - 将采集包视为未经选题的素材，选题、重要性排序、跨条议题合并只在本阶段完成。
@@ -41,24 +41,28 @@ Read the fresh deduplicated candidate packet at `data/roundtable/latest_input_pa
    - `section: "第五幕：长尾雷达与盯盘"`（约 1,100 字，14 话轮）：3 条主流漏掉的冷门高价值信号 + 未来 24 小时观察指标。
 
 ## Output JSON Contract (`data/roundtable/publish_request.json`)
-Write valid UTF-8 JSON with the exact fields below:
+Write UTF-8 JSON with the existing publisher-compatible schemaVersion 1. The daily slot is required; don't write morning/evening/pilot or change audio voices.
 ```json
 {
   "schemaVersion": 1,
-  "episodeId": "YYYY-MM-DD-morning",
+  "episodeId": "YYYY-MM-DD-daily",
   "date": "YYYY-MM-DD",
-  "slot": "morning",
-  "title": "吸引人的大白话标题（点出2-3个核心冲突）",
-  "summary": "100字以内的本期看点导读，供网页与播客App显示。",
-  "usedFingerprints": ["fp1", "fp2"],
-  "coveredTopics": ["议题1简短唯一标识", "议题2简短唯一标识"],
-  "sources": [
-    {"title": "一手新闻或频道视频标题", "url": "https://...", "sourceName": "来源名"}
-  ],
+  "slot": "daily",
+  "title": "具体而易懂的标题",
+  "summary": "100字以内简介",
+  "usedFingerprints": ["source-fingerprint-1"],
+  "coveredTopics": ["简短议题名称"],
+  "sources": [{"title":"来源标题","url":"https://...","sourceName":"来源名"}],
   "dialogue": [
-    {"speaker": "A", "section": "第一幕：五条硬消息快扫", "text": "口语台词..."},
-    {"speaker": "C", "section": "第一幕：五条硬消息快扫", "text": "接茬吐槽..."}
+    {"speaker":"A","section":"第一幕：五条硬消息快扫","text":"口语对话"},
+    {"speaker":"B","section":"第一幕：五条硬消息快扫","text":"自然追问"}
   ]
 }
 ```
+- Writer must retain all five acts, 95–120 natural short turns and 8,500–9,800 Chinese characters of substantive dialogue; no placeholder turns or invented facts. If the packet cannot support this, do not submit the request.
+- Only include sources actually considered; preserve exact source titles and URLs from the packet or independently opened official originals. Never invent citations.
+- Validate JSON, nonempty `dialogue`, valid A/B/C speakers, date/slot/episodeId and usedFingerprints against current packet before commit; on failure do not publish.
+- After successful commit on `main`, `.github/workflows/publish-roundtable-episode.yml` handles speech synthesis and publication. Never claim publication until GitHub Actions confirms success.
 
+## 触发边界
+Cloudflare Cron calls `workflow_dispatch` of `.github/workflows/build-roundtable-packet.yml`. The GitHub collector only writes the packet and extraction cache; it cannot automatically invoke a ChatGPT conversation. Until an authorized GPT writer integration is connected, this Skill is an explicit GPT writing handoff run by ChatGPT/agent. Do not conflate packet collection success with a finished published episode.
