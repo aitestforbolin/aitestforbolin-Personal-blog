@@ -53,37 +53,55 @@ def plan_segments(duration: int):
     return [(i * duration // count, (i + 1) * duration // count) for i in range(count)]
 
 
-def validate(value, start, end):
-    if not isinstance(value, dict) or set(value) != set(SCHEMA["required"]):
-        return False
-    status = value["extractStatus"]
-    if status not in ("ok", "partial", "failed") or not isinstance(value["extractError"], str):
-        return False
-    if status == "ok" and (value["extractError"] or not value["outline"] or not value["timestamps"]):
-        return False
-    if status != "ok" and not value["extractError"]:
-        return False
+def validation_errors(value, start, end):
+    """Explain contract failures without interpreting or rewriting extracted claims."""
+    if not isinstance(value, dict):
+        return ["response is not a JSON object"]
+    errors = []
+    if set(value) != set(SCHEMA["required"]):
+        errors.append("response fields do not match extraction contract")
+    status = value.get("extractStatus")
+    if status not in ("ok", "partial", "failed"):
+        errors.append("invalid extractStatus")
+    if not isinstance(value.get("extractError"), str):
+        errors.append("extractError must be a string")
+    if status == "ok" and (value.get("extractError") or not value.get("outline") or not value.get("timestamps")):
+        errors.append("ok requires outline, timestamps and empty extractError")
+    if status in ("partial", "failed") and not value.get("extractError"):
+        errors.append("partial/failed requires extractError")
     for field in FIELDS:
-        if not isinstance(value[field], list):
-            return False
-        if status == "failed" and value[field]:
-            return False
-        for line in value[field]:
+        lines = value.get(field)
+        if not isinstance(lines, list):
+            errors.append(f"{field} must be an array")
+            continue
+        if status == "failed" and lines:
+            errors.append(f"failed response contains {field}")
+        for index, line in enumerate(lines):
             pattern = r"(\d{2,}):([0-5]\d) - .+" if field == "timestamps" else r"\[(\d{2,}):([0-5]\d)\] .+"
             match = re.fullmatch(pattern, line) if isinstance(line, str) else None
-            if not match or not start <= int(match[1]) * 60 + int(match[2]) <= end:
-                return False
-    return status == "failed" or bool(value["outline"])
+            if not match:
+                errors.append(f"{field}[{index}] has no valid timestamp prefix")
+            elif not start <= int(match[1]) * 60 + int(match[2]) <= end:
+                errors.append(f"{field}[{index}] timestamp is outside slice {start}..{end}")
+    if status != "failed" and not value.get("outline"):
+        errors.append("usable response requires outline")
+    return errors
+
+
+def validate(value, start, end):
+    return not validation_errors(value, start, end)
 
 
 def merge_segments(records, count):
     usable = [r["extraction"] for r in records if r.get("extraction", {}).get("extractStatus") in ("ok", "partial")]
+    failure_notes = [f"{r['start']}..{r['end']}: {', '.join(r.get('validationErrors', [])[:3])}" for r in records if r.get("validationErrors")]
     if not usable:
-        return empty("failed", "没有可用观点切片；不得凭标题补写")
+        return empty("failed", "没有可用观点切片；不得凭标题补写" + ("; " + "; ".join(failure_notes) if failure_notes else ""))
     complete = len(usable) == count and all(x["extractStatus"] == "ok" for x in usable)
     notes = [x["extractError"] for x in usable if x["extractError"]]
     if len(usable) < count:
         notes.append(f"仅 {len(usable)}/{count} 个切片可用，缺失部分不得补写")
+    notes.extend(failure_notes)
     # Mechanical concatenation, preserving the author's wording and video order.
     return {"extractStatus": "ok" if complete else "partial", "extractError": "; ".join(notes),
             **{k: list(dict.fromkeys(line for x in usable for line in x[k])) for k in FIELDS}}
@@ -218,11 +236,15 @@ class YoutubeExtractor:
             response = client.models.generate_content(model=MODEL, contents=[types.Content(role="user", parts=[part, types.Part.from_text(text=OPINION_PROMPT + scope)])], config=config)
         reasons = [str(getattr(c.finish_reason, "value", c.finish_reason)) for c in response.candidates or []]
         usage = response.usage_metadata.model_dump(mode="json") if response.usage_metadata else {}
+        debug = {"finishReasons": reasons}
         try:
             value = json.loads(response.text or "") if reasons == ["STOP"] else None
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as exc:
             value = None
-        return value, usage
+            debug["jsonErrorType"] = type(exc).__name__
+        if value is None:
+            debug["rawResponseText"] = response.text or ""
+        return value, usage, debug
 
     def extract(self, item):
         fp = item["fingerprint"]
@@ -286,14 +308,20 @@ class YoutubeExtractor:
             self.persist()
             record = {"start": start, "end": end}
             try:
-                value, tokens = self.generate(item["url"], start, end, self.key)
+                result = self.generate(item["url"], start, end, self.key)
+                value, tokens = result[:2]
+                if len(result) > 2:
+                    record.update(result[2])
                 record["usageMetadata"] = tokens
                 input_tokens, output_tokens = tokens.get("prompt_token_count") or 0, tokens.get("candidates_token_count") or 0
                 self.stats["promptTokens"] += input_tokens
                 self.stats["outputTokens"] += output_tokens
                 usage["promptTokens"] += input_tokens
                 usage["outputTokens"] += output_tokens
-                if not validate(value, start, end):
+                errors = validation_errors(value, start, end)
+                if errors:
+                    record["validationErrors"] = errors
+                    record["rawExtraction"] = value
                     raise ValueError("Extraction schema or timestamp validation failed")
                 record["extraction"] = value
             except Exception as exc:

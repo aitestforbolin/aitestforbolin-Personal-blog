@@ -226,7 +226,7 @@ class DailyBudgetTests(unittest.TestCase):
                                  text=json.dumps(VALUE))
         with patch.object(genai,'Client') as client:
             client.return_value.__enter__.return_value.models.generate_content.return_value=response
-            value,usage=yt.YoutubeExtractor._generate('https://www.youtube.com/watch?v=abcdefghijk',961,1923,'fake-key')
+            value,usage,debug=yt.YoutubeExtractor._generate('https://www.youtube.com/watch?v=abcdefghijk',961,1923,'fake-key')
             config=client.call_args.kwargs['http_options']
             self.assertEqual(config.retry_options.attempts,1)
             request=client.return_value.__enter__.return_value.models.generate_content.call_args.kwargs
@@ -235,6 +235,24 @@ class DailyBudgetTests(unittest.TestCase):
             self.assertEqual(metadata.start_offset,'961s')
             self.assertEqual(metadata.end_offset,'1923s')
             self.assertEqual(value,VALUE)
+
+class DiagnosticTests(unittest.TestCase):
+    def test_timestamp_error_is_specific_and_preserved_in_cache(self):
+        with tempfile.TemporaryDirectory() as folder:
+            ex=yt.YoutubeExtractor(Path(folder)/'cache.json', NOW, 'fake-key', lambda _: '\"lengthSeconds\":\"600\"',
+                generate=lambda *a:(dict(VALUE, outline=['bad prefix']), {'prompt_token_count':10}, {'finishReasons':['STOP']}))
+            result=ex.extract({'fingerprint':'bad','url':'https://example.org'})
+            saved=json.loads((Path(folder)/'cache.json').read_text())['entries']['bad']['segments'][0]
+            self.assertIn('outline[0]',saved['validationErrors'][0])
+            self.assertEqual(saved['rawExtraction']['outline'],['bad prefix'])
+            self.assertEqual(saved['finishReasons'],['STOP'])
+            self.assertEqual(result['extractStatus'],'failed')
+            self.assertNotIn('rawExtraction',result)
+
+    def test_out_of_slice_and_invalid_json_are_distinct(self):
+        errors=yt.validation_errors(VALUE,600,1200)
+        self.assertTrue(any('outside slice' in x for x in errors))
+        self.assertEqual(yt.validation_errors(None,0,600), ['response is not a JSON object'])
 
 if __name__ == '__main__':
     unittest.main()
