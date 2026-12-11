@@ -1,0 +1,39 @@
+# 用途：仅离线核验圆桌采集、写稿交接与发布契约，绝不调用 Gemini 或合成音频。
+name: Validate Roundtable Contracts
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/build-roundtable-packet.yml'
+      - '.github/workflows/check-roundtable-contracts.yml'
+      - '.agents/skills/roundtable-podcast-publisher/SKILL.md'
+      - 'scripts/*roundtable*'
+      - 'tests/test_roundtable*'
+      - 'data/roundtable/sources.json'
+  push:
+    branches: [main, 'test/roundtable-youtube-single-20261210']
+    paths:
+      - '.github/workflows/build-roundtable-packet.yml'
+      - '.github/workflows/check-roundtable-contracts.yml'
+      - '.agents/skills/roundtable-podcast-publisher/SKILL.md'
+      - 'scripts/*roundtable*'
+      - 'tests/test_roundtable*'
+      - 'data/roundtable/sources.json'
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install isolated test dependencies
+        run: python -m pip install --quiet -r scripts/roundtable_packet_requirements.txt
+      - name: Run offline Roundtable tests
+        run: python -m unittest discover -s tests -p 'test_roundtable*.py' -v
+      - name: Validate collector source configuration
+        run: python scripts/build_roundtable_packet.py --validate-only
+      - name: Check new daily request compatibility
+        run: python -m unittest discover -s tests -p 'test_roundtable_daily_handoff.py' -v

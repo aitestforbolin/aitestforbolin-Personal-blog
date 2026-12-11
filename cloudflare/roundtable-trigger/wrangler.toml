@@ -1,0 +1,7 @@
+# 用途：每天北京时间16:00（UTC 08:00）工作日触发一次素材采集；具体部署需在Cloudflare账户操作。
+name = "trigger-roundtable-packet"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["0 8 * * 1-5"]

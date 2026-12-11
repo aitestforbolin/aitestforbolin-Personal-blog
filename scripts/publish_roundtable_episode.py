@@ -59,8 +59,10 @@ def validate_publish_request(req: dict, cast_cfg: dict) -> list[str]:
     if not ep_id:
         errors.append("missing episodeId")
     slot = req.get("slot")
-    if slot not in ("morning", "evening", "pilot"):
-        errors.append("slot must be morning, evening, or pilot")
+    if slot not in ("morning", "evening", "pilot", "daily"):
+        errors.append("slot must be morning, evening, pilot, or daily")
+    if slot == "daily" and ep_id != f"{req.get('date', '')}-daily":
+        errors.append("daily episodeId must equal date + '-daily'")
     if not (req.get("title") or "").strip():
         errors.append("missing title")
     turns = req.get("dialogue")
@@ -391,7 +393,7 @@ def main() -> int:
         "episodeId": ep_id,
         "date": req.get("date") or ep_id[:10],
         "slot": req["slot"],
-        "slotLabel": "早间档 07:00" if req["slot"] == "morning" else ("晚间档 17:00" if req["slot"] == "evening" else "试播特辑"),
+        "slotLabel": "早间档 07:00" if req["slot"] == "morning" else ("晚间档 17:00" if req["slot"] == "evening" else ("每日圆桌" if req["slot"] == "daily" else "试播特辑")),
         "title": req["title"].strip(),
         "summary": (req.get("summary") or "").strip(),
         "publishedAt": now_iso,

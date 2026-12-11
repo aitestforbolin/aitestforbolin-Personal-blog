@@ -1,0 +1,75 @@
+# 用途：手动对比同一视频的时间切片提炼，逐段记录用量；不修改正式播客数据和结算。
+name: Diagnose Roundtable YouTube Slices
+on:
+  workflow_dispatch:
+    inputs:
+      preflight_only:
+        description: 'Offline checks only (zero API requests)'
+        type: boolean
+        required: true
+        default: true
+      billing_reviewed:
+        description: 'Confirmed the selected API project tier; this workflow never changes billing'
+        type: boolean
+        required: true
+        default: false
+      model:
+        description: 'Use standard Flash only after checking its actual free quota'
+        type: choice
+        options: [gemini-3.5-flash-lite, gemini-3.8-flash]
+        default: gemini-3.5-flash-lite
+      segment_index:
+        description: 'all = both 16-minute segments; 0 or 1 = same-segment model comparison'
+        type: choice
+        options: [all, '0', '1']
+        default: all
+      fixture:
+        description: 'Reviewed sample; Mandarin sample uses opinion-only prompt'
+        type: choice
+        options: [mandarin_commentary, documentary]
+        default: mandarin_commentary
+permissions:
+  contents: read
+concurrency:
+  group: roundtable-youtube-single-probe
+  cancel-in-progress: false
+jobs:
+  slices_probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install official Google SDK
+        run: python -m pip install --quiet -r scripts/roundtable_youtube_probe_requirements.txt
+      - name: Validate slice boundaries, merging and request limits offline
+        run: python -m unittest discover -s tests -p 'test_roundtable_youtube*.py' -v
+      - name: Read slices with a 65-second pause between completed requests
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PREFLIGHT_ONLY: ${{ inputs.preflight_only }}
+          BILLING_REVIEWED: ${{ inputs.billing_reviewed }}
+          PROBE_MODEL: ${{ inputs.model }}
+          SEGMENT_INDEX: ${{ inputs.segment_index }}
+          PROBE_FIXTURE: ${{ inputs.fixture }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe_args=(--output-dir "$RUNNER_TEMP/roundtable-youtube-slices" --model "$PROBE_MODEL" --fixture "$PROBE_FIXTURE")
+          if [[ "$PROBE_FIXTURE" == 'mandarin_commentary' ]]; then probe_args+=(--segment-seconds 1200); fi
+          if [[ "$PREFLIGHT_ONLY" == 'true' ]]; then probe_args+=(--preflight-only); fi
+          if [[ "$BILLING_REVIEWED" == 'true' ]]; then probe_args+=(--billing-reviewed); fi
+          if [[ "$SEGMENT_INDEX" != 'all' ]]; then probe_args+=(--segment-index "$SEGMENT_INDEX"); fi
+          python scripts/diagnose_roundtable_youtube_slices.py "${probe_args[@]}"
+      - name: Preserve slice outputs and actual usage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roundtable-youtube-slices-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/roundtable-youtube-slices/
+          if-no-files-found: warn
+          retention-days: 14

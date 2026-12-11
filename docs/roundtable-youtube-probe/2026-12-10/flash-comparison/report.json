@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "videoUrl": "https://www.youtube.com/watch?v=MInF4rMe9Ig",
+  "videoDurationSeconds": 1892,
+  "modelRequested": "gemini-3.8-flash",
+  "sdkVersion": "3.9.0",
+  "promptVersion": "concrete-claims-uncertain-names-v2",
+  "timestampBasis": "absolute_video",
+  "startedAt": "2026-12-10T04:28:52.499707+00:00",
+  "githubRunId": "48472118565",
+  "githubSha": "0d7946f49cca836d68f8ed41ab80e841332e2a3d",
+  "plannedWindows": [
+    [
+      0,
+      960
+    ],
+    [
+      960,
+      1892
+    ]
+  ],
+  "selectedIndexes": [
+    0
+  ],
+  "generationRequestLimit": 1,
+  "generationRequestsIssued": 1,
+  "sdkAttempts": 1,
+  "intervalSecondsAfterCompletion": 65,
+  "segments": [
+    {
+      "index": 0,
+      "startSeconds": 0,
+      "endSeconds": 960,
+      "usable": true,
+      "startedAt": "2026-12-10T04:28:52.513378+00:00",
+      "usageMetadata": {
+        "cache_tokens_details": null,
+        "cached_content_token_count": null,
+        "candidates_token_count": 1081,
+        "candidates_tokens_details": null,
+        "prompt_token_count": 87782,
+        "prompt_tokens_details": [
+          {
+            "modality": "TEXT",
+            "token_count": 421
+          },
+          {
+            "modality": "VIDEO",
+            "token_count": 87361
+          }
+        ],
+        "thoughts_token_count": null,
+        "tool_use_prompt_token_count": null,
+        "tool_use_prompt_tokens_details": null,
+        "total_token_count": 88863,
+        "traffic_type": null,
+        "service_tier": "standard"
+      },
+      "modelVersion": "gemini-3.8-flash",
+      "finishReasons": [
+        "STOP"
+      ],
+      "validationErrors": [],
+      "extraction": {
+        "extractStatus": "ok",
+        "extractError": "",
+        "outline": [
+          "[00:15] 节目引言：香港大埔宏福苑发生大火一周年后，造成168人遇难，灾后居民流落各处，面临安置安置与心理创伤的双重困境。",
+          "[01:17] 大火一周年当天，受损大楼依然保留封锁状态，周边居民与家属自发前往献花悼念，但现场受到警方监视与盘查，相关媒体报导也受到限制。",
+          "[03:15] 11月25日晚中环天主教堂举行追思弥撒，居民与市民集体悼念遇难者并朗读死难者名单，为灾民提供了共同哀伤的空间。",
+          "[04:51] 灾后心理创伤持续：居民如徐太夫妇因火灾患上严重惊恐障碍，而区太出现PTSD及抑郁症，家庭关系与日常生活深受打击。",
+          "[09:03] 心理创伤救护专家 Jennifer Wild 指出，火灾带来深层创伤的核心在于失去原本代表最安全感的“家”，走出创伤的首要条件是获得安全安稳的居所。",
+          "[10:02] 政府长远安置方案要求居民抽签选购房委会与房协的资助房屋，导致居民为选楼排序产生竞争与猜忌，原有的互助邻里关系产生裂痕。",
+          "[11:28] 居民 Doris 出于高龄奶奶的居住需求被迫选择卖楼，但对因此在抽签中获得优先排号感到内疚，认为不值得为此庆祝。",
+          "[13:40] 少数坚持不卖楼的居民（如 Betty 与区太）认为政府未公开验楼报告，缺乏原址重建或修复评估，且收购补偿不足以在大埔重新置业，因而选择拒售。"
+        ],
+        "evidence": [
+          "[00:15] 去年11月26日香港大埔宏福苑发生大火，造成168人遇难，八栋大楼受损封锁。",
+          "[02:18] 大火一周年前一个月起，居民接受采访时常遭不明人士跟踪，并有便衣警察盘查记者证件；本地电视台宏福苑周年专题节目在播出前被临时取消。",
+          "[04:03] 中环天主教堂弥撒中，四位居民代表轮流读出168位死难者的名字，耗时约8分钟。",
+          "[04:58] 70岁的宏仁阁居民徐先生目击火灾后出现严重恐慌症需服药，并变得沉默、封闭；45岁的区太在今年8、9月因贫血就医后被转介精神科，确诊PTSD及抑郁症。",
+          "[09:41] 截至一周年，宏福苑已有99.1%的业主选择出售业权，仅剩13户未售。",
+          "[10:14] 政府提供的资助房屋分布于启德、粉岭、将军澳等地；购买市区两房单位若价格高于政府收购价，居民需重新贷款供楼。",
+          "[14:34] 2023年1月政府开展安置意向调查时，仅有9%的居民选择只接受原址重建（包括Betty）；至2月政府正式公布方案为全数收购业权并倾向拆除，不予原址重建或修复。",
+          "[15:20] 业主与媒体多次申请调阅验楼报告，政府以结构需持续监测及披露未完成分析会引起误解为由拒绝公开。"
+        ],
+        "timestamps": [
+          "00:15 - 宏福苑大火一周年背景与伤亡概述",
+          "01:17 - 大火一周年当天废墟现场与警方盘查情况",
+          "03:15 - 中环天主教堂追思弥撒与朗读遇难者名单",
+          "04:51 - 幸存居民徐太夫妇与区太的灾后心理创伤状态",
+          "09:03 - 创伤救护专家指出失去家园对心理安全的深层破坏",
+          "10:02 - 选楼抽签制度与安置方案引发邻里猜忌与矛盾",
+          "11:28 - 居民 Doris 为照顾长辈妥协卖楼并对抽中前号感到内疚",
+          "13:40 - 坚持不卖楼的13户居民质疑政府未公开验楼报告及赔偿方案"
+        ]
+      },
+      "status": "extracted_pending_review",
+      "elapsedSeconds": 17.68,
+      "completedAt": "2026-12-10T04:29:10.193521+00:00"
+    }
+  ],
+  "manualQualityReview": "pending",
+  "actualCharge": null,
+  "creditApplied": null,
+  "totals": {
+    "prompt_token_count": 87782,
+    "candidates_token_count": 1081,
+    "total_token_count": 88863
+  },
+  "status": "extracted_pending_manual_review",
+  "elapsedSeconds": 17.681,
+  "completedAt": "2026-12-10T04:29:10.194093+00:00"
+}

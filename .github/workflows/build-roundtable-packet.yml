@@ -1,56 +1,127 @@
-# 用途：采集 RSS 和 YouTube 候选素材并去重，生成圆桌播客早间或晚间输入包。
+# 用途：由Cloudflare在工作日16:00触发或手动执行；整条采集长视频，提交失败不重复调用模型。
 name: Build Roundtable Input Packet
 # 配置此工作流接受的触发方式和输入参数。
 on:
-# 等待cloudflare接入
+  # 定时仅由Cloudflare Cron调用workflow_dispatch，本文件不再重复配置GitHub schedule。
   workflow_dispatch:
     inputs:
-      slot:
-        description: 'Edition slot (morning, evening, or auto)'
+      max_yt_gemini:
+        description: '北京时间当日新视频提炼上限；默认6，最多8；0仅发现（测试用）'
         required: false
-        default: 'auto'
-# 声明任务执行所需的仓库与部署权限。
+        default: '6'
+        type: string
+      retry_failed:
+        description: '允许重跑当天已失败的视频；默认关闭，成功缓存保留'
+        required: true
+        default: false
+        type: boolean
+      retry_video_ids:
+        description: '可选：限定重试的视频ID，多个用逗号分隔'
+        required: false
+        default: ''
+        type: string
+      commit_results:
+        description: '提交素材包与缓存；关闭时仅上传验收工件'
+        required: true
+        default: true
+        type: boolean
+# 声明任务执行所需的仓库权限。
 permissions:
   contents: write
-# 按业务分组控制并发，避免任务同时写入同一份数据。
+# 同一分支的采集串行执行，避免缓存与当天额度相互覆盖。
 concurrency:
-  group: roundtable-input-packet
+  group: roundtable-input-packet-${{ github.ref_name }}
   cancel-in-progress: false
-# 定义任务的运行环境、超时和执行步骤。
+# 单次HTTP可等待10分钟且可重试，扩大工作流硬超时以容纳串行长视频。
 jobs:
   collect:
+    # 手动触发也遵循北京时间工作日限制；UTC+8不会改变本cron的日期。
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 180
     steps:
-      # 获取仓库代码，供本次任务读取和执行。
-      - uses: actions/checkout@v4
+      - name: Check Beijing weekday
+        id: weekday
+        shell: bash
+        run: |
+          weekday="$(TZ=Asia/Shanghai date +%u)"
+          if (( weekday <= 5 )); then
+            echo 'allowed=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'allowed=false' >> "$GITHUB_OUTPUT"
+          fi
+      # 获取所选分支的最新代码，测试分支不会写入 main。
+      - if: steps.weekday.outputs.allowed == 'true'
+        uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
-      # 安装此任务指定版本的 Python 运行环境。
-      - uses: actions/setup-python@v5
+      # 安装采集脚本使用的 Python 运行环境。
+      - if: steps.weekday.outputs.allowed == 'true'
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      # 安装 yt-dlp，供脚本读取 YouTube 频道元数据。
-      - name: Install yt-dlp for seed YouTube channel metadata
-        run: python -m pip install --quiet yt-dlp
-      # 采集新素材并清理去重记录，推送冲突时基于最新 main 重试。
-      - name: Collect fresh candidates and prune deduplication ledger
-        shell: bash
+      # 安装官方 Gemini SDK 和正文直摘依赖。
+      - name: Install Gemini SDK and direct-text extractor
+        if: steps.weekday.outputs.allowed == 'true'
+        run: python -m pip install --quiet -r scripts/roundtable_packet_requirements.txt
+      # 先离线验证数据契约、短视频过滤、缓存和每日额度边界。
+      - name: Validate contracts offline
+        if: steps.weekday.outputs.allowed == 'true'
+        run: |
+          python -m unittest discover -s tests -p 'test_roundtable*.py' -v
+          python scripts/build_roundtable_packet.py --validate-only
+      # 只采集一次，不再设置24分钟软预算；两个API密钥用途独立。
+      - name: Collect full videos with cache and request usage journal
+        if: steps.weekday.outputs.allowed == 'true'
         env:
-          INPUT_SLOT: ${{ github.event.inputs.slot || 'auto' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          MAX_YT_GEMINI: ${{ inputs.max_yt_gemini }}
+          RETRY_FAILED: ${{ inputs.retry_failed }}
+          RETRY_VIDEO_IDS: ${{ inputs.retry_video_ids }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--slot daily)
+          if [[ -n "$MAX_YT_GEMINI" ]]; then args+=(--max-yt-gemini "$MAX_YT_GEMINI"); fi
+          if [[ "$RETRY_FAILED" == "true" ]]; then args+=(--retry-failed); fi
+          if [[ -n "$RETRY_VIDEO_IDS" ]]; then args+=(--retry-video-ids "$RETRY_VIDEO_IDS"); fi
+          python scripts/build_roundtable_packet.py "${args[@]}"
+      # 保留素材包、缓存和台账，供验收及提交失败时恢复。
+      - name: Preserve packet and cache for review or recovery
+        if: always() && steps.weekday.outputs.allowed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: roundtable-packet-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            data/roundtable/latest_input_packet.json
+            data/roundtable/youtube_cache.json
+            data/roundtable/seen_ledger.json
+          retention-days: 10
+      # 推送冲突只重试提交，不重复调用模型，并保留远端最新台账。
+      - name: Commit collected outputs without repeating Gemini calls
+        if: steps.weekday.outputs.allowed == 'true' && inputs.commit_results
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+        shell: bash
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          snapshot="$RUNNER_TEMP/roundtable-collected"
+          mkdir -p "$snapshot"
+          cp data/roundtable/latest_input_packet.json data/roundtable/youtube_cache.json "$snapshot/"
           for attempt in 1 2 3; do
-            git fetch origin main
-            git reset --hard origin/main
-            python scripts/build_roundtable_packet.py --slot "$INPUT_SLOT"
-            git add data/roundtable/latest_input_packet.json data/roundtable/seen_ledger.json
+            git fetch origin "$TARGET_BRANCH"
+            git reset --hard FETCH_HEAD
+            cp "$snapshot/latest_input_packet.json" "$snapshot/youtube_cache.json" data/roundtable/
+            # Keep publication ledger changes from the remote; reconcile without network or model calls.
+            python scripts/build_roundtable_packet.py --refresh-ledger-only
+            git add data/roundtable/latest_input_packet.json data/roundtable/youtube_cache.json data/roundtable/seen_ledger.json
             if git diff --cached --quiet; then exit 0; fi
-            git commit -m "Update Roundtable input packet ($INPUT_SLOT)"
-            if git push origin HEAD:main; then exit 0; fi
+            git commit -m 'Update daily Roundtable input packet and extraction cache'
+            if git push origin "HEAD:$TARGET_BRANCH"; then exit 0; fi
             sleep 5
           done
           exit 1
+

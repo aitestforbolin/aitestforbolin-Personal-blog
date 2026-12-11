@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "videoUrl": "https://www.youtube.com/watch?v=MInF4rMe9Ig",
+  "videoDurationSeconds": 1892,
+  "modelRequested": "gemini-3.5-flash-lite",
+  "sdkVersion": "3.9.0",
+  "startedAt": "2026-12-10T04:10:42.350577+00:00",
+  "githubRunId": "48469933884",
+  "githubSha": "6e8912505547a85a5a95a85afd5e195dc1138f0d",
+  "apiRequestIssued": true,
+  "generationRequestLimit": 1,
+  "sdkAttempts": 1,
+  "billingReviewConfirmed": true,
+  "billing": {
+    "status": "not_verified",
+    "actualCharge": null,
+    "creditApplied": null
+  },
+  "manualQualityReview": "pending",
+  "usageMetadata": {
+    "cache_tokens_details": null,
+    "cached_content_token_count": null,
+    "candidates_token_count": 603,
+    "candidates_tokens_details": null,
+    "prompt_token_count": 172534,
+    "prompt_tokens_details": [
+      {
+        "modality": "TEXT",
+        "token_count": 280
+      },
+      {
+        "modality": "VIDEO",
+        "token_count": 172254
+      }
+    ],
+    "thoughts_token_count": null,
+    "tool_use_prompt_token_count": null,
+    "tool_use_prompt_tokens_details": null,
+    "total_token_count": 173137,
+    "traffic_type": null,
+    "service_tier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "QiYaa62_HYXQiLMP8_216QI",
+  "finishReasons": [
+    "STOP"
+  ],
+  "validationErrors": [],
+  "status": "extracted_pending_manual_review",
+  "elapsedSeconds": 12.718,
+  "completedAt": "2026-12-10T04:10:55.068546+00:00"
+}

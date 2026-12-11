@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "videoUrl": "https://www.youtube.com/watch?v=MInF4rMe9Ig",
+  "videoDurationSeconds": 1892,
+  "modelRequested": "gemini-3.8-flash",
+  "sdkVersion": "3.9.0",
+  "promptVersion": "concrete-claims-uncertain-names-v2",
+  "timestampBasis": "absolute_video",
+  "startedAt": "2026-12-10T04:27:58.915918+00:00",
+  "githubRunId": "48472118565",
+  "githubSha": "0d7946f49cca836d68f8ed41ab80e841332e2a3d",
+  "plannedWindows": [
+    [
+      0,
+      960
+    ],
+    [
+      960,
+      1892
+    ]
+  ],
+  "selectedIndexes": [
+    0
+  ],
+  "generationRequestLimit": 1,
+  "generationRequestsIssued": 1,
+  "sdkAttempts": 1,
+  "intervalSecondsAfterCompletion": 65,
+  "segments": [
+    {
+      "index": 0,
+      "startSeconds": 0,
+      "endSeconds": 960,
+      "usable": false,
+      "startedAt": "2026-12-10T04:27:58.927391+00:00",
+      "usageMetadata": null,
+      "status": "request_failed_no_retry",
+      "errorType": "ServerError",
+      "httpStatus": 503,
+      "elapsedSeconds": 3.251,
+      "completedAt": "2026-12-10T04:28:02.178392+00:00"
+    }
+  ],
+  "manualQualityReview": "pending",
+  "actualCharge": null,
+  "creditApplied": null,
+  "totals": {
+    "prompt_token_count": 0,
+    "candidates_token_count": 0,
+    "total_token_count": 0
+  },
+  "status": "extraction_failed",
+  "elapsedSeconds": 3.252,
+  "completedAt": "2026-12-10T04:28:02.179133+00:00"
+}

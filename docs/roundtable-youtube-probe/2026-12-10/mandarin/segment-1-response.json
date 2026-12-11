@@ -1,0 +1,70 @@
+{
+  "sdk_http_response": {
+    "headers": {
+      "x-gemini-service-tier": "standard",
+      "content-type": "application/json; charset=UTF-8",
+      "vary": "Origin, X-Origin, Referer",
+      "content-encoding": "gzip",
+      "date": "Thu, 10 Dec 2026 04:45:21 GMT",
+      "server": "scaffolding on HTTPServer2",
+      "x-xss-protection": "0",
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "server-timing": "gfet4t7; dur=19509",
+      "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+      "transfer-encoding": "chunked"
+    }
+  },
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"extractStatus\": \"ok\",\n  \"extractError\": \"\",\n  \"outline\": [\n    \"[20:00] 作者认为日本社会很少有个人或局外人去进行针对个人的捐赠活动，因为日本有犯罪被害给付制度且社会讲究互惠回礼，个人求取捐赠被认为是不体面的事。\",\n    \"[23:14] 作者认为日本的官方或组织出面开展捐赠活动更为常见，例如针对京都动画纵火案由多个组织成立委员会进行分配，但大范围高调行善往往容易招致舆论的指责与批评。\",\n    \"[27:47] 作者认为美国社会的慈善捐赠更倾向于通过小额捐赠结合政治施压来推动制度修改，而日本社会则更强调设施本身的完善与对个别事件的追问，两者的社会特性和应对方式存在显著差异。\"\n  ],\n  \"evidence\": [\n    \"[21:46] 作者引用，未独立核实：日本针对罪案被害者的国家赔偿与遗属给付制度标准调整。\",\n    \"[23:17] 作者引用，未独立核实：京都动画纵火案中官方与专业组织设立专项账户并进行分配的案例。\",\n    \"[27:54] 作者引用，未独立核实：美国慈善捐赠规模以及通过舆论压力推动政客发声的模式。\"\n  ],\n  \"timestamps\": [\n    \"20:00 - 23:13\",\n    \"23:14 - 27:46\",\n    \"27:47 - 32:03\"\n  ]\n}",
+            "thought_signature": "EqMBCqABAVjVB3u2IvQ9quhLQF1LISdDkEDgXtHHoeASxAKddpuc-qR2TLk5J6Kkvk_viylc8fJiPV-1MVZLl3opH9g0Wk-gSE1m02S2tPkBJ0pX0_BCOGn0goQFTEWb1PKNbnOlJ0VsRcuZxaHSItnFJRsUKSCnUcWYDJZ-MlTY2cZFi1TSdMarDfqLeOLKvCsKRxq2BGv8rFfywFbPKahywTWOIw=="
+          }
+        ],
+        "role": "model"
+      },
+      "finish_reason": "STOP",
+      "index": 0
+    }
+  ],
+  "model_version": "gemini-3.5-flash-lite",
+  "response_id": "Ti4aa7ndIfu30PEP3aPygAw",
+  "usage_metadata": {
+    "candidates_token_count": 378,
+    "prompt_token_count": 66289,
+    "prompt_tokens_details": [
+      {
+        "modality": "TEXT",
+        "token_count": 495
+      },
+      {
+        "modality": "VIDEO",
+        "token_count": 65794
+      }
+    ],
+    "total_token_count": 66667,
+    "service_tier": "standard"
+  },
+  "parsed": {
+    "extractStatus": "ok",
+    "extractError": "",
+    "outline": [
+      "[20:00] 作者认为日本社会很少有个人或局外人去进行针对个人的捐赠活动，因为日本有犯罪被害给付制度且社会讲究互惠回礼，个人求取捐赠被认为是不体面的事。",
+      "[23:14] 作者认为日本的官方或组织出面开展捐赠活动更为常见，例如针对京都动画纵火案由多个组织成立委员会进行分配，但大范围高调行善往往容易招致舆论的指责与批评。",
+      "[27:47] 作者认为美国社会的慈善捐赠更倾向于通过小额捐赠结合政治施压来推动制度修改，而日本社会则更强调设施本身的完善与对个别事件的追问，两者的社会特性和应对方式存在显著差异。"
+    ],
+    "evidence": [
+      "[21:46] 作者引用，未独立核实：日本针对罪案被害者的国家赔偿与遗属给付制度标准调整。",
+      "[23:17] 作者引用，未独立核实：京都动画纵火案中官方与专业组织设立专项账户并进行分配的案例。",
+      "[27:54] 作者引用，未独立核实：美国慈善捐赠规模以及通过舆论压力推动政客发声的模式。"
+    ],
+    "timestamps": [
+      "20:00 - 23:13",
+      "23:14 - 27:46",
+      "27:47 - 32:03"
+    ]
+  }
+}
