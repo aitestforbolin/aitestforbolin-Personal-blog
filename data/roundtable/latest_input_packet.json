@@ -4,10 +4,10 @@
   "date": "2026-12-11",
   "slot": "daily",
   "slotLabel": "每日一更（16:00采集，目标17:00发布）",
-  "generatedAt": "2026-12-11T09:38:53+08:00",
+  "generatedAt": "2026-12-11T09:58:22+08:00",
   "collectionWindow": {
-    "start": "2026-12-10T09:38:53.003132+08:00",
-    "end": "2026-12-11T09:38:53.003132+08:00"
+    "start": "2026-12-10T09:58:22.547753+08:00",
+    "end": "2026-12-11T09:58:22.547753+08:00"
   },
   "targetDurationMinutes": 30,
   "targetCharRange": [
@@ -52,16 +52,16 @@
   },
   "stats": {
     "rawRssCount": 175,
-    "rawYoutubeCount": 16,
-    "freshCandidateCount": 176,
+    "rawYoutubeCount": 17,
+    "freshCandidateCount": 177,
     "rssErrors": [],
     "youtubeErrors": [],
     "youtubeExtraction": {
-      "cacheHits": 0,
-      "newVideosAttempted": 4,
-      "apiCalls": 12,
-      "promptTokens": 1049181,
-      "outputTokens": 10875
+      "cacheHits": 3,
+      "newVideosAttempted": 0,
+      "apiCalls": 0,
+      "promptTokens": 0,
+      "outputTokens": 0
     },
     "youtubeDailyBudget": {
       "date": "2026-12-11",
@@ -74,13 +74,13 @@
     "excludedShortVideoCount": 12,
     "youtubeMetadataApi": {
       "status": "ok",
-      "videosWithDuration": 15
+      "videosWithDuration": 0
     },
     "youtubeStatuses": {
       "ok": 1,
       "partial": 2,
       "failed": 1,
-      "skipped": 0
+      "skipped": 1
     },
     "collectionIncomplete": true,
     "incompleteReason": ""
@@ -1564,11 +1564,11 @@
       "sourceType": "upstream_rss",
       "title": "Stock futures dip after Thursday’s broad sell-off rocks major indexes: Live updates",
       "url": "https://www.cnbc.com/2026/12/10/stock-market-today-live-updates.html",
-      "publishedRaw": "Fri, 11 Dec 2026 01:21:30 GMT",
-      "publishedAt": "2026-12-11T01:21:30+00:00",
+      "publishedRaw": "Fri, 11 Dec 2026 01:47:43 GMT",
+      "publishedAt": "2026-12-11T01:47:43+00:00",
       "summary": "The artificial intelligence trade came under pressure again on Thursday, with Nvidia losing more than 5%.",
       "category": "global_economy",
-      "contentExcerpt": "Futures dipped Thursday night after a sharp sell-off in stocks dragged the Dow Jones Industrial Average to its worst day since early November.\nS&P 500 futures were down 0.16%, and Nasdaq-100 futures dipped 0.44%. Dow futures were 15 points lower, or down 0.03%.\nAsia markets started Friday lower, with South Korean equities leading declines in the region. The benchmark Kospi index tumbled 3.44%, while Japan's Nikkei 225 lost 3.05%. Australia's S&P/ASX 200 was 1.89% lower. Futures for Hong Kong's Hang Seng index last traded at 22,129, compared with the index's last close of 22,424.43.\nThe big U.S. stock indexes all got shellacked on Thursday, with the Dow dropping almost 1,600 points, or 3.1%. The technology-heavy Nasdaq Composite was down 3%, and the S&P 500 fell 2.9%.\nSeveral factors were behind the sell-off, in particular a blow to the artificial intelligence trade as Nvidia-backed Nscale paused construction on a data center linked to Anthropic.\nThe tech sector suffered keenly in Thursday's trading, with the State Street Technology Select Sector SPDR ETF (XLK) losing 4%, and Nvidia tumbling more than 5%. The chip giant came close to a fresh low for 2026. A swath of stocks tied to the AI trade also tanked, as Nebius dropped almost 10% and optical fiber provider Corning slid 6%. The sell-off slashed the Nasdaq Composite's year-to-date advance to just 0.4%.\nThe market also suffered as November's consumer price index report showed that inflation remained stubborn, with the headli"
+      "contentExcerpt": "Futures dipped Thursday night after a sharp sell-off in stocks dragged the Dow Jones Industrial Average to its worst day since early November.\nS&P 500 futures were down 0.16%, and Nasdaq-100 futures dipped 0.44%. Dow futures were 15 points lower, or down 0.03%.\nAsia markets started Friday lower, with South Korean equities leading declines in the region. The benchmark Kospi index tumbled 4.04%, while Japan's Nikkei 225 lost 3.11%. Hong Kong's Hang Seng index opened 2.29% lower, while mainland China's CSI 300 was down 1.28%. Australia's S&P/ASX 200 was 2.05% lower.\nThe big U.S. stock indexes all got shellacked on Thursday, with the Dow dropping almost 1,600 points, or 3.1%. The technology-heavy Nasdaq Composite was down 3%, and the S&P 500 fell 2.9%.\nSeveral factors were behind the sell-off, in particular a blow to the artificial intelligence trade as Nvidia-backed Nscale paused construction on a data center linked to Anthropic.\nThe tech sector suffered keenly in Thursday's trading, with the State Street Technology Select Sector SPDR ETF (XLK) losing 4%, and Nvidia tumbling more than 5%. The chip giant came close to a fresh low for 2026. A swath of stocks tied to the AI trade also tanked, as Nebius dropped almost 10% and optical fiber provider Corning slid 6%. The sell-off slashed the Nasdaq Composite's year-to-date advance to just 0.4%.\nThe market also suffered as November's consumer price index report showed that inflation remained stubborn, with the headline reading up 3.7% "
     },
     {
       "fingerprint": "ba370011fc0b2e1e",
@@ -2606,13 +2606,47 @@
       "sourceRole": "opinion_only",
       "lens": "官场潜规则、常识解构与中日日常体感对比",
       "durationSeconds": 1794,
-      "durationSource": "youtube_data_api",
-      "extractStatus": "failed",
-      "extractError": "没有可用观点切片；不得凭标题补写",
+      "extractStatus": "skipped",
+      "extractError": "此视频当天已尝试失败；不自动重复调用",
       "outline": [],
       "evidence": [],
-      "timestamps": [],
-      "cacheHit": false
+      "timestamps": []
+    },
+    {
+      "fingerprint": "f6c84018ca2433e5",
+      "titleHash": "230b373bcf93de94",
+      "sourceId": "three_water_gunners",
+      "sourceName": "三個水槍手",
+      "sourceType": "seed_youtube",
+      "title": "2026.12.11 三枪内参144 • 梁傑財募捐超千萬美金/新浪微博史詩級裁員/多地拆聖誕樹/中國汽車出口突破千萬輛/武漢封城電影即將上映",
+      "url": "https://www.youtube.com/watch?v=OUTCeKdPZ24",
+      "publishedRaw": "2026-12-11T01:35:51+00:00",
+      "publishedAt": "2026-12-11T01:35:51+00:00",
+      "summary": "",
+      "sourceRole": "opinion_only",
+      "lens": "三人跨界圆桌、突发司法与两岸三地社会切口",
+      "metadataError": "公开页面未提供可读取的有限时长；未调用 Gemini",
+      "metadataDiagnostics": [
+        {
+          "source": "watch",
+          "pageChars": 1298996,
+          "durationMetaPresent": false,
+          "errorType": "ValueError",
+          "httpStatus": null
+        },
+        {
+          "source": "embed",
+          "pageChars": 140003,
+          "durationMetaPresent": false,
+          "errorType": "ValueError",
+          "httpStatus": null
+        }
+      ],
+      "extractStatus": "failed",
+      "extractError": "公开页面未提供可读取的有限时长；未调用 Gemini",
+      "outline": [],
+      "evidence": [],
+      "timestamps": []
     },
     {
       "fingerprint": "597ac9ea03d0ac60",
@@ -2628,7 +2662,6 @@
       "sourceRole": "opinion_only",
       "lens": "高频宏观财经数据、财政债务与供应链算账",
       "durationSeconds": 5045,
-      "durationSource": "youtube_data_api",
       "extractStatus": "partial",
       "extractError": "仅 3/5 个切片可用，缺失部分不得补写",
       "outline": [
@@ -2688,7 +2721,7 @@
         "63:11 - 平台企业经营能力差且利润率下降",
         "64:51 - 普通人生存路径受限导致经济困境"
       ],
-      "cacheHit": false
+      "cacheHit": true
     },
     {
       "fingerprint": "4e0f6881cd2ed115",
@@ -2704,7 +2737,6 @@
       "sourceRole": "opinion_only",
       "lens": "高频宏观财经数据、财政债务与供应链算账",
       "durationSeconds": 539,
-      "durationSource": "youtube_data_api",
       "extractStatus": "ok",
       "extractError": "",
       "outline": [
@@ -2721,7 +2753,7 @@
         "01:48 - 作者认为中国军队虽然拥有庞大的军事组织和现代化武器装备，但其军事组织的底层逻辑仍然停留在农耕文明时代，因此判定其实际战斗力存在巨大不确定性。",
         "05:50 - 作者认为解放军的军事组织具备以人情纽带为基础、以意识形态作为动员机制以及强调牺牲精神的特征，因此主张这种军事组织具有脆弱性和不确定性。"
       ],
-      "cacheHit": false
+      "cacheHit": true
     },
     {
       "fingerprint": "badb888c93409d79",
@@ -2737,7 +2769,6 @@
       "sourceRole": "opinion_only",
       "lens": "高频宏观财经数据、财政债务与供应链算账",
       "durationSeconds": 4088,
-      "durationSource": "youtube_data_api",
       "extractStatus": "partial",
       "extractError": "仅 2/4 个切片可用，缺失部分不得补写",
       "outline": [
@@ -2831,7 +2862,7 @@
         "50:26 - 作者认为他的组织变化，从组织的变化到战争的形态都发生了根本性的改变",
         "50:49 - 作者认为习近平看到的军事演习结果和解放军真实的训练水平之间，会不会存在很大的信息落差"
       ],
-      "cacheHit": false
+      "cacheHit": true
     }
   ]
 }
