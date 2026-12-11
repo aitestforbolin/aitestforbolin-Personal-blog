@@ -1,10 +1,15 @@
 # 用途：验证行情缺失或过期时保留分析，并在行情有效时原样合并数据。
 import sys
+import json
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from assemble_market_briefing import assemble
+import assemble_market_briefing as publisher
 
 
 class AssemblyTests(unittest.TestCase):
@@ -33,3 +38,22 @@ class AssemblyTests(unittest.TestCase):
             "changePercent": 1.23}
         result = assemble(self.comment, {"tradingDate": "2026-12-02", "markets": [row]})
         self.assertEqual(result["markets"][0], row)
+
+    def test_assembly_does_not_claim_publication_before_commit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir()
+            (root / "data/market-briefing-commentary.json").write_text(
+                json.dumps(self.comment), encoding="utf-8"
+            )
+            status = root / "data/run-status.json"
+            status.write_text('{"status": "failed"}\n', encoding="utf-8")
+            with patch.object(publisher, "ROOT", root), patch.object(
+                publisher.subprocess, "run", side_effect=subprocess.CalledProcessError(1, "git")
+            ):
+                publisher.main()
+            snapshot = json.loads((root / "data/daily-market-status.json").read_text())
+            archive = json.loads((root / "data/daily-market-status/archive/2026-12-02.json").read_text())
+            self.assertEqual(snapshot, archive)
+            self.assertEqual(json.loads(status.read_text()), {"status": "failed"})
+

@@ -63,6 +63,15 @@ class RunStatusTests(unittest.TestCase):
         self.assertIsNone(payload["xPostId"])
         self.assertIsNone(payload["xPostUrl"])
 
+    def test_website_only_success_still_requires_a_real_commit(self):
+        with self.assertRaisesRegex(MODULE.RunStatusError, "40-character briefingCommit"):
+            MODULE.build_status(
+                status="success", stage="done", run_date="2026-12-11",
+                as_of="2026-12-10", briefing_commit=None,
+                x_post_id=None, x_post_url=None, reason_code="x_publication_paused",
+                now=self.now,
+            )
+
     def test_no_new_session_is_a_terminal_result(self):
         payload = MODULE.build_status(
             status="no_new_session",
@@ -80,3 +89,4 @@ class RunStatusTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

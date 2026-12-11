@@ -525,18 +525,16 @@
     },
     {
       "id": "platform-ops",
-      "name": "平台监控、回执与链路地图",
+      "name": "平台回执、通知与链路地图",
       "category": "infra",
       "triggerMode": "actions",
-      "schedule": "健康检查每日两次（UTC 01:30 工作日、UTC 06:00 每日）",
-      "summary": "汇总检查各发布链路产出健康度、提供统一执行回执与 Gmail 通知模块，并维护本仓库的链路可视化地图与防漂移校验。",
+      "schedule": "工作流、脚本、Skill 或登记表变更时自动同步链路地图",
+      "summary": "提供统一执行回执与 Gmail 通知模块，并维护仓库链路地图和文件归属校验；独立健康检查已下线。",
       "workflows": [
-        ".github/workflows/health-check.yml",
         ".github/workflows/sync-pipeline-map.yml"
       ],
       "skills": [],
       "scripts": [
-        "scripts/health_check.py",
         "scripts/execution_receipt.py",
         "scripts/send_gmail_notification.py",
         "scripts/build_pipeline_map.py"
@@ -551,21 +549,19 @@
       "statusSource": null,
       "stages": [
         {
-          "role": "collect",
-          "label": "健康巡检与告警",
-          "detail": "检查已发布链路产出是否过期或异常，必要时发邮件告警",
-          "files": [
-            ".github/workflows/health-check.yml",
-            "scripts/health_check.py",
-            "scripts/send_gmail_notification.py"
-          ]
-        },
-        {
           "role": "transform",
           "label": "统一执行回执",
           "detail": "为 X Intelligence、融资初筛等提供 v2 血缘回执结构",
           "files": [
             "scripts/execution_receipt.py"
+          ]
+        },
+        {
+          "role": "output",
+          "label": "生产任务结果邮件",
+          "detail": "早报等发布工作流直接发送结果通知，不依赖独立健康检查。",
+          "files": [
+            "scripts/send_gmail_notification.py"
           ]
         },
         {

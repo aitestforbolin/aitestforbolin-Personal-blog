@@ -1,101 +1,115 @@
-
-# 每日市场早报发布工作流
+# 用途：合并市场点评与行情，保存正文提交 SHA，确认 Pages 部署并发送结果邮件。
 name: Publish daily market commentary
 
-# ============================================================
-# 一、触发条件：仅 GPT 提交新的市场分析时启动
-# ============================================================
-# 配置此工作流接受的触发方式和输入参数。
 on:
   push:
     branches: [main]
     paths:
-      # 唯一触发入口：GPT 提交新的市场分析内容
       - data/market-briefing-commentary.json
 
-# ============================================================
-# 二、权限配置
-# ============================================================
-# 声明任务执行所需的仓库与部署权限。
 permissions:
   contents: write
   pages: write
 
-# ============================================================
-# 三、并发控制：避免多个发布任务同时修改数据
-# ============================================================
-# 按业务分组控制并发，避免任务同时写入同一份数据。
 concurrency:
   group: market-commentary-publisher
   cancel-in-progress: false
 
-# ============================================================
-# 四、发布任务
-# ============================================================
-# 定义任务的运行环境、超时和执行步骤。
 jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
     steps:
-
-      # 1. 获取 main 分支最新代码
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
 
-      # 2. 安装 Python 环境
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      # 3. 获取专门存放 Yahoo 行情数据的数据分支
       - name: Read available canonical quotes
         run: git fetch origin market-briefing-data || true
 
-      # 4. 合并 GPT 市场观点和 Yahoo 行情数据
       - name: Merge commentary and quotes
         id: merge
         run: python scripts/assemble_market_briefing.py
 
-      # 5. 将最终早报、历史归档和运行状态提交到 main
+      # 先保存正文和归档，推送成功后再读取真实 SHA；rebase 后也不会留下旧 SHA。
       - name: Save briefing and archive together
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/daily-market-status.json data/daily-market-status/archive
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish website-only market briefing"
+          fi
+          pushed=false
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              pushed=true
+              break
+            fi
+            git fetch origin main
+            git rebase origin/main
+          done
+          if [ "$pushed" != true ]; then exit 1; fi
+          echo "briefing_commit=$(git log -1 --format=%H -- data/daily-market-status.json)" >> "$GITHUB_OUTPUT"
 
-          git add data/daily-market-status.json data/daily-market-status/archive data/run-status.json
-
-          # 如果文件没有变化，则跳过提交
-          if git diff --cached --quiet; then exit 0; fi
-
-          git commit -m "Publish website-only market briefing"
-
-          # 推送失败时重新获取 main 并尝试合并，最多尝试三次
+      # 使用已推送的正文 SHA 生成状态，沿用 finalize_run_status.py 的完整成功契约。
+      - name: Save validated publication status
+        id: status
+        env:
+          BRIEFING_COMMIT: ${{ steps.commit.outputs.briefing_commit }}
+        run: |
+          as_of=$(python -c 'import json; print(json.load(open("data/daily-market-status.json"))["asOf"])')
+          python scripts/finalize_run_status.py --status success --stage done --as-of "$as_of" --briefing-commit "$BRIEFING_COMMIT" --reason-code x_publication_paused
+          git add data/run-status.json
+          git commit -m "Record market briefing content commit"
           for attempt in 1 2 3; do
             if git push origin HEAD:main; then exit 0; fi
             git fetch origin main
-            git rebase origin/main || exit 1
+            git rebase origin/main
           done
-
           exit 1
 
-      # 6. 请求 GitHub Pages 更新网站，并等待部署完成
+      # 保留原有部署确认；仅提交成功不足以发送网站发布成功邮件。
       - name: Deploy updated website
         id: deploy
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/deploy_market_briefing.py
 
-      # 7. 发布失败时，记录失败阶段和原因
+      # 部署或提交失败时覆盖成功回执，并保存回 main，避免仓库一直显示旧成功。
       - name: Record publication failure
         if: failure()
+        env:
+          BRIEFING_COMMIT: ${{ steps.commit.outputs.briefing_commit }}
+          FAILURE_STAGE: ${{ steps.merge.outcome == 'failure' && 'briefing' || steps.deploy.outcome == 'failure' && 'deploy' || 'commit' }}
+          FAILURE_REASON: ${{ steps.merge.outcome == 'failure' && 'briefing_assembly_failed' || steps.deploy.outcome == 'failure' && 'website_deploy_failed' || 'briefing_commit_failed' }}
         run: |
-          python scripts/finalize_run_status.py --status failed --stage "${{ steps.deploy.outcome == 'failure' && 'deploy' || 'commit' }}" --as-of "$(python -c 'import json; print(json.load(open("data/market-briefing-commentary.json"))["asOf"])')" --reason-code "${{ steps.deploy.outcome == 'failure' && 'website_deploy_failed' || 'briefing_commit_failed' }}"
+          as_of=$(python -c 'import json; print(json.load(open("data/market-briefing-commentary.json"))["asOf"])')
+          failure_status="$RUNNER_TEMP/market-briefing-failure.json"
+          python scripts/finalize_run_status.py --output "$failure_status" --status failed --stage "$FAILURE_STAGE" --as-of "$as_of" --briefing-commit "$BRIEFING_COMMIT" --reason-code "$FAILURE_REASON"
+          git rebase --abort || true
+          cp "$failure_status" data/run-status.json
+          # 从远端重新开始，只提交失败回执，避免把未成功发布的正文一并推送。
+          git fetch origin main
+          git reset --hard origin/main
+          cp "$failure_status" data/run-status.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/run-status.json
+          git commit -m "Record market briefing publication failure"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch origin main
+            git rebase origin/main
+          done
+          exit 1
 
-      # 8. 无论成功或失败，都发送本次任务结果邮件
       - name: Send result email
         if: always()
         env:
@@ -103,3 +117,4 @@ jobs:
           ICLOUD_APP_PASSWORD: ${{ secrets.ICLOUD_APP_PASSWORD }}
           EMAIL_NOTIFY_TO: ${{ secrets.EMAIL_NOTIFY_TO }}
         run: python scripts/send_gmail_notification.py --run-url "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+

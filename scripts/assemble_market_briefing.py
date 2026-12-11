@@ -1,13 +1,12 @@
 
 #!/usr/bin/env python3
-# 用途：合并 GPT 市场分析与可用的 Yahoo 行情，生成当日早报、历史归档和运行状态。
+# 用途：合并 GPT 市场分析与可用的 Yahoo 行情，生成当日早报和历史归档。
 """Merge commentary and Yahoo market data into the daily briefing."""
 
 import datetime as dt
 import json
 import subprocess
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -40,7 +39,7 @@ def assemble(comment, packet):
     }
 
 def main():
-    """读取两份输入数据，生成早报、历史归档和运行状态。"""
+    """读取两份输入数据，生成早报和历史归档；运行状态由发布工作流写入。"""
     comment = json.loads(
         (ROOT / "data/market-briefing-commentary.json").read_text(
             encoding="utf-8"
@@ -90,25 +89,6 @@ def main():
         encoding="utf-8"
     )
 
-    # 更新本次早报运行状态
-    now = dt.datetime.now(ZoneInfo("Asia/Shanghai"))
-
-    status = {
-        "runDate": now.date().isoformat(),
-        "asOf": date,
-        "status": "success",
-        "stage": "done",
-        "reasonCode": "x_publication_paused",
-        "briefingCommit": None,
-        "xPostId": None,
-        "xPostUrl": None,
-        "updatedAt": now.isoformat()
-    }
-
-    (ROOT / "data/run-status.json").write_text(
-        json.dumps(status, indent=2) + "\n",
-        encoding="utf-8"
-    )
-
 if __name__ == "__main__":
     main()
+

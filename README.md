@@ -7,7 +7,7 @@
 ## 仓库链路地图（非盲盒索引）
 
 <!-- PIPELINE_MAP:START -->
-> 以下链路图与索引表由 [`data/pipeline-registry.json`](data/pipeline-registry.json) 自动生成（当前已登记 **11** 条业务链路、**16** 个 Workflow、**22** 个脚本、**4** 个 Skill）。
+> 以下链路图与索引表由 [`data/pipeline-registry.json`](data/pipeline-registry.json) 自动生成（当前已登记 **11** 条业务链路、**15** 个 Workflow、**21** 个脚本、**4** 个 Skill）。
 > 交互式可视化看板（带实时运行回执与文件反查）：[在线打开链路透视仪](https://aitestforbolin.github.io/aitestforbolin-Personal-blog/pipeline-map/) · 本地入口：[`pipeline-map/`](pipeline-map/)
 
 ```mermaid
@@ -30,14 +30,14 @@ flowchart LR
     P_btc_etf_flow["BTC ETF 资金流 (1 yml / 1 脚本)"]
     P_world_notes["世界切片（World Notes） (1 yml / 1 脚本)"]
     P_x_author_search["X 作者按需检索 (1 yml / 1 脚本)"]
-    P_platform_ops["平台监控、回执与链路地图 (2 yml / 4 脚本)"]
+    P_platform_ops["平台回执、通知与链路地图 (1 yml / 3 脚本)"]
     P_roundtable_podcast["圆桌播客 (6 yml / 6 脚本)"]
   end
 
   subgraph Outputs["产出与触达"]
     O_SITE["GitHub Pages 前端页面"]
     O_BRANCH["独立数据或音频分支"]
-    O_OPS["健康巡检 / Gmail 通知 / 链路地图"]
+    O_OPS["执行回执 / Gmail 通知 / 链路地图"]
   end
 
   T_HYB --> P_daily_market_briefing
@@ -79,25 +79,24 @@ flowchart LR
 | **BTC ETF 资金流** | GitHub Actions | [`update-btc-etf-flow.yml`](.github/workflows/update-btc-etf-flow.yml) | — | [`update_btc_etf_flow.py`](scripts/update_btc_etf_flow.py) | [`btc-etf-flow.json`](data/btc-etf-flow.json)<br>[`index.html`](index.html)<br>[`daily-market-status/`](daily-market-status/) |
 | **世界切片（World Notes）** | 混合 (Agent + Actions) | [`publish-world-notes.yml`](.github/workflows/publish-world-notes.yml) | — | [`publish_world_notes.py`](scripts/publish_world_notes.py) | [`world-notes-publish-request.json`](data/world-notes-publish-request.json)<br>[`world-notes.json`](data/world-notes.json)<br>等 3 个 JSON<br>[`world-notes/`](world-notes/)<br>[`index.html`](index.html) |
 | **X 作者按需检索** | 手动 / 请求触发 | [`search-x-author.yml`](.github/workflows/search-x-author.yml) | — | [`search_x_author.py`](scripts/search_x_author.py) | [`x-author-search-request.json`](data/x-author-search-request.json)<br>[`x-author-search.json`](data/x-author-search.json) |
-| **平台监控、回执与链路地图** | GitHub Actions | [`health-check.yml`](.github/workflows/health-check.yml)<br>[`sync-pipeline-map.yml`](.github/workflows/sync-pipeline-map.yml) | — | [`health_check.py`](scripts/health_check.py)<br>[`execution_receipt.py`](scripts/execution_receipt.py)<br>[`send_gmail_notification.py`](scripts/send_gmail_notification.py)<br>[`build_pipeline_map.py`](scripts/build_pipeline_map.py) | [`pipeline-registry.json`](data/pipeline-registry.json)<br>[`pipeline-map/`](pipeline-map/) |
+| **平台回执、通知与链路地图** | GitHub Actions | [`sync-pipeline-map.yml`](.github/workflows/sync-pipeline-map.yml) | — | [`execution_receipt.py`](scripts/execution_receipt.py)<br>[`send_gmail_notification.py`](scripts/send_gmail_notification.py)<br>[`build_pipeline_map.py`](scripts/build_pipeline_map.py) | [`pipeline-registry.json`](data/pipeline-registry.json)<br>[`pipeline-map/`](pipeline-map/) |
 | **圆桌播客** | 混合 (Agent + Actions) | [`build-roundtable-packet.yml`](.github/workflows/build-roundtable-packet.yml)<br>[`publish-roundtable-episode.yml`](.github/workflows/publish-roundtable-episode.yml)<br>[`check-roundtable-contracts.yml`](.github/workflows/check-roundtable-contracts.yml)<br>[`test-single-youtube.yml`](.github/workflows/test-single-youtube.yml)<br>[`diagnose-roundtable-youtube.yml`](.github/workflows/diagnose-roundtable-youtube.yml)<br>[`diagnose-roundtable-youtube-slices.yml`](.github/workflows/diagnose-roundtable-youtube-slices.yml) | [`roundtable-podcast-publisher`](.agents/skills/roundtable-podcast-publisher/SKILL.md) | [`build_roundtable_packet.py`](scripts/build_roundtable_packet.py)<br>[`roundtable_youtube.py`](scripts/roundtable_youtube.py)<br>[`roundtable_youtube_prompt.py`](scripts/roundtable_youtube_prompt.py)<br>[`publish_roundtable_episode.py`](scripts/publish_roundtable_episode.py)<br>[`diagnose_roundtable_youtube.py`](scripts/diagnose_roundtable_youtube.py)<br>[`diagnose_roundtable_youtube_slices.py`](scripts/diagnose_roundtable_youtube_slices.py) | [`sources.json`](data/roundtable/sources.json)<br>[`latest_input_packet.json`](data/roundtable/latest_input_packet.json)<br>等 8 个 JSON<br>分支 `roundtable-audio-cdn`<br>[`roundtable/`](roundtable/)<br>[`index.html`](index.html) |
 
 <details>
-<summary>展开反查：全部 22 个 <code>scripts/</code> 文件归属表</summary>
+<summary>展开反查：全部 21 个 <code>scripts/</code> 文件归属表</summary>
 
 | 脚本文件 | 所属业务链路 |
 |---|---|
 | [`scripts/assemble_market_briefing.py`](scripts/assemble_market_briefing.py) | 每日市场早报 |
 | [`scripts/build_market_briefing_packet.py`](scripts/build_market_briefing_packet.py) | 每日市场早报 |
-| [`scripts/build_pipeline_map.py`](scripts/build_pipeline_map.py) | 平台监控、回执与链路地图 |
+| [`scripts/build_pipeline_map.py`](scripts/build_pipeline_map.py) | 平台回执、通知与链路地图 |
 | [`scripts/build_roundtable_packet.py`](scripts/build_roundtable_packet.py) | 圆桌播客 |
 | [`scripts/deploy_market_briefing.py`](scripts/deploy_market_briefing.py) | 每日市场早报 |
 | [`scripts/diagnose_roundtable_youtube.py`](scripts/diagnose_roundtable_youtube.py) | 圆桌播客 |
 | [`scripts/diagnose_roundtable_youtube_slices.py`](scripts/diagnose_roundtable_youtube_slices.py) | 圆桌播客 |
-| [`scripts/execution_receipt.py`](scripts/execution_receipt.py) | X Intelligence 情报简报、平台监控、回执与链路地图 |
+| [`scripts/execution_receipt.py`](scripts/execution_receipt.py) | X Intelligence 情报简报、平台回执、通知与链路地图 |
 | [`scripts/fetch_polymarket_radar.py`](scripts/fetch_polymarket_radar.py) | Polymarket 全球热点雷达 |
 | [`scripts/finalize_run_status.py`](scripts/finalize_run_status.py) | 每日市场早报 |
-| [`scripts/health_check.py`](scripts/health_check.py) | 平台监控、回执与链路地图 |
 | [`scripts/publish_polymarket_radar.py`](scripts/publish_polymarket_radar.py) | Polymarket 全球热点雷达 |
 | [`scripts/publish_roundtable_episode.py`](scripts/publish_roundtable_episode.py) | 圆桌播客 |
 | [`scripts/publish_world_notes.py`](scripts/publish_world_notes.py) | 世界切片（World Notes） |
@@ -105,7 +104,7 @@ flowchart LR
 | [`scripts/roundtable_youtube.py`](scripts/roundtable_youtube.py) | 圆桌播客 |
 | [`scripts/roundtable_youtube_prompt.py`](scripts/roundtable_youtube_prompt.py) | 圆桌播客 |
 | [`scripts/search_x_author.py`](scripts/search_x_author.py) | X 作者按需检索 |
-| [`scripts/send_gmail_notification.py`](scripts/send_gmail_notification.py) | 每日市场早报、平台监控、回执与链路地图 |
+| [`scripts/send_gmail_notification.py`](scripts/send_gmail_notification.py) | 每日市场早报、平台回执、通知与链路地图 |
 | [`scripts/update_btc_etf_flow.py`](scripts/update_btc_etf_flow.py) | BTC ETF 资金流 |
 | [`scripts/update_tech_company_events.py`](scripts/update_tech_company_events.py) | AI/云/半导体财报追踪 |
 | [`scripts/update_x_intelligence_input.py`](scripts/update_x_intelligence_input.py) | X Intelligence 情报简报 |
@@ -163,3 +162,4 @@ python scripts/build_pipeline_map.py --check
 
 - Web3 融资追踪与 AI 初筛已退役，专属工作流、Skill、脚本、测试、数据归档和融资页面均已删除。
 
+- 独立健康检查已退役；各生产工作流仍自行确认发布结果并发送邮件，早报 `briefingCommit` 记录真实正文提交 SHA。

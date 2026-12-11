@@ -176,7 +176,7 @@ def render_mermaid(pipelines: list[dict[str, Any]]) -> str:
     lines.append('  subgraph Outputs["产出与触达"]')
     lines.append('    O_SITE["GitHub Pages 前端页面"]')
     lines.append('    O_BRANCH["独立数据或音频分支"]')
-    lines.append('    O_OPS["健康巡检 / Gmail 通知 / 链路地图"]')
+    lines.append('    O_OPS["执行回执 / Gmail 通知 / 链路地图"]')
     lines.append("  end")
     lines.append("")
 
@@ -331,3 +331,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
