@@ -17,6 +17,7 @@ from datetime import datetime
 from email.utils import format_datetime
 import html
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -204,6 +205,11 @@ def publish_to_audio_cdn_branch(
     """Maintain a single-commit squashed orphan branch holding the latest N MP3s
     so jsDelivr serves proper `Content-Type: audio/mpeg` + `Accept-Ranges: bytes`
     without ever bloating `main` Git history."""
+    # Temporary repositories do not inherit checkout\'s local authentication header.
+    # Let Git use the runner\'s existing GH_TOKEN through the credential helper.
+    if os.environ.get("GH_TOKEN"):
+        subprocess.run(["gh", "auth", "setup-git"], check=True, capture_output=True)
+
     origin_url = subprocess.run(
         ["git", "remote", "get-url", "origin"],
         cwd=str(ROOT),
