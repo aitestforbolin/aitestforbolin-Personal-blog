@@ -1,17 +1,19 @@
-# 用途：手动或由后续 Worker 触发每日素材采集；只提交一次采集结果，推送重试不重复调用 API。
+# 用途：工作日16:00或手动采集素材；整条提取长视频，推送重试不重复调用 API。
 name: Build Roundtable Input Packet
 # 配置此工作流接受的触发方式和输入参数。
 on:
-  # Cloudflare Cron 在阶段4接入；本工作流不自行定时。
+  # UTC周一至周五08:00，即北京时间工作日16:00。
+  schedule:
+    - cron: '0 8 * * 1-5'
   workflow_dispatch:
     inputs:
       max_yt_gemini:
-        description: '北京时间当日新视频提炼上限；默认6，0仅发现（测试用）'
+        description: '北京时间当日新视频提炼上限；默认6，最多8；0仅发现（测试用）'
         required: false
         default: '6'
         type: string
-      retry_failed_youtube:
-        description: '手动重试失败视频及partial缺失切片；成功缓存保留'
+      retry_failed:
+        description: '允许重跑当天已失败的视频；默认关闭，成功缓存保留'
         required: true
         default: false
         type: boolean
@@ -32,48 +34,64 @@ permissions:
 concurrency:
   group: roundtable-input-packet-${{ github.ref_name }}
   cancel-in-progress: false
-# 定义采集任务的运行环境、30分钟超时和各段执行步骤。
+# 单次HTTP可等待10分钟且可重试，扩大工作流硬超时以容纳串行长视频。
 jobs:
   collect:
+    # 手动触发也遵循北京时间工作日限制；UTC+8不会改变本cron的日期。
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 180
     steps:
+      - name: Check Beijing weekday
+        id: weekday
+        shell: bash
+        run: |
+          weekday="$(TZ=Asia/Shanghai date +%u)"
+          if (( weekday <= 5 )); then
+            echo 'allowed=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'allowed=false' >> "$GITHUB_OUTPUT"
+          fi
       # 获取所选分支的最新代码，测试分支不会写入 main。
-      - uses: actions/checkout@v4
+      - if: steps.weekday.outputs.allowed == 'true'
+        uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
       # 安装采集脚本使用的 Python 运行环境。
-      - uses: actions/setup-python@v5
+      - if: steps.weekday.outputs.allowed == 'true'
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       # 安装官方 Gemini SDK 和正文直摘依赖。
       - name: Install Gemini SDK and direct-text extractor
+        if: steps.weekday.outputs.allowed == 'true'
         run: python -m pip install --quiet -r scripts/roundtable_packet_requirements.txt
       # 先离线验证数据契约、短视频过滤、缓存和每日额度边界。
       - name: Validate contracts offline
+        if: steps.weekday.outputs.allowed == 'true'
         run: |
-          python -m unittest discover -s tests -p 'test_roundtable_packet.py' -v
+          python -m unittest discover -s tests -p 'test_roundtable*.py' -v
           python scripts/build_roundtable_packet.py --validate-only
-      # 只采集一次，最多运行24分钟，并注入两个用途独立的API密钥。
-      - name: Collect once, with cache and per-slice usage journal
+      # 只采集一次，不再设置24分钟软预算；两个API密钥用途独立。
+      - name: Collect full videos with cache and request usage journal
+        if: steps.weekday.outputs.allowed == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           MAX_YT_GEMINI: ${{ inputs.max_yt_gemini }}
-          RETRY_FAILED_YOUTUBE: ${{ inputs.retry_failed_youtube }}
+          RETRY_FAILED: ${{ inputs.retry_failed }}
           RETRY_VIDEO_IDS: ${{ inputs.retry_video_ids }}
         shell: bash
         run: |
           set -euo pipefail
-          args=(--slot daily --time-budget-seconds 1440)
+          args=(--slot daily)
           if [[ -n "$MAX_YT_GEMINI" ]]; then args+=(--max-yt-gemini "$MAX_YT_GEMINI"); fi
-          if [[ "$RETRY_FAILED_YOUTUBE" == "true" ]]; then args+=(--retry-failed-youtube); fi
+          if [[ "$RETRY_FAILED" == "true" ]]; then args+=(--retry-failed); fi
           if [[ -n "$RETRY_VIDEO_IDS" ]]; then args+=(--retry-video-ids "$RETRY_VIDEO_IDS"); fi
           python scripts/build_roundtable_packet.py "${args[@]}"
       # 保留素材包、缓存和台账，供验收及提交失败时恢复。
       - name: Preserve packet and cache for review or recovery
-        if: always()
+        if: always() && steps.weekday.outputs.allowed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: roundtable-packet-${{ github.run_id }}-${{ github.run_attempt }}
@@ -84,7 +102,7 @@ jobs:
           retention-days: 10
       # 推送冲突只重试提交，不重复调用模型，并保留远端最新台账。
       - name: Commit collected outputs without repeating Gemini calls
-        if: inputs.commit_results
+        if: steps.weekday.outputs.allowed == 'true' && (github.event_name == 'schedule' || inputs.commit_results)
         env:
           TARGET_BRANCH: ${{ github.ref_name }}
         shell: bash
@@ -108,3 +126,4 @@ jobs:
             sleep 5
           done
           exit 1
+
