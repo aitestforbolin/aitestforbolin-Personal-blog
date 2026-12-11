@@ -291,6 +291,11 @@ def main() -> int:
         for x in yt_eligible
         if x.get("extractStatus") != "ok"
     ]
+    # 订阅源失败或素材为空同样代表采集不完整，不能因没有视频而误报完整。
+    reasons.extend(f"RSS 抓取失败：{error}" for error in rss_errors)
+    reasons.extend(f"YouTube 抓取失败：{error}" for error in yt_errors)
+    if not candidates:
+        reasons.append("未采集到可用素材")
     incomplete_reason = "; ".join(dict.fromkeys(reasons))
 
     packet = {

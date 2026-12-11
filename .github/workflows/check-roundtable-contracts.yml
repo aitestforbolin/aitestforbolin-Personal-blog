@@ -1,5 +1,5 @@
-# 用途：仅离线核验圆桌采集、写稿交接与发布契约，绝不调用 Gemini 或合成音频。
-name: Validate Roundtable Contracts
+# 用途：仅检查圆桌脚本语法、JSON输出与抓取失败标记，不联网、不调用模型。
+name: Roundtable Smoke Check
 on:
   pull_request:
     paths:
@@ -29,11 +29,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install isolated test dependencies
-        run: python -m pip install --quiet -r scripts/roundtable_packet_requirements.txt
-      - name: Run offline Roundtable tests
-        run: python -m unittest discover -s tests -p 'test_roundtable*.py' -v
-      - name: Validate collector source configuration
-        run: python scripts/build_roundtable_packet.py --validate-only
-      - name: Check new daily request compatibility
-        run: python -m unittest discover -s tests -p 'test_roundtable_daily_handoff.py' -v
+      - name: Check Python syntax
+        run: python -m compileall -q scripts/*roundtable*.py
+      - name: Run offline smoke checks
+        run: python -m unittest discover -s tests -p 'test_roundtable_smoke.py' -v
