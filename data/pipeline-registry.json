@@ -587,27 +587,40 @@
       "name": "圆桌播客",
       "category": "content",
       "triggerMode": "hybrid",
-      "schedule": "每日北京时间 06:20 / 16:20 采集，发布请求触发音频合成",
-      "summary": "采集 RSS 与 YouTube 素材，Agent 编写三人对话后合成音频，发布节目归档与 RSS。",
+      "schedule": "周一至周五北京时间16:00由Cloudflare Cron触发采集；目标17:00发布，须等当日素材就绪；GPT自动写稿尚未接通",
+      "summary": "Cloudflare触发GitHub采集两个YouTube频道与10个RSS源，Gemini提取作者观点并保存素材包；GPT自动写稿执行器尚未接通，目前需显式运行写稿交接。发布请求提交后由Actions合成三人音频，更新节目、去重记录与RSS。首次16:00定时生产待验收，不能把采集成功当成整期发布成功。",
       "workflows": [
         ".github/workflows/build-roundtable-packet.yml",
-        ".github/workflows/publish-roundtable-episode.yml"
+        ".github/workflows/publish-roundtable-episode.yml",
+        ".github/workflows/check-roundtable-contracts.yml",
+        ".github/workflows/test-single-youtube.yml",
+        ".github/workflows/diagnose-roundtable-youtube.yml",
+        ".github/workflows/diagnose-roundtable-youtube-slices.yml"
       ],
       "skills": [
         ".agents/skills/roundtable-podcast-publisher/SKILL.md"
       ],
       "scripts": [
         "scripts/build_roundtable_packet.py",
-        "scripts/publish_roundtable_episode.py"
+        "scripts/roundtable_youtube.py",
+        "scripts/roundtable_youtube_prompt.py",
+        "scripts/publish_roundtable_episode.py",
+        "scripts/diagnose_roundtable_youtube.py",
+        "scripts/diagnose_roundtable_youtube_slices.py"
       ],
       "dataFiles": [
         "data/roundtable/sources.json",
         "data/roundtable/latest_input_packet.json",
+        "data/roundtable/youtube_cache.json",
         "data/roundtable/seen_ledger.json",
         "data/roundtable/publish_request.json",
-        "data/roundtable.json"
+        "data/roundtable.json",
+        "data/roundtable/episodes/",
+        "roundtable/feed.xml"
       ],
-      "branches": [],
+      "branches": [
+        "roundtable-audio-cdn"
+      ],
       "pages": [
         "roundtable/",
         "index.html"
@@ -618,33 +631,112 @@
       },
       "stages": [
         {
-          "role": "collect",
-          "label": "素材采集与去重",
-          "detail": "按早晚时段生成 RSS 与 YouTube 候选输入包。",
+          "role": "trigger",
+          "label": "Cloudflare定时触发（首次生产待验收）",
+          "detail": "周一至周五16:00（UTC 08:00），Worker通过workflow_dispatch启动main采集。当前固定max_yt_gemini=6、retry_failed=false、commit_results=true；仓库源码不等同于账号侧部署回执。",
           "files": [
-            ".github/workflows/build-roundtable-packet.yml",
+            "cloudflare/roundtable-trigger/wrangler.toml",
+            "cloudflare/roundtable-trigger/index.js",
+            "cloudflare/roundtable-trigger/README.md",
+            ".github/workflows/build-roundtable-packet.yml"
+          ]
+        },
+        {
+          "role": "collect",
+          "label": "RSS正文与YouTube候选发现",
+          "detail": "读取10个RSS源与王剑、三個水槍手两个频道，发现过去24小时素材，并按已发布指纹去重；RSS直摘正文，抓取失败时保留摘要。",
+          "files": [
+            "data/roundtable/sources.json",
             "scripts/build_roundtable_packet.py",
-            "data/roundtable/latest_input_packet.json"
+            "data/roundtable/seen_ledger.json"
+          ]
+        },
+        {
+          "role": "transform",
+          "label": "筛选已结束直播回放",
+          "detail": "YouTube Data API核对actualEndTime、直播状态和有限时长；排除普通上传及≤15分钟视频。直播中或元数据未就绪暂缓，不调用Gemini、不占视频尝试上限。",
+          "files": [
+            "scripts/build_roundtable_packet.py",
+            "scripts/roundtable_youtube.py"
+          ]
+        },
+        {
+          "role": "transform",
+          "label": "Gemini提取作者观点",
+          "detail": "gemini-4-hydrogen、LOW思考：TRANSCRIPT→AUDIO→0.1fps低分辨率回退。≤150分钟整条，超长均分两段且全部成功才算ok；429/503等待15/30秒，Flex→Flex→Standard。输出观点、作者论据与时间戳，硬事实仍由新闻来源核验。",
+          "files": [
+            "scripts/roundtable_youtube.py",
+            "scripts/roundtable_youtube_prompt.py",
+            "scripts/roundtable_packet_requirements.txt"
+          ]
+        },
+        {
+          "role": "output",
+          "label": "素材包、缓存与实际消耗",
+          "detail": "提交latest_input_packet.json、10天缓存和去重台账，并留10天Actions工件；提交冲突只重推，不重复提炼。北京时间每日默认6个不同视频、代码最多8个，是项目自设上限；失败占名额，测试与生产共用计数。视频数、HTTP次数、Token分别记录。旧版本当天失败缓存可能阻止新版重试，此问题待修正。",
+          "files": [
+            "data/roundtable/latest_input_packet.json",
+            "data/roundtable/youtube_cache.json",
+            "data/roundtable/seen_ledger.json",
+            ".github/workflows/build-roundtable-packet.yml"
           ]
         },
         {
           "role": "agent",
-          "label": "三人对话编写",
-          "detail": "Agent 根据素材包撰写节目并提交发布请求。",
+          "label": "GPT选题与三人写稿（自动入口未接通）",
+          "detail": "目前需显式运行GPT写稿交接，采集完成不会自动唤起GPT。先核对当天daily素材包及16:00后生成时间、完整性和可用来源，查10天话题避免重复；核实事实后写五幕、8500–9800字、95–120话轮，提交publish_request.json。素材不足时停止。",
           "files": [
             ".agents/skills/roundtable-podcast-publisher/SKILL.md",
+            "data/roundtable/latest_input_packet.json",
+            "data/roundtable.json",
             "data/roundtable/publish_request.json"
           ]
         },
         {
           "role": "publish",
-          "label": "音频合成与发布",
-          "detail": "合成三人语音，上传 GitHub Releases 并更新归档及 RSS。",
+          "label": "发布请求触发三人音频合成",
+          "detail": "main上的publish_request.json变更触发发布工作流，也支持手动启动。发布器校验请求，Edge TTS按A/B/C声线合成对白，ffmpeg拼接MP3并计算逐字稿时间轴与章节；已兼容daily。",
           "files": [
             ".github/workflows/publish-roundtable-episode.yml",
             "scripts/publish_roundtable_episode.py",
+            "data/roundtable/publish_request.json"
+          ]
+        },
+        {
+          "role": "publish",
+          "label": "独立音频分支与节目归档",
+          "detail": "MP3存roundtable-audio-cdn独立分支，当前代码保留最近14期并重建单提交分支，返回带提交SHA的jsDelivr音频URL；实际主路径不上传GitHub Releases。完整逐字稿存episodes/<episodeId>.json，并更新索引、去重台账和RSS。",
+          "branch": "roundtable-audio-cdn",
+          "files": [
+            "scripts/publish_roundtable_episode.py",
+            "data/roundtable/episodes/",
             "data/roundtable.json",
+            "data/roundtable/seen_ledger.json",
             "roundtable/feed.xml"
+          ]
+        },
+        {
+          "role": "output",
+          "label": "GitHub Pages播放器与订阅",
+          "detail": "首页圆桌卡片、roundtable/播放器读取节目索引与详情；支持音频、章节、逐字稿和RSS订阅。须核验发布Actions、Pages部署与实际页面，旧节目更新时间不能证明当日全链路成功。",
+          "files": [
+            "home-roundtable.js",
+            "roundtable/index.html",
+            "roundtable/roundtable.js",
+            "roundtable/feed.xml"
+          ]
+        },
+        {
+          "role": "transform",
+          "label": "离线契约检查与手动诊断（辅助）",
+          "detail": "辅助工具不属于每日自动生产步骤：契约CI执行离线检查；单视频测试与两类诊断工作流仅手动运行，可能产生额外Gemini消耗，其结果不等同于正式素材包。",
+          "files": [
+            ".github/workflows/check-roundtable-contracts.yml",
+            ".github/workflows/test-single-youtube.yml",
+            ".github/workflows/diagnose-roundtable-youtube.yml",
+            ".github/workflows/diagnose-roundtable-youtube-slices.yml",
+            "scripts/diagnose_roundtable_youtube.py",
+            "scripts/diagnose_roundtable_youtube_slices.py"
           ]
         }
       ]

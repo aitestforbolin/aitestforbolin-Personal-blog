@@ -175,7 +175,7 @@ def render_mermaid(pipelines: list[dict[str, Any]]) -> str:
     lines.append("")
     lines.append('  subgraph Outputs["产出与触达"]')
     lines.append('    O_SITE["GitHub Pages 前端页面"]')
-    lines.append('    O_BRANCH["独立数据分支 (market-briefing-data)"]')
+    lines.append('    O_BRANCH["独立数据或音频分支"]')
     lines.append('    O_OPS["健康巡检 / Gmail 通知 / 链路地图"]')
     lines.append("  end")
     lines.append("")
