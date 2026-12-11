@@ -57,7 +57,8 @@ TOKENS = {'prompt_token_count': 5000, 'candidates_token_count': 300, 'thoughts_t
 
 def row(fp='x', **kw):
     return {'fingerprint': fp, 'sourceId': 'test', 'sourceType': 'seed_youtube', 'title': fp,
-            'url': URL, 'durationSeconds': 5045, 'metadataState': 'ready', **kw}
+            'url': URL, 'durationSeconds': 5045, 'metadataState': 'ready',
+            'liveBroadcastContent': 'none', 'liveStreamingDetails': {'actualEndTime': NOW.isoformat()}, **kw}
 
 
 class PaidExtractionTests(unittest.TestCase):
@@ -130,13 +131,16 @@ class PaidExtractionTests(unittest.TestCase):
             modes=[]
             def generate(*a,**kw):
                 modes.append(kw['mode'])
-                return dict(VALUE),dict(TOKENS,prompt_token_count=50,total_token_count=550) if kw['mode']=='audio_only' else dict(TOKENS),{}
+                return dict(VALUE),dict(TOKENS,prompt_token_count=50,total_token_count=550) if kw['mode']!='low_fps' else dict(TOKENS),{}
             ex=self.make(f,generate=generate)
             result=ex.extract(row())
-            self.assertEqual(modes,['audio_only','low_fps'])
-            self.assertEqual(result['total_token_count'],6050)
-            self.assertEqual(ex.stats['promptTokens'],5050)
-            self.assertEqual(ex.entries['x']['calls'][0]['fallbackReason'],'audio_prompt_tokens_below_1000')
+            self.assertEqual(modes,['transcript','audio_only','low_fps'])
+            self.assertEqual(result['mode_used'],['low_fps'])
+            self.assertEqual(ex.entries['x']['modes_attempted'],['transcript','audio_only','low_fps'])
+            self.assertEqual(ex.stats['mode_used'],{'low_fps':1})
+            self.assertEqual(result['total_token_count'],6600)
+            self.assertEqual(ex.stats['promptTokens'],5100)
+            self.assertEqual(ex.entries['x']['calls'][0]['fallbackReason'],'transcript_prompt_tokens_below_1000')
             self.assertEqual(ex.usage_summary()['videosUsed'],1)
 
     def test_explicit_audio_unsupported_falls_back_but_other_400_does_not(self):
@@ -145,14 +149,14 @@ class PaidExtractionTests(unittest.TestCase):
             modes=[]
             def generate(*a,**kw):
                 modes.append(kw['mode'])
-                if kw['mode']=='audio_only': raise BadRequest('contentLayers AUDIO unsupported')
+                if kw['mode']!='low_fps': raise BadRequest('contentLayers unsupported')
                 return dict(VALUE),dict(TOKENS),{}
             ex=self.make(f,generate=generate)
             self.assertEqual(ex.extract(row())['extractStatus'],'ok')
-            self.assertEqual(modes,['audio_only','low_fps'])
+            self.assertEqual(modes,['transcript','audio_only','low_fps'])
             ex.generate=lambda *a,**k: (_ for _ in ()).throw(BadRequest('video URL cannot be fetched'))
             self.assertEqual(ex.extract(row('y'))['extractStatus'],'failed')
-            self.assertEqual(ex.stats['apiCalls'],3)
+            self.assertEqual(ex.stats['apiCalls'],4)
 
     def test_sdk_without_audio_field_is_detected_without_probe_http(self):
         from google.genai import types
@@ -253,7 +257,7 @@ class PaidExtractionTests(unittest.TestCase):
         from types import SimpleNamespace
         from google import genai
         response=SimpleNamespace(candidates=[SimpleNamespace(finish_reason='STOP')],usage_metadata=None,text=json.dumps(VALUE))
-        for mode in ('audio_only','low_fps'):
+        for mode in ('transcript','audio_only','low_fps'):
             with patch.object(genai,'Client') as client:
                 client.return_value.__enter__.return_value.models.generate_content.return_value=response
                 value,usage,debug=yt.YoutubeExtractor._generate(URL+'&t=20',0,5045,'fake-key',mode=mode,tier='flex',clipped=False)
@@ -263,11 +267,11 @@ class PaidExtractionTests(unittest.TestCase):
                 req=client.return_value.__enter__.return_value.models.generate_content.call_args.kwargs
                 self.assertEqual(req['model'],'gemini-4-hydrogen')
                 self.assertEqual(req['config'].service_tier.value,'flex')
-                self.assertEqual(req['config'].thinking_config.thinking_level.value,'MEDIUM')
+                self.assertEqual(req['config'].thinking_config.thinking_level.value,'LOW')
                 part=req['contents'][0].parts[0]
                 self.assertEqual(part.file_data.file_uri,URL)
                 self.assertIsNone(part.video_metadata.start_offset)
-                if mode=='audio_only': self.assertEqual(part.video_metadata.content_layers[0].value,'AUDIO')
+                if mode!='low_fps': self.assertEqual(part.video_metadata.content_layers[0].value,'TRANSCRIPT' if mode=='transcript' else 'AUDIO')
                 else:
                     self.assertEqual(part.video_metadata.fps,0.1)
                     self.assertEqual(req['config'].media_resolution.value,'MEDIA_RESOLUTION_LOW')
@@ -297,6 +301,52 @@ class PaidExtractionTests(unittest.TestCase):
             self.assertEqual(again.usage_summary()['videosUsed'],1)
             self.assertIn('2026-12-10',again.daily_usage)
 
+    def test_transcript_success_needs_no_audio_request(self):
+        with tempfile.TemporaryDirectory() as f:
+            calls=[]
+            def generate(*a,**kw):
+                calls.append(kw['mode']); return dict(VALUE),dict(TOKENS),{}
+            result=self.make(f,generate=generate).extract(row())
+            self.assertEqual(calls,['transcript'])
+            self.assertEqual(result['mode_used'],['transcript'])
+
+    def test_missing_subtitles_fall_back_per_video_not_globally(self):
+        with tempfile.TemporaryDirectory() as f:
+            calls=[]
+            def generate(*a,**kw):
+                calls.append(kw['mode'])
+                if len(calls)==1:
+                    return yt.empty('failed','no transcript available'),dict(TOKENS),{}
+                return dict(VALUE),dict(TOKENS),{}
+            ex=self.make(f,generate=generate)
+            self.assertEqual(ex.extract(row())['extractStatus'],'ok')
+            self.assertEqual(ex.extract(row('next'))['extractStatus'],'ok')
+            self.assertEqual(calls,['transcript','audio_only','transcript'])
+            self.assertEqual(ex.stats['total_token_count'],16500)
+
+    def test_missing_subtitle_http_error_falls_back_to_audio(self):
+        class NoCaptions(Exception): code=400
+        with tempfile.TemporaryDirectory() as f:
+            calls=[]
+            def generate(*a,**kw):
+                calls.append(kw['mode'])
+                if kw['mode']=='transcript': raise NoCaptions('No subtitles available')
+                return dict(VALUE),dict(TOKENS),{}
+            ex=self.make(f,generate=generate)
+            self.assertEqual(ex.extract(row())['extractStatus'],'ok')
+            self.assertEqual(calls,['transcript','audio_only'])
+            self.assertEqual(ex.stats['unknownUsageCalls'],1)
+
+    def test_finite_duration_and_ready_state_cannot_bypass_end_time_gate(self):
+        with tempfile.TemporaryDirectory() as f:
+            ex=self.make(f,generate=lambda *a,**kw:self.fail('not a completed live replay'))
+            for details in ({},{'actualEndTime':''}):
+                result=ex.extract(row(liveStreamingDetails=details))
+                self.assertEqual(result['extractStatus'],'skipped')
+                self.assertTrue(result['metadataRetryable'])
+            self.assertEqual(ex.usage_summary()['videosUsed'],0)
+            self.assertEqual(ex.entries,{})
+
 
 class MetadataTests(unittest.TestCase):
     def test_cached_duration_does_not_hide_current_live_state(self):
@@ -312,8 +362,8 @@ class MetadataTests(unittest.TestCase):
 
     def test_metadata_count_accumulates_all_retry_batches(self):
         rows=[row(),row('y',url='https://www.youtube.com/watch?v=12345678901')]
-        answers=[({'abcdefghijk':5045},{'status':'ok','videoStates':{'abcdefghijk':'ready','12345678901':'processing'}}),
-                 ({'12345678901':1800},{'status':'ok','videoStates':{'12345678901':'ready'}})]
+        answers=[({'abcdefghijk':5045},{'status':'ok','videoStates':{'abcdefghijk':'ready','12345678901':'processing'},'videoMetadata':{'abcdefghijk':{'liveStreamingDetails':{'actualEndTime':NOW.isoformat()},'liveBroadcastContent':'none'}}}),
+                 ({'12345678901':1800},{'status':'ok','videoStates':{'12345678901':'ready'},'videoMetadata':{'12345678901':{'liveStreamingDetails':{'actualEndTime':NOW.isoformat()},'liveBroadcastContent':'none'}}})]
         with tempfile.TemporaryDirectory() as f:
             ex=yt.YoutubeExtractor(Path(f)/'cache.json',NOW,'fake-key')
             with patch.object(packet,'youtube_api_durations',side_effect=answers) as call:
@@ -326,7 +376,7 @@ class MetadataTests(unittest.TestCase):
         from io import BytesIO
         response=BytesIO(json.dumps({'items':[
             {'id':'abcdefghijk','snippet':{'liveBroadcastContent':'live'},'contentDetails':{'duration':'PT1H'}},
-            {'id':'12345678901','snippet':{'liveBroadcastContent':'none'},'contentDetails':{'duration':'PT32M3S'}}]}).encode())
+            {'id':'12345678901','snippet':{'liveBroadcastContent':'none'},'liveStreamingDetails':{'actualEndTime':NOW.isoformat()},'contentDetails':{'duration':'PT32M3S'}}]}).encode())
         with patch.object(packet.urllib.request,'urlopen',return_value=response):
             values,diagnostic=packet.youtube_api_durations([row(),row('y',url='https://www.youtube.com/watch?v=12345678901')],'key')
         self.assertEqual(values,{'12345678901':1923})
@@ -350,6 +400,46 @@ class MetadataTests(unittest.TestCase):
                 kept,_=packet.inspect_youtube([row()],ex,'key')
             self.assertEqual(call.call_count,1)
             self.assertEqual(ex.metadata_api_status['videosWithDuration'],1)
+
+    def test_only_completed_replay_passes_real_api_gate(self):
+        from io import BytesIO
+        videos=[
+            {'id':'abcdefghijk','snippet':{'liveBroadcastContent':'none'},'contentDetails':{'duration':'PT1H'}},
+            {'id':'12345678901','snippet':{'liveBroadcastContent':'none'},'contentDetails':{'duration':'PT1H'},'liveStreamingDetails':{}},
+            {'id':'12345678902','snippet':{'liveBroadcastContent':'live'},'contentDetails':{'duration':'PT1H'},'liveStreamingDetails':{'actualEndTime':NOW.isoformat()}},
+            {'id':'12345678903','snippet':{'liveBroadcastContent':'none'},'contentDetails':{'duration':'PT1H'},'liveStreamingDetails':{'actualEndTime':NOW.isoformat()}},
+            {'id':'12345678904','snippet':{'liveBroadcastContent':'none'},'contentDetails':{'duration':'PT15M'},'liveStreamingDetails':{'actualEndTime':NOW.isoformat()}},
+        ]
+        rows=[row(x['id'],url='https://www.youtube.com/watch?v='+x['id']) for x in videos]
+        with tempfile.TemporaryDirectory() as f:
+            ex=yt.YoutubeExtractor(Path(f)/'cache.json',NOW,'fake-key',generate=lambda *a,**kw:(dict(VALUE),dict(TOKENS),{}))
+            with patch.object(packet.urllib.request,'urlopen',return_value=BytesIO(json.dumps({'items':videos}).encode())) as call:
+                kept,excluded=packet.inspect_youtube(rows,ex,'key',sleeper=lambda _:self.fail('known non-ready states should not wait'))
+            self.assertEqual(call.call_count,1)
+            self.assertEqual(packet.parse_qs(packet.urlsplit(call.call_args.args[0].full_url).query)['part'],['snippet,contentDetails,liveStreamingDetails'])
+            self.assertEqual(ex.metadata_api_status['videosWithDuration'],4)
+            self.assertEqual({x['reason'] for x in excluded},{'not_completed_live_replay','duration_le_900'})
+            statuses={x['fingerprint']:ex.extract(x)['extractStatus'] for x in kept}
+            self.assertEqual(statuses,{'12345678901':'skipped','12345678902':'skipped','12345678903':'ok'})
+            self.assertEqual(ex.stats['apiCalls'],1)
+            self.assertEqual(ex.usage_summary()['videosUsed'],1)
+            self.assertNotIn('12345678901',ex.entries)
+            self.assertNotIn('12345678902',ex.entries)
+
+    def test_ready_replay_after_processing_needs_no_retry_flag(self):
+        from io import BytesIO
+        video={'id':'abcdefghijk','snippet':{'liveBroadcastContent':'none'},'liveStreamingDetails':{'actualEndTime':NOW.isoformat()},'contentDetails':{'duration':'P0D'}}
+        with tempfile.TemporaryDirectory() as f:
+            ex=yt.YoutubeExtractor(Path(f)/'cache.json',NOW,'fake-key',generate=lambda *a,**kw:(dict(VALUE),dict(TOKENS),{}))
+            with patch.object(packet.urllib.request,'urlopen',side_effect=lambda *a,**kw:BytesIO(json.dumps({'items':[video]}).encode())):
+                kept,_=packet.inspect_youtube([row()],ex,'key',sleeper=lambda _:None)
+            self.assertEqual(ex.extract(kept[0])['extractStatus'],'skipped')
+            self.assertNotIn('x',ex.entries)
+            video['contentDetails']['duration']='PT1H'
+            with patch.object(packet.urllib.request,'urlopen',return_value=BytesIO(json.dumps({'items':[video]}).encode())):
+                kept,_=packet.inspect_youtube([row()],ex,'key')
+            self.assertEqual(ex.extract(kept[0])['extractStatus'],'ok')
+            self.assertEqual(ex.usage_summary()['videosUsed'],1)
 
 
 if __name__ == '__main__':

@@ -112,16 +112,26 @@ def metadata_deferred(item):
     state = item.get('metadataState')
     if state in ('live', 'upcoming'):
         return '直播中或尚未开始，等待后续运行复查'
+    if not item.get('liveStreamingDetails', {}).get('actualEndTime') or item.get('liveBroadcastContent') == 'live':
+        return '不是已完结直播回放或 actualEndTime 尚未就绪，等待后续运行复查'
     if state != 'ready' or not isinstance(item.get('durationSeconds'), int) or item['durationSeconds'] <= 0:
         return item.get('metadataError') or '官方元数据暂无有限时长，等待后续运行补录'
     return ''
 
 
-def audio_unsupported(exc):
-    # 不把认证、限流、视频不可访问等错误误判为音频层不支持。
+def layer_unavailable(exc, mode):
+    # 只识别当前媒体层明确不支持或无字幕，不吞掉认证/限流/链接错误。
     text = str(exc).lower()
-    return (isinstance(exc, (TypeError, ValueError)) or getattr(exc, 'code', None) in (400, 422)) and any(
-        word in text for word in ('content_layers', 'contentlayers', 'content layer', 'audio layer'))
+    eligible = isinstance(exc, (TypeError, ValueError)) or getattr(exc, 'code', None) in (400, 404, 422)
+    if not eligible:
+        return False
+    layer_error = any(word in text for word in ('content_layers', 'contentlayers', 'content layer', 'audio layer', 'transcript layer'))
+    no_transcript = mode == 'transcript' and any(word in text for word in (
+        'no transcript', 'no caption', 'no subtitle', 'transcript unavailable', 'transcript not available',
+        'transcript is not available', 'transcript is unavailable', 'captions unavailable', 'subtitles unavailable',
+        'subtitles are not available', '无字幕', '没有字幕', '字幕不可用', '未提供字幕'))
+    return layer_error or no_transcript
+
 
 
 class YoutubeExtractor:
@@ -134,7 +144,8 @@ class YoutubeExtractor:
         self.retry_video_ids = set(retry_video_ids or [])
         self.sleep, self.clock, self.generate = sleeper, clock, generate or self._generate
         self.started = self.clock()
-        self.last_end, self.stop_reason, self.audio_supported = None, '', True
+        self.last_end, self.stop_reason = None, ''
+        self.unsupported_layers = set()
         self.stats = {'cacheHits': 0, 'newVideosAttempted': 0, 'apiCalls': 0, 'promptTokens': 0,
                       'outputTokens': 0, 'total_token_count': 0, 'manualRetryVideos': 0, 'retryApiCalls': 0,
                       'service_tier': {}, 'mode_used': {}, 'unknownUsageCalls': 0, 'calls': []}
@@ -173,10 +184,10 @@ class YoutubeExtractor:
         http = types.HttpOptions(timeout=600_000, retry_options=types.HttpRetryOptions(attempts=1))
         config = types.GenerateContentConfig(response_mime_type='application/json', response_json_schema=SCHEMA,
             max_output_tokens=16384, candidate_count=1, automatic_continuation=False,
-            service_tier=tier, thinking_config=types.ThinkingConfig(thinking_level='MEDIUM'),
+            service_tier=tier, thinking_config=types.ThinkingConfig(thinking_level='LOW'),
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
             media_resolution='MEDIA_RESOLUTION_LOW' if mode == 'low_fps' else None)
-        meta = {'content_layers': ['AUDIO']} if mode == 'audio_only' else {'fps': 0.1}
+        meta = {'content_layers': ['TRANSCRIPT' if mode == 'transcript' else 'AUDIO']} if mode != 'low_fps' else {'fps': 0.1}
         if clipped:
             meta.update(start_offset=f'{start}s', end_offset=f'{end}s')
         part = types.Part(file_data=types.FileData(file_uri=canonical_url(url)), video_metadata=types.VideoMetadata(**meta))
@@ -196,20 +207,37 @@ class YoutubeExtractor:
         return value, usage, debug
 
     def request(self, item, start, end, *, clipped):
-        mode = 'audio_only' if self.audio_supported else 'low_fps'
-        if mode == 'audio_only':
-            # SDK本地能力校验不发HTTP，也不能计入实际模型请求。
-            from google.genai import types
+        # 无字幕是视频自身状态，不能让一个无字幕视频永久关闭后续视频的字幕尝试。
+        from google.genai import types
+        modes = ['transcript', 'audio_only', 'low_fps']
+        def supported(candidate):
+            if candidate in self.unsupported_layers:
+                return False
+            if candidate == 'low_fps':
+                return True
+            layer = 'TRANSCRIPT' if candidate == 'transcript' else 'AUDIO'
             try:
-                types.VideoMetadata(content_layers=['AUDIO'])
                 if 'content_layers' not in types.VideoMetadata.model_fields:
                     raise TypeError('content_layers unavailable')
+                types.VideoMetadata(content_layers=[layer])
+                return True
             except (TypeError, ValueError, AttributeError):
-                self.audio_supported, mode = False, 'low_fps'
+                self.unsupported_layers.add(candidate)
+                return False
+        mode_index = 0
+        def next_mode():
+            nonlocal mode_index
+            while mode_index < len(modes):
+                candidate = modes[mode_index]
+                mode_index += 1
+                if supported(candidate):
+                    return candidate
+            raise RuntimeError('No video reading mode available')
+        mode = next_mode()
         retry = 0
         while True:
             tier = 'standard' if retry == 2 else 'flex'
-            record = {'start': start, 'end': end, 'mode_used': mode, 'requested_service_tier': tier,
+            record = {'start': start, 'end': end, 'requested_mode': mode, 'mode_used': None, 'requested_service_tier': tier,
                       'service_tier': None, 'total_token_count': None, 'retry': retry}
             usage = self.today_usage()
             usage['requestsIssued'] += 1
@@ -232,14 +260,19 @@ class YoutubeExtractor:
                     record[source] = count
                     self.stats[target] += count
                     usage[target] = usage.get(target, 0) + count
+                if mode != 'low_fps' and (tokens.get('prompt_token_count') or 0) < 1000:
+                    record['fallbackReason'] = mode + '_prompt_tokens_below_1000'
+                    mode = next_mode()
+                    continue
+                errors = validation_errors(value, start, end)
+                if mode == 'transcript' and isinstance(value, dict) and value.get('extractStatus') == 'failed' and layer_unavailable(ValueError(value.get('extractError', '')), mode):
+                    record.update(rawExtraction=value, fallbackReason='transcript_unavailable')
+                    mode = next_mode()
+                    continue
+                record['mode_used'] = mode
                 for field in ('service_tier', 'mode_used'):
                     label = record[field]
                     self.stats[field][label] = self.stats[field].get(label, 0) + 1
-                if mode == 'audio_only' and (tokens.get('prompt_token_count') or 0) < 1000:
-                    record['fallbackReason'] = 'audio_prompt_tokens_below_1000'
-                    self.audio_supported, mode = False, 'low_fps'
-                    continue
-                errors = validation_errors(value, start, end)
                 if errors:
                     record.update(validationErrors=errors, rawExtraction=value)
                     raise ValueError('输出校验失败: ' + '; '.join(errors[:3]))
@@ -250,9 +283,9 @@ class YoutubeExtractor:
                 record.update(errorType=type(exc).__name__, httpStatus=code if isinstance(code, int) else None)
                 if not record.get('usageReported'):
                     self.stats['unknownUsageCalls'] += 1
-                if mode == 'audio_only' and audio_unsupported(exc):
-                    record['fallbackReason'] = 'audio_layer_unsupported'
-                    self.audio_supported, mode = False, 'low_fps'
+                if mode != 'low_fps' and layer_unavailable(exc, mode):
+                    record['fallbackReason'] = mode + '_layer_unavailable'
+                    mode = next_mode()
                     continue
                 if code in (429, 503) and retry < 2:
                     self.sleep((15, 30)[retry])
@@ -324,7 +357,8 @@ class YoutubeExtractor:
                   if complete else empty('failed', next((x['extractError'] for x in results if x['extractStatus'] != 'ok'), '超长视频未完整提炼')))
         entry.update(result, calls=self.stats['calls'][offset:])
         entry['service_tier'] = list(dict.fromkeys(r['service_tier'] for r in entry['calls'] if r.get('service_tier')))
-        entry['mode_used'] = list(dict.fromkeys(r['mode_used'] for r in entry['calls']))
+        entry['mode_used'] = list(dict.fromkeys(r['mode_used'] for r in entry['calls'] if r.get('mode_used')))
+        entry['modes_attempted'] = list(dict.fromkeys(r['requested_mode'] for r in entry['calls']))
         entry['total_token_count'] = sum(r.get('total_token_count') or 0 for r in entry['calls'])
         self.last_end = self.clock()
         self.persist()

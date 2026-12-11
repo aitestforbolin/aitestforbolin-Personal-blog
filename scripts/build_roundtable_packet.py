@@ -199,7 +199,7 @@ def youtube_api_durations(items, api_key):
     if not api_key or not items:
         return {}, {"status": "not_requested"}
     ids = list(dict.fromkeys(parse_qs(urlsplit(x["url"]).query)["v"][0] for x in items))
-    found, states = {}, {video_id: "unavailable" for video_id in ids}
+    found, states, metadata = {}, {video_id: "unavailable" for video_id in ids}, {}
     for start in range(0, len(ids), 50):
         query = urlencode({"part": "snippet,contentDetails,liveStreamingDetails", "id": ",".join(ids[start:start+50]), "key": api_key})
         req = urllib.request.Request("https://www.googleapis.com/youtube/v3/videos?" + query,
@@ -210,14 +210,20 @@ def youtube_api_durations(items, api_key):
             for row in payload.get("items", []):
                 video_id = row.get("id", "")
                 broadcast = row.get("snippet", {}).get("liveBroadcastContent", "none")
+                details = row.get("liveStreamingDetails")
+                metadata[video_id] = {"liveBroadcastContent": broadcast,
+                                      "liveStreamingDetails": details if isinstance(details, dict) else {}}
+                ended = isinstance(details, dict) and bool(details.get("actualEndTime"))
                 if broadcast in ("live", "upcoming"):
                     states[video_id] = broadcast
                     continue
+                states[video_id] = ("ready" if ended else
+                                    "end_time_pending" if isinstance(details, dict) else "not_live_replay")
                 try:
                     found[video_id] = iso_duration(row["contentDetails"]["duration"])
-                    states[video_id] = "ready"
-                except (ValueError, KeyError):
-                    states[video_id] = "processing" if row.get("liveStreamingDetails", {}).get("actualEndTime") else "duration_pending"
+                except (ValueError, KeyError, TypeError):
+                    if ended:
+                        states[video_id] = "processing"
         except urllib.error.HTTPError as exc:
             reason = ""
             try:
@@ -226,16 +232,16 @@ def youtube_api_durations(items, api_key):
                 reason = reason or next((x["reason"] for x in error.get("errors", []) if "reason" in x), "")
             except (ValueError, TypeError, KeyError):
                 pass
-            return found, {"status": "failed", "httpStatus": exc.code, "reason": reason, "videoStates": states}
+            return found, {"status": "failed", "httpStatus": exc.code, "reason": reason, "videoStates": states, "videoMetadata": metadata}
         except Exception as exc:
-            return found, {"status": "failed", "errorType": type(exc).__name__, "videoStates": states}
-    return found, {"status": "ok", "videosWithDuration": len(found), "videoStates": states}
+            return found, {"status": "failed", "errorType": type(exc).__name__, "videoStates": states, "videoMetadata": metadata}
+    return found, {"status": "ok", "videosWithDuration": len(found), "videoStates": states, "videoMetadata": metadata}
 
 
 def inspect_youtube(items, extractor, api_key="", *, sleeper=time.sleep, retry_delays=(30, 60)):
     # 每轮查询所有候选，不能用旧时长缓存绕过当前直播状态检查。
     pending = [dict(x, url=canonical_url(x["url"])) for x in items]
-    durations, states, attempts = {}, {}, []
+    durations, states, metadata, attempts = {}, {}, {}, []
     for attempt in range(len(retry_delays) + 1):
         if not pending or not api_key:
             break
@@ -244,25 +250,31 @@ def inspect_youtube(items, extractor, api_key="", *, sleeper=time.sleep, retry_d
         found, diagnostic = youtube_api_durations(pending, api_key)
         durations.update(found)
         states.update(diagnostic.get("videoStates", {}))
+        metadata.update(diagnostic.get("videoMetadata", {}))
         attempts.append({"attempt": attempt + 1, **diagnostic})
         if diagnostic.get("httpStatus") in (400, 401, 403):
             break
         pending = [x for x in pending if (video_id := parse_qs(urlsplit(x["url"]).query)["v"][0]) not in durations
-                   and states.get(video_id) not in ("live", "upcoming")]
+                   and states.get(video_id) not in ("live", "upcoming", "not_live_replay", "end_time_pending")]
     extractor.metadata_api_status = {
         "status": attempts[-1]["status"] if attempts else "not_requested",
         "attempts": attempts, "videosWithDuration": len(durations),
-        "videoStates": states,
+        "videoStates": states, "videoMetadata": metadata,
     }
     kept, excluded = [], []
     for original in items:
         item = dict(original, url=canonical_url(original["url"]))
         video_id = parse_qs(urlsplit(item["url"]).query)["v"][0]
         item.pop("durationSeconds", None)
+        item.pop("liveStreamingDetails", None)
+        item.pop("liveBroadcastContent", None)
+        item.update(metadata.get(video_id, {}))
         item["metadataState"] = states.get(video_id, "unavailable")
         if video_id in durations and item["metadataState"] not in ("live", "upcoming"):
-            item.update(durationSeconds=durations[video_id], durationSource="youtube_data_api", metadataState="ready")
-        if item.get("durationSeconds", MIN_VIDEO_SECONDS + 1) <= MIN_VIDEO_SECONDS:
+            item.update(durationSeconds=durations[video_id], durationSource="youtube_data_api")
+        if item["metadataState"] == "not_live_replay":
+            excluded.append({k: item[k] for k in ("fingerprint", "sourceId", "title", "url")} | {"reason": "not_completed_live_replay"})
+        elif item.get("durationSeconds", MIN_VIDEO_SECONDS + 1) <= MIN_VIDEO_SECONDS:
             excluded.append({k: item[k] for k in ("fingerprint", "sourceId", "title", "url", "durationSeconds")} | {"reason": f"duration_le_{MIN_VIDEO_SECONDS}"})
         else:
             kept.append(item)
@@ -329,7 +341,7 @@ def main():
     extractor.persist()
     extraction_counts = {status: sum(x.get("extractStatus") == status for x in candidates) for status in ("ok", "failed", "skipped")}
     packet = {"schemaVersion": 2, "episodeId": f"{now:%Y-%m-%d}-daily", "date": f"{now:%Y-%m-%d}",
-        "slot": "daily", "slotLabel": "每日一更（16:00采集，目标17:00发布）", "generatedAt": now.isoformat(timespec="seconds"),
+        "slot": "daily", "slotLabel": "工作日一更（16:00采集，目标17:00发布）", "generatedAt": now.isoformat(timespec="seconds"),
         "collectionWindow": {"start": (now - timedelta(hours=24)).isoformat(), "end": now.isoformat()},
         "targetDurationMinutes": 30, "targetCharRange": cfg["podcast"].get("targetCharRange", [8500, 9800]),
         "recentlyCoveredTopicsDoNotRepeat": ledger["coveredTopics"],
@@ -337,7 +349,8 @@ def main():
                          "rss": "contentExcerpt为正文直摘；为空则仅有summary，写稿时按证据不足处理"},
         "stats": {"rawRssCount": len(rss), "rawYoutubeCount": len(yt), "freshCandidateCount": len(candidates),
                   "rssErrors": rss_errors, "youtubeErrors": yt_errors, "youtubeExtraction": extractor.stats, "youtubeDailyBudget": extractor.usage_summary(),
-                  "excludedShortVideoCount": len(excluded_shorts), "youtubeMetadataApi": extractor.metadata_api_status,
+                  "excludedShortVideoCount": sum(x["reason"].startswith("duration_le_") for x in excluded_shorts),
+                  "excludedNonLiveVideoCount": sum(x["reason"] == "not_completed_live_replay" for x in excluded_shorts), "youtubeMetadataApi": extractor.metadata_api_status,
                   "youtubeStatuses": extraction_counts,
                   "collectionIncomplete": bool(incomplete_reasons(candidates, extractor.stop_reason)),
                   "incompleteReason": incomplete_reasons(candidates, extractor.stop_reason)},
@@ -345,6 +358,7 @@ def main():
                         "metadataMaxAttempts": 3, "metadataRetryDelaysSeconds": [30, 60],
                         "targetsNotFoundInWindow": sorted(retry_ids - {parse_qs(urlsplit(x["url"]).query).get("v", [""])[0] for x in yt})},
         "shortVideoFilter": {"maxDurationSeconds": MIN_VIDEO_SECONDS},
+        "youtubeSelectionPolicy": "completed_live_replays_only",
         "excludedYoutubeVideos": excluded_shorts,
         "candidates": candidates}
     save_json(PACKET_PATH, packet)
