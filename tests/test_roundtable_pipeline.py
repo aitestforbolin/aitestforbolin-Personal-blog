@@ -1,11 +1,11 @@
-# 用途：验证圆桌播客的素材去重、早晚时段排序、发布请求及 RSS 生成。
+# 用途：验证圆桌播客的原始素材去重、源顺序保留、发布请求和 RSS 生成。
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
 from scripts.build_roundtable_packet import (
-    filter_and_rank_candidates,
+    fresh_candidates,
     item_fingerprint,
     prune_ledger,
 )
@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 
 class RoundtablePipelineTests(unittest.TestCase):
-    def test_dedup_filters_seen_fingerprints_and_prioritizes_slot(self):
+    def test_dedup_preserves_input_source_order_without_editorial_ranking(self):
         fp_old = item_fingerprint("https://example.com/old", "Old Story")
         fp_new_m = item_fingerprint("https://example.com/m", "Overnight Fed Hearing")
         fp_new_e = item_fingerprint("https://example.com/e", "Asia Market Close")
@@ -33,10 +33,10 @@ class RoundtablePipelineTests(unittest.TestCase):
             {"fingerprint": fp_new_e, "titleHash": "h2", "slotAffinity": "evening", "sourceType": "upstream_rss", "title": "Asia Market Close"},
             {"fingerprint": fp_new_m, "titleHash": "h3", "slotAffinity": "morning", "sourceType": "seed_youtube", "title": "Overnight Fed Hearing"},
         ]
-        ranked = filter_and_rank_candidates(raw, ledger, slot="morning")
+        ranked = fresh_candidates(raw, ledger)
         self.assertEqual(len(ranked), 2)
-        self.assertEqual(ranked[0]["fingerprint"], fp_new_m)
-        self.assertEqual(ranked[1]["fingerprint"], fp_new_e)
+        self.assertEqual(ranked[0]["fingerprint"], fp_new_e)
+        self.assertEqual(ranked[1]["fingerprint"], fp_new_m)
 
     def test_validate_publish_request_and_rss_generation(self):
         root = Path(__file__).resolve().parents[1]
