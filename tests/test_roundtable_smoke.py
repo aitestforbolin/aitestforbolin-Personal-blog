@@ -87,6 +87,25 @@ class RoundtableSmokeTests(unittest.TestCase):
         }
         self.assertEqual(validate_publish_request(request, {speaker: {} for speaker in "ABC"}), [])
 
+    def test_publish_rejects_consecutive_speakers_even_across_sections(self):
+        request = {
+            "schemaVersion": 1, "episodeId": "2026-12-11-daily", "date": "2026-12-11",
+            "slot": "daily", "title": "冒烟样本",
+        }
+        cast = {speaker: {} for speaker in "ABC"}
+        for sequence, bad_index in (("ABABAC", None), ("ABBACB", 2), ("ABCCAB", 3)):
+            with self.subTest(sequence=sequence):
+                request["dialogue"] = [
+                    {"speaker": speaker, "text": "离线样本", "section": "第一幕" if i < 3 else "第二幕"}
+                    for i, speaker in enumerate(sequence)
+                ]
+                errors = validate_publish_request(request, cast)
+                if bad_index is None:
+                    self.assertEqual(errors, [])
+                else:
+                    self.assertEqual(len(errors), 1)
+                    self.assertIn(f"turn[{bad_index}] consecutive speaker", errors[0])
+
     def test_failed_or_empty_collection_is_incomplete(self):
         cases = [
             ([], ["rss: TimeoutError"], ["yt: TimeoutError"], ["RSS", "YouTube", "未采集到可用素材"]),

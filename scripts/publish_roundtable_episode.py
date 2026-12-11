@@ -79,6 +79,8 @@ def validate_publish_request(req: dict, cast_cfg: dict) -> list[str]:
             errors.append(f"turn[{idx}] invalid speaker '{spk}'")
         if not txt:
             errors.append(f"turn[{idx}] empty text")
+        if idx > 0 and spk == turns[idx - 1].get("speaker"):
+            errors.append(f"turn[{idx}] consecutive speaker '{spk}' (same as turn[{idx - 1}])")
     return errors
 
 
