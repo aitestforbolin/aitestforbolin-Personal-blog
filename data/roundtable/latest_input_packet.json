@@ -404,12 +404,17 @@
       "total_token_count": 68066
     },
     "youtubeStatuses": {
-      "ok": 2,
-      "failed": 1,
+      "ok": 3,
+      "failed": 0,
       "skipped": 0
     },
-    "collectionIncomplete": true,
-    "incompleteReason": "王剑每日观察（Kim's Observation）: Gemini 提炼失败：ValueError；evidence[0] has no valid timestamp prefix; evidence[1] has no valid timestamp prefix; evidence[2] has no valid timestamp prefix"
+    "collectionIncomplete": false,
+    "incompleteReason": "",
+    "timestampCacheRecovery": {
+      "fingerprint": "597ac9ea03d0ac60",
+      "apiCalls": 0,
+      "reason": "timestamp validation only; original text recovered from cache"
+    }
   },
   "candidates": [
     {
@@ -504,19 +509,69 @@
       },
       "metadataState": "ready",
       "durationSeconds": 5045,
-      "extractStatus": "failed",
-      "extractError": "Gemini 提炼失败：ValueError；evidence[0] has no valid timestamp prefix; evidence[1] has no valid timestamp prefix; evidence[2] has no valid timestamp prefix",
-      "outline": [],
-      "evidence": [],
-      "timestamps": [],
-      "cacheHit": false,
+      "extractStatus": "ok",
+      "extractError": "",
+      "outline": [
+        "[05:25] 作者批评美国总统川普对美联储主席处境的表态，认为其言论荒谬且缺乏常识。",
+        "[26:10] 作者认为中国成品油特别是柴油消费大幅下降，不仅受电动车普及影响，更因为经济低迷导致运输业萎缩。",
+        "[30:10] 作者讽刺中国政府在北方冬季供暖问题上的表现，认为连基本民生都无法保障，执政能力如同草台班子。",
+        "[31:00] 作者认为今年中央经济工作会议对形势的判断比去年严峻，虽因明年要召开二十一大而不能明说，但实际上已暗示经济形势恶化。",
+        "[34:50] 作者认为今年宏观经济政策将重心转向内需、就业以及升级版的新质生产力（科技革命与产业变革），其中高科技被习近平面向西方斗争的战略工具。",
+        "[39:00] 作者指出就业优先被纳入宏观政策前三，说明失业问题严重，但会议只提增加居民收入却无具体分配改革或政策支撑，无法解决产业升级与就业之间的矛盾。",
+        "[42:00] 作者认为今年中央经济工作会议在“政治维稳的乐观需要”与“经济破象的现实焦虑”之间寻求平衡，【作者观点/推测】明年经济政策大方向将延续今年，重点投入科技革命，而内需与就业仍缺乏实质性政策落地。",
+        "[50:20] 作者认为中国地方政府已缺乏虚报经济数据的操作空间，因为国家统计局已通过直属调查队直接核算各省市数据。",
+        "[51:45] 作者否定“中共只要放松管制经济就会反弹”的观点，认为当前已处于下行周期且需求枯竭，中共一边鼓励民企一边通过查税等方式收割，且其基因里存在仇恨资本的因素。",
+        "[55:25] 作者认为中国已穷尽经济刺激手段，由于政府债台高筑且通缩导致无人借贷，财政政策和货币政策均已失效，【作者观点/推测】唯有改变政治路线才可能出现转机，但目前看不到任何迹象。",
+        "[61:55] 作者预测互联网平台自营餐饮必然失败，【作者观点/推测】因为平台企业缺乏专业经营能力，此举只是利润率下降后的盲目扩张，最终只会堵死普通人的活路。",
+        "[74:15] 作者建议失业者及普通人在当前环境下应优先降杠杆、坚决找一份工作维持生存，并劝阻盲目进入自媒体行业。",
+        "[77:05] 作者认为底层民众不关心新闻并非“奴性”，而是受限于成长环境与教育背景导致的“认知”局限。",
+        "[79:10] 作者认为中国社会缺乏宽容是因为其本质为分高下的“丛林社会”，只有建立平等的社会才能产生宽容空间。",
+        "[81:45] 作者批判逼人捐款和逼人表态的行为是文革式的网络攻击，主张言论自由不仅包含说话的权利，更包含保持沉默与不作为的权利。"
+      ],
+      "evidence": [
+        "【时间戳待核对】 【作者引用，未独立核实】中石化研究院报告显示中国成品油及柴油消费量、炼油厂开工率及原油进口量均出现明显下降。",
+        "【时间戳待核对】 【作者引用，未独立核实】山东聊城阳谷县因新供暖设备未调试好且旧设备已关停，导致十多万居民在零下气温中挨冻。",
+        "【时间戳待核对】 【作者引用，未独立核实】各大城市零售业崩盘、商铺关门、地方财政崩溃导致公交停开及乱罚款、中产家庭生活恶化等社会普遍现象。",
+        "【时间戳待核对】 【作者引用，未独立核实】政府对民企采取“远洋捕捞”、提高社保基数及查税等手段。",
+        "【时间戳待核对】 【作者引用，未独立核实】美团、京东、淘宝等平台推出自营餐饮品牌，以及多地禁止随意摆地摊、要求进入收费的灯光夜市。",
+        "【时间戳待核对】 【作者引用，未独立核实】杭州建工集团进入破产程序，以及因楼盘停工、农民工返乡导致猪肉消费需求下降的案例。",
+        "【时间戳待核对】 【作者引用，未独立核实】2004年湖北省文科状元、北大毕业生在40岁时面临月薪微薄、还完房贷所剩无几及相亲失败的处境。"
+      ],
+      "timestamps": [
+        "05:25 - 批评川普对美联储加息及主席处境的表态",
+        "26:10 - 分析中国柴油消费下降反映经济与运输业衰退",
+        "30:10 - 讽刺山东阳谷县冬季供暖失败暴露政府无能",
+        "31:00 - 对比去年与今年中央经济工作会议对经济形势的判断",
+        "34:50 - 解析宏观政策三核心与习近平的高科技斗争战略",
+        "39:00 - 指出扩大内需与提高居民收入缺乏具体政策支撑",
+        "42:00 - 总结会议的乐观与焦虑基调并预测明年政策走向",
+        "50:20 - 回应地方政府是否会为二十一大虚报经济数据",
+        "51:45 - 分析中共对民企“两手抓”及放松管制论的失效",
+        "55:25 - 论证中国财政政策与货币政策均已失效",
+        "61:55 - 批判互联网平台自营餐饮堵死普通人活路",
+        "74:15 - 给出失业者降杠杆、找工作及勿碰自媒体的建议",
+        "77:05 - 区分底层民众不关心新闻属于“认知”而非“奴性”",
+        "79:10 - 论述丛林社会缺乏宽容及平等社会的重要性",
+        "81:45 - 批判逼人表态捐款并阐述言论自由包含沉默权"
+      ],
+      "cacheHit": true,
       "service_tier": [
         "standard"
       ],
       "mode_used": [
         "transcript"
       ],
-      "total_token_count": 19531
+      "total_token_count": 19531,
+      "timestampWarnings": [
+        "evidence[0] timestamp missing or malformed; text retained without verified timing",
+        "evidence[1] timestamp missing or malformed; text retained without verified timing",
+        "evidence[2] timestamp missing or malformed; text retained without verified timing",
+        "evidence[3] timestamp missing or malformed; text retained without verified timing",
+        "evidence[4] timestamp missing or malformed; text retained without verified timing",
+        "evidence[5] timestamp missing or malformed; text retained without verified timing",
+        "evidence[6] timestamp missing or malformed; text retained without verified timing"
+      ],
+      "recoveredFromTimestampError": true
     },
     {
       "fingerprint": "f6c84018ca2433e5",

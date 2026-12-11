@@ -81,7 +81,47 @@ def plan_segments(duration):
     return [(0, duration)] if duration <= 9000 else [(0, duration // 2), (duration // 2, duration)]
 
 
-# 3. 输出校验与延后/降级判定：校验模型输出的时间戳与字段格式，识别未完结直播延后补录，以及区分无字幕降级与真报错。
+# 3. 输出校验与时间戳容错：结构错误仍阻断；时间格式先规范，缺失或越界仅标记待核对，保留原文且不补造定位。
+UNTIMED = '【时间戳待核对】'
+
+
+def normalize_timestamps(value, start, end):
+    if not isinstance(value, dict) or value.get('extractStatus') != 'ok':
+        return value, []
+    normalized, warnings = dict(value), []
+    for field in FIELDS:
+        if not isinstance(value.get(field), list):
+            continue
+        lines = []
+        for index, line in enumerate(value[field]):
+            if not isinstance(line, str) or not line.strip():
+                lines.append(line)  # 结构错误交给 validation_errors，不掩盖空白或非文本。
+                continue
+            match = re.fullmatch(
+                r'\s*[\[【(（]?\s*(\d{1,3})[:：](\d{2})(?:[:：](\d{2}))?'
+                r'\s*[\]】)）]?\s*(?:[-–—]\s*)?(\S.*?)\s*', line,
+            )
+            seconds = None
+            if match:
+                first, second, third = match.group(1, 2, 3)
+                if int(second) < 60 and (third is None or int(third) < 60):
+                    seconds = int(first) * (3600 if third is not None else 60) + int(second) * (60 if third is not None else 1) + int(third or 0)
+            if seconds is not None and start <= seconds <= end:
+                timestamp = f'{seconds // 60:02d}:{seconds % 60:02d}'
+                cleaned = f'{timestamp} - {match[4]}' if field == 'timestamps' else f'[{timestamp}] {match[4]}'
+                if cleaned != line:
+                    warnings.append(f'{field}[{index}] timestamp format normalized')
+                lines.append(cleaned)
+            else:
+                reason = 'timestamp missing or malformed' if seconds is None else f'timestamp outside range {start}..{end}'
+                warnings.append(f'{field}[{index}] {reason}; text retained without verified timing')
+                lines.append(line if line.startswith(UNTIMED) else f'{UNTIMED} {line}')
+        normalized[field] = lines
+    if normalized.get('timestamps') == []:
+        warnings.append('timestamps empty; content retained without navigation timestamps')
+    return normalized, warnings
+
+
 def validation_errors(value, start, end):
     if not isinstance(value, dict):
         return ['response is not a JSON object']
@@ -93,8 +133,8 @@ def validation_errors(value, start, end):
         errors.append('invalid extractStatus; partial is no longer accepted')
     if not isinstance(value.get('extractError'), str):
         errors.append('extractError must be a string')
-    if status == 'ok' and (value.get('extractError') or not value.get('outline') or not value.get('timestamps')):
-        errors.append('ok requires outline, timestamps and empty extractError')
+    if status == 'ok' and (value.get('extractError') or not value.get('outline')):
+        errors.append('ok requires outline and empty extractError')
     if status == 'failed' and not value.get('extractError'):
         errors.append('failed requires extractError')
     for field in FIELDS:
@@ -105,12 +145,8 @@ def validation_errors(value, start, end):
         if status == 'failed' and lines:
             errors.append(f'failed response contains {field}')
         for index, line in enumerate(lines):
-            pattern = r'(\d{2,}):([0-5]\d) - .+' if field == 'timestamps' else r'\[(\d{2,}):([0-5]\d)\] .+'
-            match = re.fullmatch(pattern, line) if isinstance(line, str) else None
-            if not match:
-                errors.append(f'{field}[{index}] has no valid timestamp prefix')
-            elif not start <= int(match[1]) * 60 + int(match[2]) <= end:
-                errors.append(f'{field}[{index}] timestamp is outside range {start}..{end}')
+            if not isinstance(line, str) or not line.strip():
+                errors.append(f'{field}[{index}] must be a nonempty string')
     return errors
 
 
@@ -331,6 +367,10 @@ class YoutubeExtractor:
                     record['fallbackReason'] = mode + '_prompt_tokens_below_1000'
                     mode = next_mode()
                     continue
+                raw_value = value
+                value, timestamp_warnings = normalize_timestamps(value, start, end)
+                if timestamp_warnings:
+                    record.update(rawExtraction=raw_value, timestampWarnings=timestamp_warnings)
                 errors = validation_errors(value, start, end)
                 if mode == 'transcript' and isinstance(value, dict) and value.get('extractStatus') == 'failed' and layer_unavailable(ValueError(value.get('extractError', '')), mode):
                     record.update(rawExtraction=value, fallbackReason='transcript_unavailable')
@@ -367,7 +407,37 @@ class YoutubeExtractor:
                 print(json.dumps({'event': 'youtube_generate', 'model': MODEL, **record}, ensure_ascii=False))
                 self.persist()
 
-    # 7. 单条视频提取总入口：依次执行元数据就绪检查、短视频过滤、成功缓存复用、每日上限与间隔控制，并汇总最终提炼结果。
+    # 7. 缓存恢复：仅挽回因时间戳校验被拒的完整原始结果，覆盖全部分段且不再调用模型或增加用量。
+    def recover_timestamp_cache(self, cached, duration):
+        if cached.get('extractStatus') != 'failed':
+            return False
+        recovered, warnings, records = [], [], []
+        for start, end in plan_segments(duration):
+            found = None
+            for record in reversed(cached.get('calls', [])):
+                errors = record.get('validationErrors', [])
+                if (record.get('start'), record.get('end')) != (start, end) or record.get('finishReasons') != ['STOP']:
+                    continue
+                if not errors or not all('timestamp' in error for error in errors):
+                    continue
+                value, notes = normalize_timestamps(record.get('rawExtraction'), start, end)
+                if isinstance(value, dict) and value.get('extractStatus') == 'ok' and validate(value, start, end):
+                    found = (record, value, notes)
+                    break
+            if found is None:
+                return False
+            record, value, notes = found
+            recovered.append(value)
+            warnings.extend(notes)
+            records.append((record, value, notes))
+        for record, value, notes in records:
+            record.update(extraction=value, timestampWarnings=notes, recoveredFromTimestampError=True)
+        cached.update(extractStatus='ok', extractError='', recoveredFromTimestampError=True,
+                      timestampWarnings=warnings,
+                      **{k: [line for value in recovered for line in value[k]] for k in FIELDS})
+        return True
+
+    # 8. 单条视频提取总入口：依次执行元数据就绪检查、短视频过滤、成功缓存复用、每日上限与间隔控制，并汇总最终提炼结果。
     def extract(self, item):
         fp = item['fingerprint']
         deferred = metadata_deferred(item)
@@ -383,9 +453,11 @@ class YoutubeExtractor:
             return empty('skipped', str(exc))
         cached = self.entries.get(fp, {})
         version_matches = cached.get('model') == MODEL and cached.get('promptVersion') == PROMPT_VERSION
+        if version_matches and cached.get('durationSeconds') == duration and self.recover_timestamp_cache(cached, duration):
+            self.persist()
         if version_matches and cached.get('extractStatus') == 'ok' and cached.get('durationSeconds') == duration and validate({k: cached.get(k) for k in SCHEMA['required']}, 0, duration):
             self.stats['cacheHits'] += 1
-            return {k: cached[k] for k in SCHEMA['required']} | {'cacheHit': True, 'durationSeconds': duration, **{k: cached.get(k) for k in ('service_tier', 'mode_used', 'total_token_count')}}
+            return {k: cached[k] for k in SCHEMA['required']} | {'cacheHit': True, 'durationSeconds': duration, **{k: cached.get(k) for k in ('service_tier', 'mode_used', 'total_token_count', 'timestampWarnings', 'recoveredFromTimestampError')}}
         video_id = parse_qs(urlsplit(item['url']).query)['v'][0]
         retry_selected = self.retry_failed and (not self.retry_video_ids or video_id in self.retry_video_ids)
         usage = self.today_usage()
@@ -425,10 +497,12 @@ class YoutubeExtractor:
             else empty('failed', next((x['extractError'] for x in results if x['extractStatus'] != 'ok'), '超长视频未完整提炼'))
         )
         entry.update(result, calls=self.stats['calls'][offset:])
+        entry['timestampWarnings'] = [note for call in entry['calls'] for note in call.get('timestampWarnings', [])]
         entry['service_tier'] = list(dict.fromkeys(r['service_tier'] for r in entry['calls'] if r.get('service_tier')))
         entry['mode_used'] = list(dict.fromkeys(r['mode_used'] for r in entry['calls'] if r.get('mode_used')))
         entry['modes_attempted'] = list(dict.fromkeys(r['requested_mode'] for r in entry['calls']))
         entry['total_token_count'] = sum(r.get('total_token_count') or 0 for r in entry['calls'])
         self.last_end = self.clock()
         self.persist()
-        return result | {'cacheHit': False, 'durationSeconds': duration, **{k: entry[k] for k in ('service_tier', 'mode_used', 'total_token_count')}}
+        return result | {'cacheHit': False, 'durationSeconds': duration, **{k: entry[k] for k in ('service_tier', 'mode_used', 'total_token_count', 'timestampWarnings')}}
+
