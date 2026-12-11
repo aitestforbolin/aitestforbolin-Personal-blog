@@ -67,93 +67,95 @@
     }).join("") + '</div>';
   }
 
-  function renderTopics(topics) {
-    const node = root.querySelector("[data-x-topics]");
-    if (!Array.isArray(topics) || !topics.length) {
-      node.innerHTML = '<p class="x-empty">今天没有达到主主题门槛的信息。</p>';
-      return;
+  const CATEGORY_LABELS = {
+    crypto: { name: "币圈 / Web3", eyebrow: "Crypto" },
+    ai: { name: "AI / 科技", eyebrow: "AI & Tech" },
+    macro: { name: "宏观 / 美股", eyebrow: "Macro & US Stocks" }
+  };
+
+  // 旧版（schemaVersion 1）存档没有 categories，将 topics / watchlist 转成同样的阅读结构。
+  function normalizeCategories(payload) {
+    if (Array.isArray(payload.categories)) return payload.categories;
+    const toItem = function (item) {
+      return { title: item.title || item.signal || "", summary: item.summary || item.reason || "", sourceUrls: item.sourceUrls };
+    };
+    const legacy = [];
+    if (Array.isArray(payload.topics) && payload.topics.length) {
+      legacy.push({ id: "legacy-topics", name: "主要话题", eyebrow: "Topics (旧版)", items: payload.topics.map(toItem) });
     }
-
-    node.innerHTML = topics.map(function (topic, index) {
-      const facts = Array.isArray(topic.facts) ? topic.facts : [];
-      const interpretations = Array.isArray(topic.interpretations) ? topic.interpretations : [];
-      const authors = Array.isArray(topic.authors) ? topic.authors : [];
-
-      return '<article class="x-topic" id="topic-' + (index + 1) + '">' +
-        '<div class="x-topic-head">' +
-          '<h3>' + String(index + 1).padStart(2, "0") + ' · ' + escapeHtml(topic.title || "") + '</h3>' +
-          '<div class="x-topic-badges">' +
-            '<span class="x-topic-badge">' + escapeHtml(topic.importance === "high" ? "高优先级" : "中优先级") + '</span>' +
-            '<span class="x-topic-badge">置信度 ' + escapeHtml(topic.confidence || "—") + '</span>' +
-          '</div>' +
-        '</div>' +
-        '<p class="x-topic-summary">' + escapeHtml(topic.summary || "") + '</p>' +
-        (topic.whyItMatters ? '<p class="x-topic-why"><strong>为什么值得看：</strong>' + escapeHtml(topic.whyItMatters) + '</p>' : '') +
-        '<div class="x-topic-detail">' +
-          (facts.length ? '<div><strong>事实：</strong>' + escapeHtml(facts.join("；")) + '</div>' : '') +
-          (interpretations.length ? '<div><strong>KOL 判断：</strong>' + escapeHtml(interpretations.join("；")) + '</div>' : '') +
-          (authors.length ? '<div><strong>涉及：</strong>@' + escapeHtml(authors.join(" · @")) + '</div>' : '') +
-        '</div>' +
-        links(topic.sourceUrls) +
-      '</article>';
-    }).join("");
+    if (Array.isArray(payload.watchlist) && payload.watchlist.length) {
+      legacy.push({ id: "legacy-watch", name: "继续观察", eyebrow: "Watchlist (旧版)", items: payload.watchlist.map(toItem) });
+    }
+    return legacy;
   }
 
-  function renderWatchlist(items) {
-    const node = root.querySelector("[data-x-watchlist]");
+  function countItems(categories) {
+    return categories.reduce(function (sum, category) {
+      return sum + (Array.isArray(category.items) ? category.items.length : 0);
+    }, 0);
+  }
+
+  function renderActions(items, isLegacy) {
+    const node = root.querySelector("[data-x-actions]");
     if (!Array.isArray(items) || !items.length) {
-      node.innerHTML = '<p class="x-empty">暂无需要单独保留的弱信号。</p>';
+      node.innerHTML = '<p class="x-empty">' + (isLegacy ? "旧版存档没有单独整理可参与机会。" : "今天列表里没有发现可参与的机会。") + '</p>';
       return;
     }
     node.innerHTML = items.map(function (item) {
-      return '<article class="x-compact-card">' +
-        '<h3>' + escapeHtml(item.signal || "") + '</h3>' +
-        '<p>' + escapeHtml(item.reason || "") + '</p>' +
+      return '<article class="x-action-card">' +
+        '<div class="x-action-head">' +
+          '<span class="x-action-type">' + escapeHtml(item.type || "机会") + '</span>' +
+          '<h3>' + escapeHtml(item.title || item.project || "") + '</h3>' +
+        '</div>' +
+        (item.detail ? '<p>' + escapeHtml(item.detail) + '</p>' : '') +
+        (item.deadline ? '<p class="x-action-deadline">⏰ ' + escapeHtml(item.deadline) + '</p>' : '') +
         links(item.sourceUrls) +
       '</article>';
     }).join("");
   }
 
-  function renderDisagreements(items) {
-    const node = root.querySelector("[data-x-disagreements]");
-    if (!Array.isArray(items) || !items.length) {
-      node.innerHTML = '<p class="x-empty">今天没有明显的观点分歧。</p>';
-      return;
-    }
-    node.innerHTML = items.map(function (item) {
-      const positions = Array.isArray(item.positions) ? item.positions : [];
-      return '<article class="x-compact-card">' +
-        '<h3>' + escapeHtml(item.topic || "") + '</h3>' +
-        '<p>' + escapeHtml(positions.join("；")) + '</p>' +
-        links(item.sourceUrls) +
-      '</article>';
+  function renderCategories(categories) {
+    const node = root.querySelector("[data-x-categories]");
+    node.innerHTML = categories.map(function (category, index) {
+      const label = CATEGORY_LABELS[category.id] || {};
+      const items = Array.isArray(category.items) ? category.items : [];
+      const titleId = "x-category-" + escapeHtml(category.id || String(index));
+      const body = items.length
+        ? '<ol class="x-item-list">' + items.map(function (item) {
+            return '<li class="x-item">' +
+              '<h3>' + escapeHtml(item.title || "") + '</h3>' +
+              (item.summary ? '<p>' + escapeHtml(item.summary) + '</p>' : '') +
+              links(item.sourceUrls) +
+            '</li>';
+          }).join("") + '</ol>'
+        : '<p class="x-empty">今天这一类没有值得整理的内容。</p>';
+      return '<section class="x-intelligence-section" aria-labelledby="' + titleId + '">' +
+        '<div class="x-section-number" aria-hidden="true">' + String(index + 2).padStart(2, "0") + '</div>' +
+        '<div class="x-section-body">' +
+          '<p class="eyebrow">' + escapeHtml(category.eyebrow || label.eyebrow || "") + '</p>' +
+          '<h2 id="' + titleId + '">' + escapeHtml(category.name || label.name || "") +
+            ' <span class="x-category-count">' + items.length + '</span></h2>' +
+          body +
+        '</div>' +
+      '</section>';
     }).join("");
-  }
-
-  function renderNoise(items) {
-    const node = root.querySelector("[data-x-noise]");
-    if (!Array.isArray(items) || !items.length) {
-      node.innerHTML = '<p class="x-empty">无额外噪音摘要。</p>';
-      return;
-    }
-    node.innerHTML = '<ul>' + items.map(function (item) {
-      return '<li>' + escapeHtml(item) + '</li>';
-    }).join("") + '</ul>';
   }
 
   const archiveInput = root.querySelector("[data-x-archive-date]");
   const archiveStatus = root.querySelector("[data-x-archive-status]");
 
   function renderPayload(payload) {
+    const categories = normalizeCategories(payload || {});
+    const isLegacy = !Array.isArray(payload.categories);
+    const actions = Array.isArray(payload.actionItems) ? payload.actionItems : [];
     root.querySelector("[data-x-date]").textContent = formatDate(payload.generatedAt);
     root.querySelector("[data-x-stats]").textContent = payload.status === "success"
-      ? "扫描 " + Number(payload.sourcePostCount || 0) + " Posts · " + (payload.topics || []).length + " Topics"
+      ? "扫描 " + Number(payload.sourcePostCount || 0) + " 条帖子 · " + countItems(categories) + " 条整理" +
+        (isLegacy ? "" : " · " + actions.length + " 个机会")
       : "等待 ChatGPT Brief";
     root.querySelector("[data-x-overview]").textContent = payload.overview || "X Intelligence 尚未首次生成。";
-    renderTopics(payload.topics);
-    renderWatchlist(payload.watchlist);
-    renderDisagreements(payload.disagreements);
-    renderNoise(payload.noiseSummary);
+    renderActions(actions, isLegacy);
+    renderCategories(categories);
     if (archiveInput && !archiveInput.value && payload.reportDate) archiveInput.value = payload.reportDate;
   }
 
@@ -189,10 +191,8 @@
     root.querySelector("[data-x-date]").textContent = "数据暂时无法载入";
     root.querySelector("[data-x-stats]").textContent = "";
     root.querySelector("[data-x-overview]").textContent = "X Intelligence 暂时无法载入。";
-    renderTopics([]);
-    renderWatchlist([]);
-    renderDisagreements([]);
-    renderNoise([]);
+    renderActions([], false);
+    renderCategories([]);
     if (archiveStatus) archiveStatus.textContent = "最新一期暂时无法载入";
   });
 })();

@@ -1,56 +1,67 @@
-# 用途：采集四个 X 列表的近期帖子，校验后保存情报输入包和执行回执。
+# 用途：采集配置的 X 列表近期帖子，校验后保存情报输入包和执行回执。
 name: Update X intelligence input
 
+# 触发方式：仅支持手动点击或外部（如 Cloudflare Cron）通过 API 触发。
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - data/x-intelligence-trigger.json
   workflow_dispatch:
+    inputs:
+      scheduled_at:
+        description: "可选：调度方的计划触发时间（ISO 8601，如 Cloudflare Cron 的 scheduledTime）"
+        required: false
+        default: ""
 
+# 权限配置：允许当前工作流向仓库提交并推送更新后的 JSON 文件。
 permissions:
   contents: write
 
+# 并发控制：同一时间只允许运行一个 X 采集任务，新任务会自动取消正在跑的旧任务。
 concurrency:
   group: x-intelligence-input
   cancel-in-progress: true
 
+# 任务定义：在 Ubuntu 环境下运行，单次最长执行时间限制为 10 分钟。
 jobs:
   update-x-intelligence-input:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # 步骤 1：拉取仓库的完整代码与提交历史。
       - name: Check out repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      # 步骤 2：准备 Python 3.12 运行环境。
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      # 步骤 3：安装采集脚本依赖的 requests 网络请求库。
       - name: Install collector dependency
         run: pip install requests
 
+      # 步骤 4：预编译检查回执模块与采集脚本，提前拦截语法错误。
       - name: Validate collector
         run: python -m py_compile scripts/execution_receipt.py scripts/update_x_intelligence_input.py
 
+      # 步骤 5：注入 API 密钥与预算/时间窗口参数并运行采集脚本（允许单步报错，确保后续能落盘失败回执）。
       - name: Fetch X Lists
         id: collect
         continue-on-error: true
         env:
           SOCIALDATA_API_KEY: ${{ secrets.SOCIALDATA_API_KEY }}
-          X_INTELLIGENCE_MAX_COST_USD: "0.10"
+          X_INTELLIGENCE_MAX_COST_USD: "0.50"
           X_INTELLIGENCE_WINDOW_HOURS: "24"
-          X_INTELLIGENCE_MAX_PAGES: "10"
+          X_INTELLIGENCE_MAX_PAGES: "50"
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
           GITHUB_SHA: ${{ github.sha }}
+          SCHEDULED_AT: ${{ inputs.scheduled_at }}
         run: python scripts/update_x_intelligence_input.py
 
+      # 步骤 6：采集成功后，校验输出数据包与状态回执的格式、数量及血缘 ID 是否一致。
       - name: Validate canonical input JSON
         id: validate
         continue-on-error: true
@@ -60,12 +71,14 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
+
           payload = json.loads(Path("data/x-intelligence-input.json").read_text())
           assert payload["schemaVersion"] == 1
-          assert payload["listsRequested"] == 4
-          assert payload["listsCompleted"] == 4
+          assert payload["listsRequested"] >= 1
+          assert payload["listsCompleted"] == payload["listsRequested"]
           assert payload["stoppedForBudget"] is False
           assert payload["stats"]["uniqueTweetsInWindow"] == len(payload["posts"])
+
           receipt = json.loads(Path("data/x-intelligence-refresh-status.json").read_text())
           lineage = payload["executionLineage"]
           assert receipt["schemaVersion"] == 2
@@ -76,6 +89,7 @@ jobs:
           print("validated", len(payload["posts"]), "posts")
           PY
 
+      # 步骤 7：如果上一步 JSON 校验失败，将校验失败的原因写入状态回执文件。
       - name: Record validation failure
         if: steps.validate.outcome == 'failure'
         run: |
@@ -90,6 +104,7 @@ jobs:
           write_json_atomic(path, receipt)
           PY
 
+      # 步骤 8：无论成功或失败（只要未被取消），都把最新状态回执及校验通过的数据包提交并推送到 main 分支，遇冲突自动重试 3 次。
       - name: Commit X input and execution receipt
         if: always() && steps.collect.outcome != 'cancelled'
         run: |
@@ -115,6 +130,7 @@ jobs:
           echo "::error::Could not push X intelligence input after 3 attempts."
           exit 1
 
+      # 步骤 9：如果采集或校验任一环节失败，在提交完失败回执后主动报错退出，让 GitHub Actions 标红告警。
       - name: Fail workflow when collection failed
         if: always() && (steps.collect.outcome != 'success' || steps.validate.outcome != 'success')
         run: |

@@ -7,7 +7,7 @@
 ## 仓库链路地图（非盲盒索引）
 
 <!-- PIPELINE_MAP:START -->
-> 以下链路图与索引表由 [`data/pipeline-registry.json`](data/pipeline-registry.json) 自动生成（当前已登记 **12** 条业务链路、**14** 个 Workflow、**22** 个脚本、**5** 个 Skill）。
+> 以下链路图与索引表由 [`data/pipeline-registry.json`](data/pipeline-registry.json) 自动生成（当前已登记 **11** 条业务链路、**12** 个 Workflow、**18** 个脚本、**4** 个 Skill）。
 > 交互式可视化看板（带实时运行回执与文件反查）：[在线打开链路透视仪](https://aitestforbolin.github.io/aitestforbolin-Personal-blog/pipeline-map/) · 本地入口：[`pipeline-map/`](pipeline-map/)
 
 ```mermaid
@@ -24,7 +24,6 @@ flowchart LR
     P_daily_market_briefing["每日市场早报 (2 yml / 5 脚本)"]
     P_home_yahoo_quotes["首页实时行情 (0 yml / 0 脚本)"]
     P_x_intelligence["X Intelligence 情报简报 (2 yml / 3 脚本)"]
-    P_web3_fundraising_triage["Web3 融资追踪与初筛 (3 yml / 6 脚本)"]
     P_polymarket_radar["Polymarket 全球热点雷达 (0 yml / 2 脚本)"]
     P_us_macro["美国宏观日历与基本面 (0 yml / 0 脚本)"]
     P_tech_company_events["AI/云/半导体财报追踪 (1 yml / 1 脚本)"]
@@ -48,8 +47,6 @@ flowchart LR
   P_home_yahoo_quotes --> O_SITE
   T_HYB --> P_x_intelligence
   P_x_intelligence --> O_SITE
-  T_HYB --> P_web3_fundraising_triage
-  P_web3_fundraising_triage --> O_SITE
   T_AGT --> P_polymarket_radar
   P_polymarket_radar --> O_SITE
   T_WORKER --> P_us_macro
@@ -74,8 +71,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | **每日市场早报** | 混合 (Agent + Actions) | [`build-market-briefing-packet.yml`](.github/workflows/build-market-briefing-packet.yml)<br>[`publish-x-manual.yml`](.github/workflows/publish-x-manual.yml) | [`cloud-daily-briefing-publisher`](.agents/skills/cloud-daily-briefing-publisher/SKILL.md) | [`build_market_briefing_packet.py`](scripts/build_market_briefing_packet.py)<br>[`assemble_market_briefing.py`](scripts/assemble_market_briefing.py)<br>[`deploy_market_briefing.py`](scripts/deploy_market_briefing.py)<br>[`finalize_run_status.py`](scripts/finalize_run_status.py)<br>[`send_gmail_notification.py`](scripts/send_gmail_notification.py) | [`market-briefing-commentary.json`](data/market-briefing-commentary.json)<br>[`daily-market-status.json`](data/daily-market-status.json)<br>等 3 个 JSON<br>分支 `market-briefing-data`<br>[`daily-market-status/`](daily-market-status/)<br>[`index.html#daily-market-status`](index.html) |
 | **首页实时行情** | Cloudflare Worker | — | — | — | [`index.html`](index.html) |
-| **X Intelligence 情报简报** | 混合 (Agent + Actions) | [`update-x-intelligence-input.yml`](.github/workflows/update-x-intelligence-input.yml)<br>[`publish-intelligence-request.yml`](.github/workflows/publish-intelligence-request.yml) | [`x-intelligence-publisher`](.agents/skills/x-intelligence-publisher/SKILL.md) | [`update_x_intelligence_input.py`](scripts/update_x_intelligence_input.py)<br>[`publish_intelligence_request.py`](scripts/publish_intelligence_request.py)<br>[`execution_receipt.py`](scripts/execution_receipt.py) | [`x-intelligence-trigger.json`](data/x-intelligence-trigger.json)<br>[`x-intelligence-sources.json`](data/x-intelligence-sources.json)<br>等 6 个 JSON<br>[`x-intelligence/`](x-intelligence/)<br>[`index.html`](index.html) |
-| **Web3 融资追踪与初筛** | 混合 (Agent + Actions) | [`update-crypto-fundraising.yml`](.github/workflows/update-crypto-fundraising.yml)<br>[`publish-intelligence-request.yml`](.github/workflows/publish-intelligence-request.yml)<br>[`web3-triage-regression.yml`](.github/workflows/web3-triage-regression.yml) | [`daily-financing-triage`](.agents/skills/daily-financing-triage/SKILL.md) | [`update_crypto_fundraising.py`](scripts/update_crypto_fundraising.py)<br>[`crypto_fundraising_direct.py`](scripts/crypto_fundraising_direct.py)<br>[`publish_intelligence_request.py`](scripts/publish_intelligence_request.py)<br>[`run_web3_triage_regression.py`](scripts/run_web3_triage_regression.py)<br>[`evaluate_web3_triage_regression.py`](scripts/evaluate_web3_triage_regression.py)<br>[`execution_receipt.py`](scripts/execution_receipt.py) | [`crypto-fundraising-trigger.json`](data/crypto-fundraising-trigger.json)<br>[`crypto-fundraising.json`](data/crypto-fundraising.json)<br>等 6 个 JSON<br>[`fundraising/`](fundraising/)<br>[`fundraising/daily-triage/`](fundraising/daily-triage/) |
+| **X Intelligence 情报简报** | 混合 (Agent + Actions) | [`update-x-intelligence-input.yml`](.github/workflows/update-x-intelligence-input.yml)<br>[`publish-x-intelligence.yml`](.github/workflows/publish-x-intelligence.yml) | [`x-intelligence-publisher`](.agents/skills/x-intelligence-publisher/SKILL.md) | [`update_x_intelligence_input.py`](scripts/update_x_intelligence_input.py)<br>[`publish_x_intelligence.py`](scripts/publish_x_intelligence.py)<br>[`execution_receipt.py`](scripts/execution_receipt.py) | [`x-intelligence-sources.json`](data/x-intelligence-sources.json)<br>[`x-intelligence-input.json`](data/x-intelligence-input.json)<br>等 5 个 JSON<br>[`x-intelligence/`](x-intelligence/)<br>[`index.html`](index.html) |
 | **Polymarket 全球热点雷达** | 云端 Agent | — | [`polymarket-radar-publisher`](.agents/skills/polymarket-radar-publisher/SKILL.md) | [`fetch_polymarket_radar.py`](scripts/fetch_polymarket_radar.py)<br>[`publish_polymarket_radar.py`](scripts/publish_polymarket_radar.py) | [`polymarket-radar.json`](data/polymarket-radar.json)<br>[`polymarket-radar/`](polymarket-radar/)<br>[`index.html`](index.html) |
 | **美国宏观日历与基本面** | Cloudflare Worker | — | — | — | [`us-macro-dashboard.json`](data/us-macro-dashboard.json)<br>[`us-macro-history.json`](data/us-macro-history.json)<br>[`us-macro/`](us-macro/)<br>[`index.html#macro-calendar`](index.html) |
 | **AI/云/半导体财报追踪** | GitHub Actions | [`update-tech-company-events.yml`](.github/workflows/update-tech-company-events.yml) | — | [`update_tech_company_events.py`](scripts/update_tech_company_events.py) | [`tech-company-event-sources.json`](data/tech-company-event-sources.json)<br>[`tech-company-events-curated.json`](data/tech-company-events-curated.json)<br>等 3 个 JSON<br>[`index.html#tech-events`](index.html) |
@@ -86,7 +82,7 @@ flowchart LR
 | **圆桌播客** | 混合 (Agent + Actions) | [`build-roundtable-packet.yml`](.github/workflows/build-roundtable-packet.yml)<br>[`publish-roundtable-episode.yml`](.github/workflows/publish-roundtable-episode.yml) | [`roundtable-podcast-publisher`](.agents/skills/roundtable-podcast-publisher/SKILL.md) | [`build_roundtable_packet.py`](scripts/build_roundtable_packet.py)<br>[`publish_roundtable_episode.py`](scripts/publish_roundtable_episode.py) | [`sources.json`](data/roundtable/sources.json)<br>[`latest_input_packet.json`](data/roundtable/latest_input_packet.json)<br>等 5 个 JSON<br>[`roundtable/`](roundtable/)<br>[`index.html`](index.html) |
 
 <details>
-<summary>展开反查：全部 22 个 <code>scripts/</code> 文件归属表</summary>
+<summary>展开反查：全部 18 个 <code>scripts/</code> 文件归属表</summary>
 
 | 脚本文件 | 所属业务链路 |
 |---|---|
@@ -94,22 +90,18 @@ flowchart LR
 | [`scripts/build_market_briefing_packet.py`](scripts/build_market_briefing_packet.py) | 每日市场早报 |
 | [`scripts/build_pipeline_map.py`](scripts/build_pipeline_map.py) | 平台监控、回执与链路地图 |
 | [`scripts/build_roundtable_packet.py`](scripts/build_roundtable_packet.py) | 圆桌播客 |
-| [`scripts/crypto_fundraising_direct.py`](scripts/crypto_fundraising_direct.py) | Web3 融资追踪与初筛 |
 | [`scripts/deploy_market_briefing.py`](scripts/deploy_market_briefing.py) | 每日市场早报 |
-| [`scripts/evaluate_web3_triage_regression.py`](scripts/evaluate_web3_triage_regression.py) | Web3 融资追踪与初筛 |
-| [`scripts/execution_receipt.py`](scripts/execution_receipt.py) | X Intelligence 情报简报、Web3 融资追踪与初筛、平台监控、回执与链路地图 |
+| [`scripts/execution_receipt.py`](scripts/execution_receipt.py) | X Intelligence 情报简报、平台监控、回执与链路地图 |
 | [`scripts/fetch_polymarket_radar.py`](scripts/fetch_polymarket_radar.py) | Polymarket 全球热点雷达 |
 | [`scripts/finalize_run_status.py`](scripts/finalize_run_status.py) | 每日市场早报 |
 | [`scripts/health_check.py`](scripts/health_check.py) | 平台监控、回执与链路地图 |
-| [`scripts/publish_intelligence_request.py`](scripts/publish_intelligence_request.py) | X Intelligence 情报简报、Web3 融资追踪与初筛 |
 | [`scripts/publish_polymarket_radar.py`](scripts/publish_polymarket_radar.py) | Polymarket 全球热点雷达 |
 | [`scripts/publish_roundtable_episode.py`](scripts/publish_roundtable_episode.py) | 圆桌播客 |
 | [`scripts/publish_world_notes.py`](scripts/publish_world_notes.py) | 世界切片（World Notes） |
-| [`scripts/run_web3_triage_regression.py`](scripts/run_web3_triage_regression.py) | Web3 融资追踪与初筛 |
+| [`scripts/publish_x_intelligence.py`](scripts/publish_x_intelligence.py) | X Intelligence 情报简报 |
 | [`scripts/search_x_author.py`](scripts/search_x_author.py) | X 作者按需检索 |
 | [`scripts/send_gmail_notification.py`](scripts/send_gmail_notification.py) | 每日市场早报、平台监控、回执与链路地图 |
 | [`scripts/update_btc_etf_flow.py`](scripts/update_btc_etf_flow.py) | BTC ETF 资金流 |
-| [`scripts/update_crypto_fundraising.py`](scripts/update_crypto_fundraising.py) | Web3 融资追踪与初筛 |
 | [`scripts/update_tech_company_events.py`](scripts/update_tech_company_events.py) | AI/云/半导体财报追踪 |
 | [`scripts/update_x_intelligence_input.py`](scripts/update_x_intelligence_input.py) | X Intelligence 情报简报 |
 
@@ -129,7 +121,7 @@ flowchart LR
 
 ```bash
 python -m unittest discover -s tests -p 'test_*.py'
-python -m pytest -q tests/test_web3_triage_site.py tests/test_run_status.py tests/test_daily_market_status_sectors.py
+python -m pytest -q tests/test_run_status.py tests/test_daily_market_status_sectors.py
 node --test tests/test_macro_calendar_frontend.mjs tests/test_x_copy.mjs
 python scripts/update_tech_company_events.py --validate-only
 python scripts/build_pipeline_map.py --check
@@ -139,7 +131,7 @@ python scripts/build_pipeline_map.py --check
 
 ## 归档与退役记录
 
-- `data/*/archive/` 和 `run-receipts/` 仍参与历史阅读、重复发布检查及执行核验，不能作为无用文件批量删除。
+- `data/*/archive/` 保留仍在使用的栏目历史；X 发布只更新正文、当日归档和面板状态，邮件结果只见于 Actions 日志。
 - `briefings/`、`markets/` 是旧版文章归档，保留已有链接。
 - `archive/experiments/` 保存退役的联合调度与定时执行测试结果，只作历史记录。
 - “欧洲观察”及其采集工作流、旧行情图表、旧 ETF 图表和逐项目研究按钮已退役。
@@ -149,3 +141,5 @@ python scripts/build_pipeline_map.py --check
 - 旧 X 发布日志和世界切片运行日志移入 `archive/`，仅供历史查阅。
 
 - 美国宏观日历改为 [Cloudflare Worker 代理](cloudflare/us-macro-calendar/README.md)，仅展示日程、Forecast 与 Previous；部署后填写 `macro-calendar.js` 的 `MACRO_CALENDAR_WORKER_URL`。旧日历工作流及 Python 采集链路已退役。
+
+- Web3 融资追踪与 AI 初筛已退役，专属工作流、Skill、脚本、测试、数据归档和融资页面均已删除。

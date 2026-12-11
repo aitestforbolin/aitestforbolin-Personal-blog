@@ -1,6 +1,7 @@
 # 用途：按作者、关键词和时间范围检索 X 帖子，将结果保存到仓库并上传为附件。
 name: Search X author
 
+# 配置此工作流接受的触发方式和输入参数。
 on:
   workflow_dispatch:
     inputs:
@@ -42,13 +43,16 @@ on:
     paths:
       - data/x-author-search-request.json
 
+# 声明任务执行所需的仓库与部署权限。
 permissions:
   contents: write
 
+# 按业务分组控制并发，避免任务同时写入同一份数据。
 concurrency:
   group: x-author-search
   cancel-in-progress: true
 
+# 定义任务的运行环境、超时和执行步骤。
 jobs:
   search:
     runs-on: ubuntu-latest
@@ -57,21 +61,25 @@ jobs:
       SOCIALDATA_API_KEY: ${{ secrets.SOCIALDATA_API_KEY }}
 
     steps:
+      # 获取仓库代码及后续提交所需的历史。
       - name: Check out repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      # 安装工作流指定版本的 Python。
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      # 检查搜索脚本语法并运行现有检索测试。
       - name: Validate search script
         run: |
           python -m py_compile scripts/search_x_author.py
           PYTHONPATH=. python tests/test_search_x_author.py
 
+      # 将手动输入转换为检索参数，执行作者帖子搜索。
       - name: Search author posts from manual inputs
         if: github.event_name == 'workflow_dispatch'
         env:
@@ -94,11 +102,13 @@ jobs:
           fi
           python scripts/search_x_author.py "${args[@]}"
 
+      # 响应请求文件更新，读取其中的条件并执行作者搜索。
       - name: Search author posts from request file
         if: github.event_name == 'push'
         run: |
           python scripts/search_x_author.py --request-file data/x-author-search-request.json
 
+      # 检查结果 JSON 的版本、帖子列表与数量是否一致。
       - name: Validate output
         run: |
           python -m json.tool data/x-author-search.json >/dev/null
@@ -114,6 +124,7 @@ jobs:
           print("validated", payload["resultCount"], "posts")
           PY
 
+      # 上传搜索结果，供 Actions 页面下载，保留七天。
       - name: Upload search result artifact
         uses: actions/upload-artifact@v4
         with:
@@ -122,6 +133,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      # 结果变化时提交到 main，遇到推送冲突则同步后重试。
       - name: Commit latest search result
         run: |
           git config user.name "github-actions[bot]"

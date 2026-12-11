@@ -1,5 +1,6 @@
 # 用途：手动或由后续 Worker 触发每日素材采集；只提交一次采集结果，推送重试不重复调用 API。
 name: Build Roundtable Input Packet
+# 配置此工作流接受的触发方式和输入参数。
 on:
   # Cloudflare Cron 在阶段4接入；本工作流不自行定时。
   workflow_dispatch:
@@ -14,29 +15,37 @@ on:
         required: true
         default: true
         type: boolean
+# 声明任务执行所需的仓库权限。
 permissions:
   contents: write
+# 同一分支的采集串行执行，避免缓存与当天额度相互覆盖。
 concurrency:
   group: roundtable-input-packet-${{ github.ref_name }}
   cancel-in-progress: false
+# 定义采集任务的运行环境、30分钟超时和各段执行步骤。
 jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # 获取所选分支的最新代码，测试分支不会写入 main。
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
+      # 安装采集脚本使用的 Python 运行环境。
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # 安装官方 Gemini SDK 和正文直摘依赖。
       - name: Install Gemini SDK and direct-text extractor
         run: python -m pip install --quiet -r scripts/roundtable_packet_requirements.txt
+      # 先离线验证数据契约、短视频过滤、缓存和每日额度边界。
       - name: Validate contracts offline
         run: |
           python -m unittest discover -s tests -p 'test_roundtable_packet.py' -v
           python scripts/build_roundtable_packet.py --validate-only
+      # 只采集一次，最多运行24分钟，并注入两个用途独立的API密钥。
       - name: Collect once, with cache and per-slice usage journal
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -48,6 +57,7 @@ jobs:
           args=(--slot daily --time-budget-seconds 1440)
           if [[ -n "$MAX_YT_GEMINI" ]]; then args+=(--max-yt-gemini "$MAX_YT_GEMINI"); fi
           python scripts/build_roundtable_packet.py "${args[@]}"
+      # 保留素材包、缓存和台账，供验收及提交失败时恢复。
       - name: Preserve packet and cache for review or recovery
         if: always()
         uses: actions/upload-artifact@v4
@@ -58,6 +68,7 @@ jobs:
             data/roundtable/youtube_cache.json
             data/roundtable/seen_ledger.json
           retention-days: 10
+      # 推送冲突只重试提交，不重复调用模型，并保留远端最新台账。
       - name: Commit collected outputs without repeating Gemini calls
         if: inputs.commit_results
         env:

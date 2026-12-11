@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 
 
+# 检查当期五条报道的必填字段、类别和来源结构。
 def validate(payload):
     if payload.get('schemaVersion') != 1:
         raise ValueError('unsupported schemaVersion')
@@ -60,6 +61,7 @@ def validate(payload):
     return report_date
 
 
+# 按已存在的国家笔记为报道填写对应入口。
 def resolve_country_links(items):
     candidates = []
     for path in sorted((ROOT / 'countries').glob('*.md')):
@@ -84,6 +86,7 @@ def resolve_country_links(items):
     return links
 
 
+# 只有明确授权且目标日期匹配时，才允许替换已有一期。
 def validate_replacement(request, existing):
     """Allow an explicitly authorised replacement of exactly one known edition."""
     expected = request.get('replaceRequestId')
@@ -91,6 +94,7 @@ def validate_replacement(request, existing):
         raise ValueError('daily archive already exists; matching replaceRequestId required')
 
 
+# 读取发布请求，校验后保存当期、日期归档与历史索引。
 def main():
     request = json.loads((DATA / 'world-notes-publish-request.json').read_text())
     request_id = request.get('requestId', '')

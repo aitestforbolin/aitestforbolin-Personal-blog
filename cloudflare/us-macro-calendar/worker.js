@@ -3,6 +3,7 @@
 const UPSTREAM = "https://nfs.faireconomy.media/ff_calendar_thisweek.json";
 const SOURCE_URL = "https://www.forexfactory.com/calendar";
 const CACHE_SECONDS = 21600;
+// 按指标系列配置中文标题、分类及各明细指标的名称。
 const SERIES = {
   "CPI": [
     "美国CPI / 核心CPI",
@@ -160,12 +161,14 @@ const SERIES = {
     }
   ]
 };
+// 映射事件影响等级，并建立原标题到指标系列的索引。
 const FF_IMPACT = { High: ["high", 5], Medium: ["medium", 3] };
 const TITLE_MAP = new Map(Object.entries(SERIES).flatMap(([series, [, , , titles]]) =>
   Object.entries(titles).map(([title, label]) => [title, { series, label }])
 ));
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS" };
 
+// 把同一时刻转换成指定时区的日期、时间和带偏移的 ISO 时间。
 function localTime(moment, timeZone) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
     timeZone, year: "numeric", month: "2-digit", day: "2-digit",
@@ -178,15 +181,18 @@ function localTime(moment, timeZone) {
   return { date, time, iso: `${date}T${time}:${parts.second}${offset}` };
 }
 
+// 保留上游提供的指标文本，将缺失值统一为空值。
 function metricValue(value) {
   return value === null || value === undefined || value === "" ? null : String(value);
 }
 
+// 根据日期、时刻和系列生成稳定编号，供页面识别同一事件。
 async function stableId(date, time, title) {
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${date}|${time}|${title}`));
   return "us-" + Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("").slice(0, 12);
 }
 
+// 筛选美元中高影响事件，将同系列指标合并为统一日历条目。
 export async function buildPayload(rows, now = new Date()) {
   if (!Array.isArray(rows)) throw new Error("Calendar must be an array");
   const grouped = new Map();
@@ -197,6 +203,7 @@ export async function buildPayload(rows, now = new Date()) {
     if (!title || typeof row.date !== "string" || !/(Z|[+-]\d{2}:\d{2})$/.test(row.date)) throw new Error("Invalid USD event");
     const moment = new Date(row.date);
     if (Number.isNaN(moment.getTime())) throw new Error("Invalid event date");
+    // 分别生成美东与北京时间，避免页面再次猜测时区。
     const et = localTime(moment, "America/New_York"), cn = localTime(moment, "Asia/Shanghai");
     const mapping = TITLE_MAP.get(title);
     const series = mapping?.series || `FF::${title}`;
@@ -226,6 +233,7 @@ export async function buildPayload(rows, now = new Date()) {
     event.metrics.push({ id: `metric-${event.metrics.length + 1}`, label: metric.label,
       forecast: metric.forecast, previous: metric.previous, unit: null, sourceUrl: SOURCE_URL });
   }
+  // 按计划时间排序，并输出网站所需的日历和健康状态字段。
   const events = [...grouped.values()].sort((a, b) =>
     a.scheduledAt.localeCompare(b.scheduledAt) || a.id.localeCompare(b.id));
   return { schemaVersion: 2, generatedAt: now.toISOString(), timezone: "Asia/Shanghai",
@@ -233,6 +241,7 @@ export async function buildPayload(rows, now = new Date()) {
     sourcePolicy: "Forex Factory weekly JSON: USD Medium/High events; schedule, Forecast and Previous only.", events };
 }
 
+// 统一生成带跨域与缓存响应头的 JSON 返回值。
 function jsonResponse(body, status, cacheControl) {
   return new Response(JSON.stringify(body), { status, headers: {
     ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": cacheControl,
@@ -240,15 +249,18 @@ function jsonResponse(body, status, cacheControl) {
 }
 
 export default {
+  // 处理预检及 GET、HEAD 请求，其他方法返回不允许。
   async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (!["GET", "HEAD"].includes(request.method)) {
       return new Response("Method not allowed", { status: 405, headers: { ...CORS, Allow: "GET, HEAD, OPTIONS" } });
     }
     // One key per Worker host, regardless of path/query; cache-busting cannot bypass the edge cache.
+    // 同一 Worker 主机共用缓存键，查询参数无法绕过边缘缓存。
     const cacheKey = new Request(new URL("/macro-calendar", request.url).origin + "/macro-calendar");
     const cache = caches.default;
     let response = await cache.match(cacheKey);
+    // 缓存未命中时请求上游，转换成功后保存六小时边缘缓存。
     if (!response) {
       try {
         const upstream = await fetch(UPSTREAM, {
@@ -260,6 +272,7 @@ export default {
         response = jsonResponse(payload, 200, `public, max-age=300, s-maxage=${CACHE_SECONDS}`);
         // Cache API uses s-maxage to retain the shared response for six hours.
         await cache.put(cacheKey, response.clone());
+      // 上游失败时返回不可用状态，且不缓存错误响应。
       } catch {
         response = jsonResponse({ schemaVersion: 2, status: "unavailable", events: [],
           message: "Forex Factory 日历暂时不可用，请稍后重试。" }, 502, "no-store");

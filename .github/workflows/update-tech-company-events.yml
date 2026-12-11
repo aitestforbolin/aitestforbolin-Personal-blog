@@ -1,6 +1,7 @@
 # 用途：采集并校验 AI、云计算和半导体公司的财报日程，将有效变化提交到网站。
 name: Update AI company earnings
 
+# 配置此工作流接受的触发方式和输入参数。
 on:
   push:
     branches: [main]
@@ -14,37 +15,45 @@ on:
     - cron: "50 21 * * *"
   workflow_dispatch:
 
+# 声明任务执行所需的仓库与部署权限。
 permissions:
   contents: write
 
+# 按业务分组控制并发，避免任务同时写入同一份数据。
 concurrency:
   group: update-technology-company-events
   cancel-in-progress: false
 
+# 定义任务的运行环境、超时和执行步骤。
 jobs:
   update-events:
     runs-on: ubuntu-latest
     timeout-minutes: 12
 
     steps:
+      # 获取仓库代码及后续提交所需的历史。
       - name: Check out repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      # 安装工作流指定版本的 Python。
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
+      # 读取官方页面和财报日历，更新公司事件数据。
       - name: Refresh official event sources
         run: python scripts/update_tech_company_events.py
 
+      # 校验输出日历，并运行已有的财报更新逻辑测试。
       - name: Validate calendar data and updater behavior
         run: |
           python scripts/update_tech_company_events.py --validate-only
           python -m unittest discover -s tests -p 'test_tech_company_events.py' -v
 
+      # 数据文件变化时提交，并在推送冲突后同步 main 重试。
       - name: Commit and push semantic changes
         run: |
           if git diff --quiet -- data/tech-company-events.json; then

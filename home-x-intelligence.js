@@ -22,7 +22,7 @@
 
   function validate(data) {
     if (!data || typeof data !== "object") throw new Error("Invalid X intelligence payload");
-    if (Number(data.schemaVersion) !== 1) throw new Error("Unsupported X intelligence schema");
+    if (![1, 2].includes(Number(data.schemaVersion))) throw new Error("Unsupported X intelligence schema");
     return data;
   }
 
@@ -102,11 +102,22 @@
     });
   }
 
+  // schemaVersion 2 按分类计数并显示机会数；旧版沿用 topics 计数。
+  function statsText(payload) {
+    const posts = "扫描 " + Number(payload.sourcePostCount || 0) + " 条帖子";
+    if (Array.isArray(payload.categories)) {
+      const items = payload.categories.reduce(function (sum, category) {
+        return sum + (Array.isArray(category.items) ? category.items.length : 0);
+      }, 0);
+      const actions = Array.isArray(payload.actionItems) ? payload.actionItems.length : 0;
+      return posts + " · " + items + " 条整理 · " + actions + " 个机会";
+    }
+    return posts + " · " + (payload.topics || []).length + " Topics";
+  }
+
   function render(payload) {
     updated.textContent = formatUpdated(payload.generatedAt);
-    stats.textContent = payload.status === "success"
-      ? "扫描 " + Number(payload.sourcePostCount || 0) + " Posts · " + (payload.topics || []).length + " Topics"
-      : "等待 ChatGPT Brief";
+    stats.textContent = payload.status === "success" ? statsText(payload) : "等待 ChatGPT Brief";
 
     const highlights = Array.isArray(payload.homeHighlights) && payload.homeHighlights.length
       ? payload.homeHighlights

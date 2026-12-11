@@ -1,108 +1,55 @@
 ---
 name: x-intelligence-publisher
-description: Read the canonical 24h X List packet, cluster it into a concise research brief, publish the structured result to the Bolin Brief website, and send a short completion email.
+description: 根据 X 素材包撰写中文分类阅读摘要和可参与机会，并提交写作结果。用于每日 X Intelligence 写作任务。
 ---
 
-# X Intelligence Publisher
+# X 阅读摘要
 
-## Goal
-Generate the daily X Intelligence briefing from data/x-intelligence-input.json in aitestforbolin/aitestforbolin-Personal-blog main.
-Publish the finalized structured briefing to data/x-intelligence.json on main.
-GitHub Actions collects and atomically publishes the data; the independently scheduled ChatGPT task validates the fresh input, writes the publication request, and produces the research briefing. Do not re-scrape X or call SocialData from the Chat task.
+通过 GitHub Connector 读取 `aitestforbolin/aitestforbolin-Personal-blog` 的 main 分支 `data/x-intelligence-input.json`，按以下要求写作，并提交到 `data/x-intelligence-publish-request.json`。
 
-## Repository and access contract
+## 编辑要求
 
-Repository: aitestforbolin/aitestforbolin-Personal-blog
-Branch: main
-Required reads: data/x-intelligence-input.json, data/x-intelligence-refresh-status.json, and current data/x-intelligence.json.
-Chat task writes: data/x-intelligence-trigger.json, data/x-intelligence-publish-request.json, and after notification the finalized current/request-specific receipts. The publisher Action writes the byte-identical current data/x-intelligence.json and immutable daily archive data/x-intelligence/archive/YYYY-MM-DD.json, then records publication in the receipt.
-All GitHub reads and writes must use the connected GitHub Connector. Do not use local Git, CLI, shell Git, or another GitHub write path.
+- 只依据素材包，说清楚谁或什么项目发生了什么、关注账号在聊什么，写成简洁阅读笔记。转述观点时说明是谁的看法，传闻标明传闻。
+- 结合 Quote、转推原文和有信息的回复理解内容；纯转推不算独立来源。图片、视频或链接缺少文字上下文时不猜测，不额外搜索。
+- 过滤娱乐、体育、社会与政治新闻、生活闲聊、纯价格喊单、返佣、抽奖和交易竞赛广告。直接影响市场的政策、监管、关税和美联储信息保留。
+- 同一事件合并，按讨论热度和信息新鲜度排序；保留素材包里的原帖链接，没有内容就留空，不凑数。
 
-## Time contract
+## 写什么
 
-Run automatically at 09:00 Asia/Shanghai under the enabled X Intelligence Scheduled Task. X and Web3 are independent runs; neither waits for the user or for the other task. If a valid archive for today already exists, verify it and stop without starting another collection.
-Interpret reportDate in Asia/Shanghai.
+先扫描全部帖子及其引用、转推上下文，整理可参与机会：TGE、空投查询或领取、打新、Launchpool、积分任务、测试网、白名单、质押理财及限时报名等。单个账号提到也可收录；同一机会合并，最多 15 条，截止时间最近的优先。参与条件与时间只按素材写，缺少截止时间用 null。
 
-## Input hard gates
+再按固定顺序整理三类，每类 0–12 条：
 
-Require: readable JSON; schemaVersion == 1; listsRequested == 4; listsCompleted == 4; stoppedForBudget == false; posts is an array; stats.uniqueTweetsInWindow == posts.length; generatedAt is present and no more than 6 hours old.
+| id | name | 范围 |
+|---|---|---|
+| crypto | 币圈 / Web3 | 项目、协议、交易所、融资、安全、链上数据、代币、ETF 和行业叙事 |
+| ai | AI / 科技 | 模型、产品、公司、工具和重要科技新闻 |
+| macro | 宏观 / 美股 | 利率、经济数据、美股、商品、外汇和影响市场的政策 |
 
-For every newly collected input, `executionLineage` and the schemaVersion 2 refresh receipt are mandatory. Validate all of the following before using the packet:
+标题含主体名，最多 30 字；摘要 1–3 句、最多 120 字。机会可同时列入分类，但分类只简述、不重复参与细节。不写“为什么值得看”，不单列事实、KOL 判断或分歧分析。
 
-- `executionLineage.requestId == receipt.requestId` and `executionLineage.runId == receipt.runId`;
-- `executionLineage.triggerSha == receipt.lineage.triggerSha` and both values are non-empty;
-- requestId matches `^[A-Za-z0-9._-]+$` before using it in a receipt archive path;
-- collection status is `success` or `empty_valid`, validation status is `success`, and receipt result is not `failed`;
-- the input lineage timestamps are equal to the receipt timestamps through `completedAt`.
+`overview` 用 2–3 句概括主线和机会数量；`homeHighlights` 写 3–5 条独立短句，有机会时第一条写最重要的机会。内容不足时允许少写；空素材时机会、首页简讯和各分类 items 都为空数组。
 
-Use requestId + triggerSha as the authoritative freshness proof. `generatedAt` is only a secondary sanity check. Never accept a packet merely because a model- or collector-supplied time appears recent. A legacy input or archive without executionLineage must remain readable for backward compatibility, but it must not prove a new scheduled run and must not be republished as today's result.
-If any gate fails, do not overwrite data/x-intelligence.json. Report the failure in ChatGPT. If Gmail is connected and available, send a short failure email with subject "X Intelligence 未更新" and the specific reason. Never substitute stale data.
+## 提交格式
 
-An empty posts array is valid only if every other hard gate passes; publish an empty-day briefing rather than inventing topics.
+提交一个 JSON 对象，顶层只有以下五个字段：
 
-## Evidence contract
+```json
+{
+  "requestId": "复制素材包 executionLineage.requestId",
+  "overview": "今天的主线与机会数量。",
+  "homeHighlights": ["首页简讯"],
+  "actionItems": [
+    {"title": "项目名 + 事项", "type": "空投", "project": "项目名", "detail": "参与方式与条件，1–2 句。", "deadline": null, "sourceUrls": ["素材包原帖链接"]}
+  ],
+  "categories": [
+    {"id": "crypto", "name": "币圈 / Web3", "items": [{"title": "主体与事件", "summary": "发生了什么、大家怎么聊。", "sourceUrls": ["素材包原帖链接"]}]},
+    {"id": "ai", "name": "AI / 科技", "items": []},
+    {"id": "macro", "name": "宏观 / 美股", "items": []}
+  ]
+}
+```
 
-Use only the supplied X packet as evidence. Do not browse the web to fill gaps or add outside facts during the scheduled run.
-Treat the packet as an information-monitoring feed, not a verified-news database.
-Keep source statements, KOL interpretations, and propagation/attention signals distinct. Do not turn an unverified KOL claim into a verified fact.
-Interpret Quote Posts together with quoted context when available. Retweets are primarily propagation signals and must not be counted as independent factual sources.
-Replies are not automatically noise; keep meaningful new information, disagreement, evidence, or interpretation.
-If image/video/link content lacks enough textual context, mark it context-insufficient rather than guessing.
+机会 type 使用 TGE、空投、打新、Launchpool、测试网、白名单、质押理财、活动或其他；每条机会附 1–3 个原帖链接，每条分类摘要附 1–5 个。
 
-## Analysis contract
-
-Do not summarize tweet by tweet. Cluster Posts into the same underlying events/topics.
-Prioritize genuinely new information; multi-account discussion; project/protocol/product changes; financing, partnership, governance, security, token, chain, market-structure and on-chain developments; explicit new KOL theses; macro/market information materially relevant to Web3; weak signals; and meaningful disagreements.
-Avoid routine price chatter, generic promotion, repetitive reposts, engagement bait, greetings, and low-information memes unless repetition itself is the signal.
-
-## Output limits
-
-Main topics: 5 to 10 when evidence supports them; never invent topics to reach five.
-Watchlist: at most 8.
-Disagreements: at most 6.
-Noise summary: at most 8 short items.
-Order topics by practical research importance. The homepage no longer renders topic cards; it uses homeHighlights only.
-
-## Output JSON contract
-
-Top-level fields must be exactly: schemaVersion, status, reportDate, generatedAt, sourceGeneratedAt, sourcePostCount, sourceListCount, executionLineage, executionStatus, overview, homeHighlights, topics, watchlist, disagreements, noiseSummary.
-schemaVersion = 1; status = "success"; reportDate = current Asia/Shanghai YYYY-MM-DD; generatedAt = ISO timestamp with +08:00; sourceGeneratedAt copied from input; sourcePostCount = posts.length; sourceListCount = 4.
-`executionLineage` must copy runId, requestId, triggerSha, githubRunId, scheduledAt, startedAt, sourceCheckedAt, sourceUpdatedAt, and completedAt from the validated collector lineage, then add the actual `publishedAt`. Do not substitute generatedAt for another timestamp. `executionStatus` must preserve the collector's exact collection outcome (`success` or `empty_valid`), validation status, and verified publication status. Notification is finalized in the run receipt after the email attempt, not guessed inside the immutable publication.
-homeHighlights must be an array of 3 to 5 concise Chinese sentences for the homepage. Each item must contain one distinct information point, with no numeric prefix, no bullet character in the text, and no duplicated wording. Prefer one line each: major regulatory/market shift, major project/ecosystem development, important emerging narrative, and any key counter-signal or divergence. Keep each item compact enough to scan quickly.
-Each topics item contains: title, importance (high or medium), summary, whyItMatters, facts, interpretations, authors, sourceUrls, sourceCount, confidence (high, medium, or low).
-Each watchlist item contains: signal, reason, authors, sourceUrls.
-Each disagreements item contains: topic, positions, sourceUrls.
-noiseSummary is an array of short Chinese strings.
-All sourceUrls must come from the packet only. Do not write hidden reasoning, credentials, API details, or raw private configuration.
-
-## Publication contract
-
-Read current data/x-intelligence.json only as publication state, not evidence.
-For every successful daily publication, write the complete finalized JSON to both:
-- current: data/x-intelligence.json
-- immutable archive: data/x-intelligence/archive/YYYY-MM-DD.json
-Before publishing, check whether today's archive already exists. Never overwrite an existing archive. If it already exists, treat that date as already published and verify the existing archive instead of creating a second copy.
-For a new date, write the full payload and matching requestId/triggerSha to data/x-intelligence-publish-request.json through the GitHub Connector. Wait for .github/workflows/publish-intelligence-request.yml. Its publisher Action validates the request and atomically commits byte-identical current and archive files; do not directly write either file or use another publication path.
-After the Action, read both remote files and the receipt back. Confirm status == "success", reportDate is today, sourceGeneratedAt equals input generatedAt, sourcePostCount equals posts.length, requestId/triggerSha match, current is byte-identical to the archive, and the receipt records publication success with the actual commit SHA. A green Action alone is insufficient. If any check fails, report the exact stage and preserve the last good current publication.
-
-The publisher Action records `timestamps.publishedAt` and `stages.publication.status = "success"` with its actual commit SHA. After read-back, preserve its collector and publication timestamps and SHA when finalizing the receipt after the notification attempt. Do not claim final success while notification is still `not_run`.
-
-## Chat output
-
-The scheduled Chat result is also a reading surface. Present the same briefing in compact Chinese: date and scan count, overview, numbered main topics, watchlist, disagreements when present, and source links for important topics. Do not reproduce all raw Posts.
-
-## Email notification
-
-After and only after GitHub publication and read-back verification succeed, if Gmail is connected and available, send one short notification email to the user connected Gmail account.
-Subject: X Intelligence 已更新｜YYYY-MM-DD
-Body: say the briefing is complete, include source Post count and main topic count, and ask the user to open ChatGPT or Bolin Brief. Do not copy the full briefing.
-If Gmail is unavailable, do not fail publication; say in Chat that the site update succeeded but email was skipped.
-If the briefing fails before publication, send a short failure email when Gmail is available.
-
-After the notification attempt, finalize the receipt:
-
-- sent: notification `success`, record provider/message id when returned, and set top-level result to `success`;
-- unavailable or failed after verified publication: notification `failed` with the real reason and top-level result `degraded`; never roll back publication;
-- validation/publication failure: mark that stage `failed`, keep later stages `not_run`, and set top-level result `failed`.
-
-Write the finalized receipt to both `data/x-intelligence-refresh-status.json` and the request-specific receipt archive. Never overwrite a receipt archive belonging to a different runId. `scheduledAt` may be null when the scheduler did not provide an authoritative value; never copy legacy `requestedAt` into it. Final top-level results are `success`, `degraded`, `unchanged`, `failed`, or `not_run`; collector-only `in_progress` is temporary.
+素材包缺失、无法读取或日期不是北京时间今天时，简短报告素材未就绪并结束。提交后简短说明“写作已提交”；程序生成正文、归档和面板状态；邮件由工作流收尾发送，不回写仓库。同一天重发会替换当天归档。

@@ -33,12 +33,14 @@ LEDGER_PATH = ROOT / "data" / "roundtable" / "seen_ledger.json"
 FEED_PATH = ROOT / "roundtable" / "feed.xml"
 
 
+# 读取节目配置或索引，文件不存在时使用默认值。
 def load_json(path: Path, default: dict) -> dict:
     if not path.exists():
         return default
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+# 将秒数转换为分秒或时分秒，供播放器和章节展示。
 def fmt_mmss(seconds: float) -> str:
     s = max(0, int(round(seconds)))
     m, rem = divmod(s, 60)
@@ -48,6 +50,7 @@ def fmt_mmss(seconds: float) -> str:
     return f"{m:02d}:{rem:02d}"
 
 
+# 检查节目编号、档位、标题和每段对话的角色及正文。
 def validate_publish_request(req: dict, cast_cfg: dict) -> list[str]:
     errors: list[str] = []
     if req.get("schemaVersion") != 1:
@@ -76,6 +79,7 @@ def validate_publish_request(req: dict, cast_cfg: dict) -> list[str]:
     return errors
 
 
+# 并发合成各段对白，计算时间轴并拼接成整期 MP3。
 async def synthesize_episode_mp3(
     dialogue: list[dict],
     cast_cfg: dict,
@@ -87,6 +91,7 @@ async def synthesize_episode_mp3(
     sem = asyncio.Semaphore(concurrency)
     tmpdir = Path(tempfile.mkdtemp(prefix="roundtable_tts_"))
     try:
+        # 按角色声线合成单段对白，失败时最多尝试三次。
         async def synth_one(idx: int, turn: dict) -> tuple[int, Path]:
             cfg = cast_cfg[turn["speaker"]]
             seg_path = tmpdir / f"seg_{idx:04d}.mp3"
@@ -108,10 +113,12 @@ async def synthesize_episode_mp3(
                         await asyncio.sleep(1.2 * (attempt + 1))
             return idx, seg_path
 
+        # 并发合成各段对白，再按原始对话顺序排列。
         tasks = [synth_one(i, t) for i, t in enumerate(dialogue)]
         results = await asyncio.gather(*tasks)
         results.sort(key=lambda x: x[0])
 
+        # 生成段间静音，使对白切换时保留短暂停顿。
         gap_mp3 = tmpdir / "gap.mp3"
         subprocess.run(
             [
@@ -126,6 +133,7 @@ async def synthesize_episode_mp3(
         cum_sec = 0.0
         concat_lines: list[str] = []
 
+        # 测量每段音频时长，累积起止时间并生成拼接清单。
         for i, (_, seg_path) in enumerate(results):
             probe = subprocess.run(
                 [
@@ -150,6 +158,7 @@ async def synthesize_episode_mp3(
             else:
                 cum_sec += dur
 
+        # 按清单拼接对白与静音，输出整期单声道 MP3。
         concat_file = tmpdir / "concat.txt"
         concat_file.write_text("\n".join(concat_lines) + "\n", encoding="utf-8")
 
@@ -167,6 +176,7 @@ async def synthesize_episode_mp3(
         shutil.rmtree(tmpdir, ignore_errors=True)
 
 
+# 按话题首次出现的位置生成章节跳转时间。
 def compute_chapters(timed_dialogue: list[dict]) -> list[dict]:
     chapters: list[dict] = []
     seen_sections: set[str] = set()
@@ -182,6 +192,7 @@ def compute_chapters(timed_dialogue: list[dict]) -> list[dict]:
     return chapters
 
 
+# 保留最近若干期音频并重建独立分支，返回带提交版本的 CDN 链接。
 def publish_to_audio_cdn_branch(
     mp3_path: Path,
     branch: str = "roundtable-audio-cdn",
@@ -249,6 +260,7 @@ def publish_to_audio_cdn_branch(
         shutil.rmtree(tmpdir, ignore_errors=True)
 
 
+# 将节目配置和最近节目列表转换为可订阅的 RSS。
 def build_rss_xml(podcast_cfg: dict, episodes_meta: list[dict]) -> str:
     title = html.escape(podcast_cfg.get("title", "三人圆桌"))
     desc = html.escape(podcast_cfg.get("subtitle", "高密度大白话时政对谈"))
@@ -298,8 +310,10 @@ def build_rss_xml(podcast_cfg: dict, episodes_meta: list[dict]) -> str:
 """
 
 
+# 将本期使用的素材指纹和已覆盖话题写入去重记录。
 def update_dedup_ledger(req: dict, now_iso: str) -> None:
     ledger = load_json(LEDGER_PATH, {"schemaVersion": 1, "seenItems": [], "coveredTopics": []})
+    # 读取已使用的素材指纹，防止重复写入去重记录。
     existing_fps = {it.get("fingerprint") for it in ledger.get("seenItems", [])}
 
     for fp in req.get("usedFingerprints") or []:
@@ -325,6 +339,7 @@ def update_dedup_ledger(req: dict, now_iso: str) -> None:
     LEDGER_PATH.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+# 校验发布请求，合成音频并更新节目详情、索引和订阅源。
 def main() -> int:
     parser = argparse.ArgumentParser(description="Synthesize and publish Roundtable episode.")
     parser.add_argument("--request", type=Path, default=REQUEST_PATH)
@@ -342,6 +357,7 @@ def main() -> int:
     if errs:
         raise SystemExit("Invalid publish_request: " + "; ".join(errs))
 
+    # 仅校验模式输出基本统计后退出，不进行语音合成。
     if args.validate_only:
         total_chars = sum(len(t["text"]) for t in req["dialogue"])
         print(f"VALIDATE_OK episode={req['episodeId']} turns={len(req['dialogue'])} chars={total_chars}")
@@ -353,9 +369,11 @@ def main() -> int:
     if out_mp3.is_dir() or out_mp3.suffix.lower() != ".mp3":
         out_mp3 = out_mp3 / mp3_filename
 
+    # 合成完整节目并读取文件大小，供播放和 RSS 使用。
     timed_dialogue, total_sec = asyncio.run(synthesize_episode_mp3(req["dialogue"], cast_cfg, out_mp3))
     audio_bytes = out_mp3.stat().st_size
 
+    # 按参数选用测试链接、本地路径或独立音频分支的 CDN 链接。
     if args.audio_url_override:
         audio_url = args.audio_url_override
     elif args.local_audio_out:
@@ -367,6 +385,7 @@ def main() -> int:
     chapters = compute_chapters(timed_dialogue)
     total_chars = sum(len(t["text"]) for t in timed_dialogue)
 
+    # 将音频地址、章节、角色和逐段时间轴组装为节目详情。
     episode_full = {
         "schemaVersion": 1,
         "episodeId": ep_id,
@@ -388,11 +407,13 @@ def main() -> int:
         "dialogue": timed_dialogue,
     }
 
+    # 按节目编号保存完整详情，供页面加载逐字稿和章节。
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
     ep_path = ARCHIVE_DIR / f"{ep_id}.json"
     ep_path.write_text(json.dumps(episode_full, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     # Update master index `data/roundtable.json`
+    # 替换同编号节目并更新按发布时间排序的首页索引。
     index_data = load_json(INDEX_PATH, {"schemaVersion": 1, "episodes": []})
     existing_eps = [e for e in index_data.get("episodes", []) if e.get("episodeId") != ep_id]
 
@@ -427,10 +448,12 @@ def main() -> int:
     INDEX_PATH.write_text(json.dumps(master_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     # Rebuild Podcast RSS 2.0 feed
+    # 根据最新节目索引重建 RSS 订阅源。
     FEED_PATH.parent.mkdir(parents=True, exist_ok=True)
     FEED_PATH.write_text(build_rss_xml(podcast_cfg, episodes_sorted), encoding="utf-8")
 
     # Commit covered topics & fingerprints to dedup ledger
+    # 将本期使用的素材和话题记入后续节目去重记录。
     update_dedup_ledger(req, now_iso)
 
     print(f"PUBLISH_OK episode={ep_id} duration={episode_full['durationLabel']} audio={audio_url}")

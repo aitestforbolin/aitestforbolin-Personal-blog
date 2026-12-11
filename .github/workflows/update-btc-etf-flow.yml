@@ -9,10 +9,12 @@ on:
 permissions:
   contents: write
 
+# 按业务分组控制并发，避免任务同时写入同一份数据。
 concurrency:
   group: btc-etf-writer
   cancel-in-progress: false
 
+# 定义任务的运行环境、超时和执行步骤。
 jobs:
   update-btc-etf-flow:
     runs-on: ubuntu-latest
@@ -24,6 +26,7 @@ jobs:
         with:
           fetch-depth: 0
 
+      # 安装工作流指定版本的 Python。
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -33,6 +36,7 @@ jobs:
       - name: Check BTC ETF flow summary logic
         run: python -m unittest tests.test_btc_etf_flow
 
+      # 抓取并汇总最近五日 ETF 资金流，总计未齐时保留旧数据。
       - name: Refresh BTC ETF flow data
         run: python scripts/update_btc_etf_flow.py
 

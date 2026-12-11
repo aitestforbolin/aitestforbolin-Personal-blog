@@ -1,27 +1,35 @@
 # 用途：响应世界切片发布请求，校验五条报道并提交当期内容、归档和索引。
 name: Publish World Notes
+# 配置此工作流接受的触发方式和输入参数。
 on:
   push:
     branches: [main]
     paths: [data/world-notes-publish-request.json]
+# 声明任务执行所需的仓库与部署权限。
 permissions:
   contents: write
+# 按业务分组控制并发，避免任务同时写入同一份数据。
 concurrency:
   group: world-notes-publication
   cancel-in-progress: false
+# 定义任务的运行环境、超时和执行步骤。
 jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
+      # 获取仓库代码，供本次任务读取和执行。
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
+      # 安装此任务指定版本的 Python 运行环境。
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # 安装 YAML 解析依赖，供发布脚本读取配置。
       - run: python -m pip install pyyaml
+      # 在最新 main 上校验并发布当前世界切片请求，推送失败时重试。
       - name: Publish current request against latest main
         shell: bash
         run: |

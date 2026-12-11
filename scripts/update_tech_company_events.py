@@ -79,6 +79,7 @@ TIMEZONE_ALIASES = {
 }
 
 
+# 收集网页正文、链接和时间标签，供财报日程识别。
 class PageParser(HTMLParser):
     """Collect links, visible text, and machine-readable time values."""
 
@@ -126,10 +127,12 @@ class PageParser(HTMLParser):
         self._anchor_parts = []
 
 
+# 读取本地来源配置、人工日程或历史结果。
 def load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+# 按超时和响应大小限制抓取网页文本。
 def fetch_text(url: str) -> str:
     request = Request(
         url,
@@ -146,6 +149,7 @@ def fetch_text(url: str) -> str:
     return body.decode(encoding, errors="replace")
 
 
+# 将网页交给解析器，提取正文、链接和时间信息。
 def parse_page(html: str) -> PageParser:
     parser = PageParser()
     parser.feed(html)
@@ -154,20 +158,24 @@ def parse_page(html: str) -> PageParser:
 
 
 
+# 判断标题是否包含财报或业绩发布关键词。
 def is_material_title(title: str) -> bool:
     return bool(EARNINGS_PATTERN.search(" ".join(title.split())))
 
 
+# 提取小写主机名并去除 www 前缀，统一域名比较。
 def normalize_domain(value: str) -> str:
     hostname = (urlparse(value).hostname or "").lower()
     return hostname[4:] if hostname.startswith("www.") else hostname
 
 
+# 检查链接是否属于允许的来源域名或其子域名。
 def domain_allowed(url: str, allowed_domains: Iterable[str]) -> bool:
     hostname = normalize_domain(url)
     return any(hostname == domain or hostname.endswith("." + domain) for domain in allowed_domains)
 
 
+# 将英文月份全称或缩写转换为月份数字。
 def month_number(value: str) -> int:
     cleaned = value.lower().rstrip(".")
     months = {
@@ -199,6 +207,7 @@ def month_number(value: str) -> int:
     return months[cleaned]
 
 
+# 解析 ISO 时间，未带时区时补上来源默认时区。
 def parse_iso_datetime(value: str, default_timezone: str) -> Optional[datetime]:
     normalized = value.strip().replace("Z", "+00:00")
     try:
@@ -210,6 +219,7 @@ def parse_iso_datetime(value: str, default_timezone: str) -> Optional[datetime]:
     return parsed
 
 
+# 识别正文中的英文和数字日期，同时保留其文本位置。
 def natural_date_candidates(text: str, year: int) -> List[Tuple[date, int]]:
     candidates: List[Tuple[date, int]] = []
     for match in DATE_PATTERN.finditer(text):
@@ -227,6 +237,7 @@ def natural_date_candidates(text: str, year: int) -> List[Tuple[date, int]]:
     return sorted(set(candidates), key=lambda item: item[1])
 
 
+# 根据上下文选择活动日期，排除发布日期、回放和财季结束日。
 def select_event_date(
     parser: PageParser, text: str, default_timezone: str, start: date, end: date
 ) -> Tuple[Optional[date], Optional[datetime], int]:
@@ -255,6 +266,7 @@ def select_event_date(
     return None, None, 0
 
 
+# 在日期附近识别具体时刻，并转换时区缩写。
 def time_from_context(text: str, position: int, default_timezone: str) -> Tuple[Optional[time], str]:
     context = text[position : position + 350]
     match = TIME_PATTERN.search(context)
@@ -279,11 +291,13 @@ def time_from_context(text: str, position: int, default_timezone: str) -> Tuple[
     return time(hour, minute), zone_name
 
 
+# 仅将符合财报标题规则的内容识别为财报事件。
 def classify_event(title: str, body: str = "") -> Optional[str]:
     # A product page mentioning earnings elsewhere is not an earnings event.
     return "earnings" if is_material_title(title) else None
 
 
+# 从标题或正文识别财年、季度及用于去重的期间标识。
 def extract_reported_period(text: str) -> Tuple[str, str]:
     ordinal_match = re.search(
         r"\b(?P<quarter>[1-4])(?:st|nd|rd|th)\s+Quarter\s+(?P<fiscal>FY\s*)?(?P<year>20\d{2}|\d{2})\b",
@@ -340,6 +354,7 @@ def extract_reported_period(text: str) -> Tuple[str, str]:
 
 
 
+# 组合公司和财报期间，生成事件编号与中文名称。
 def event_identity_and_name(
     company: Dict[str, Any], title: str, body: str, event_day: date
 ) -> Tuple[str, str, str]:
@@ -348,6 +363,7 @@ def event_identity_and_name(
     return f"{company['id']}-earnings-{slug}", name, period
 
 
+# 识别盘前、盘后或具体时刻，无法确定时标记待定。
 def market_timing(text: str, exact_time: Optional[time]) -> str:
     lowered = text.lower()
     if "after market close" in lowered or "after the close of the market" in lowered:
@@ -357,6 +373,7 @@ def market_timing(text: str, exact_time: Optional[time]) -> str:
     return "scheduled_time" if exact_time else "time_tbd"
 
 
+# 将官方页面中的财报日期与时间转换为统一事件结构。
 def build_discovered_event(
     company: Dict[str, Any],
     title: str,
@@ -436,6 +453,7 @@ def build_discovered_event(
 
 
 
+# 从公司官方投资者页面发现并读取财报详情链接。
 def discover_company_events(
     company: Dict[str, Any], start: date, end: date, source_health: Optional[Dict[str, int]] = None
 ) -> List[Dict[str, Any]]:
@@ -478,6 +496,7 @@ def discover_company_events(
     return events
 
 
+# 将第三方日历的时间描述统一为盘前、盘后或待定。
 def normalize_calendar_time(value: Any) -> str:
     text = " ".join(str(value or "").lower().replace("-", " ").split())
     if text == "time pre market":
@@ -491,6 +510,7 @@ def normalize_calendar_time(value: Any) -> str:
     return "time_tbd"
 
 
+# 解析日历中的报告期，无法解析时按事件季度生成标识。
 def calendar_reported_period(value: Any, event_day: date) -> Tuple[str, str]:
     raw = str(value or "").strip()
     for pattern in ("%m/%d/%Y", "%Y-%m-%d", "%m/%d/%y"):
@@ -503,6 +523,7 @@ def calendar_reported_period(value: Any, event_day: date) -> Tuple[str, str]:
     return f"{event_day.year} Q{quarter}", f"{event_day.year}-q{quarter}"
 
 
+# 逐日查询 Nasdaq 财报日历，只保留配置中的公司。
 def discover_earnings_calendar_events(config: Dict[str, Any], companies: Sequence[Dict[str, Any]], start: date, end: date) -> List[Dict[str, Any]]:
     """Read Nasdaq's public daily earnings calendar and retain tracked symbols only."""
     calendar = config.get("earnings_calendar", {})
@@ -543,6 +564,7 @@ def discover_earnings_calendar_events(config: Dict[str, Any], companies: Sequenc
 
 
 
+# 提取事件日期和时间字段，用于判断日程是否变更。
 def timing_signature(event: Dict[str, Any]) -> Tuple[Any, ...]:
     return (
         event.get("date_type"),
@@ -555,6 +577,7 @@ def timing_signature(event: Dict[str, Any]) -> Tuple[Any, ...]:
     )
 
 
+# 读取精确日期或时间窗口起点，缺失时抛出错误。
 def event_start_date(event: Dict[str, Any]) -> date:
     value = event.get("date_bjt") or event.get("window_start")
     if not value:
@@ -562,6 +585,7 @@ def event_start_date(event: Dict[str, Any]) -> date:
     return date.fromisoformat(value)
 
 
+# 读取事件窗口终点，单日事件沿用其日期。
 def event_end_date(event: Dict[str, Any]) -> date:
     value = event.get("window_end") or event.get("date_bjt") or event.get("window_start")
     if not value:
@@ -569,16 +593,19 @@ def event_end_date(event: Dict[str, Any]) -> date:
     return date.fromisoformat(value)
 
 
+# 检查事件的日期窗口是否与查询区间重叠。
 def within_horizon(event: Dict[str, Any], start: date, end: date) -> bool:
     return event_end_date(event) >= start and event_start_date(event) <= end
 
 
+# 按确认程度和日期精确度，比较同一事件的来源优先级。
 def preference_score(event: Dict[str, Any]) -> Tuple[int, int]:
     confirmation = {"confirmed": 3, "guided": 2, "inferred": 1}.get(event.get("confirmation"), 0)
     date_type = 1 if event.get("date_type") == "exact" else 0
     return confirmation, date_type
 
 
+# 按公司和财报期间匹配同一事件，避免不同来源重复上榜。
 def matching_earnings_event_id(selected: Dict[str, Dict[str, Any]], event: Dict[str, Any]) -> Optional[str]:
     """Find the same earnings release even when calendar and IR use different IDs."""
     if event.get("event_category") != "earnings":
@@ -596,6 +623,7 @@ def matching_earnings_event_id(selected: Dict[str, Dict[str, Any]], event: Dict[
     return None
 
 
+# 合并历史、人工和新发现的事件，保留优先来源并记录时间变更。
 def merge_events(
     companies: Sequence[Dict[str, Any]],
     curated: Sequence[Dict[str, Any]],
@@ -610,6 +638,7 @@ def merge_events(
     prior_map = {event["event_id"]: event for event in previous if event.get("event_id")}
     selected: Dict[str, Dict[str, Any]] = {}
 
+    # 依次合并历史、人工和新发现来源，按确认程度与时间精度选择同一事件。
     for source_events in (previous, curated, discovered):
         for raw_event in source_events:
             event = deepcopy(raw_event)
@@ -636,6 +665,7 @@ def merge_events(
             ):
                 selected[event_id] = event
 
+    # 补齐公司信息，并对照历史记录标记日程变更。
     merged: List[Dict[str, Any]] = []
     for event_id, event in selected.items():
         company = company_map[event["company_id"]]
@@ -681,6 +711,7 @@ def merge_events(
     )
 
 
+# 汇总公司与财报日历允许引用的来源域名。
 def all_allowed_domains(config: Dict[str, Any]) -> List[str]:
     domains: List[str] = []
     for company in config["companies"]:
@@ -689,6 +720,7 @@ def all_allowed_domains(config: Dict[str, Any]) -> List[str]:
     return sorted(set(domains))
 
 
+# 检查公司覆盖、事件字段、来源域名及重复事件。
 def validate_event_payload(payload: Dict[str, Any], config: Dict[str, Any]) -> List[str]:
     errors: List[str] = []
     if not payload.get("checked_at"):
@@ -764,6 +796,7 @@ def validate_event_payload(payload: Dict[str, Any], config: Dict[str, Any]) -> L
     return errors
 
 
+# 排除检查时间等字段，比较业务内容是否真正变化。
 def semantic_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
     comparable = deepcopy(payload)
     comparable.pop("updated_at", None)
@@ -771,6 +804,7 @@ def semantic_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
     return comparable
 
 
+# 组装公司清单、事件列表和检查时间，供网站读取。
 def build_payload(
     config: Dict[str, Any],
     events: Sequence[Dict[str, Any]],
@@ -798,6 +832,7 @@ def build_payload(
     }
 
 
+# 按查询区间采集并合并日程，校验后决定是否更新文件。
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--start", default=datetime.now(SHANGHAI).date().isoformat())
@@ -811,6 +846,7 @@ def main() -> int:
     start = date.fromisoformat(args.start)
     now = datetime.now(SHANGHAI)
 
+    # 仅校验模式读取现有输出，报告问题后直接退出。
     if args.validate_only:
         payload = load_json(args.output)
         errors = validate_event_payload(payload, config)
@@ -821,25 +857,30 @@ def main() -> int:
         print(f"validated {len(payload.get('events', []))} technology-company events")
         return 0
 
+    # 读取人工日程和上次结果，供采集失败保留及日程变更比较。
     curated = load_json(CURATED_EVENTS)
     previous_payload: Dict[str, Any] = {}
     if args.output.exists():
         previous_payload = load_json(args.output)
     previous_events = previous_payload.get("events", [])
 
+    # 准备新发现事件与来源成功、失败计数。
     discovered: List[Dict[str, Any]] = []
     source_health = {"checked": 0, "successful": 0, "failed": 0}
     if not args.offline:
         end = start + timedelta(days=args.days)
+        # 为单家公司采集官方事件，同时记录来源健康情况。
         def check_company(company):
             health = {"checked": 0, "successful": 0, "failed": 0}
             return discover_company_events(company, start, end, health), health
 
+        # 并发检查公司官方页面，汇总事件和各来源健康情况。
         with ThreadPoolExecutor(max_workers=6) as pool:
             for company_events, health in pool.map(check_company, config["companies"]):
                 discovered.extend(company_events)
                 for key in source_health:
                     source_health[key] += health[key]
+        # 补查 Nasdaq 财报日历，所有来源都失败时保留已发布数据并报错。
         nasdaq_ok = False
         try:
             discovered.extend(discover_earnings_calendar_events(config, config["companies"], start, end))
@@ -855,6 +896,7 @@ def main() -> int:
             f"{source_health['successful']} succeeded, {source_health['failed']} failed"
         )
 
+    # 合并日期区间内的事件，并对完整输出执行字段与来源校验。
     events = merge_events(
         config["companies"], curated, discovered, previous_events, start, args.days, now
     )
@@ -867,6 +909,7 @@ def main() -> int:
             print(f"error: {error}", file=sys.stderr)
         return 1
 
+    # 业务内容变化时才更新内容时间，检查时间仍随本次运行刷新。
     content_changed = not previous_payload or semantic_payload(previous_payload) != semantic_payload(candidate)
     if content_changed:
         candidate["updated_at"] = checked_at

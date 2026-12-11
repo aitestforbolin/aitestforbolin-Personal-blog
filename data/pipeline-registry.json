@@ -135,22 +135,21 @@
       "name": "X Intelligence 情报简报",
       "category": "content",
       "triggerMode": "hybrid",
-      "schedule": "云端定时任务写 trigger → Actions 采集 → Agent 聚类 → 原子发布",
-      "summary": "通过 trigger 文件驱动 Actions 采集 24h X List 推文包，Agent 聚类生成简报请求，再由发布工作流原子写入主数据和归档。",
+      "schedule": "08:45 Cloudflare Cron 采集 → 09:00 GPT 写作 → 单脚本、一次提交发布",
+      "summary": "Cloudflare Cron 采集素材，GPT 只写分类摘要与机会；单个发布脚本校验链接并生成正文、归档和状态，一次 Git 提交后发送邮件，不回写邮件结果。",
       "workflows": [
         ".github/workflows/update-x-intelligence-input.yml",
-        ".github/workflows/publish-intelligence-request.yml"
+        ".github/workflows/publish-x-intelligence.yml"
       ],
       "skills": [
         ".agents/skills/x-intelligence-publisher/SKILL.md"
       ],
       "scripts": [
         "scripts/update_x_intelligence_input.py",
-        "scripts/publish_intelligence_request.py",
+        "scripts/publish_x_intelligence.py",
         "scripts/execution_receipt.py"
       ],
       "dataFiles": [
-        "data/x-intelligence-trigger.json",
         "data/x-intelligence-sources.json",
         "data/x-intelligence-input.json",
         "data/x-intelligence-publish-request.json",
@@ -169,11 +168,10 @@
       "stages": [
         {
           "role": "trigger",
-          "label": "写入采集触发器",
-          "detail": "云端 Agent 按 Skill 更新 trigger，触发采集工作流",
+          "label": "Cloudflare 定时触发",
+          "detail": "北京时间 08:45 Cloudflare Cron 调用 workflow_dispatch 启动采集工作流",
           "files": [
-            ".agents/skills/x-intelligence-publisher/SKILL.md",
-            "data/x-intelligence-trigger.json"
+            ".github/workflows/update-x-intelligence-input.yml"
           ]
         },
         {
@@ -189,12 +187,13 @@
         },
         {
           "role": "publish",
-          "label": "聚类与原子发布",
-          "detail": "Agent 提交 publish-request，Actions 校验并原子写入主数据与归档",
+          "label": "单脚本、一次提交发布",
+          "detail": "GPT 提交四个内容字段和 requestId；publish_x_intelligence.py 校验字段与原帖链接，生成正文、当日归档和成功状态，Actions 一次提交推送后发邮件。同日可覆盖，不保存 run-receipts，不回写邮件状态。",
           "files": [
+            ".agents/skills/x-intelligence-publisher/SKILL.md",
             "data/x-intelligence-publish-request.json",
-            ".github/workflows/publish-intelligence-request.yml",
-            "scripts/publish_intelligence_request.py"
+            ".github/workflows/publish-x-intelligence.yml",
+            "scripts/publish_x_intelligence.py"
           ]
         },
         {
@@ -205,94 +204,6 @@
             "data/x-intelligence.json",
             "x-intelligence/",
             "home-x-intelligence.js"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "web3-fundraising-triage",
-      "name": "Web3 融资追踪与初筛",
-      "category": "content",
-      "triggerMode": "hybrid",
-      "schedule": "云端定时任务触发采集（含直连兜底）→ 分级初筛 → 原子发布",
-      "summary": "采集最新 Web3 融资项目并维护历史窗口，按 ACTION/WATCH/STOP 分级后原子发布，配套离线回归评测工作流。",
-      "workflows": [
-        ".github/workflows/update-crypto-fundraising.yml",
-        ".github/workflows/publish-intelligence-request.yml",
-        ".github/workflows/web3-triage-regression.yml"
-      ],
-      "skills": [
-        ".agents/skills/daily-financing-triage/SKILL.md"
-      ],
-      "scripts": [
-        "scripts/update_crypto_fundraising.py",
-        "scripts/crypto_fundraising_direct.py",
-        "scripts/publish_intelligence_request.py",
-        "scripts/run_web3_triage_regression.py",
-        "scripts/evaluate_web3_triage_regression.py",
-        "scripts/execution_receipt.py"
-      ],
-      "dataFiles": [
-        "data/crypto-fundraising-trigger.json",
-        "data/crypto-fundraising.json",
-        "data/crypto-fundraising-history.json",
-        "data/crypto-fundraising-refresh-status.json",
-        "data/web3-daily-triage-publish-request.json",
-        "data/web3-daily-triage.json"
-      ],
-      "branches": [],
-      "pages": [
-        "fundraising/",
-        "fundraising/daily-triage/",
-        "index.html#web3"
-      ],
-      "statusSource": {
-        "path": "data/crypto-fundraising-refresh-status.json",
-        "type": "receipt-v2"
-      },
-      "stages": [
-        {
-          "role": "collect",
-          "label": "融资采集与兜底",
-          "detail": "trigger 驱动 Actions 采集，bridge 故障时直连脚本兜底",
-          "files": [
-            ".github/workflows/update-crypto-fundraising.yml",
-            "scripts/update_crypto_fundraising.py",
-            "scripts/crypto_fundraising_direct.py",
-            "data/crypto-fundraising.json",
-            "data/crypto-fundraising-refresh-status.json"
-          ]
-        },
-        {
-          "role": "agent",
-          "label": "初筛分级（ACTION/WATCH/STOP）",
-          "detail": "Agent 按 Skill 研究项目并产出 publish-request",
-          "files": [
-            ".agents/skills/daily-financing-triage/SKILL.md",
-            "data/web3-daily-triage-publish-request.json"
-          ]
-        },
-        {
-          "role": "publish",
-          "label": "原子发布与回归评测",
-          "detail": "校验发布初筛结果，支持手动跑回归集评测分类稳定性",
-          "files": [
-            ".github/workflows/publish-intelligence-request.yml",
-            "scripts/publish_intelligence_request.py",
-            ".github/workflows/web3-triage-regression.yml",
-            "scripts/run_web3_triage_regression.py",
-            "scripts/evaluate_web3_triage_regression.py"
-          ]
-        },
-        {
-          "role": "output",
-          "label": "融资与初筛页面",
-          "detail": "更新首页 Web3 板块、融资页及每日初筛页",
-          "files": [
-            "data/web3-daily-triage.json",
-            "fundraising/",
-            "fundraising/daily-triage/",
-            "home-fundraising.js"
           ]
         }
       ]

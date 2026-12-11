@@ -1,6 +1,7 @@
 # 用途：校验工作流、脚本和技能的归属登记，并自动更新 README 中的链路地图。
 name: Sync pipeline map
 
+# 配置此工作流接受的触发方式和输入参数。
 on:
   push:
     branches: [main]
@@ -11,32 +12,39 @@ on:
       - ".agents/skills/**"
   workflow_dispatch:
 
+# 声明任务执行所需的仓库与部署权限。
 permissions:
   contents: write
 
+# 按业务分组控制并发，避免任务同时写入同一份数据。
 concurrency:
   group: sync-pipeline-map
   cancel-in-progress: false
 
+# 定义任务的运行环境、超时和执行步骤。
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
+      # 获取仓库代码及后续提交所需的历史。
       - name: Check out repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      # 安装工作流指定版本的 Python。
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      # 校验链路文件登记，生成 README 地图并运行现有登记测试。
       - name: Regenerate README pipeline map and validate registry
         run: |
           python scripts/build_pipeline_map.py
           python -m unittest tests/test_pipeline_registry.py -v
 
+      # README 内容变化时提交并推送新的链路地图。
       - name: Commit updated README if changed
         run: |
           if git diff --quiet README.md; then

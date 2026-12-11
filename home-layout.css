@@ -1,0 +1,85 @@
+/* 首页阅读动线与紧凑入口；仅作用于首页。 */
+.home-page .hero {
+  min-height: 0;
+  padding: 24px 0 28px;
+}
+
+.home-page .hero-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 20px;
+  max-width: none;
+}
+
+.home-page .hero .eyebrow {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.home-page .hero h1 {
+  max-width: none;
+  font-size: clamp(1.65rem, 3.4vw, 2.65rem);
+  line-height: 1.2;
+}
+
+.home-page .hero-intro {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.home-page #market-prices {
+  padding: 32px 0 44px;
+}
+
+/* 行情下方只保留一组早报入口，避免标题和卡片重复占位。 */
+.daily-brief-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 28px 0;
+}
+
+.daily-brief-entry .eyebrow {
+  margin-bottom: 6px;
+}
+
+.daily-brief-entry h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.daily-brief-copy > p:last-child {
+  margin: 10px 0 0;
+  color: var(--muted);
+}
+
+.daily-brief-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 没有音频时不显示空播客条。 */
+.home-page .home-rt-bar[hidden] {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .home-page .hero {
+    padding: 20px 0 24px;
+  }
+
+  .home-page #market-prices {
+    padding: 24px 0 32px;
+  }
+
+  .daily-brief-entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .daily-brief-actions .button {
+    flex: 1 1 140px;
+  }
+}
