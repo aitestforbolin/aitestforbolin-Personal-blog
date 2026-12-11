@@ -4,10 +4,10 @@
   "date": "2026-12-11",
   "slot": "daily",
   "slotLabel": "每日一更（16:00采集，目标17:00发布）",
-  "generatedAt": "2026-12-11T09:58:22+08:00",
+  "generatedAt": "2026-12-11T10:22:34+08:00",
   "collectionWindow": {
-    "start": "2026-12-10T09:58:22.547753+08:00",
-    "end": "2026-12-11T09:58:22.547753+08:00"
+    "start": "2026-12-10T10:22:34.677560+08:00",
+    "end": "2026-12-11T10:22:34.677560+08:00"
   },
   "targetDurationMinutes": 30,
   "targetCharRange": [
@@ -51,30 +51,46 @@
     "rss": "contentExcerpt为正文直摘；为空则仅有summary，写稿时按证据不足处理"
   },
   "stats": {
-    "rawRssCount": 175,
+    "rawRssCount": 179,
     "rawYoutubeCount": 17,
-    "freshCandidateCount": 176,
+    "freshCandidateCount": 180,
     "rssErrors": [],
     "youtubeErrors": [],
     "youtubeExtraction": {
-      "cacheHits": 3,
+      "cacheHits": 2,
       "newVideosAttempted": 0,
-      "apiCalls": 0,
-      "promptTokens": 0,
-      "outputTokens": 0
+      "apiCalls": 2,
+      "promptTokens": 82110,
+      "outputTokens": 373,
+      "manualRetryVideos": 1,
+      "retryApiCalls": 2
     },
     "youtubeDailyBudget": {
       "date": "2026-12-11",
       "limit": 6,
       "videosUsed": 4,
-      "requestsIssued": 12,
-      "promptTokens": 1049181,
-      "outputTokens": 10875
+      "requestsIssued": 14,
+      "promptTokens": 1131291,
+      "outputTokens": 11248
     },
     "excludedShortVideoCount": 13,
     "youtubeMetadataApi": {
+      "attempt": 1,
       "status": "ok",
-      "videosWithDuration": 0
+      "videosWithDuration": 0,
+      "videoStates": {
+        "OUTCeKdPZ24": "live"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "ok",
+          "videosWithDuration": 0,
+          "videoStates": {
+            "OUTCeKdPZ24": "live"
+          }
+        }
+      ]
     },
     "youtubeStatuses": {
       "ok": 0,
@@ -83,7 +99,22 @@
       "skipped": 1
     },
     "collectionIncomplete": true,
-    "incompleteReason": ""
+    "incompleteReason": "API 返回 503；本次不重试、不再发起新请求"
+  },
+  "retryPolicy": {
+    "manualFailedRetry": true,
+    "targetVideoIds": [
+      "6-H_OjC_D8A"
+    ],
+    "metadataMaxAttempts": 3,
+    "metadataRetryDelaysSeconds": [
+      30,
+      60
+    ],
+    "targetsNotFoundInWindow": []
+  },
+  "shortVideoFilter": {
+    "maxDurationSeconds": 900
   },
   "excludedYoutubeVideos": [
     {
@@ -135,6 +166,14 @@
       "reason": "duration_le_900"
     },
     {
+      "fingerprint": "4e0f6881cd2ed115",
+      "sourceId": "wongkim728",
+      "title": "从张又侠看解放军的真实战斗力/新闻8分钟/王剑每日观察",
+      "url": "https://www.youtube.com/watch?v=oe_0Nl31QSs",
+      "durationSeconds": 539,
+      "reason": "duration_le_900"
+    },
+    {
       "fingerprint": "f5769d7562011317",
       "sourceId": "wongkim728",
       "title": "黄仁勋年薪降至1美元，两名高管获3000万美元留任奖金/王剑每日观察 #shortsvideo #shortsviral #shortsfeed",
@@ -181,14 +220,6 @@
       "url": "https://www.youtube.com/watch?v=NlKpUY1ZEvg",
       "durationSeconds": 123,
       "reason": "duration_le_900"
-    },
-    {
-      "fingerprint": "4e0f6881cd2ed115",
-      "sourceId": "wongkim728",
-      "title": "从张又侠看解放军的真实战斗力/新闻8分钟/王剑每日观察",
-      "url": "https://www.youtube.com/watch?v=oe_0Nl31QSs",
-      "durationSeconds": 539,
-      "reason": "duration_le_900"
     }
   ],
   "candidates": [
@@ -205,6 +236,20 @@
       "summary": "The former military chief vowed to \"change the course\" of the country after replacing Israel's longest-serving prime minister.",
       "category": "global_geopolitics",
       "contentExcerpt": "- Published\nIsrael's former military chief Gadi Eisenkot has replaced Benjamin Netanyahu as prime minister and vowed to \"change the course\" of the country, after his new minority government won a confidence vote in parliament\nEisenkot and his fragile coalition of right-wing, ultra-Orthodox Jewish, centrist and left parties won 58 votes in support, six weeks after Israel's inconclusive general election.\nHe told a sometimes fractious session of the Knesset on Thursday that Netanyahu's government had not delivered and it was time to heal divisions in Israeli society.\nIn a combative response, Netanyahu - Israel's longest-serving PM - praised his own record and accused Eisenkot of being dishonest and in league with extremists.\nEisenkot, 66, is the son of working class Moroccan Jewish immigrants, and the country's first Mizrahi prime minister - a Jew with roots elsewhere in the Middle East or in North Africa.\n\"Israel needs new leadership that will close the chapter of October 7, of rupture and division, and begin a new chapter in Israel's history,\" Eisenkot said in a speech that saw persistent heckling from right-wing lawmakers.\nHis government is expected to act swiftly to crack down on extremist settler violence against Palestinians in the occupied West Bank and show more flexibility on advancing a peace plan for post-war Gaza.\nOn the world stage, Eisenkot says he will try to mend frayed ties with Israel's allies.\nThe incoming prime minister said he has heard the \"concerns\" of Isr"
+    },
+    {
+      "fingerprint": "05d4f51dd1debcf3",
+      "titleHash": "db252b0dadc54a3d",
+      "sourceId": "bbc_world",
+      "sourceName": "BBC World News",
+      "sourceType": "upstream_rss",
+      "title": "Gadi Eisenkot is Israel's new PM – how could it change the country?",
+      "url": "https://www.bbc.co.uk/news/articles/cw1mdyp0z55po?at_medium=RSS&at_campaign=rss",
+      "publishedRaw": "Fri, 11 Dec 2026 00:12:22 GMT",
+      "publishedAt": "2026-12-11T00:12:22+00:00",
+      "summary": "The former military chief has led the most diverse coalition in Israel's history to remove Benjamin Netanyahu from power.",
+      "category": "global_geopolitics",
+      "contentExcerpt": "- Published\nThe celebrations began in Tel Aviv even before the vote was in. It was a moment part of Israel had dreamed of, and part of it had dreaded.\nIt took just eight votes for Gadi Eisenkot to remove Benjamin Netanyahu from power – a man he described during his election campaign as \"an anti-leader\".\nEisenkot's new governing coalition is made up of a diverse range of parties – secular and ultra-Orthodox, left-leaning, centrist and right-wing; a minority coalition of Jewish parties supported by the votes of Israeli Arab lawmakers.\nHe has promised to protect Israel's democracy and unify Israelis after four turbulent years under Netanyahu. But what will this change of government mean – for Israel, the region and the world?\nHis promises so far suggest a shift in approach towards Israel's regional conflicts rather than dramatic reversals on the ground, with a greater emphasis on diplomacy.\nHis coalition – the most diverse in Israel's history – is divided by key issues on his agenda, including his promise to end ultra-Orthodox exemptions from the military draft. It has held together over the past six weeks by a determination to oust Netanyahu from power.\n\"Eisenkot's appearance makes him look like a gentle man but he's turning out to be a political killer,\" said Nadav Shoshani, a former IDF spokesman who previously worked for Eisenkot during his brief stint as a lawmaker four years ago.\n\"He's a pragmatist. He's not afraid of using force when needed, but he believes military actio"
     },
     {
       "fingerprint": "508ab1d971f13fed",
@@ -249,18 +294,18 @@
       "contentExcerpt": "- Published\nAlmost 40 years ago, Sir Elton John hosted the rowdy inaugural edition of Australia's biggest music awards. Last month he was back - but this time it was to send an \"important message\" to the government.\n\"Don't let AI use any Australian artist's work without full permission,\" he said in a video beamed into the audience of luminaries at the Arias in Sydney.\nHis call has been echoed by titans of the Australian music industry including Jimmy Barnes, Spiderbait and Paul Kelly, who have helped launch a campaign against reported government proposals to change the country's copyright laws after lobbying by AI companies like OpenAI and Anthropic.\nIf realised, the changes would make it far easier for those companies to train their models on copyrighted material. And there would be implications for artists, writers and creators around the world. Like other countries, Australia gives foreign works the same protection as domestic works, in line with international copyright law.\n\"Australia would become a kind of equivalent of a tax haven, a kind of pariah copyright state where these companies can steal the collected works of humanity,\" Australian author Anna Funder tells the BBC.\nThe country has been tempted by offers of huge investment from AI companies in infrastructure and support in developing cutting-edge technology, including in the realm of national security, an area where Australia, geographically distant from its Western allies, can feel vulnerable.\nIf OpenAI and Anth"
     },
     {
-      "fingerprint": "2ea9a5cd311700aa",
-      "titleHash": "063d3a31a96d1460",
+      "fingerprint": "1e1dbb174ab2572c",
+      "titleHash": "34dd7ebcc5398e09",
       "sourceId": "bbc_world",
       "sourceName": "BBC World News",
       "sourceType": "upstream_rss",
-      "title": "Canada has been quietly building its first ever foreign spy service, Carney says",
-      "url": "https://www.bbc.co.uk/news/articles/cmqj51yddq10o?at_medium=RSS&at_campaign=rss",
-      "publishedRaw": "Thu, 10 Dec 2026 18:01:01 GMT",
-      "publishedAt": "2026-12-10T18:01:01+00:00",
-      "summary": "Canada is the only G7 nation without its own dedicate foreign spy service like the CIA or MI6, and has relied on intelligence collected from allies.",
+      "title": "'We don't need cowardly public figures': China celebrities urged to condemn killing of New York chef",
+      "url": "https://www.bbc.co.uk/news/articles/c8vg2e9znv1go?at_medium=RSS&at_campaign=rss",
+      "publishedRaw": "Thu, 10 Dec 2026 23:43:05 GMT",
+      "publishedAt": "2026-12-10T23:43:05+00:00",
+      "summary": "Chinese social media users want celebrities to speak up for Liang Jie Cai - or face sanction from China's lucrative market.",
       "category": "global_geopolitics",
-      "contentExcerpt": "- Published\nCanada has been quietly building and operating a foreign intelligence network and will consider legislation next year to expand its powers, Prime Minister Mark Carney has revealed.\nCarney described creating the first dedicated foreign spy network in the country's history as a defensive measure to protect Canadians from threats abroad.\n\"All our rivals and adversaries have foreign spy agencies, and they use them against us,\" he said, adding that work on the new service started last year and some intelligence gathering has already begun.\nCanada is the only G7 country without a dedicated foreign human intelligence service, and has in the past relied on allies such as the UK's MI6 and the CIA in the US.\nCarney said that shortly after he took office in 2025, Canada's security service began preparations to recruit, train and deploy a \"covert intelligence unit\".\nA bill that formally establishes the service and its activities will be introduced in the new year, Carney said. Canadian government officials have said they expect it to be fully set up and running by 2030.\nCarney did not elaborate on the work the agency will undertake, calling it \"necessarily secret\", but said its activities will be governed by law and subject to independent scrutiny.\nThe prime minister said a gap in the country's intelligence-gathering capabilities has been identified for decades, and that closing it fits within his government's push to strengthen Canada's sovereignty.\n\"The difference, I would "
+      "contentExcerpt": "- Published\nThe brutal killing of a Chinese chef in New York City has prompted an outpouring of shock and support across the US. It has also struck a nerve in China, where many see themselves in the victim Liang Jie Cai, a hardworking immigrant chasing the American Dream.\nLiang, a 42-year-old chef in a Cantonese restaurant, was attacked by three young people while he was returning home from work on 25 November. He was beaten on the subway train as well as the platform, dying days later in hospital from brain injuries sustained during the assault.\nHis case has triggered a wave of activism among the Asian American community. Over the weekend, thousands marched in New York City demanding justice for Liang - who's also known as Jacky - and better protection for other Asian Americans and Chinese immigrants.\nMeanwhile in China, outcry over Liang's death has morphed into calls for celebrities to speak out against the act of violence - or face sanction from the lucrative Chinese market.\n\"To be honest, remaining silent will lead to a loss of influence; we don't need cowardly public figures,\" a Weibo user commented.\nEarlier this week, American-born rapper MC Jin, who's widely known in China for his performances in a rap competition show, posted a tribute to Liang in the form of a rap.\nIt struck a chord with many - and was lauded among Chinese social media users for its moving message. On Weibo, he was hailed as a \"true hip-hop hero\".\n\"No matter where we are, we are all Chinese, and we "
     },
     {
       "fingerprint": "3c7be3eccfe4dbef",
@@ -275,6 +320,20 @@
       "summary": "Danish comedian Rasmus Wallbridge was told he was the subject of a documentary but it was an elaborate prank.",
       "category": "global_geopolitics",
       "contentExcerpt": "- Published\nA Danish man who was unknowingly cast in a TV programme dubbed a real-life Truman Show has said the experience left him angry and needing professional help.\nComedian Rasmus Wallbridge spent four months working on what he thought was a feature film - only for it to be revealed to be an elaborate stunt involving 149 people, including his friends.\n\"I remember laughing - not because I found it funny, but because it was the only thing that could come out of my mouth,\" he said, adding that he then \"fled\" a planned reveal party.\nThe series was withdrawn days after it was released due to a backlash. Three executives at the TV channel have resigned, while the production company and several participants have apologised for their role.\n\"It is hugely embarrassing to be taken for a ride for four months,\" Wallbridge told Danish public broadcaster DR's Genstart podcast.\nHe continued: \"I looked my girlfriend and my son in the eye and told them that the reason for all this was that Dad was working on something really cool.\n\"And then having to go back and say that it wasn't anything after all - that someone had simply cheated Dad. It was intense.\"\nWallbridge had been led to believe he and Danish TV host Martin Johannes Larsen had been developing a comedic horror film in the style of Scary Movie, which had been a dream of his.\nHe was eventually told he had been tricked in a similar manner to the plot of the 1998 film The Truman Show, in which Jim Carrey's character slowly discovers "
+    },
+    {
+      "fingerprint": "2ea9a5cd311700aa",
+      "titleHash": "063d3a31a96d1460",
+      "sourceId": "bbc_world",
+      "sourceName": "BBC World News",
+      "sourceType": "upstream_rss",
+      "title": "Canada has been quietly building its first ever foreign spy service, Carney says",
+      "url": "https://www.bbc.co.uk/news/articles/cmqj51yddq10o?at_medium=RSS&at_campaign=rss",
+      "publishedRaw": "Thu, 10 Dec 2026 18:01:01 GMT",
+      "publishedAt": "2026-12-10T18:01:01+00:00",
+      "summary": "Canada is the only G7 nation without its own dedicate foreign spy service like the CIA or MI6, and has relied on intelligence collected from allies.",
+      "category": "global_geopolitics",
+      "contentExcerpt": "- Published\nCanada has been quietly building and operating a foreign intelligence network and will consider legislation next year to expand its powers, Prime Minister Mark Carney has revealed.\nCarney described creating the first dedicated foreign spy network in the country's history as a defensive measure to protect Canadians from threats abroad.\n\"All our rivals and adversaries have foreign spy agencies, and they use them against us,\" he said, adding that work on the new service started last year and some intelligence gathering has already begun.\nCanada is the only G7 country without a dedicated foreign human intelligence service, and has in the past relied on allies such as the UK's MI6 and the CIA in the US.\nCarney said that shortly after he took office in 2025, Canada's security service began preparations to recruit, train and deploy a \"covert intelligence unit\".\nA bill that formally establishes the service and its activities will be introduced in the new year, Carney said. Canadian government officials have said they expect it to be fully set up and running by 2030.\nCarney did not elaborate on the work the agency will undertake, calling it \"necessarily secret\", but said its activities will be governed by law and subject to independent scrutiny.\nThe prime minister said a gap in the country's intelligence-gathering capabilities has been identified for decades, and that closing it fits within his government's push to strengthen Canada's sovereignty.\n\"The difference, I would "
     },
     {
       "fingerprint": "7a3e84e76f26ef78",
@@ -459,20 +518,6 @@
       "contentExcerpt": "- Published\nNigeria has accused South African police of killing one of its citizens during a drug-related arrest, raising fresh concerns over the safety of Nigerians living in the country.\nThe Nigerian High Commission in South Africa described the death of Peter Nonso Nnondu as an extra-judicial killing and called on the authorities to bring those responsible to justice.\n\"No-one should take laws into their own hands and just kill human beings,\" Consul General Ninikanwa Okey-Uche said in a statement.\nThe death comes amid growing tensions in South Africa over xenophobic violence and protests demanding that undocumented migrants leave the country.\nSouth Africa is Africa's wealthiest nation and has long attracted migrants searching for better economic opportunities.\nBut illegal immigration has become a highly contentious political issue, with protesters accusing undocumented migrants of placing pressure on South Africa's public services, as well as being involved in crime.\nAccording to the consul general, Nnondu was arrested on 8 December on suspicion of possessing drugs, but none were found on him.\nThe arresting officer then instructed him to drive to a police station for verification of his vehicle, she said.\nFearing he might be detained, Nnondu got out of his car and attempted to flee by crossing a river. Police officers shot him dead, according to Okey-Uche.\nHis body was discovered floating in the river three days later.\nShe said the circumstances of his death raised question"
     },
     {
-      "fingerprint": "cdfadfa9bcded6fa",
-      "titleHash": "c75649ea3c368331",
-      "sourceId": "bbc_world",
-      "sourceName": "BBC World News",
-      "sourceType": "upstream_rss",
-      "title": "More kids on Instagram and TikTok than before Australia's social media ban, survey shows",
-      "url": "https://www.bbc.co.uk/news/articles/c64gn0jqnp09o?at_medium=RSS&at_campaign=rss",
-      "publishedRaw": "Thu, 10 Dec 2026 03:04:24 GMT",
-      "publishedAt": "2026-12-10T03:04:24+00:00",
-      "summary": "More children reported using eight out of ten platforms than they did before the ban came into effect.",
-      "category": "global_geopolitics",
-      "contentExcerpt": "- Published\nMore Australian kids were using platforms like Instagram and TikTok six months after Australia's social media ban for children began than before it, according to a report by the country's online safety watchdog.\nThe report, compiled by eSafety from a survey of more than 1,400 kids under 16, found that \"many aspects of children's digital lives remained broadly unchanged\".\nThe same day the report was released, TikTok became the first company to be fined for alleged offences linked to the ban, with the regulator investigating compliance accusing it of failing to hand over documents.\nA TikTok spokesperson told the BBC the company takes its \"obligations under the law extremely seriously\".\nThe company said it would work \"to satisfy [the] requirements for document production\" after it was fined A$364,000 (£184,122; $239,814).\nPrime Minister Anthony Albanese said TikTok's fine was the first time the law had been used to hold a tech giant to account for \"failing to act\". He warned if the firm failed to co-operate in the future, it \"won't be the last\".\nThe size of the fine is tiny compared to the billions of dollars that Bytedance, Tiktok's parent company, makes each year.\nBut Communications Minister Anika Wells described the move as a \"shot across the bow to big tech\".\nNews of the fine comes as Australia marks the first anniversary of the legislation - which bars children under 16 from having accounts on 10 platforms.\nLast week, Wells admitted the ban was \"not working as w"
-    },
-    {
       "fingerprint": "eadb29e255101fdb",
       "titleHash": "0dab6730f4f62d9e",
       "sourceId": "bbc_world",
@@ -485,6 +530,34 @@
       "summary": "US folk singer Don McLean, whose songs include the 1971 hit American Pie, has died aged 81.",
       "category": "global_geopolitics",
       "contentExcerpt": "Looking back at the career of American Pie singer Don McLean\nUS folk singer Don McLean, whose songs include the 1971 hit American Pie, has died aged 81. McLean's death was announced on his official Instagram account and website, which said he died at hospital in Palm Springs on Thursday.\n\"It is with profound sadness and heavy hearts that we confirm the passing of legendary singer-songwriter Don McLean earlier today in California,\" the statement said. \"His extraordinary talent, timeless music, and enduring legacy will continue to inspire generations to come.\"\nHe died of cardiac arrest brought on by complications of heart disease."
+    },
+    {
+      "fingerprint": "c1314a79b6865ac2",
+      "titleHash": "491bccdca59c16e9",
+      "sourceId": "bbc_world",
+      "sourceName": "BBC World News",
+      "sourceType": "upstream_rss",
+      "title": "Watch: BBC inside court as Thomas Markle pleads not guilty",
+      "url": "https://www.bbc.co.uk/news/videos/ck7v2yj681qdo?at_medium=RSS&at_campaign=rss",
+      "publishedRaw": "Fri, 11 Dec 2026 00:57:03 GMT",
+      "publishedAt": "2026-12-11T00:57:03+00:00",
+      "summary": "The BBC's Shaimaa Khalil was in the room as the estranged father of Meghan, Duchess of Sussex, appeared before a judge on charges of possessing child sex abuse images",
+      "category": "global_geopolitics",
+      "contentExcerpt": "Watch: BBC inside court as Thomas Markle pleads not guilty\nThomas Markle, the estranged father of Meghan, Duchess of Sussex, pleaded not guilty on federal charges of possessing child sex abuse images.\nHe was arrested in Florida last month on two counts of possessing child sexual abuse material after a search was done on storage unit he had allegedly rented in Los Angeles. A trial date was tentatively set for 2 February 2027.\nThe BBC's Shaimaa Khalil was inside the Los Angeles courtroom and breaks down what happened."
+    },
+    {
+      "fingerprint": "70dc759c26c9f594",
+      "titleHash": "fdfff7dc0c5d7d68",
+      "sourceId": "bbc_world",
+      "sourceName": "BBC World News",
+      "sourceType": "upstream_rss",
+      "title": "Steve Rosenberg: Putin puts on relaxed front during annual phone-in despite Ukraine losses",
+      "url": "https://www.bbc.co.uk/news/articles/cvglr3gj8dlgo?at_medium=RSS&at_campaign=rss",
+      "publishedRaw": "Thu, 10 Dec 2026 21:37:53 GMT",
+      "publishedAt": "2026-12-10T21:37:53+00:00",
+      "summary": "There was a traditional dash of sabre-rattling and little about Ukraine peace talks during the four-hour programme.",
+      "category": "global_geopolitics",
+      "contentExcerpt": "- Published\nIt's the one TV show in Russia that's hard to miss.\nThat's because Results of the Year with Vladimir Putin is shown on all of the country's main TV channels.\nDon't watch television?\nWell, it's on the radio, too. Plus, selected Putin quotes from the programme will be displayed on electronic billboards around Moscow for the next few days.\nA four-hour programme produces plenty of quotes. What this year's edition was short on was headlines.\nAs in previous years, we heard President Putin predicting a Russian victory in Ukraine, but declining to give a timeframe.\nWe heard precious little about peace talks. There was a traditional dash of sabre-rattling, the Kremlin leader seemingly sending a message to the West: don't mess with Moscow. It's the kind of thing we've heard before.\n\"Russia has an arsenal of nuclear weapons – that's to say tactical nuclear weapons – which is, I'd like to emphasise, many times larger than the entire potential of all Nato states put together,\" President Putin said.\nGenerally, though, Vladimir Putin tried to come across as relaxed, confident and in control.\nThat's not easy when your army has suffered huge losses on the battlefield in Ukraine, when Russian oil refineries are being targeted by Ukrainian drones and with Russia's economy under intense pressure.\nAs usual, the show was part press conference, part problem solving.\nIn this TV extravaganza Vladimir Putin traditionally plays the role of 'good Tsar' promising to solve the problems of citi"
     },
     {
       "fingerprint": "dcb4d478e44f4aca",
@@ -746,8 +819,8 @@
       "sourceType": "upstream_rss",
       "title": "Live Updates: Eisenkot Topples Netanyahu in Landmark Israeli Vote",
       "url": "https://www.nytimes.com/live/2026/12/10/world/israel-eisenkot-government",
-      "publishedRaw": "Fri, 11 Dec 2026 01:33:22 +0000",
-      "publishedAt": "2026-12-11T01:33:22+00:00",
+      "publishedRaw": "Fri, 11 Dec 2026 02:04:11 +0000",
+      "publishedAt": "2026-12-11T02:04:11+00:00",
       "summary": "Gadi Eisenkot, a center-right former military chief of staff, successfully created a minority government and replaced Benjamin Netanyahu as Israel’s prime minister.",
       "category": "global_geopolitics",
       "contentExcerpt": ""
@@ -917,6 +990,20 @@
       "publishedRaw": "Thu, 10 Dec 2026 05:45:50 +0000",
       "publishedAt": "2026-12-10T05:45:50+00:00",
       "summary": "Yuki Imai, a foreign correspondent for the Hokkaido Shimbun, was arrested in October and accused of espionage, which he denies.",
+      "category": "global_geopolitics",
+      "contentExcerpt": ""
+    },
+    {
+      "fingerprint": "15180578cbf20544",
+      "titleHash": "f31bba9b12021a96",
+      "sourceId": "nytimes_world",
+      "sourceName": "NYT World",
+      "sourceType": "upstream_rss",
+      "title": "Congressional Democrats greet the new Israeli government with measured hope, and silence.",
+      "url": "https://www.nytimes.com/live/2026/12/10/world/israel-eisenkot-government/congressional-democrats-greet-the-new-israeli-government-with-measured-hope-and-silence",
+      "publishedRaw": "Fri, 11 Dec 2026 02:04:09 +0000",
+      "publishedAt": "2026-12-11T02:04:09+00:00",
+      "summary": "",
       "category": "global_geopolitics",
       "contentExcerpt": ""
     },
@@ -1572,8 +1659,8 @@
       "sourceType": "upstream_rss",
       "title": "Stock futures dip after Thursday’s broad sell-off rocks major indexes: Live updates",
       "url": "https://www.cnbc.com/2026/12/10/stock-market-today-live-updates.html",
-      "publishedRaw": "Fri, 11 Dec 2026 01:47:43 GMT",
-      "publishedAt": "2026-12-11T01:47:43+00:00",
+      "publishedRaw": "Fri, 11 Dec 2026 02:21:47 GMT",
+      "publishedAt": "2026-12-11T02:21:47+00:00",
       "summary": "The artificial intelligence trade came under pressure again on Thursday, with Nvidia losing more than 5%.",
       "category": "global_economy",
       "contentExcerpt": "Futures dipped Thursday night after a sharp sell-off in stocks dragged the Dow Jones Industrial Average to its worst day since early November.\nS&P 500 futures were down 0.16%, and Nasdaq-100 futures dipped 0.44%. Dow futures were 15 points lower, or down 0.03%.\nAsia markets started Friday lower, with South Korean equities leading declines in the region. The benchmark Kospi index tumbled 4.04%, while Japan's Nikkei 225 lost 3.11%. Hong Kong's Hang Seng index opened 2.29% lower, while mainland China's CSI 300 was down 1.28%. Australia's S&P/ASX 200 was 2.05% lower.\nThe big U.S. stock indexes all got shellacked on Thursday, with the Dow dropping almost 1,600 points, or 3.1%. The technology-heavy Nasdaq Composite was down 3%, and the S&P 500 fell 2.9%.\nSeveral factors were behind the sell-off, in particular a blow to the artificial intelligence trade as Nvidia-backed Nscale paused construction on a data center linked to Anthropic.\nThe tech sector suffered keenly in Thursday's trading, with the State Street Technology Select Sector SPDR ETF (XLK) losing 4%, and Nvidia tumbling more than 5%. The chip giant came close to a fresh low for 2026. A swath of stocks tied to the AI trade also tanked, as Nebius dropped almost 10% and optical fiber provider Corning slid 6%. The sell-off slashed the Nasdaq Composite's year-to-date advance to just 0.4%.\nThe market also suffered as November's consumer price index report showed that inflation remained stubborn, with the headline reading up 3.7% "
@@ -1929,6 +2016,48 @@
       "contentExcerpt": "A day after the Federal Reserve raised interest rates and signaled more hikes to come, buy now, pay later lender Affirm has received regulatory approval that could help it bring down the cost of funding its loans.\nThe Federal Deposit Insurance Corp. on Thursday approved Affirm's deposit insurance application for a proposed Nevada-chartered industrial bank, according to an announcement.\nAn industrial bank charter allows Affirm to own an FDIC-insured bank without subjecting the parent company to the same consolidated Federal Reserve supervision as a traditional bank holding company.\nAffirm Bank, which is expected to begin operations in July 2027, during the company's fiscal year 2028, will be able to take deposits and originate its own loans, reducing Affirm's reliance on outside banks and capital markets to finance consumer purchases.\nThe approval comes during what is projected to be a record holiday shopping season for the buy now, pay later industry. Adobe Analytics expects shoppers to finance more than $21 billion in online holiday purchases through BNPL services in November and December, up 6.6% from a year earlier.\nFinancing that growth could get more expensive. The Fed on Wednesday raised its benchmark interest rate by a quarter percentage point to a range of 4% to 4.25% and indicated that further increases are likely next year.\nAffirm currently works with bank partners and roughly 200 capital markets investors to fund its lending business through a combination of wareho"
     },
     {
+      "fingerprint": "1241d8d16ef677d0",
+      "titleHash": "288711b7f7fb7348",
+      "sourceId": "aljazeera_all",
+      "sourceName": "Al Jazeera Global",
+      "sourceType": "upstream_rss",
+      "title": "US lawmakers blast Nvidia CEO after classified hearing",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/11/us-lawmakers-blast-nvidia-ceo-after-classified-hearing?traffic_source=rss",
+      "publishedRaw": "Fri, 11 Dec 2026 01:50:51 +0000",
+      "publishedAt": "2026-12-11T01:50:51+00:00",
+      "summary": "US lawmakers react after grilling Nvidia CEO Jensen Huang in a nearly three-hour, closed-door hearing.",
+      "category": "middle_east_global",
+      "contentExcerpt": "US lawmakers blast Nvidia CEO after classified hearing\n‘It’s a counterintelligence catastrophe.’ ‘Naivety of Nvidia’s CEO is remarkable but baffling.’ US lawmakers react after grilling Nvidia CEO Jensen Huang in a nearly three-hour, closed-door hearing – the third congressional session over alleged security breaches in two weeks."
+    },
+    {
+      "fingerprint": "aa1ac3f6154c79b4",
+      "titleHash": "da8e2c5e27fcb1ff",
+      "sourceId": "aljazeera_all",
+      "sourceName": "Al Jazeera Global",
+      "sourceType": "upstream_rss",
+      "title": "Uzbekistan’s Javokhir Sindarov wins World Chess Championship at 21",
+      "url": "https://www.aljazeera.com/news/2026/12/11/uzbekistans-javokhir-sindarov-wins-world-chess-championship-at-21?traffic_source=rss",
+      "publishedRaw": "Fri, 11 Dec 2026 01:42:30 +0000",
+      "publishedAt": "2026-12-11T01:42:30+00:00",
+      "summary": "Sindarov secured the title with a game to spare in the 14-game match against Gukesh Dommaraju of India.",
+      "category": "middle_east_global",
+      "contentExcerpt": "Uzbekistan’s Javokhir Sindarov has secured the title of the 19th undisputed World Chess Champion, holding defending champion Gukesh Dommaraju to a draw in game 13 of their 14-game match.\nSindarov, who turned 21 on Tuesday, finished with 7.5 points to Gukesh’s 5.5 in Geneva on Thursday. His victory ended the Indian grandmaster’s two-year reign.\nAt just 21 and 20, the two young men played the youngest world championship match in history.\nTactics and manoeuvres\nSindarov, known for his attacking style, needed superb defensive play to survive the last game, which lasted more than five hours, according to AFP.\nChess.com said Dommaraju generated serious chances for a victory from the opening playing with the black pieces, but argued that Sindarov’s resistance was equally strong.\n“I’m very happy that it ends today. It was really stressful for me,” Sindarov told reporters.\n“This is really my best year in chess, and hopefully it will not be the best in my career!”\nHe said he planned to take a break and then “work like a monster” to become the top-ranked player in the world.\nHe is fourth in the rankings, and Dommaraju has dropped to 28th. Norway’s Magnus Carlsen is first.\nHow the match unfolded\nThe match began on November 24 at the Fondation Martin Bodmer, a museum and library in the Geneva suburb of Cologny. The first four games were drawn before Sindarov won two.\nFour more draws followed, then Dommaraju won game 11, which was overshadowed by allegations of racism directed at Chess.com"
+    },
+    {
+      "fingerprint": "a31d1ae29dda7fa5",
+      "titleHash": "677c2b48b73ce83d",
+      "sourceId": "aljazeera_all",
+      "sourceName": "Al Jazeera Global",
+      "sourceType": "upstream_rss",
+      "title": "Nvidia’s Huang announces new safeguards to prevent chip transfers to China",
+      "url": "https://www.aljazeera.com/economy/2026/12/11/nvidias-huang-announces-new-safeguards-to-prevent-chip-transfers-to-china?traffic_source=rss",
+      "publishedRaw": "Fri, 11 Dec 2026 01:34:40 +0000",
+      "publishedAt": "2026-12-11T01:34:40+00:00",
+      "summary": "Jensen Huang's third appearance before US Congress receives cool reaction from lawmakers.",
+      "category": "middle_east_global",
+      "contentExcerpt": "Nvidia CEO Jensen Huang has pledged to overhaul how the United States technology giant supplies advanced artificial intelligence systems to cloud customers to prevent restricted chips from being diverted to China.\nHuang’s pledge on Thursday came in remarks prepared for a closed-door House Intelligence Committee hearing into the suspected smuggling of Nvidia chips to China and the executive’s affair with Alice Huang, a former executive at Singapore-based Megaspeed International.\nAfter the hearing, Jim Himes, the committee’s top Democrat, pointed his finger at the administration of President Donald Trump, calling the affair “a massive counterintelligence failure”, adding: “We still don’t know precisely who Alice Huang is.”\n“She’s called a spy. She had contact apparently with the MSS,” Himes said, referring to China’s Ministry of State Security.\n“Let me be clear: We comply with export control laws and we have fully cooperated with the Justice Department … but compliance alone is not enough,” Huang said in a statement released as he arrived for the hearing.\n“That is why we are making a significant change in how we do business, to stop diversion and better protect our national security.”\nIn prepared remarks, Huang said the new framework would “supply complete, integrated computer systems and retain ownership of them for their entire useful life, giving us visibility into where every system is and who is using it”.\nThe company would conduct periodic physical inspections and deploy "
+    },
+    {
       "fingerprint": "de9d957634b7c29a",
       "titleHash": "76432c1351a678a0",
       "sourceId": "aljazeera_all",
@@ -2235,48 +2364,6 @@
       "summary": "The government has promised to solve the country’s internally displaced problem by next year.",
       "category": "middle_east_global",
       "contentExcerpt": "When Iraq’s prime minister, Ali al-Zaidi, ordered the repatriation of internally displaced people to the village of al-Awja last Friday, few of the residents in Saddam Hussein’s birthplace believed it would actually happen.\nHowever, just 24 hours later, al-Zaidi visited the village and met tribal leaders, before announcing that it was indeed now possible for thousands of mainly Sunni residents to return to the homes they had fled nearly 12 years ago when ISIL (ISIS) seized control of the area, one hundred miles north of Baghdad.\n“We believed that this order is just like the previous ones as there were many similar orders in the last six years,” said Naser al-Hajari, a resident of al-Awja.\n“But we soon realised that this time is different, especially when we were informed that al-Zaidi himself came to the village, together with some top security officials including defence and interior ministers to put this order into force,” he told Al Jazeera.\nAl-Awja, like many other towns and villages in Salah al-Din province, was retaken from ISIL in 2014 after heavy fighting.\nThe village itself became particularly symbolic, as the birthplace of Saddam, during the battles to drive ISIL out of the area.\nHowever, once ISIL was gone, forces from the Iraqi Popular Mobilisation Front (PMF) – a coalition of Shia armed groups and militias trained by Iran – remained.\nThey took control of al-Awja and stayed for more than a decade, forcing many of the village’s Sunni residents to leave, fearing pot"
-    },
-    {
-      "fingerprint": "bb37e3fc4c043c88",
-      "titleHash": "9f090bdb9ac93cd7",
-      "sourceId": "aljazeera_all",
-      "sourceName": "Al Jazeera Global",
-      "sourceType": "upstream_rss",
-      "title": "How an expired surveillance law became a defining fight in US Congress",
-      "url": "https://www.aljazeera.com/news/2026/12/10/how-an-expired-surveillance-law-became-a-defining-fight-in-us-congress?traffic_source=rss",
-      "publishedRaw": "Thu, 10 Dec 2026 19:13:06 +0000",
-      "publishedAt": "2026-12-10T19:13:06+00:00",
-      "summary": "US spy chief Jay Clayton is urging Congress to renew Section 702 by year’s end as lawmakers press for reform.",
-      "category": "middle_east_global",
-      "contentExcerpt": "United States President Donald Trump’s Director of National Intelligence, Jay Clayton, has trekked around Washington this week with a pressing message — extend the Foreign Intelligence Surveillance Act (FISA)’s Section 702, which regulates the agency’s warrantless spying arm.\nIn remarks at the Aspen Security Forum on Wednesday, Clayton said more than 60 percent of the material in the president’s daily brief draws on Section 702. The intelligence chief has argued that waiting until January, when Congress changes from Republican to Democrat control, leaves too little time for the surveillance court to review a renewal before the current authorisations expire in March.\nHis remarks came hours after text for a House of Representatives bill for a proposed three-year Section 702 reauthorisation was released amid ongoing legislative pushes before the end of the year.\nSpeaking to a room full of national security wonks, Clayton came armed with a stark warning: “We are not the only intelligence game in town. Our allies and our adversaries collect. If FISA 702 goes dark, we are operating in a world where the asymmetry is against us, substantially against us.”\nJust days earlier, a bipartisan group of 46 House members, including 26 Democrats and 20 Republicans, sent a letter to congressional leadership opposing the reauthorisation of Section 702 packaged inside “must-pass” year-end bills like the National Defense Authorization Act (NDAA) without privacy reforms.\nWhile acknowledging the int"
-    },
-    {
-      "fingerprint": "47df4b71ee9ab909",
-      "titleHash": "8ff02c714866604f",
-      "sourceId": "aljazeera_all",
-      "sourceName": "Al Jazeera Global",
-      "sourceType": "upstream_rss",
-      "title": "What’s the impact of renewed violence in Somalia?",
-      "url": "https://www.aljazeera.com/video/inside-story/2026/12/10/whats-the-impact-of-renewed-violence-in-somalia?traffic_source=rss",
-      "publishedRaw": "Thu, 10 Dec 2026 19:03:48 +0000",
-      "publishedAt": "2026-12-10T19:03:48+00:00",
-      "summary": "Fighting is centred around Baidoa, where many displaced people have fled.",
-      "category": "middle_east_global",
-      "contentExcerpt": "Fighting is centred around Baidoa, where many displaced people have fled.\nSomalia has seen days of heavy fighting between government troops and forces loyal to an ousted regional leader.\nThe violence in Baidoa has cut off crucial aid flights.\nBut what’s behind this latest surge? And what are the implications?\nPresenter: Neave Barker\nGuests:\nSamira Gaid – Founding director of Balqiis Insights, a think-tank focusing on the Horn of Africa and former principal security adviser to Somalia’s prime minister\nFaisal Roble – Political analyst who specialises in the Horn of Africa\nMatt Bryden – Strategic adviser at Sahan, a think tank focused on governance, politics and security in the Horn of Africa"
-    },
-    {
-      "fingerprint": "60c33146560de07a",
-      "titleHash": "20eaa8d90f412c94",
-      "sourceId": "aljazeera_all",
-      "sourceName": "Al Jazeera Global",
-      "sourceType": "upstream_rss",
-      "title": "Hundreds of Papuans protest in Indonesia, call for independence referendum",
-      "url": "https://www.aljazeera.com/news/2026/12/10/hundreds-of-papuans-protest-in-indonesia-call-for-independence-referendum?traffic_source=rss",
-      "publishedRaw": "Thu, 10 Dec 2026 18:48:30 +0000",
-      "publishedAt": "2026-12-10T18:48:30+00:00",
-      "summary": "Students and activists call for new referendum to determine Papua's future amid escalating tensions.",
-      "category": "middle_east_global",
-      "contentExcerpt": "Hundreds of students and activists from Indonesia’s eastern province of Papua have demonstrated in several cities, including the capital Jakarta, after as many as 62 people were killed and thousands displaced during Papua’s worst violence in decades.\nRioters burned buildings and vehicles and attacked residents in days of chaos last week that coincided with the anniversary of the region’s declaration of independence in 1961.\nProtesters on Thursday urged the Indonesian government to withdraw troops from the region and investigate an attack last week that sparked deadly riots.\nViolence has smouldered in Papua since Indonesia took control of the resource-rich but impoverished region after a controversial United Nations-backed referendum in 1969.\nPapuan students demonstrating outside the UN office in Jakarta on Thursday demanded a referendum to decide Papua’s status within Indonesia.\n“Given Papua’s political context, the level of repression, and the way the Indonesian government views Papua primarily as a provider of natural resources, we believe another referendum is necessary,” said Anez Giyai, 22, a Papuan student in Jakarta who initiated the protests that have lasted since Tuesday.\nProtesters in Jayapura, including university students, held up signs reading “Self-Determination for West Papua” and “Immediately withdraw the military from Papuan land”.\nWe’re here to demand ‌justice for Papuans … so that violence on the land of Papua will not repeat,” said Sin Siringon, a 20-year-"
     },
     {
       "fingerprint": "8bbd78ac7cedb38b",
@@ -2614,11 +2701,13 @@
       "sourceRole": "opinion_only",
       "lens": "官场潜规则、常识解构与中日日常体感对比",
       "durationSeconds": 1794,
-      "extractStatus": "skipped",
-      "extractError": "此视频当天已尝试失败；不自动重复调用",
+      "metadataState": "ready",
+      "extractStatus": "failed",
+      "extractError": "没有可用观点切片；不得凭标题补写; 0..897: timestamps[0] has no valid timestamp prefix, timestamps[1] has no valid timestamp prefix, timestamps[2] has no valid timestamp prefix; API 返回 503；本次不重试、不再发起新请求",
       "outline": [],
       "evidence": [],
-      "timestamps": []
+      "timestamps": [],
+      "cacheHit": false
     },
     {
       "fingerprint": "f6c84018ca2433e5",
@@ -2633,28 +2722,13 @@
       "summary": "",
       "sourceRole": "opinion_only",
       "lens": "三人跨界圆桌、突发司法与两岸三地社会切口",
-      "metadataError": "公开页面未提供可读取的有限时长；未调用 Gemini",
-      "metadataDiagnostics": [
-        {
-          "source": "watch",
-          "pageChars": 1298996,
-          "durationMetaPresent": false,
-          "errorType": "ValueError",
-          "httpStatus": null
-        },
-        {
-          "source": "embed",
-          "pageChars": 140003,
-          "durationMetaPresent": false,
-          "errorType": "ValueError",
-          "httpStatus": null
-        }
-      ],
-      "extractStatus": "failed",
-      "extractError": "公开页面未提供可读取的有限时长；未调用 Gemini",
+      "metadataState": "live",
+      "extractStatus": "skipped",
+      "extractError": "直播尚未结束，等待结束后下次运行复查",
       "outline": [],
       "evidence": [],
-      "timestamps": []
+      "timestamps": [],
+      "metadataRetryable": true
     },
     {
       "fingerprint": "597ac9ea03d0ac60",
@@ -2670,6 +2744,7 @@
       "sourceRole": "opinion_only",
       "lens": "高频宏观财经数据、财政债务与供应链算账",
       "durationSeconds": 5045,
+      "metadataState": "ready",
       "extractStatus": "partial",
       "extractError": "仅 3/5 个切片可用，缺失部分不得补写",
       "outline": [
@@ -2745,6 +2820,7 @@
       "sourceRole": "opinion_only",
       "lens": "高频宏观财经数据、财政债务与供应链算账",
       "durationSeconds": 4088,
+      "metadataState": "ready",
       "extractStatus": "partial",
       "extractError": "仅 2/4 个切片可用，缺失部分不得补写",
       "outline": [
@@ -2840,11 +2916,5 @@
       ],
       "cacheHit": true
     }
-  ],
-  "shortVideoFilter": {
-    "maxDurationSeconds": 900,
-    "appliedAt": "2026-12-11T02:09:10.302Z",
-    "mode": "existing_packet_no_network",
-    "note": "仅重筛已有候选；保留原采集时间、实际调用统计和每日额度，本次没有API调用"
-  }
+  ]
 }

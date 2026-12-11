@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "retentionDays": 10,
-  "updatedAt": "2026-12-11T09:58:32.929502+08:00",
+  "updatedAt": "2026-12-11T10:25:19.796017+08:00",
   "entries": {
     "f5769d7562011317": {
       "extractStatus": "failed",
@@ -11,22 +11,26 @@
       "timestamps": [],
       "model": "gemini-3.5-flash-lite",
       "promptVersion": "opinion-logic-v3",
-      "cachedAt": "2026-12-11T09:58:26.157004+08:00",
-      "durationSeconds": 114
+      "cachedAt": "2026-12-11T10:22:37.949491+08:00",
+      "durationSeconds": 114,
+      "metadataState": "ready"
     },
     "3054e724f3adb839": {
       "model": "gemini-3.5-flash-lite",
       "promptVersion": "opinion-logic-v3",
-      "cachedAt": "2026-12-11T09:58:26.156973+08:00",
+      "cachedAt": "2026-12-11T10:23:00.473487+08:00",
       "durationSeconds": 1794,
       "segments": [
         {
           "start": 0,
           "end": 897,
+          "finishReasons": [
+            "STOP"
+          ],
           "usageMetadata": {
             "cache_tokens_details": null,
             "cached_content_token_count": null,
-            "candidates_token_count": 509,
+            "candidates_token_count": 373,
             "candidates_tokens_details": null,
             "prompt_token_count": 82110,
             "prompt_tokens_details": [
@@ -42,9 +46,36 @@
             "thoughts_token_count": null,
             "tool_use_prompt_token_count": null,
             "tool_use_prompt_tokens_details": null,
-            "total_token_count": 82619,
+            "total_token_count": 82483,
             "traffic_type": null,
             "service_tier": "standard"
+          },
+          "validationErrors": [
+            "timestamps[0] has no valid timestamp prefix",
+            "timestamps[1] has no valid timestamp prefix",
+            "timestamps[2] has no valid timestamp prefix",
+            "timestamps[3] has no valid timestamp prefix",
+            "timestamps[4] has no valid timestamp prefix"
+          ],
+          "rawExtraction": {
+            "extractStatus": "ok",
+            "extractError": "",
+            "outline": [
+              "[00:00] 作者认为中共相关外交和行动部门正企图借纽约华人厨师遇难事件，在海外华人中掀起热潮和抗议活动，以加强华人群体团结并制造舆论对冲，因为日本等地出现针对该事件的右翼抗议苗头，中共试图进行降温并引导反日友好舆论。",
+              "[03:45] 作者推测海外华人群体和侨领组织参与或声援此类抗议活动往往受到中共背后组织和操作，其运作模式类似当年的黑人平权运动，但这对身处西方社会的华人来说很难真正做到。",
+              "[08:16] 作者认为由于受“民不与官争”及原子化社会的传统文化影响，中国人在海外习惯于独善其身、过好小日子，缺乏争取自身权利和参与政治的基因与训练，导致海外华人的政治权益长期被忽视。"
+            ],
+            "evidence": [
+              "[01:57] 【作者引用，未独立核实】近期日本神奈川发生中国女性遇难及被殴打的事件。",
+              "[05:56] 【作者引用，未独立核实】近期个别网络人物捐款15万美元的事件引发关于资金来源合法性的讨论。"
+            ],
+            "timestamps": [
+              "00:00",
+              "01:57",
+              "03:45",
+              "05:56",
+              "08:16"
+            ]
           },
           "errorType": "ValueError",
           "httpStatus": null
@@ -52,35 +83,13 @@
         {
           "start": 897,
           "end": 1794,
-          "usageMetadata": {
-            "cache_tokens_details": null,
-            "cached_content_token_count": null,
-            "candidates_token_count": 613,
-            "candidates_tokens_details": null,
-            "prompt_token_count": 82105,
-            "prompt_tokens_details": [
-              {
-                "modality": "TEXT",
-                "token_count": 482
-              },
-              {
-                "modality": "VIDEO",
-                "token_count": 81623
-              }
-            ],
-            "thoughts_token_count": null,
-            "tool_use_prompt_token_count": null,
-            "tool_use_prompt_tokens_details": null,
-            "total_token_count": 82718,
-            "traffic_type": null,
-            "service_tier": "standard"
-          },
-          "errorType": "ValueError",
-          "httpStatus": null
+          "errorType": "ServerError",
+          "httpStatus": 503
         }
       ],
+      "retryOfCachedAt": "2026-12-11T10:22:37.949459+08:00",
       "extractStatus": "failed",
-      "extractError": "没有可用观点切片；不得凭标题补写",
+      "extractError": "没有可用观点切片；不得凭标题补写; 0..897: timestamps[0] has no valid timestamp prefix, timestamps[1] has no valid timestamp prefix, timestamps[2] has no valid timestamp prefix; API 返回 503；本次不重试、不再发起新请求",
       "outline": [],
       "evidence": [],
       "timestamps": []
@@ -103,8 +112,9 @@
       "timestamps": [],
       "model": "gemini-3.5-flash-lite",
       "promptVersion": "opinion-logic-v3",
-      "cachedAt": "2026-12-11T09:58:26.157008+08:00",
-      "durationSeconds": 177
+      "cachedAt": "2026-12-11T10:22:37.949495+08:00",
+      "durationSeconds": 177,
+      "metadataState": "ready"
     },
     "2ad302ac91da8526": {
       "extractStatus": "failed",
@@ -114,8 +124,9 @@
       "timestamps": [],
       "model": "gemini-3.5-flash-lite",
       "promptVersion": "opinion-logic-v3",
-      "cachedAt": "2026-12-11T09:58:26.157012+08:00",
-      "durationSeconds": 180
+      "cachedAt": "2026-12-11T10:22:37.949498+08:00",
+      "durationSeconds": 180,
+      "metadataState": "ready"
     },
     "a2f8aff23154e763": {
       "extractStatus": "failed",
@@ -125,8 +136,9 @@
       "timestamps": [],
       "model": "gemini-3.5-flash-lite",
       "promptVersion": "opinion-logic-v3",
-      "cachedAt": "2026-12-11T09:58:26.157015+08:00",
-      "durationSeconds": 92
+      "cachedAt": "2026-12-11T10:22:37.949505+08:00",
+      "durationSeconds": 92,
+      "metadataState": "ready"
     },
     "74bfe6ab696d0993": {
       "extractStatus": "failed",
@@ -136,8 +148,9 @@
       "timestamps": [],
       "model": "gemini-3.5-flash-lite",
       "promptVersion": "opinion-logic-v3",
-      "cachedAt": "2026-12-11T09:58:26.157018+08:00",
-      "durationSeconds": 50
+      "cachedAt": "2026-12-11T10:22:37.949508+08:00",
+      "durationSeconds": 50,
+      "metadataState": "ready"
     },
     "27ce68f99ee5a943": {
       "extractStatus": "failed",
@@ -147,13 +160,14 @@
       "timestamps": [],
       "model": "gemini-3.5-flash-lite",
       "promptVersion": "opinion-logic-v3",
-      "cachedAt": "2026-12-11T09:58:26.157021+08:00",
-      "durationSeconds": 123
+      "cachedAt": "2026-12-11T10:22:37.949511+08:00",
+      "durationSeconds": 123,
+      "metadataState": "ready"
     },
     "badb888c93409d79": {
       "model": "gemini-3.5-flash-lite",
       "promptVersion": "opinion-logic-v3",
-      "cachedAt": "2026-12-11T09:58:26.157025+08:00",
+      "cachedAt": "2026-12-11T10:22:37.949513+08:00",
       "durationSeconds": 4088,
       "segments": [
         {
@@ -466,7 +480,8 @@
         "50:07 - 作者认为他改变的不仅是一个战法，还改变了整个的组织",
         "50:26 - 作者认为他的组织变化，从组织的变化到战争的形态都发生了根本性的改变",
         "50:49 - 作者认为习近平看到的军事演习结果和解放军真实的训练水平之间，会不会存在很大的信息落差"
-      ]
+      ],
+      "metadataState": "ready"
     },
     "86bdacfb8000aeb3": {
       "extractStatus": "failed",
@@ -531,32 +546,38 @@
     },
     "6f438ed1c81363a1": {
       "durationSeconds": 152,
-      "cachedAt": "2026-12-11T09:58:26.156938+08:00"
+      "cachedAt": "2026-12-11T10:22:37.949421+08:00",
+      "metadataState": "ready"
     },
     "c8092c02b8e1c43e": {
       "durationSeconds": 111,
-      "cachedAt": "2026-12-11T09:58:26.156980+08:00"
+      "cachedAt": "2026-12-11T10:22:37.949469+08:00",
+      "metadataState": "ready"
     },
     "18c646968ca9ccbe": {
       "durationSeconds": 154,
-      "cachedAt": "2026-12-11T09:58:26.156985+08:00"
+      "cachedAt": "2026-12-11T10:22:37.949473+08:00",
+      "metadataState": "ready"
     },
     "19c8da295e949d6c": {
       "durationSeconds": 168,
-      "cachedAt": "2026-12-11T09:58:26.156988+08:00"
+      "cachedAt": "2026-12-11T10:22:37.949476+08:00",
+      "metadataState": "ready"
     },
     "3d912fae0b37bdd6": {
       "durationSeconds": 88,
-      "cachedAt": "2026-12-11T09:58:26.156992+08:00"
+      "cachedAt": "2026-12-11T10:22:37.949479+08:00",
+      "metadataState": "ready"
     },
     "ebb3e562fd48b8ae": {
       "durationSeconds": 100,
-      "cachedAt": "2026-12-11T09:58:26.156996+08:00"
+      "cachedAt": "2026-12-11T10:22:37.949482+08:00",
+      "metadataState": "ready"
     },
     "597ac9ea03d0ac60": {
       "model": "gemini-3.5-flash-lite",
       "promptVersion": "opinion-logic-v3",
-      "cachedAt": "2026-12-11T09:58:26.156999+08:00",
+      "cachedAt": "2026-12-11T10:22:37.949485+08:00",
       "durationSeconds": 5045,
       "segments": [
         {
@@ -838,12 +859,13 @@
         "58:11 - 财政与货币政策均陷入无效状态",
         "63:11 - 平台企业经营能力差且利润率下降",
         "64:51 - 普通人生存路径受限导致经济困境"
-      ]
+      ],
+      "metadataState": "ready"
     },
     "4e0f6881cd2ed115": {
       "model": "gemini-3.5-flash-lite",
       "promptVersion": "opinion-logic-v3",
-      "cachedAt": "2026-12-11T09:58:26.157002+08:00",
+      "cachedAt": "2026-12-11T10:22:37.949488+08:00",
       "durationSeconds": 539,
       "segments": [
         {
@@ -907,7 +929,8 @@
         "00:02 - 作者认为张又侠落马或其军事能力受到质疑并非最关键，因为解放军面临的核心问题是政治控制与专业化之间的制度性矛盾，因此判定其权力结构复杂且限制了指挥官的自主判断能力。",
         "01:48 - 作者认为中国军队虽然拥有庞大的军事组织和现代化武器装备，但其军事组织的底层逻辑仍然停留在农耕文明时代，因此判定其实际战斗力存在巨大不确定性。",
         "05:50 - 作者认为解放军的军事组织具备以人情纽带为基础、以意识形态作为动员机制以及强调牺牲精神的特征，因此主张这种军事组织具有脆弱性和不确定性。"
-      ]
+      ],
+      "metadataState": "ready"
     },
     "f6c84018ca2433e5": {
       "extractStatus": "failed",
@@ -917,7 +940,8 @@
       "timestamps": [],
       "model": "gemini-3.5-flash-lite",
       "promptVersion": "opinion-logic-v3",
-      "cachedAt": "2026-12-11T09:58:32.928219+08:00"
+      "cachedAt": "2026-12-11T10:25:19.795069+08:00",
+      "metadataState": "live"
     }
   },
   "dailyUsage": {
@@ -928,11 +952,11 @@
         "4e0f6881cd2ed115",
         "badb888c93409d79"
       ],
-      "requestsIssued": 12,
-      "promptTokens": 1049181,
-      "outputTokens": 10875
+      "requestsIssued": 14,
+      "promptTokens": 1131291,
+      "outputTokens": 11248
     }
   },
-  "lastRequestStartedAt": "2026-12-11T09:53:11.694430+08:00",
-  "lastRequestFinishedAt": "2026-12-11T09:53:26.329403+08:00"
+  "lastRequestStartedAt": "2026-12-11T10:25:15.568776+08:00",
+  "lastRequestFinishedAt": "2026-12-11T10:25:19.792883+08:00"
 }
