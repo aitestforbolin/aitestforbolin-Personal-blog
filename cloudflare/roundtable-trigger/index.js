@@ -20,7 +20,7 @@ export default {
       },
       body: JSON.stringify({
         ref: "main",
-        inputs: { max_yt_gemini: "6", retry_failed: "false", commit_results: "true" }
+        inputs: { max_yt_gemini: "6"}
       })
     });
     if (response.status !== 204) {
