@@ -1,10 +1,8 @@
-# 用途：工作日16:00或手动采集素材；整条提取长视频，推送重试不重复调用 API。
+# 用途：由Cloudflare在工作日16:00触发或手动执行；整条采集长视频，提交失败不重复调用模型。
 name: Build Roundtable Input Packet
 # 配置此工作流接受的触发方式和输入参数。
 on:
-  # UTC周一至周五08:00，即北京时间工作日16:00。
-  schedule:
-    - cron: '0 8 * * 1-5'
+  # 定时仅由Cloudflare Cron调用workflow_dispatch，本文件不再重复配置GitHub schedule。
   workflow_dispatch:
     inputs:
       max_yt_gemini:
@@ -102,7 +100,7 @@ jobs:
           retention-days: 10
       # 推送冲突只重试提交，不重复调用模型，并保留远端最新台账。
       - name: Commit collected outputs without repeating Gemini calls
-        if: steps.weekday.outputs.allowed == 'true' && (github.event_name == 'schedule' || inputs.commit_results)
+        if: steps.weekday.outputs.allowed == 'true' && inputs.commit_results
         env:
           TARGET_BRANCH: ${{ github.ref_name }}
         shell: bash
