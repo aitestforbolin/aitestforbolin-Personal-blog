@@ -1,42 +1,42 @@
 {
   "schemaVersion": 2,
   "automation": "x-intelligence",
-  "runId": "x-intelligence:manual-48684423572",
-  "requestId": "manual-48684423572",
-  "result": "success",
+  "runId": "x-intelligence:manual-48908134052",
+  "requestId": "manual-48908134052",
+  "result": "failed",
   "lineage": {
     "triggerType": "workflow_dispatch",
-    "triggerSha": "b30b432bcfb08da9d13c13b2f3596a1ba61b6dcc",
-    "githubRunId": 48684423572,
+    "triggerSha": "6c1a686308873a5a89bb78c71d622440c7bd1e2f",
+    "githubRunId": 48908134052,
     "githubRunAttempt": 1
   },
   "timestamps": {
     "scheduledAt": null,
-    "startedAt": "2026-12-11T00:46:01.930230+00:00",
-    "sourceCheckedAt": "2026-12-11T00:46:04.110860+00:00",
-    "sourceUpdatedAt": "2026-12-11T00:41:59+00:00",
-    "completedAt": "2026-12-11T08:58:48.124611+08:00",
-    "publishedAt": "2026-12-11T08:58:48.124611+08:00"
+    "startedAt": "2026-12-12T00:46:00.922100+00:00",
+    "sourceCheckedAt": "2026-12-12T00:47:19.715223+00:00",
+    "sourceUpdatedAt": null,
+    "completedAt": "2026-12-12T00:47:19.715223+00:00",
+    "publishedAt": null
   },
   "legacyRequestedAt": null,
   "stages": {
     "collection": {
-      "status": "success",
-      "completedAt": "2026-12-11T00:46:04.110921+00:00",
+      "status": "fetch_failed",
+      "completedAt": "2026-12-12T00:47:19.715223+00:00",
       "details": {
-        "listsRequested": 1,
-        "listsCompleted": 1,
-        "postCount": 89,
-        "estimatedCostUsd": 0.0186
+        "errorCode": "fetch_failed",
+        "httpStatus": 500,
+        "message": "HTTP 500: {\"status\":\"error\",\"message\":\"Failed to fetch data from Twitter\"}"
       }
     },
     "validation": {
-      "status": "success",
-      "completedAt": "2026-12-11T00:46:04.110921+00:00"
+      "status": "not_run"
     },
     "publication": {
-      "status": "success",
-      "publishedAt": "2026-12-11T08:58:48.124611+08:00"
+      "status": "not_run"
+    },
+    "notification": {
+      "status": "not_run"
     }
   }
 }
