@@ -1,36 +1,38 @@
 {
   "schemaVersion": 2,
   "automation": "x-intelligence",
-  "runId": "x-intelligence:manual-49187174352",
-  "requestId": "manual-49187174352",
-  "result": "failed",
+  "runId": "x-intelligence:manual-49198770415",
+  "requestId": "manual-49198770415",
+  "result": "in_progress",
   "lineage": {
     "triggerType": "workflow_dispatch",
-    "triggerSha": "db1eea05e2dc152126f51632f909348af4f2747d",
-    "githubRunId": 49187174352,
+    "triggerSha": "9c8d34951277cfebbccbc99c3bf4c7b0a819b872",
+    "githubRunId": 49198770415,
     "githubRunAttempt": 1
   },
   "timestamps": {
     "scheduledAt": null,
-    "startedAt": "2026-12-14T00:46:01.909850+00:00",
-    "sourceCheckedAt": "2026-12-14T00:47:19.445530+00:00",
-    "sourceUpdatedAt": null,
-    "completedAt": "2026-12-14T00:47:19.445530+00:00",
+    "startedAt": "2026-12-14T02:29:42.428359+00:00",
+    "sourceCheckedAt": "2026-12-14T02:29:46.619138+00:00",
+    "sourceUpdatedAt": "2026-12-14T02:29:26+00:00",
+    "completedAt": "2026-12-14T02:29:46.619191+00:00",
     "publishedAt": null
   },
   "legacyRequestedAt": null,
   "stages": {
     "collection": {
-      "status": "fetch_failed",
-      "completedAt": "2026-12-14T00:47:19.445530+00:00",
+      "status": "success",
+      "completedAt": "2026-12-14T02:29:46.619191+00:00",
       "details": {
-        "errorCode": "fetch_failed",
-        "httpStatus": 500,
-        "message": "HTTP 500: {\"status\":\"error\",\"message\":\"Failed to fetch data from Twitter\"}"
+        "listsRequested": 1,
+        "listsCompleted": 1,
+        "postCount": 52,
+        "estimatedCostUsd": 0.0188
       }
     },
     "validation": {
-      "status": "not_run"
+      "status": "success",
+      "completedAt": "2026-12-14T02:29:46.619191+00:00"
     },
     "publication": {
       "status": "not_run"
