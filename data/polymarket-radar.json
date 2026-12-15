@@ -1,277 +1,294 @@
 {
-  "reportDate": "2026-12-13",
-  "publishedAt": "2026-12-13T08:19:00+08:00",
-  "summary": "OpenAI 发布黎曼猜想证明手稿引爆 AI 数学盘口，伊朗三小时禁航规则博弈大幅反转，特朗普签署拨款案避免停摆，法国新民调再掀波澜。",
+  "reportDate": "2026-12-15",
+  "publishedAt": "2026-12-15T11:10:11+08:00",
+  "sourcePacketId": "effeede1502539473062b259c48816514052dd446e90d0094bb798d016d864f1",
+  "summary": "资金转向人工智能公司的融资与上市定价，央行决策周重估紧缩路径，俄乌换俘进入执行窗口。",
   "items": [
     {
-      "id": "france-presidential-election-2027",
-      "slug": "next-french-presidential-election",
-      "category": "全球政策",
-      "signalType": "资金主线",
-      "streakDays": 4,
-      "title": "2027 年法国总统大选胜者",
-      "marketSnapshot": {
-        "headlineOutcome": "玛丽娜·勒庞当选",
-        "probability": 43.1,
-        "change24h": 0.7,
-        "volume24hUsd": 912975,
-        "secondaryOutcomes": [
-          {
-            "label": "大卫·利斯纳尔当选",
-            "probability": 34.5
-          },
-          {
-            "label": "让-吕克·梅朗雄",
-            "probability": 10.5
-          }
-        ]
-      },
-      "whyHotToday": "周六最新 Ifop 民调首次将戛纳市长利斯纳尔排入次轮对决勒庞，前总理菲利普随即下战书约辩，推动利斯纳尔止跌回升。",
-      "background": "法国将于 2027 年 4 月举行总统大选，马克龙任满卸任。利斯纳尔近期凭借减税主张蹿升，但中右翼仍面临多方分票难题。",
-      "proView": {
-        "label": "押注勒庞稳居上风",
-        "text": "勒庞首轮仍遥遥领先，且中右翼整合谈判推迟至明年 2 月，菲利普约辩反映阵营内耗未解，客观上有利勒庞。"
-      },
-      "conView": {
-        "label": "押注利斯纳尔突围",
-        "text": "新民调首次证实他可在首轮压过极左翼梅朗雄，叠加法国最高法院下周审理勒庞上诉案，黑马翻盘窗口正在打开。"
-      },
-      "polymarketUrl": "https://polymarket.com/event/next-french-presidential-election",
-      "sources": [
-        {
-          "publisher": "Entrevue",
-          "url": "https://entrevue.fr/en/presidentielle-2027/qui-peut-avoir-peur-dun-debat-edouard-philippe-defie-david-lisnard/"
-        },
-        {
-          "publisher": "The Straits Times",
-          "url": "https://www.straitstimes.com/world/europe/surging-in-polls-french-mayor-david-lisnard-says-hes-best-antidote-to-extremes"
-        }
-      ]
-    },
-    {
-      "id": "us-government-shutdown-march-2027",
-      "slug": "government-shutdown-by",
-      "category": "美洲政治",
-      "signalType": "资金主线",
-      "streakDays": 1,
-      "title": "美国联邦政府明年 3 月是否停摆",
-      "marketSnapshot": {
-        "headlineOutcome": "2027 年 3 月 20 日前停摆",
-        "probability": 32.5,
-        "change24h": 0.5,
-        "volume24hUsd": 256442,
-        "secondaryOutcomes": [
-          {
-            "label": "2027 年底前停摆",
-            "probability": 59.5
-          },
-          {
-            "label": "2026 年底前停摆",
-            "probability": 0.7
-          }
-        ]
-      },
-      "whyHotToday": "特朗普周六正式签署参院高票通过的临时拨款法案，化解周末停摆危机。市场随即结清年底合约，转而定价明年 3 月大限。",
-      "background": "该法案仅将多数联邦部门运转延长至明年 3 月 19 日。届时中期选举获胜的民主党将同时掌控参众两院，直面特朗普政府。",
-      "proView": {
-        "label": "押注 3 月府院摊牌停摆",
-        "text": "特朗普第二任期以来已发生三次停摆，明年民主党全面执掌国会后，围绕伊朗军费与预算的博弈势必激化。"
-      },
-      "conView": {
-        "label": "押注两党再度临时续命",
-        "text": "本次 82 比 14 高票证明双方均不愿承担停摆政治代价，明年 3 月大概率仍会以短期妥协避免关门。"
-      },
-      "polymarketUrl": "https://polymarket.com/event/government-shutdown-by",
-      "sources": [
-        {
-          "publisher": "PBS NewsHour",
-          "url": "https://www.pbs.org/newshour/politics/trump-signs-bill-that-keeps-the-government-open-and-averts-shutdown"
-        },
-        {
-          "publisher": "Al Jazeera",
-          "url": "https://www.aljazeera.com/news/2026/12/12/trump-signs-spending-bill-averting-last-minute-government-shutdown"
-        }
-      ]
-    },
-    {
-      "id": "ai-labs-solve-math-problems-2026",
-      "slug": "which-math-problems-will-ai-solve-in-2026",
+      "id": "what-will-openais-ipo-valuation-be",
+      "slug": "what-will-openais-ipo-valuation-be",
       "category": "AI 前沿",
-      "signalType": "概率异动",
-      "streakDays": 1,
-      "title": "2026 年 AI 实验室宣称攻克的数学难题",
-      "marketSnapshot": {
-        "headlineOutcome": "黎曼猜想",
-        "probability": 100.0,
-        "change24h": 79.0,
-        "volume24hUsd": 252592,
-        "secondaryOutcomes": [
-          {
-            "label": "拉姆齐数 R(5,5)",
-            "probability": 8.2
-          },
-          {
-            "label": "霍奇猜想",
-            "probability": 8.0
-          },
-          {
-            "label": "考拉兹猜想",
-            "probability": 5.4
-          }
-        ]
-      },
-      "whyHotToday": "OpenAI 周六向数学代码库新增 12 篇手稿，宣称证明广义黎曼猜想与 abc 猜想并获奥尔特曼转发，盘口瞬间拉满。",
-      "background": "Anthropic 数学家上月虽以个人名义发布 Claude 证明，但本合约要求由合资格 AI 实验室或其官方代表宣布。",
-      "proView": {
-        "label": "押注官方宣称即达标",
-        "text": "合约仅以实验室公开宣布攻克为门槛，不要求同行评审或发奖，OpenAI 官方更新已直接触发结算。"
-      },
-      "conView": {
-        "label": "押注外部核验滞后风险",
-        "text": "OpenAI 自称手稿属原始研究数据且仅约四成结论完成形式化验证，其余猜想档位仍需防范过度外推。"
-      },
-      "polymarketUrl": "https://polymarket.com/event/which-math-problems-will-ai-solve-in-2026",
-      "sources": [
-        {
-          "publisher": "CellCog",
-          "url": "https://cellcog.ai/blog/openai-abc-riemann-proofs/"
-        },
-        {
-          "publisher": "Unite.AI",
-          "url": "https://www.unite.ai/openai-adds-12-manuscripts-claiming-riemann-and-abc-proofs/"
-        }
-      ]
-    },
-    {
-      "id": "iran-full-airspace-closure-dec-2026",
-      "slug": "iran-full-airspace-closure-byptptpt-20260625195253028",
-      "category": "中东",
-      "signalType": "规则争议",
-      "streakDays": 2,
-      "title": "伊朗 12 月中旬是否全面关闭领空",
-      "marketSnapshot": {
-        "headlineOutcome": "12 月 15 日前关闭",
-        "probability": 27.6,
-        "change24h": -34.1,
-        "volume24hUsd": 438725,
-        "secondaryOutcomes": [
-          {
-            "label": "12 月 31 日前关闭",
-            "probability": 28.5
-          }
-        ]
-      },
-      "whyHotToday": "伊朗 12 月 13 日三小时雷达维护限航临近，但交易员重读细则后普遍质疑其不达全境禁航门槛，赔率大幅回吐。",
-      "background": "合约明确排除局部或有限度延误关闭，并将今年 2 月底美以空袭引发的伊朗全面禁航列为合规范例，规则边界清晰。",
-      "proView": {
-        "label": "押注全情报区限航过关",
-        "text": "本次航行通告覆盖整个德黑兰飞行情报区且非天气因素，若三小时内商业过境全面暂停，仍存判成可能。"
-      },
-      "conView": {
-        "label": "押注例行检修不构成闭空",
-        "text": "三小时夜间设备维护远非战时全面禁航，结合合约明文排除有限度管控，市场正快速修正昨日过度定价。"
-      },
-      "polymarketUrl": "https://polymarket.com/event/iran-full-airspace-closure-byptptpt-20260625195253028",
-      "sources": [
-        {
-          "publisher": "Avi-Go",
-          "url": "https://avi-go.com/news/articles/f04e7e6b9344f18a7179d035a832c237"
-        },
-        {
-          "publisher": "Avi-Go",
-          "url": "https://avi-go.com/news/articles/feebe3a676fcb3843a7f13c72f161628"
-        }
-      ]
-    },
-    {
-      "id": "h200-rental-price-december-2026",
-      "slug": "h200-average-rental-price-in-december-2026",
-      "category": "科技商业",
       "signalType": "前沿分歧",
-      "streakDays": 1,
-      "title": "12 月 H200 算力平均租价",
-      "marketSnapshot": {
-        "headlineOutcome": "高于 $6.00/小时",
-        "probability": 58.5,
-        "change24h": -10.0,
-        "volume24hUsd": 144835,
-        "secondaryOutcomes": [
-          {
-            "label": "高于 $6.25/小时",
-            "probability": 32.5
-          },
-          {
-            "label": "高于 $6.50/小时",
-            "probability": 11.5
-          }
-        ]
-      },
-      "whyHotToday": "Ornn 12 月 11 日 H200 结算价再度跌破 6 美元至 5.97 美元，拖累全月均价预期下修，多档高位合约普跌。",
-      "background": "该合约按 12 月每日 Ornn H200 真实成交指数均值结算。近 30 天该指数已自 7.75 美元高点累计回落 23%。",
+      "title": "OpenAI上市估值落在哪一档",
+      "whyHotToday": "周一披露的私人股交易数据显示，OpenAI卖方意愿明显压过买方。上市筹备叠加融资降温，让估值锚重新成为焦点。",
+      "background": "OpenAI尚未上市，员工和早期股东主要通过非公开市场转让股份。私募报价与上市定价并不相同，最终还取决于发行安排。",
       "proView": {
-        "label": "押注月初高基数托底",
-        "text": "12 月初日结算价曾高见 6.76 美元，已垫高月均值底线，只要下半月现货企稳 5.8 美元上方即可守住。"
+        "label": "押注温和溢价",
+        "text": "若新模型带动付费复苏，但机构仍约束估值倍数，公开可比公司与私人交易报价之间可能形成相对温和的定价折中。"
       },
       "conView": {
-        "label": "押注新卡放量续压报价",
-        "text": "同日 B200 租价亦滑落至 8.56 美元，新一代集群持续挤压旧款溢价，下半月若续跌将拖累月均价失守。"
+        "label": "警惕区间两端",
+        "text": "若收入增长继续落后，发行价可能低于本档。反之，若资本重新追逐龙头，也可能直接越过区间上沿。"
       },
-      "polymarketUrl": "https://polymarket.com/event/h200-average-rental-price-in-december-2026",
       "sources": [
         {
-          "publisher": "Ornn Data",
-          "url": "https://data.ornn.com/markets/h200"
+          "publisher": "Business Insider",
+          "url": "https://www.businessinsider.com/after-anthropic-ipo-interest-in-openai-secondary-shares-cratered-2026-12"
         },
         {
-          "publisher": "Ornn Data",
-          "url": "https://data.ornn.com/markets"
+          "publisher": "华尔街日报",
+          "url": "https://www.wsj.com/tech/ai/openai-financials-show-just-how-much-it-has-riding-on-new-model-launches-e6b6ac98"
         }
-      ]
+      ],
+      "streakDays": 1,
+      "polymarketUrl": "https://polymarket.com/event/what-will-openais-ipo-valuation-be",
+      "marketSnapshot": {
+        "headlineOutcome": "$1.25T–$1.5T",
+        "probability": 16.0,
+        "change24h": -4.8,
+        "volume24hUsd": 72475,
+        "secondaryOutcomes": [
+          {
+            "label": "$1.5T–$1.75T",
+            "probability": 9.8
+          },
+          {
+            "label": "$1.0T–$1.25T",
+            "probability": 19.9
+          },
+          {
+            "label": "$1.75T–$2.0T",
+            "probability": 6.4
+          }
+        ]
+      }
     },
     {
-      "id": "israel-iran-ceasefire-dec-2026",
-      "slug": "israel-x-iran-ceasefire-continues-throughptptpt-20260716224448963",
-      "category": "中东",
+      "id": "will-anthropics-valuation-hit-by-december-31",
+      "slug": "will-anthropics-valuation-hit-by-december-31",
+      "category": "AI 前沿",
       "signalType": "前沿分歧",
+      "title": "Anthropic年底估值能否再上台阶",
+      "whyHotToday": "周一华尔街集中启动覆盖，多家承销商给出积极评级。同时，约三亿股将在本周二解禁，多空资金迎来直接交锋。",
+      "background": "Anthropic上月完成上市，成为少数可公开交易的前沿模型公司。其股价既反映企业应用增长，也承受上市初期供需变化。",
+      "proView": {
+        "label": "押注机构接力",
+        "text": "企业客户扩张与指数纳入可能吸引新增配置。若增量买盘持续消化抛售，市场仍可能给予更高的成长溢价。"
+      },
+      "conView": {
+        "label": "押注供给压制",
+        "text": "早期股东兑现收益会增加流通供给。若后续业绩无法匹配扩张成本，乐观评级也未必转化成持续的净买盘。"
+      },
+      "sources": [
+        {
+          "publisher": "路透社／Business Recorder",
+          "url": "https://www.brecorder.com/news/amp/40453565"
+        }
+      ],
       "streakDays": 1,
-      "title": "以伊停火能否维持至 12 月底",
+      "polymarketUrl": "https://polymarket.com/event/will-anthropics-valuation-hit-by-december-31",
       "marketSnapshot": {
-        "headlineOutcome": "维持至 12 月 31 日",
-        "probability": 91.5,
+        "headlineOutcome": "↑$2.0T",
+        "probability": 20.5,
+        "change24h": 4.0,
+        "volume24hUsd": 251361,
+        "secondaryOutcomes": [
+          {
+            "label": "↓$800B",
+            "probability": 1.6
+          },
+          {
+            "label": "↓$600B",
+            "probability": 0.7
+          },
+          {
+            "label": "↑$2.25T",
+            "probability": 4.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "fed-decision-in-january-20260729233815502",
+      "slug": "fed-decision-in-january-20260729233815502",
+      "category": "宏观",
+      "signalType": "资金主线",
+      "title": "美联储一月会否继续加息",
+      "whyHotToday": "周一油价反弹推高再通胀担忧，美元维持强势。今晚美国生产者物价数据将公布，市场重新检验后续加息空间。",
+      "background": "美联储上周加息后，政策焦点已转向下一次会议。生产者价格中的部分服务项目会进入核心通胀指标，影响后续紧缩判断。",
+      "proView": {
+        "label": "押注紧缩延续",
+        "text": "若服务价格与需求仍有韧性，决策者可能认为过早停手会放大通胀黏性，继续小幅收紧更容易获得支持。"
+      },
+      "conView": {
+        "label": "押注暂停观察",
+        "text": "若价格压力回落且金融条件明显收紧，继续加息的边际收益会下降，决策者可能先观察前期政策的滞后影响。"
+      },
+      "sources": [
+        {
+          "publisher": "路透社",
+          "url": "https://www.reuters.com/world/india/gold-holds-steady-with-inflation-data-focus-2026-12-14/"
+        },
+        {
+          "publisher": "BBH",
+          "url": "https://www.bbh.com/us/en/insights/blog/mind-on-the-markets/Drivers-for-the-Week-of-December-14-2026.html"
+        }
+      ],
+      "streakDays": 1,
+      "polymarketUrl": "https://polymarket.com/event/fed-decision-in-january-20260729233815502",
+      "marketSnapshot": {
+        "headlineOutcome": "25 bps increase",
+        "probability": 78.5,
         "change24h": 1.0,
-        "volume24hUsd": 207734,
+        "volume24hUsd": 1975408,
         "secondaryOutcomes": [
           {
-            "label": "维持至 12 月 15 日",
-            "probability": 98.2
+            "label": "50+ bps increase",
+            "probability": 1.5
           },
           {
-            "label": "维持至 12 月 18 日",
+            "label": "No change",
+            "probability": 18.5
+          },
+          {
+            "label": "25 bps decrease",
+            "probability": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "central-bank-of-chile-decision-in-december-2026",
+      "slug": "central-bank-of-chile-decision-in-december-2026",
+      "category": "宏观",
+      "signalType": "概率异动",
+      "title": "智利央行十二月是否维持利率",
+      "whyHotToday": "智利央行周一公布本轮决策日程，确认当地周二晚发布利率声明。随后公布经济预测，让政策路径面临集中重估。",
+      "background": "智利央行将在本次会议后发布季度货币政策报告。市场对未来加息幅度存在分歧，当前利率已连续多次会议保持稳定。",
+      "proView": {
+        "label": "押注继续按兵不动",
+        "text": "若国内需求偏弱且中期通胀预期稳定，央行没有必要急于开启新一轮紧缩，可通过措辞保留未来行动空间。"
+      },
+      "conView": {
+        "label": "押注预防性加息",
+        "text": "若汇率贬值或外部成本传导增强，央行可能提前防范价格反弹；更鹰派的新预测也会削弱维持利率的理由。"
+      },
+      "sources": [
+        {
+          "publisher": "智利央行",
+          "url": "https://www.bcentral.cl/en/content/-/detalle/prensa/nota-de-prensa/pauta-de-actividades-de-informe-de-politica-monetaria-ipom-de-diciembre-de-2026"
+        },
+        {
+          "publisher": "BBH",
+          "url": "https://www.bbh.com/us/en/insights/blog/mind-on-the-markets/Drivers-for-the-Week-of-December-14-2026.html"
+        }
+      ],
+      "streakDays": 1,
+      "polymarketUrl": "https://polymarket.com/event/central-bank-of-chile-decision-in-december-2026",
+      "marketSnapshot": {
+        "headlineOutcome": "No change",
+        "probability": 71.5,
+        "change24h": -19.5,
+        "volume24hUsd": 35665,
+        "secondaryOutcomes": [
+          {
+            "label": "25 bps increase",
+            "probability": 27.5
+          },
+          {
+            "label": "50+ bps increase",
+            "probability": 0.1
+          },
+          {
+            "label": "50+ bps decrease",
+            "probability": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "bank-of-england-decision-in-december-2026",
+      "slug": "bank-of-england-decision-in-december-2026",
+      "category": "宏观",
+      "signalType": "前沿分歧",
+      "title": "英国央行十二月会否再次加息",
+      "whyHotToday": "英国本周将密集公布就业和通胀数据，周四迎来利率决议。周一市场综述强调，近期偏弱数据让再次加息仍有悬念。",
+      "background": "英国央行十一月已经提高利率，本轮会议需要平衡通胀与增长。除政策决定外，委员投票分布也会影响下一轮紧缩预期。",
+      "proView": {
+        "label": "押注压制服务通胀",
+        "text": "若工资与服务价格仍难降温，连续收紧能强化通胀目标的可信度，委员会可能倾向先行动再评估后续节奏。"
+      },
+      "conView": {
+        "label": "押注增长拖累显现",
+        "text": "若消费与就业数据进一步转弱，委员会内部的观望力量可能扩大。紧缩对居民需求的压制会抬高再次行动的门槛。"
+      },
+      "sources": [
+        {
+          "publisher": "路透社",
+          "url": "https://www.reuters.com/world/china/global-markets-global-markets-2026-12-14/"
+        },
+        {
+          "publisher": "BBH",
+          "url": "https://www.bbh.com/us/en/insights/blog/mind-on-the-markets/Drivers-for-the-Week-of-December-14-2026.html"
+        }
+      ],
+      "streakDays": 1,
+      "polymarketUrl": "https://polymarket.com/event/bank-of-england-decision-in-december-2026",
+      "marketSnapshot": {
+        "headlineOutcome": "25 bps increase",
+        "probability": 84.0,
+        "change24h": -4.0,
+        "volume24hUsd": 82477,
+        "secondaryOutcomes": [
+          {
+            "label": "No change",
+            "probability": 15.6
+          },
+          {
+            "label": "50+ bps decrease",
+            "probability": 0.1
+          },
+          {
+            "label": "25 bps decrease",
+            "probability": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "russia-x-ukraine-prisoner-exchange-byptptpt",
+      "slug": "russia-x-ukraine-prisoner-exchange-byptptpt",
+      "category": "欧洲安全",
+      "signalType": "概率异动",
+      "title": "俄乌能否如期落实本轮换俘",
+      "whyHotToday": "俄罗斯周一确认新增圣诞节停火安排，外交接触继续推进。此前商定的本轮换俘进入执行窗口，关注点转向人员实际交接。",
+      "background": "美方此前称，双方已就各自交还一千七百余人敲定安排。俄方提出的执行窗口为十五日至十六日，公告与实际交接仍有时间差。",
+      "proView": {
+        "label": "押注按计划交接",
+        "text": "名单与协调机制若已准备完成，有限的人道安排比全面和谈更容易落地，各方也有动力把交接作为外交成果。"
+      },
+      "conView": {
+        "label": "押注跨日或延期",
+        "text": "运输、安全核验和名单争议都可能拖慢交接。即便双方最终完成换俘，也未必赶上较早合约规定的截止日期。"
+      },
+      "sources": [
+        {
+          "publisher": "美联社",
+          "url": "https://apnews.com/article/cfb9b9cb8f9743284b4db78fe8a37f8f"
+        },
+        {
+          "publisher": "Interfax-Ukraine",
+          "url": "https://en.interfax.com.ua/news/general/1251208-amp.html"
+        }
+      ],
+      "streakDays": 1,
+      "polymarketUrl": "https://polymarket.com/event/russia-x-ukraine-prisoner-exchange-byptptpt",
+      "marketSnapshot": {
+        "headlineOutcome": "December 15",
+        "probability": 93.0,
+        "change24h": 37.5,
+        "volume24hUsd": 68423,
+        "secondaryOutcomes": [
+          {
+            "label": "December 31",
+            "probability": 99.7
+          },
+          {
+            "label": "December 20",
             "probability": 97.2
           }
         ]
-      },
-      "whyHotToday": "以色列新总理艾森科特正式接替内塔尼亚胡履新，周六特拉维夫爆发支持与反对集会。市场预期以方冒险动武概率下降。",
-      "background": "艾森科特此前公开指责内塔尼亚胡试图借对伊朗开战延长执政。如今新少数派联合政府上台，中东停火前景迎来政策拐点。",
-      "proView": {
-        "label": "押注换相后停火延续",
-        "text": "艾森科特上任初期需优先稳固脆弱联盟并修复对美协调，短期缺乏打破停火的政治动机，年底前大概率维稳。"
-      },
-      "conView": {
-        "label": "押注代理人冲突外溢",
-        "text": "以军周末仍在加沙空袭且胡塞武装战事未歇，一旦地区代理人冲突升级波及本土，脆弱停火仍可能突然破裂。"
-      },
-      "polymarketUrl": "https://polymarket.com/event/israel-x-iran-ceasefire-continues-throughptptpt-20260716224448963",
-      "sources": [
-        {
-          "publisher": "Post Register",
-          "url": "https://www.postregister.com/business/death-toll-from-strike-on-houthi-run-prison-climbs-to-41-and-more-mideast-news/article_9309e0d7-ecf1-553e-8300-6695172d5d00.html"
-        },
-        {
-          "publisher": "TIME",
-          "url": "https://time.com/article/2026/12/10/gadi-eisenkot-ousts-netanyahu-winning-key-vote-to-become-israeli-prime-minister/"
-        }
-      ]
+      }
     }
   ]
 }
