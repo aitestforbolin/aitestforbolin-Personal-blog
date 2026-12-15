@@ -1,0 +1,37 @@
+# 用途：由 Cloudflare 定时触发，采集 PM 候选包；不调用 GPT、不部署网站。
+name: Collect Polymarket Radar
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: polymarket-radar-collection
+  cancel-in-progress: false
+  queue: max
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch filtered candidate packet
+        run: python scripts/fetch_polymarket_radar.py --latest-json data/polymarket-radar.json --limit 18 --output data/polymarket-radar/candidates.json
+      - name: Commit candidate packet only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/polymarket-radar/candidates.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Collect Polymarket Radar candidates"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1

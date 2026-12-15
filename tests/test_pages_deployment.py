@@ -87,7 +87,7 @@ class WorkflowContractTests(unittest.TestCase):
                 if fnmatch.fnmatchcase(path, pattern) or (pattern.startswith("**/") and fnmatch.fnmatchcase(path, pattern[3:])):
                     selected = not negative
             return selected
-        for path in ("data/run-status.json", "data/world-notes-publish-request.json",
+        for path in ("data/polymarket-radar/candidates.json", "data/polymarket-radar/publish-request.json", "data/run-status.json", "data/world-notes-publish-request.json",
                      "data/x-intelligence-input.json", "data/x-intelligence-refresh-status.json",
                      "data/roundtable/latest_input_packet.json", "data/roundtable/publish_request.json",
                      "data/market-briefing-commentary.json", "data/pages-deployment-probe.json",
@@ -95,13 +95,13 @@ class WorkflowContractTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertFalse(matches(path))
         for path in ("index.html", "styles.css", "world-notes/world-notes.js",
-                     "countries/germany.md", "_layouts/country.html", "data/polymarket-radar.json"):
+                     "countries/germany.md", "_layouts/country.html", "data/new-findings.json"):
             with self.subTest(path=path):
                 self.assertTrue(matches(path))
 
     def test_each_content_publisher_has_one_dispatch_after_its_final_push(self):
         for filename in ("publish-x-manual.yml", "publish-x-intelligence.yml", "publish-world-notes.yml",
-                         "publish-roundtable-episode.yml", "update-btc-etf-flow.yml", "update-tech-company-events.yml"):
+                         "publish-roundtable-episode.yml", "publish-polymarket-radar.yml", "update-btc-etf-flow.yml", "update-tech-company-events.yml"):
             with self.subTest(workflow=filename):
                 text = (ROOT / ".github/workflows" / filename).read_text()
                 self.assertEqual(text.count("python scripts/deploy_pages.py"), 1)
@@ -113,7 +113,7 @@ class WorkflowContractTests(unittest.TestCase):
                     self.assertLess(text.index("python scripts/deploy_pages.py"), text.index("Send success email"))
 
     def test_collectors_do_not_dispatch_pages(self):
-        for filename in ("build-roundtable-packet.yml", "build-market-briefing-packet.yml", "update-x-intelligence-input.yml"):
+        for filename in ("collect-polymarket-radar.yml", "build-roundtable-packet.yml", "build-market-briefing-packet.yml", "update-x-intelligence-input.yml"):
             text = (ROOT / ".github/workflows" / filename).read_text()
             self.assertNotIn("deploy_pages.py", text)
             self.assertNotIn("/pages/builds", text)
@@ -121,3 +121,4 @@ class WorkflowContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -37,7 +37,6 @@ on:
       - 'Gemfile'
       - 'Gemfile.lock'
       - 'CNAME'
-      - 'data/polymarket-radar.json'
       - 'data/new-findings.json'
       - 'data/us-macro-dashboard.json'
       - 'data/us-macro-history.json'
@@ -123,3 +122,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+

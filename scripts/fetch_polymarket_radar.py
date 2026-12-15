@@ -5,10 +5,13 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
+import time
+import urllib.error
 import urllib.request
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -104,11 +107,22 @@ def fetch_events(pages: int = 2, limit: int = 50) -> list[dict]:
             url,
             headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
         )
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            batch = json.loads(resp.read().decode("utf-8"))
-            if not batch:
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    batch = json.loads(resp.read().decode("utf-8"))
+                if not isinstance(batch, list):
+                    raise ValueError("Gamma API did not return an event list")
                 break
-            events.extend(batch)
+            except (urllib.error.URLError, TimeoutError) as exc:
+                if isinstance(exc, urllib.error.HTTPError) and exc.code not in {429, 500, 502, 503, 504}:
+                    raise
+                if attempt == 2:
+                    raise
+                time.sleep((15, 45)[attempt])
+        if not batch:
+            break
+        events.extend(batch)
     return events
 
 #读取上一期 polymarket-radar.json，计算每个事件 slug 的连续上榜天数（当天重跑保持原值，跨天则加 1）。
@@ -120,6 +134,8 @@ def load_previous_streaks(latest_path: Path, today_str: str) -> dict[str, int]:
     except (OSError, json.JSONDecodeError):
         return {}
     prev_date = data.get("reportDate")
+    if prev_date not in {today_str, (date.fromisoformat(today_str) - timedelta(days=1)).isoformat()}:
+        return {}
     streaks: dict[str, int] = {}
     for item in data.get("items") or []:
         slug = item.get("slug")
@@ -291,9 +307,20 @@ def main() -> int:
         "candidates": candidates,
     }
 
+    if len(candidates) < 6:
+        raise ValueError(f"Only {len(candidates)} candidates; keep the previous packet untouched")
+    # 给整份候选包固定指纹，发布时据此关联 GPT 分析和原始数字。
+    payload["packetId"] = hashlib.sha256(
+        json.dumps(payload, sort_keys=True, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    ).hexdigest()
+
     text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     if args.output:
-        Path(args.output).write_text(text, encoding="utf-8")
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        temporary = output.with_suffix(".tmp")
+        temporary.write_text(text, encoding="utf-8")
+        temporary.replace(output)
     else:
         sys.stdout.write(text)
     return 0
@@ -301,3 +328,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

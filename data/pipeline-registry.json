@@ -212,10 +212,13 @@
       "id": "polymarket-radar",
       "name": "Polymarket 全球热点雷达",
       "category": "content",
-      "triggerMode": "agent",
-      "schedule": "云端定时任务（每日自动运行）",
-      "summary": "拉取 Polymarket Gamma API 活跃市场，过滤体育/短线加密噪音，研究真实世界背景与正反观点并发布结构化 JSON。",
-      "workflows": [],
+      "triggerMode": "hybrid",
+      "schedule": "每日北京时间08:00 Cloudflare触发采集 → 08:15 GPT分析 → Actions校验发布（定时入口待部署）",
+      "summary": "Cloudflare启动Actions采集Gamma候选包；GPT仅核实新闻并提交分析请求，Actions合并行情、校验归档并调用统一Pages部署。",
+      "workflows": [
+        ".github/workflows/collect-polymarket-radar.yml",
+        ".github/workflows/publish-polymarket-radar.yml"
+      ],
       "skills": [
         ".agents/skills/polymarket-radar-publisher/SKILL.md"
       ],
@@ -237,35 +240,47 @@
       },
       "stages": [
         {
-          "role": "collect",
-          "label": "抓取 Gamma API",
-          "detail": "拉取活跃预测市场并过滤低信号噪音",
+          "role": "trigger",
+          "label": "Cloudflare定时触发",
+          "detail": "每天北京时间08:00启动采集（Worker配置待部署）",
           "files": [
+            "cloudflare/polymarket-trigger/index.js",
+            "cloudflare/polymarket-trigger/wrangler.toml"
+          ]
+        },
+        {
+          "role": "collect",
+          "label": "Actions采集候选包",
+          "detail": "GitHub Runner抓取Gamma API、过滤噪音并生成带packetId的candidates.json",
+          "files": [
+            ".github/workflows/collect-polymarket-radar.yml",
             "scripts/fetch_polymarket_radar.py"
           ]
         },
         {
           "role": "agent",
-          "label": "新闻研究与多空梳理",
-          "detail": "Agent 按 Skill 核实新闻背景、正反逻辑与关键催化剂",
+          "label": "GPT新闻分析",
+          "detail": "08:15读取候选包，核实导火索和正反观点，仅提交publish-request.json（GPT任务待创建）",
           "files": [
             ".agents/skills/polymarket-radar-publisher/SKILL.md"
           ]
         },
         {
           "role": "publish",
-          "label": "校验与发布",
-          "detail": "发布脚本写入当前数据与历史归档并推送",
+          "label": "Actions校验与发布",
+          "detail": "合并原始行情，校验数据与重复发布，提交正文归档后调用一次统一Pages部署",
           "files": [
+            ".github/workflows/publish-polymarket-radar.yml",
             "scripts/publish_polymarket_radar.py",
-            "data/polymarket-radar.json"
+            "scripts/deploy_pages.py"
           ]
         },
         {
           "role": "output",
           "label": "热点雷达页面",
-          "detail": "首页卡片与 Polymarket 雷达专题页渲染",
+          "detail": "首页卡片与专题页展示，保留历史归档",
           "files": [
+            "data/polymarket-radar.json",
             "polymarket-radar/"
           ]
         }

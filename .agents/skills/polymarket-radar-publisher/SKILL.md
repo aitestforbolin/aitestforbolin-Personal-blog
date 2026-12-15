@@ -8,20 +8,14 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
 
 ## Execution Steps
 
-1. **Sync repository**
-   - Ensure you are on the latest `main` branch (`git pull --rebase origin main`).
+1. **Read current inputs via GitHub Connector**
+   - Read the latest `main` version of this Skill and `data/polymarket-radar/candidates.json` in `aitestforbolin/aitestforbolin-Personal-blog`.
+   - Cloudflare Cron starts the collection Actions at 08:00 Asia/Shanghai; GPT analysis is intended for 08:15. GPT must not dispatch collection or fetch Gamma API itself.
+   - Require today's Shanghai `reportDate`, timezone-aware `fetchedAt` no older than 6 hours (nor over 5 minutes in the future), a `packetId`, and at least 6 candidates. If invalid or missing, report the exact blocker and stop; never republish stale data as today's edition.
+   - Check `data/polymarket-radar/archive/<reportDate>.json`. If today's archive already exists, return `already_published`; do not overwrite unless the user explicitly requests a replacement.
+   - Candidate filtering, numeric snapshots and streaks are computed by Python. Select only candidate slugs and exact `topMarkets[].label` values. Never fabricate or rewrite market numbers.
 
-2. **Fetch filtered candidates from Polymarket Gamma API**
-   - Run:
-     ```bash
-     python3 scripts/fetch_polymarket_radar.py --latest-json data/polymarket-radar.json --limit 18
-     ```
-   - This automatically:
-     - Pulls the top 100 active open events by `volume24hr`.
-     - Filters out sports, esports, short-term crypto price brackets, tweet-count recurring markets, weather, and entertainment/awards noise.
-     - Computes `streakDays` for each candidate by comparing `slug` against the previous `data/polymarket-radar.json`.
-
-*3. **Shortlist 6 primary topics + 2 backups (with quotas & freshness rules)**
+3. **Shortlist 6 primary topics + 2 backups (with quotas & freshness rules)**
    - From the 18 candidates, merge closely related markets into one cohesive entry (using the highest-volume `slug` as primary, e.g. "Israel PM" + "Israeli government formation") and drop pure meme/novelty bets (e.g. aliens).
    - Focus strictly on: **宏观/央行、地缘与国际政治、科技/AI、重大公共政策或商业事件**.
    - Build a shortlist of **6 primary picks + 2 backups** using a **2 + 2 + 2** target split:
@@ -33,7 +27,7 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
    - **Streak freshness (`streakDays >= 2`)**: Returning topics may stay only if they have a **material new development in the last 24–48h** or a meaningful odds shift; otherwise rotate them out for fresh topics.
 
 4. **Research real-world context, swap weak picks, and finalize 6 items**
-   - For each shortlisted event, run focused web searches (`google_search`) including the current calendar year and month.
+   - For each shortlisted event, run focused web searches using the available web search tool including the current calendar year and month.
    - **Drop-and-replace check**: If a primary pick has **no verifiable real-world catalyst or meaningful update in the last 48 hours** (e.g. stale news or unexplained wash volume), drop it and promote a backup so the final edition has **6 genuinely news-driven items**.
    - Verify for every finalized item:
      1. **What actually triggered today's volume or probability swing?**
@@ -41,7 +35,7 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
      3. **Balanced Pro vs. Con logic**: articulate the concrete evidence/thesis behind both sides of the market.
      4. **Verified news sources**: include 1–2 real, directly verified reporting URLs per item (`sources: [{publisher, url}]`). Never invent URLs.
 
-5. **Compose edition JSON**
+5. **Compose analysis-only publish request**
    - **Title rule (STRICT)**: `title` must state ONLY the core event or question neutrally (ideally <= 22 Chinese characters, e.g. `美联储 12 月利率决议`, `美以—伊朗停火能否维持至 12 月底`, `黄仁勋复职后是否会再次卸任英伟达 CEO`). *Never* append conclusions, viewpoints, explanations, or probability numbers after a colon or question mark — keep all analysis in the body.
    - **Readability & Anti-Bloat Rules (STRICT)**:
      - **Do NOT echo card header numbers**: The UI already displays `marketSnapshot` (`probability`, `change24h`, `volume24hUsd`). Never repeat the primary outcome's current odds, 24h change, or 24h volume in `whyHotToday` or `background`. (Only cite a number when referencing a *different* rival/related contract or a concrete real-world figure.)
@@ -55,60 +49,36 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
    - **Style reference (illustrative only — never copy facts)**:
      - *Bad `whyHotToday`*: `某事件今日公布结果，24 小时成交额飙升至 1598 万美元；加息 25bp 以 98.0% 几乎锁定，市场焦点转向发布会（1 月合约为 51.5%、按兵不动为 43.5%）。` (Echoes header stats, semicolon run-on, parenthetical dump.)
      - *Good `whyHotToday`*: `美联储将于美东今日公布利率决议与最新点阵图。本月加息已无悬念，资金正集中押注主席发布会与明年 1 月的政策路径。`
-   - Write the edition to a temporary file (e.g., `/tmp/polymarket-radar-edition.json`) with the exact schema:
+   - Use GitHub Connector to create or replace **only** `data/polymarket-radar/publish-request.json` on current `main`. If updating, read the current file SHA first. Keep the request and candidate fingerprint aligned if a new collection appears before submission.
+   - Use this exact request structure (6 items; copy the literal candidate label to `headlineOutcome`):
      ```json
      {
        "reportDate": "YYYY-MM-DD",
-       "publishedAt": "YYYY-MM-DDTHH:MM:SS+08:00",
-       "summary": "一句话概括今天全球资金最集中的焦点与最大异动（<= 75 字，不堆砌数字）。",
+       "packetId": "exact packetId from candidates.json",
+       "summary": "一句话概括焦点与异动，最多75字",
        "items": [
          {
            "id": "kebab-case-unique-id",
-           "slug": "exact-polymarket-event-slug",
+           "slug": "exact-candidate-slug",
+           "headlineOutcome": "exact topMarkets label",
            "category": "宏观 | 中东 | 欧洲安全 | 美洲政治 | 科技商业 | AI 前沿 | 全球政策",
            "signalType": "资金主线 | 概率异动 | 规则争议 | 前沿分歧",
-           "streakDays": 1,
-           "title": "只写事件或问题本身，不带观点、结论或数字（<= 22 字）",
-           "marketSnapshot": {
-             "headlineOutcome": "核心档位名称",
-             "probability": 97.4,
-             "change24h": 0.4,
-             "volume24hUsd": 4253303,
-             "secondaryOutcomes": [
-               { "label": "次要档位1", "probability": 1.2 }
-             ]
-           },
-           "whyHotToday": "40–65 字，1–2 句短句交代近 24–48h 导火索，不复述顶部赔率与成交额。",
-           "background": "45–70 字，1–2 句短句补齐最低限度前情，不写流水账。",
-           "proView": {
-             "label": "正方立场（<= 12 字，无括号）",
-             "text": "35–55 字，核心支撑逻辑或催化条件，不重复前文事实。"
-           },
-           "conView": {
-             "label": "反方立场（<= 12 字，无括号）",
-             "text": "35–55 字，核心阻力或反转触发点，不重复前文事实。"
-           },
-           "polymarketUrl": "https://polymarket.com/event/<slug>",
-           "sources": [
-             { "publisher": "媒体名", "url": "https://..." }
-           ]
+           "title": "事件或问题，最多22字",
+           "whyHotToday": "40–65字，近24–48小时导火索",
+           "background": "45–70字，必要前情",
+           "proView": {"label": "最多12字", "text": "35–55字，正方逻辑"},
+           "conView": {"label": "最多12字", "text": "35–55字，反方逻辑"},
+           "sources": [{"publisher": "媒体名", "url": "https://verified-news-url"}]
          }
        ]
      }
      ```
+   - Do not supply `publishedAt`, `marketSnapshot`, `streakDays` or `polymarketUrl`; Actions fills these from the matching candidate packet. The card volume is the event volume; primary probability and move come from the chosen market. Other top market probabilities become secondary outcomes.
 
-6. **Validate, publish, and push silently**
-   - Run:
-     ```bash
-     python3 scripts/publish_polymarket_radar.py /tmp/polymarket-radar-edition.json --repo-root .
-     ```
-   - Verify `git status` shows only `data/polymarket-radar.json`, `data/polymarket-radar/index.json`, and `data/polymarket-radar/archive/<reportDate>.json`.
-   - Commit and push directly to `main`:
-     ```bash
-     git add data/polymarket-radar.json data/polymarket-radar/index.json data/polymarket-radar/archive/
-     git commit -m "Publish Polymarket Radar for <reportDate>"
-     git push origin main
-     ```
-   - Push all final JSON files in one commit. The final `data/polymarket-radar.json` push triggers the unified `deploy-pages.yml`; do not also dispatch another deployment. Wait for this deployment to succeed before claiming the edition is live.
-   - Do **not** send an email notification unless the user explicitly asks to enable email alerts later.
-
+6. **Observe validation and publication**
+   - The request push starts `publish-polymarket-radar.yml`. Do not manually dispatch a second publisher or run publication locally.
+   - Actions pins the request and packet to the triggering commit, validates the fingerprint, date, freshness, exactly 6 unique candidate slugs, field lengths and required sources, then writes latest JSON, archive and index in one commit. It calls `scripts/deploy_pages.py` exactly once and waits for that Pages run.
+   - Track the publisher whose trigger SHA matches your request commit. Claim live publication only after that publisher and its Pages deployment succeed. If publication fails, inspect its logs and report the actual blocker.
+   - For a user-authorized replacement of today's edition, submit the revised request (the default push publisher will reject an existing changed archive), then manually run the publisher on `main` with `allow_overwrite=true`; never enable overwrite by default.
+   - Do not directly modify `data/polymarket-radar.json`, `data/polymarket-radar/index.json` or archive files from GPT.
+   - Do not send publication email notifications.

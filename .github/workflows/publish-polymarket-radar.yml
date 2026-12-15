@@ -1,0 +1,62 @@
+# 用途：接收 GPT 分析请求，合并采集数字、校验并发布 PM，最后调用一次统一部署。
+name: Publish Polymarket Radar
+on:
+  push:
+    branches: [main]
+    paths:
+      - data/polymarket-radar/publish-request.json
+  workflow_dispatch:
+    inputs:
+      allow_overwrite:
+        description: 明确允许覆盖当日归档（通常保持 false）
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: polymarket-radar-publication
+  cancel-in-progress: false
+  queue: max
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # 固定本次触发提交中的请求与候选包，避免排队期间新采集覆盖输入。
+      - name: Pin request and packet to triggering commit
+        env:
+          REQUEST_SHA: ${{ github.sha }}
+        run: |
+          git show "$REQUEST_SHA:data/polymarket-radar/publish-request.json" > /tmp/pm-request.json
+          git show "$REQUEST_SHA:data/polymarket-radar/candidates.json" > /tmp/pm-packet.json
+      - name: Validate and publish against latest main
+        env:
+          ALLOW_OVERWRITE: ${{ inputs.allow_overwrite || 'false' }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            options=()
+            if [ "$ALLOW_OVERWRITE" = true ]; then options+=(--allow-overwrite); fi
+            python scripts/publish_polymarket_radar.py /tmp/pm-request.json --packet /tmp/pm-packet.json "${options[@]}"
+            git add -- data/polymarket-radar.json data/polymarket-radar/index.json data/polymarket-radar/archive
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Publish Polymarket Radar"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
+      - name: Deploy through unified Pages once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/deploy_pages.py

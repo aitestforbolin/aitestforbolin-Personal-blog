@@ -7,7 +7,7 @@
 ## 仓库链路地图（非盲盒索引）
 
 <!-- PIPELINE_MAP:START -->
-> 以下链路图与索引表由 [`data/pipeline-registry.json`](data/pipeline-registry.json) 自动生成（当前已登记 **11** 条业务链路、**16** 个 Workflow、**21** 个脚本、**4** 个 Skill）。
+> 以下链路图与索引表由 [`data/pipeline-registry.json`](data/pipeline-registry.json) 自动生成（当前已登记 **11** 条业务链路、**18** 个 Workflow、**21** 个脚本、**4** 个 Skill）。
 > 交互式可视化看板（带实时运行回执与文件反查）：[在线打开链路透视仪](https://aitestforbolin.github.io/aitestforbolin-Personal-blog/pipeline-map/) · 本地入口：[`pipeline-map/`](pipeline-map/)
 
 ```mermaid
@@ -24,7 +24,7 @@ flowchart LR
     P_daily_market_briefing["每日市场早报 (2 yml / 5 脚本)"]
     P_home_yahoo_quotes["首页实时行情 (0 yml / 0 脚本)"]
     P_x_intelligence["X Intelligence 情报简报 (2 yml / 3 脚本)"]
-    P_polymarket_radar["Polymarket 全球热点雷达 (0 yml / 2 脚本)"]
+    P_polymarket_radar["Polymarket 全球热点雷达 (2 yml / 2 脚本)"]
     P_us_macro["美国宏观日历与基本面 (0 yml / 0 脚本)"]
     P_tech_company_events["AI/云/半导体财报追踪 (1 yml / 1 脚本)"]
     P_btc_etf_flow["BTC ETF 资金流 (1 yml / 1 脚本)"]
@@ -47,7 +47,7 @@ flowchart LR
   P_home_yahoo_quotes --> O_SITE
   T_HYB --> P_x_intelligence
   P_x_intelligence --> O_SITE
-  T_AGT --> P_polymarket_radar
+  T_HYB --> P_polymarket_radar
   P_polymarket_radar --> O_SITE
   T_WORKER --> P_us_macro
   P_us_macro --> O_SITE
@@ -73,7 +73,7 @@ flowchart LR
 | **每日市场早报** | 混合 (Agent + Actions) | [`build-market-briefing-packet.yml`](.github/workflows/build-market-briefing-packet.yml)<br>[`publish-x-manual.yml`](.github/workflows/publish-x-manual.yml) | [`cloud-daily-briefing-publisher`](.agents/skills/cloud-daily-briefing-publisher/SKILL.md) | [`build_market_briefing_packet.py`](scripts/build_market_briefing_packet.py)<br>[`assemble_market_briefing.py`](scripts/assemble_market_briefing.py)<br>[`deploy_pages.py`](scripts/deploy_pages.py)<br>[`finalize_run_status.py`](scripts/finalize_run_status.py)<br>[`send_gmail_notification.py`](scripts/send_gmail_notification.py) | [`market-briefing-commentary.json`](data/market-briefing-commentary.json)<br>[`daily-market-status.json`](data/daily-market-status.json)<br>等 3 个 JSON<br>分支 `market-briefing-data`<br>[`daily-market-status/`](daily-market-status/)<br>[`index.html#daily-market-status`](index.html) |
 | **首页实时行情** | Cloudflare Worker | — | — | — | [`index.html`](index.html) |
 | **X Intelligence 情报简报** | 混合 (Agent + Actions) | [`update-x-intelligence-input.yml`](.github/workflows/update-x-intelligence-input.yml)<br>[`publish-x-intelligence.yml`](.github/workflows/publish-x-intelligence.yml) | [`x-intelligence-publisher`](.agents/skills/x-intelligence-publisher/SKILL.md) | [`update_x_intelligence_input.py`](scripts/update_x_intelligence_input.py)<br>[`publish_x_intelligence.py`](scripts/publish_x_intelligence.py)<br>[`execution_receipt.py`](scripts/execution_receipt.py) | [`x-intelligence-sources.json`](data/x-intelligence-sources.json)<br>[`x-intelligence-input.json`](data/x-intelligence-input.json)<br>等 5 个 JSON<br>[`x-intelligence/`](x-intelligence/)<br>[`index.html`](index.html) |
-| **Polymarket 全球热点雷达** | 云端 Agent | — | [`polymarket-radar-publisher`](.agents/skills/polymarket-radar-publisher/SKILL.md) | [`fetch_polymarket_radar.py`](scripts/fetch_polymarket_radar.py)<br>[`publish_polymarket_radar.py`](scripts/publish_polymarket_radar.py) | [`polymarket-radar.json`](data/polymarket-radar.json)<br>[`polymarket-radar/`](polymarket-radar/)<br>[`index.html`](index.html) |
+| **Polymarket 全球热点雷达** | 混合 (Agent + Actions) | [`collect-polymarket-radar.yml`](.github/workflows/collect-polymarket-radar.yml)<br>[`publish-polymarket-radar.yml`](.github/workflows/publish-polymarket-radar.yml) | [`polymarket-radar-publisher`](.agents/skills/polymarket-radar-publisher/SKILL.md) | [`fetch_polymarket_radar.py`](scripts/fetch_polymarket_radar.py)<br>[`publish_polymarket_radar.py`](scripts/publish_polymarket_radar.py) | [`polymarket-radar.json`](data/polymarket-radar.json)<br>[`polymarket-radar/`](polymarket-radar/)<br>[`index.html`](index.html) |
 | **美国宏观日历与基本面** | Cloudflare Worker | — | — | — | [`us-macro-dashboard.json`](data/us-macro-dashboard.json)<br>[`us-macro-history.json`](data/us-macro-history.json)<br>[`us-macro/`](us-macro/)<br>[`index.html#macro-calendar`](index.html) |
 | **AI/云/半导体财报追踪** | GitHub Actions | [`update-tech-company-events.yml`](.github/workflows/update-tech-company-events.yml) | — | [`update_tech_company_events.py`](scripts/update_tech_company_events.py) | [`tech-company-event-sources.json`](data/tech-company-event-sources.json)<br>[`tech-company-events-curated.json`](data/tech-company-events-curated.json)<br>等 3 个 JSON<br>[`index.html#tech-events`](index.html) |
 | **BTC ETF 资金流** | GitHub Actions | [`update-btc-etf-flow.yml`](.github/workflows/update-btc-etf-flow.yml) | — | [`update_btc_etf_flow.py`](scripts/update_btc_etf_flow.py) | [`btc-etf-flow.json`](data/btc-etf-flow.json)<br>[`index.html`](index.html)<br>[`daily-market-status/`](daily-market-status/) |
@@ -168,7 +168,8 @@ python scripts/build_pipeline_map.py --check
 ## 网站部署
 
 - 全站唯一入口：`.github/workflows/deploy-pages.yml`。前端页面、样式、国家笔记和直接发布的公开成品 JSON 推送后自动部署；素材包、写稿请求、缓存和状态回执不触发部署。
-- 早报、X、世界切片、播客、ETF 和财报日历在最终内容落库后调用 `python scripts/deploy_pages.py`。它只发出一次 workflow_dispatch，按唯一请求号找到部署运行，再等待该运行成功；不查询旧 `/pages/builds/latest`。
+- 早报、X、PM、世界切片、播客、ETF 和财报日历在最终内容落库后调用 `python scripts/deploy_pages.py`。它只发出一次 workflow_dispatch，按唯一请求号找到部署运行，再等待该运行成功；不查询旧 `/pages/builds/latest`。
 - 所有部署共享 `github-pages` 并发组，`cancel-in-progress: false` + `queue: max`，排到任务后读取最新 main，并验证其中包含调用方的成品提交，避免旧快照覆盖新内容。
 - 国家笔记继续通过 Jekyll 构建；公开 `pages-deployment.json` 记录请求号、运行 ID、目标提交和实际构建提交，便于核验。
 - 只有 `main` 可以发布。迁移时先准备代码，再将 Settings → Pages → Source 切换为 GitHub Actions；不再提交世界切片部署触发文件。
+

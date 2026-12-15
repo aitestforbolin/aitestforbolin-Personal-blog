@@ -1,0 +1,7 @@
+# 用途：每天北京时间08:00启动 PM 采集；GPT 分析另行安排在08:15。
+name = "trigger-polymarket-radar"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["0 0 * * *"]

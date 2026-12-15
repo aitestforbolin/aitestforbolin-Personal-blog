@@ -5,10 +5,73 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import math
 import re
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+SHANGHAI = ZoneInfo("Asia/Shanghai")
+
+
+# 把 GPT 的纯分析请求与对应候选包合并；全部行情数字和连续天数由程序填写。
+def assemble_request(request: dict, packet: dict, now: datetime | None = None) -> dict:
+    now = now or datetime.now(SHANGHAI)
+    if not isinstance(request, dict) or not isinstance(packet, dict):
+        raise ValueError("Request and packet must be objects")
+    original = {key: value for key, value in packet.items() if key != "packetId"}
+    packet_id = hashlib.sha256(json.dumps(original, sort_keys=True, ensure_ascii=False, allow_nan=False).encode("utf-8")).hexdigest()
+    if packet.get("packetId") != packet_id or request.get("packetId") != packet_id:
+        raise ValueError("Request does not match the candidate packet fingerprint")
+    fetched = datetime.fromisoformat(packet["fetchedAt"])
+    if fetched.tzinfo is None or not -timedelta(minutes=5) <= now - fetched <= timedelta(hours=6):
+        raise ValueError("Candidate packet is stale, future-dated or has no timezone")
+    today = now.astimezone(SHANGHAI).date().isoformat()
+    if request.get("reportDate") != today or packet.get("reportDate") != today or fetched.astimezone(SHANGHAI).date().isoformat() != today:
+        raise ValueError("Request and packet must both belong to today's Shanghai date")
+    items = request.get("items")
+    if not isinstance(items, list) or len(items) != 6:
+        raise ValueError("A publish request must contain exactly 6 topics")
+    candidates = {candidate["slug"]: candidate for candidate in packet["candidates"]}
+    result = []
+    seen = set()
+    for item in items:
+        slug = item["slug"]
+        if slug in seen or slug not in candidates:
+            raise ValueError(f"Duplicate or unknown candidate: {slug}")
+        seen.add(slug)
+        if any(field in item for field in ("marketSnapshot", "streakDays", "polymarketUrl")):
+            raise ValueError("GPT request must not supply market numbers, streaks or market URLs")
+        candidate = candidates[slug]
+        markets = candidate["topMarkets"]
+        matching = [market for market in markets if market["label"] == item.get("headlineOutcome")]
+        if len(matching) != 1:
+            raise ValueError(f"headlineOutcome must uniquely match a candidate market label: {slug}")
+        primary = matching[0]
+        article = {key: item[key] for key in ("id", "slug", "category", "signalType", "title", "whyHotToday", "background", "proView", "conView", "sources")}
+        article.update(streakDays=candidate["streakDays"], polymarketUrl=candidate["polymarketUrl"], marketSnapshot={
+            "headlineOutcome": primary["label"], "probability": primary["probability"],
+            "change24h": primary["change24h"], "volume24hUsd": candidate["volume24hUsd"],
+            "secondaryOutcomes": [{"label": market["label"], "probability": market["probability"]}
+                                  for market in markets if market is not primary][:3],
+        })
+        for field, minimum, maximum in (("title", 1, 22), ("whyHotToday", 40, 65), ("background", 45, 70)):
+            if not minimum <= len(article[field]) <= maximum:
+                raise ValueError(f"{slug}.{field} must contain {minimum}–{maximum} characters")
+        for field in ("proView", "conView"):
+            view = article[field]
+            if not 1 <= len(view["label"]) <= 12 or not 35 <= len(view["text"]) <= 55:
+                raise ValueError(f"Invalid {field} length for {slug}")
+        if not isinstance(article["sources"], list) or not 1 <= len(article["sources"]) <= 2:
+            raise ValueError(f"{slug} needs 1–2 news sources")
+        result.append(article)
+    if not isinstance(request.get("summary"), str) or not 1 <= len(request["summary"]) <= 75:
+        raise ValueError("summary must contain 1–75 characters")
+    return {"reportDate": today, "publishedAt": now.astimezone(SHANGHAI).isoformat(timespec="seconds"),
+            "sourcePacketId": packet_id, "summary": request["summary"], "items": result}
 
 # 允许的信号类型白名单（需与 SKILL.md 和前端标签保持一致）
 VALID_SIGNAL_TYPES = {"资金主线", "概率异动", "规则争议", "前沿分歧"}
@@ -76,8 +139,10 @@ def validate_edition(data: dict) -> list[str]:
             if not isinstance(snap.get("headlineOutcome"), str) or not snap["headlineOutcome"].strip():
                 errors.append(f"{prefix}.marketSnapshot.headlineOutcome is required")
             for num_field in ("probability", "change24h", "volume24hUsd"):
-                if not isinstance(snap.get(num_field), (int, float)):
+                if type(snap.get(num_field)) not in (int, float) or not math.isfinite(snap[num_field]):
                     errors.append(f"{prefix}.marketSnapshot.{num_field} must be numeric")
+            if type(snap.get("probability")) in (int, float) and not 0 <= snap["probability"] <= 100:
+                errors.append(f"{prefix}.marketSnapshot.probability out of range")
 
         # 校验正方/反方观点均包含非空的标签与正文
         for view_field in ("proView", "conView"):
@@ -109,8 +174,11 @@ def validate_edition(data: dict) -> list[str]:
 
 
 # 读取并校验待发布 JSON，通过后同步写入最新文件、当日归档并重建历史日期索引
-def publish(edition_path: Path, repo_root: Path) -> None:
+def publish(edition_path: Path, repo_root: Path, packet_path: Path | None = None,
+            allow_overwrite: bool = False, validate_only: bool = False) -> None:
     data = json.loads(edition_path.read_text(encoding="utf-8"))
+    if packet_path is not None:
+        data = assemble_request(data, json.loads(packet_path.read_text(encoding="utf-8")))
     errors = validate_edition(data)
     if errors:
         raise ValueError("Validation failed:\n- " + "\n- ".join(errors))
@@ -119,6 +187,20 @@ def publish(edition_path: Path, repo_root: Path) -> None:
     data_dir = repo_root / "data"
     radar_dir = data_dir / "polymarket-radar"
     archive_dir = radar_dir / "archive"
+    if packet_path is not None:
+        latest_path = data_dir / "polymarket-radar.json"
+        if latest_path.exists() and json.loads(latest_path.read_text(encoding="utf-8")).get("reportDate", "") > report_date:
+            raise ValueError("Refusing to replace a newer edition")
+        archive_path = archive_dir / f"{report_date}.json"
+        if archive_path.exists() and not allow_overwrite:
+            previous = json.loads(archive_path.read_text(encoding="utf-8"))
+            expected = dict(data, publishedAt=previous.get("publishedAt"))
+            if expected != previous:
+                raise ValueError("Today's archive already exists; explicit allow_overwrite is required")
+            data = previous
+    if validate_only:
+        print(f"Validated Polymarket Radar for {report_date}; no files written.")
+        return
     # 确保归档目录存在
     archive_dir.mkdir(parents=True, exist_ok=True)
 
@@ -144,6 +226,9 @@ def publish(edition_path: Path, repo_root: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate and publish Polymarket Radar JSON.")
     parser.add_argument("input_json", help="Path to the edition JSON file to publish.")
+    parser.add_argument("--packet", help="Merge an analysis-only request with this candidate packet.")
+    parser.add_argument("--allow-overwrite", action="store_true", help="Explicitly replace today's archive.")
+    parser.add_argument("--validate-only", action="store_true", help="Validate without writing output files.")
     parser.add_argument(
         "--repo-root",
         default=".",
@@ -152,7 +237,8 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        publish(Path(args.input_json), Path(args.repo_root))
+        publish(Path(args.input_json), Path(args.repo_root), Path(args.packet) if args.packet else None,
+                args.allow_overwrite, args.validate_only)
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
@@ -161,3 +247,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
