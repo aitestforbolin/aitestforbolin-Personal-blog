@@ -1,32 +1,59 @@
 {
   "schemaVersion": 1,
-  "source": "SocialData X List Tweets",
-  "generatedAt": "2026-12-14T02:29:42.428889+00:00",
+  "source": "TwitterAPI.io X List Tweets",
+  "providerUsage": {
+    "socialdata": {
+      "billedTweets": 0,
+      "pages": 0,
+      "estimatedCostUsd": 0.0
+    },
+    "twitterapi_io": {
+      "billedTweets": 145,
+      "pages": 2,
+      "estimatedCostUsd": 0.02175
+    }
+  },
+  "providerAttempts": [
+    {
+      "provider": "socialdata",
+      "listId": "2062314900266127784",
+      "status": "failed",
+      "httpStatus": 500,
+      "message": "SocialData HTTP 500: {\"status\":\"error\",\"message\":\"Failed to fetch data from Twitter\"}"
+    },
+    {
+      "provider": "twitterapi_io",
+      "listId": "2062314900266127784",
+      "status": "success"
+    }
+  ],
+  "generatedAt": "2026-12-15T02:41:14.385555+00:00",
   "windowHours": 24,
-  "cutoffUtc": "2026-12-13T02:29:42.428889+00:00",
+  "cutoffUtc": "2026-12-14T02:41:14.385555+00:00",
   "listsRequested": 1,
   "listsCompleted": 1,
   "stoppedForBudget": false,
-  "estimatedCostUsd": 0.0188,
+  "estimatedCostUsd": 0.02175,
   "stats": {
-    "billedTweets": 94,
-    "uniqueTweetsInWindow": 52,
-    "usefulRatio": 0.5532,
+    "billedTweets": 145,
+    "uniqueTweetsInWindow": 82,
+    "usefulRatio": 0.5655,
     "contentMix": {
-      "originals": 29,
-      "replies": 4,
-      "direct_quotes": 19,
-      "retweets": 0
+      "originals": 51,
+      "replies": 0,
+      "direct_quotes": 25,
+      "retweets": 6
     }
   },
   "perList": [
     {
       "name": "List-2",
       "id": "2062314900266127784",
-      "pages": 1,
-      "returned": 94,
-      "within_window": 52,
-      "discarded_old": 42,
+      "provider": "twitterapi_io",
+      "pages": 2,
+      "returned": 145,
+      "within_window": 82,
+      "discarded_old": 63,
       "crossed_cutoff": true
     }
   ],
@@ -34,310 +61,23 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2132301912783589777",
-      "created_at": "2026-12-14T02:29:26.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "BlockBeatsAsia",
-        "name": "BlockBeats｜We're hiring!"
-      },
-      "text": "这轮比特币暴跌，比 FTX 崩盘时还要惨。\n\n据 @glassnode 数据，11 月 30 日至 12 月 6 日，比特币单周下跌 22.5%，超过 @FTX_Official 崩盘当周的 21.9%，成为 2020 年以来第四大单周跌幅。\n\n过去近六年，仅有三次单周跌幅超过此次行情，分别发生在 2020 年疫情崩盘、2021 年及 2022 年的大规模抛售期间。\n\n经历了近六年来最猛烈的抛售之一，这根来之不易的周线阳线，究竟是市场触底的信号，还是暴跌后的喘息？",
-      "url": "https://x.com/BlockBeatsAsia/status/2132301912783589777",
-      "engagement": {
-        "views": null,
-        "likes": 0,
-        "replies": 0,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "quote": {
-        "tweet_id": "2132276888878174528",
-        "username": "BlockBeatsAsia",
-        "name": "BlockBeats｜We're hiring!",
-        "text": "终于，比特币结束了连续 9 周的下跌，迎来近 10 周以来的第一根周线阳线。\n\n上周 $BTC 收于 47,587 美元，周涨幅 2.54%。但在此前的连续 9 周下跌中，比特币累计跌幅高达 46%。\n\n历史上，比特币此前仅在 2022 年出现过周线九连阴：\n\n- 2022 年：九连阴累计下跌约 37%，随后不到两周又下跌约 40%；\n- 2026 年：九连阴累计下跌约 46%，跌幅甚至超过上一轮熊市同期。\n\n不同的是，2022 年后续暴跌与 Celsius、三箭资本等机构被迫抛售有关，而本轮下跌主要受到美联储加息预期、AI 科技股抛售、密码学安全担忧以及机构资金撤离等因素影响。\n\n仅 11 月，美国现货比特币 ETF 就净流出约 62 亿美元，创下单月历史纪录。\n\n接下来值得关注三个指标：\n\n- 现货买盘能否恢复；\n- ETF 能否迎来持续净流入；\n- 合约资金费率能否维持中性。\n\n九连阴终于结束，但结束连跌不等于熊市结束。\n\n这一次，比特币能否走出与 2022 年不同的剧本？",
-        "created_at": "2026-12-14T00:50:00.000000Z",
-        "url": "https://x.com/BlockBeatsAsia/status/2132276888878174528",
-        "external_urls": []
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132298886563979316",
-      "created_at": "2026-12-14T02:17:25.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "_FORAB",
-        "name": "AB Kuai.Dong"
-      },
-      "text": "行情到哪步了？12 年烧掉近 40 亿美元，贾跃亭的法拉第未来。上午发布重大公告称，决定彻底退出造车业务，大力进军机器人和 AI 相关产业。\n\n而它的汽车，始终没迎来规模化量产与稳定交付。 https://t.co/HJ0SSDlUJ1",
-      "url": "https://x.com/_FORAB/status/2132298886563979316",
-      "engagement": {
-        "views": 2652,
-        "likes": 8,
-        "replies": 11,
-        "reposts": 2,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132298212988137494",
-      "created_at": "2026-12-14T02:14:44.000000Z",
+      "tweet_id": "2132665222179750164",
+      "created_at": "2026-12-15T02:33:06+00:00",
       "kind": "original",
       "author": {
         "username": "PANewsCN",
         "name": "PANews丨APP全面升级"
       },
-      "text": "Hyperliquid，熊市唯一的真神——上上周收入创历史新高，接近3280万美元\n\n据 DefiLlama 数据，Hyperliquid 在 11 月 30 日至 12 月 6 日当周的协议收入达到 3280 万美元，创历史新高，超过此前截至 2025 年 8 月 24 日当周约 3020 万美元的纪录。",
-      "url": "https://x.com/PANewsCN/status/2132298212988137494",
+      "text": "旧金山工程师用 AI Agent 代读大学，一节课没学拿到真文凭！\n\n旧金山工程师 Riley Walz 在《纽约时报》发文称，去年 5 月他报了美国在线大学 Newlane University，把所有作业和考试都交给自建的 AI Agent 处理。\n\n今年 9 月，他一节课没学，靠 AI 过完 22 门课和 22 场视频口试，拿到毕业文凭，全程没被发现。\n\n为了躲开检测，他给 AI 设了作息，只在白天干活、随机休息，写论文按“平庸大学生”的水准来，故意留点错别字和口语。\n\n人类学教授还夸他，说在 AI 泛滥的时代看到这种“真人感”很难得😂\n\n毕业后，Walz 向校方坦白了经过，校方表示这违反学术诚信，已交给学术委员会审查。他在文末说，自己拿到的文凭是真的，但教育是假的。",
+      "url": "https://x.com/PANewsCN/status/2132665222179750164",
       "engagement": {
-        "views": 744,
+        "views": 513,
         "likes": 1,
-        "replies": 3,
-        "reposts": 0,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132295928111608004",
-      "created_at": "2026-12-14T02:05:40.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "PANewsCN",
-        "name": "PANews丨APP全面升级"
-      },
-      "text": "🧐SOL 最大财库公司老板半月转出 7347 万美元 SOL\n\n据链上分析师余烬监测，从 11 月 28 日至今，SOL 最大的财库公司 Forward 董事长 Kyle Samani 个人地址在半个月时间里累计把 115.9 万枚 SOL (约 7347 万美元) 转进交易平台 FalconX 及 Wintermute，然后从 FalconX 及 Wintermute 提回了 3910 万枚 USDC。",
-      "url": "https://x.com/PANewsCN/status/2132295928111608004",
-      "engagement": {
-        "views": 840,
-        "likes": 0,
-        "replies": 1,
-        "reposts": 0,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "quote": {
-        "tweet_id": "2132290568877383783",
-        "username": "EmberCN",
-        "name": "余烬",
-        "text": "从 11/28 至今，SOL 最大的财库公司 @FWDind 的老板 @KyleSamani 个人地址在半个月时间里累计把 115.9 万枚 SOL ($7347 万) 转进了交易平台 FalconX 及 Wintermute。\n然后从 FalconX 及 Wintermute 提回了 3910万枚 USDC。\n\n这是 OTC 卖出了，还是在 FalconX 及 Wintermute 上做了抵押借贷？\n\n地址：https://t.co/a3qVfXcKrn\n\n--------------------------------------------------------------------------\n#Bitget 来了就是VIP！Crypto、美股、CFD，全球先机一站布局",
-        "created_at": "2026-12-14T01:44:22.000000Z",
-        "url": "https://x.com/EmberCN/status/2132290568877383783",
-        "external_urls": [
-          "https://arkm.com/explorer/address/E3NiM5n6s5CKKWrrhaeVjVSTKscRrysCtZeXnxn6yMgp"
-        ]
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132293597441798504",
-      "created_at": "2026-12-14T01:56:24.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "_FORAB",
-        "name": "AB Kuai.Dong"
-      },
-      "text": "随着两位首富，不断在线上各种吵架。\n\n他们在 2022 年的短信记录，被重新扒出。\n\n那年盖茨发消息想跟马斯克聊慈善，马斯克反问他是不是还拿着 5 亿美元的特斯拉空单，盖茨回了句不好意思还没平仓。马斯克就吐槽他说，你一边做空新能源公司，一边谈气候慈善，差点就喷人了。 https://t.co/Fjimkc4Bsq",
-      "url": "https://x.com/_FORAB/status/2132293597441798504",
-      "engagement": {
-        "views": 8136,
-        "likes": 27,
-        "replies": 11,
-        "reposts": 3,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "quote": {
-        "tweet_id": "2129772036138647685",
-        "username": "_FORAB",
-        "name": "AB Kuai.Dong",
-        "text": "前首富比尔盖茨和现首富马斯克，竟吵了快 4 天了。现在终于把这个瓜吃明白了。\n\n起因是上周四，比尔盖茨突然在一篇采访里说，马斯克曾跟他保证， 他率领的政府效率部，在砍掉美国国际开发署 USAID 后，一个人也没受到伤害。\n\n然后比尔盖茨骂道，这是可怕的谎言。\n\n随后马斯克迅速回击，说比尔盖茨这逼怎么看都不是好人，然后在上周六他又转发帖子称，比尔盖茨创办或资助的机构，从美国国际开发署 USAID 拿了超过 90 亿美元。\n\n暗示马斯克当时搞政府效率部，砍掉这个开发署时，动了比尔盖茨的蛋糕。\n\n结果当市场以为，这事差不多就到这时。马斯克刚刚直接引用 FischerKing 的帖子，对方说大家以为比尔盖茨基金会，是拿盖茨自己的钱做好事，结果却拿的是纳税人纳税的几十亿美元。\n\n马斯克接着问，盖茨这么有钱，基金会这么大，为啥还要这么多纳税人的钱，搞这个基金会？这里面肯定有猫腻。",
-        "created_at": "2026-12-07T02:56:37.000000Z",
-        "url": "https://x.com/_FORAB/status/2129772036138647685",
-        "external_urls": []
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132292673025585257",
-      "created_at": "2026-12-14T01:52:43.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "BlockBeatsAsia",
-        "name": "BlockBeats｜We're hiring!"
-      },
-      "text": "Arthur Hayes @CryptoHayes 10 月底清仓山寨币，时隔一个半月，又以便宜近一半的价格买了回来。\n\n过去 6 天，Arthur Hayes 累计投入约 385 万美元抄底山寨币：\n\n🟢 $HYPE：200 万美元，均价 $59.6\n🟢 $ENA：110 万美元，均价 $0.105\n🟢 $UNI：75 万美元，均价 $3.84\n\n对比他 10 月底的卖出价格：\n\n· ENA：$0.196 → $0.105，低了 46.4%\n· UNI：$6.94 → $3.84，低了 44.7%\n\n值得注意的是，按代币数量计算，他目前仅买回了此前卖出的 37.6% 的 ENA 和 60.4% 的 UNI，而本轮超过一半的资金都押在了 HYPE 上。\n\n从高位撤退到分批接回，Arthur Hayes 已经开始重新承担风险，但似乎还在给自己留子弹。\n\n这一次，黑哥又要抄到底了吗？",
-      "url": "https://x.com/BlockBeatsAsia/status/2132292673025585257",
-      "engagement": {
-        "views": 1117,
-        "likes": 3,
-        "replies": 4,
-        "reposts": 0,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132291944424558742",
-      "created_at": "2026-12-14T01:49:50.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "Khazix0918",
-        "name": "数字生命卡兹克"
-      },
-      "text": "https://t.co/b9DDF19lae",
-      "url": "https://x.com/Khazix0918/status/2132291944424558742",
-      "engagement": {
-        "views": 5460,
-        "likes": 50,
-        "replies": 12,
-        "reposts": 6,
-        "quotes": 3
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132290826646786161",
-      "created_at": "2026-12-14T01:45:23.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "_FORAB",
-        "name": "AB Kuai.Dong"
-      },
-      "text": "很好的文章。Kobeissi Letter 写了一篇，如何像前 1% 的投资者那样思考。\n\n1. 他们认为市场炒的是预期。2020 年 5 月疫情期间，美国非农就业人数，显示人们丢了 2000 多万份工作，标普却已经从低点涨了 31%，等经济转好入场的，全错过了底部。\n\n2. 看对并不等于能赚钱。公司利润涨了 35%，可市场本来预期涨 50%，股价照样跌，例如 Adobe 12 月 9 日财报超预期，但股价还跌了 10% 多就是这个道理。\n\n3. 大波动才是真机会，关键是别被情绪影响。像黄仁勋那场辞职风波期间，隔壁 AMD 股价被炒得暴涨，但事后又跌了 28%，很多其实是噪音。\n\n4. 一定要紧盯债券市场。2025 年关税战时，10 年期美债收益率一冲过 4.5%，特朗普就松口暂停关税，债市就是最好的提前信号。\n\n5. 基本面和技术面要一起用。基本面告诉你为什么买，技术面告诉你在哪个价位买和卖，现在美股大约 70% 的交易，都是量化算法在做。\n\n7. 同一个资产，基本面没变的情况下，但价格被炒涨了，预期收益就可能从正变成负，这时候改主意或者干脆不动都不算错。",
-      "url": "https://x.com/_FORAB/status/2132290826646786161",
-      "engagement": {
-        "views": 6738,
-        "likes": 35,
-        "replies": 14,
-        "reposts": 5,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "quote": {
-        "tweet_id": "2132142721993204221",
-        "username": "KobeissiLetter",
-        "name": "The Kobeissi Letter",
-        "text": "https://t.co/hcyLqw1b5O",
-        "created_at": "2026-12-13T15:56:52.000000Z",
-        "url": "https://x.com/KobeissiLetter/status/2132142721993204221",
-        "external_urls": []
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132290153683239023",
-      "created_at": "2026-12-14T01:42:43.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "PANewsCN",
-        "name": "PANews丨APP全面升级"
-      },
-      "text": "Arthur Hayes 6 天累计抄底 385 万美元，再度加仓 HYPE 与 UNI\n\n据余烬监测，Arthur Hayes 8 小时前再度从 Flowdesk 提回约 100 万美元 HYPE 与 25 万美元 UNI。\n\n近 6 天重启抄底以来，其链上已累计买入 385 万美元山寨币：\n\nHYPE：33,539 枚（200 万美元，均价约 59.6 美元）\nENA：1,052 万枚（110 万美元，均价约 0.1 美元）\nUNI：19.5 万枚（75 万美元，均价约 3.84 美元）",
-      "url": "https://x.com/PANewsCN/status/2132290153683239023",
-      "engagement": {
-        "views": 1424,
-        "likes": 3,
         "replies": 1,
         "reposts": 0,
         "quotes": 0
       },
       "external_urls": [],
-      "quote": {
-        "tweet_id": "2132281800789741708",
-        "username": "EmberCN",
-        "name": "余烬",
-        "text": "8 小时前， @CryptoHayes 继续从交易平台提回价值 $100 万的 HYPE、价值 $25 万的 UNI。\n\n从他 6 天前开始本次重新抄底山寨以来，累计买入了：\n◎33,539 枚 $HYPE ($200 万)，价格约 $59.6。\n◎1052 万枚 $ENA ($110 万)，价格约 $0.1。\n◎19.5 万枚 $UNI ($75 万)，价格约 $3.84。\n\n按他的推文应该是还有 $ZEC 的，不过在链上没有看到符合的地址 (可能是放在交易平台里没提到链上)。\n\n地址：https://t.co/aMSrAlB4EI\n\n--------------------------------------------------------------------------\n#Bitget 来了就是VIP！Crypto、美股、CFD，全球先机一站布局",
-        "created_at": "2026-12-14T01:09:31.000000Z",
-        "url": "https://x.com/EmberCN/status/2132281800789741708",
-        "external_urls": [
-          "https://arkm.com/explorer/address/0xaE0316843710672EBC7452635010f96C8D08214D"
-        ]
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132283582483996773",
-      "created_at": "2026-12-14T01:16:36.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "Khazix0918",
-        "name": "数字生命卡兹克"
-      },
-      "text": "我用GPT-6.3 Astra，24小时，15亿Token，在三维世界里重建了张择端笔下的《清明上河图》。\n60秒，1440帧，375个角色，带你回到900多年前的北宋汴京。\n从汴河上的往来舟船，到虹桥上的熙攘人群，再到街边刚刚出笼的包子、落入掌心的铜钱。\n我一直很好奇，如果真的能走进《清明上河图》，会是一种什么样的体验？\n这一次，我想试着用AI，给出一个答案。\n一定要戴上耳机，感受一下900多年前的人间烟火。\n希望大家喜欢！",
-      "url": "https://x.com/Khazix0918/status/2132283582483996773",
-      "engagement": {
-        "views": 9780,
-        "likes": 119,
-        "replies": 50,
-        "reposts": 4,
-        "quotes": 7
-      },
-      "external_urls": [],
       "quote": null,
       "quote_context_missing": false,
       "retweet": null,
@@ -348,192 +88,30 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2132279413291291123",
-      "created_at": "2026-12-14T01:00:02.000000Z",
-      "kind": "original",
+      "tweet_id": "2132663782518501476",
+      "created_at": "2026-12-15T02:27:23+00:00",
+      "kind": "quote",
       "author": {
-        "username": "binancezh",
-        "name": "币安Binance华语"
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
       },
-      "text": "GM🔥今年冬季期待什么新周边？ https://t.co/GAvpfQCt3c",
-      "url": "https://x.com/binancezh/status/2132279413291291123",
+      "text": "啊？这波大举做空 AI、半导体股票，2008 年金融危机时的大空头原型 Burry，突然发布观点，认为中国科技股已经便宜到历史级别，他觉得机会来了。\n\n目前他港股里拿得最多的是京东，觉得京东的命运掌握在自己手里。他甚至把阿里全清仓了，换成京东。\n\n同时他还有美团的股份，小米也准备等跌一跌继续加仓。\n\n点评的几家里，他说腾讯 AI 花钱太多，把现金流吃掉了。比亚迪是全球最有优势的车企，现在是几年来最便宜的时候。\n\nPrada、新秀丽是被港股上市身份拖累的，海底捞则是被消费疲软和外卖价格战拖累的，这些本来公司就很好。\n\n而他的持仓更新，也显示他确实在真买。",
+      "url": "https://x.com/_FORAB/status/2132663782518501476",
       "engagement": {
-        "views": 6677,
-        "likes": 39,
-        "replies": 36,
-        "reposts": 1,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132278365549953410",
-      "created_at": "2026-12-14T00:55:52.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "PANewsCN",
-        "name": "PANews丨APP全面升级"
-      },
-      "text": "喜大普奔！比特币结束周线九连跌\n\n比特币周线收报 47,587 美元，较开盘价 46,409 美元涨约 2.5%，终结九连跌，录得 10 月 4 日以来首根周线阳线。\n\n此前九周，比特币受美联储加息、AI 股抛售及密码学恐慌拖累累跌 46%，11 月美国现货 ETF 创纪录净流出 62 亿美元。历史上比特币仅在 2022 年出现过九连跌，随后两周内又暴跌 40%。\n\nMerkle Tree Capital CIO Ryan McMillin 表示，若无类似 2022 年的信用爆雷，预计不会重演暴跌；但止跌只代表抛压暂歇，并非见底，真正反转仍需现货与 ETF 买盘回流，而非空头挤压。",
-      "url": "https://x.com/PANewsCN/status/2132278365549953410",
-      "engagement": {
-        "views": 1815,
-        "likes": 1,
-        "replies": 6,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132276888878174528",
-      "created_at": "2026-12-14T00:50:00.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "BlockBeatsAsia",
-        "name": "BlockBeats｜We're hiring!"
-      },
-      "text": "终于，比特币结束了连续 9 周的下跌，迎来近 10 周以来的第一根周线阳线。\n\n上周 $BTC 收于 47,587 美元，周涨幅 2.54%。但在此前的连续 9 周下跌中，比特币累计跌幅高达 46%。\n\n历史上，比特币此前仅在 2022 年出现过周线九连阴：\n\n- 2022 年：九连阴累计下跌约 37%，随后不到两周又下跌约 40%；\n- 2026 年：九连阴累计下跌约 46%，跌幅甚至超过上一轮熊市同期。\n\n不同的是，2022 年后续暴跌与 Celsius、三箭资本等机构被迫抛售有关，而本轮下跌主要受到美联储加息预期、AI 科技股抛售、密码学安全担忧以及机构资金撤离等因素影响。\n\n仅 11 月，美国现货比特币 ETF 就净流出约 62 亿美元，创下单月历史纪录。\n\n接下来值得关注三个指标：\n\n- 现货买盘能否恢复；\n- ETF 能否迎来持续净流入；\n- 合约资金费率能否维持中性。\n\n九连阴终于结束，但结束连跌不等于熊市结束。\n\n这一次，比特币能否走出与 2022 年不同的剧本？",
-      "url": "https://x.com/BlockBeatsAsia/status/2132276888878174528",
-      "engagement": {
-        "views": 1572,
-        "likes": 11,
+        "views": 3673,
+        "likes": 14,
         "replies": 9,
         "reposts": 2,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132275712455540912",
-      "created_at": "2026-12-14T00:45:20.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "Khazix0918",
-        "name": "数字生命卡兹克"
-      },
-      "text": "我用GPT-6.3 Astra，24小时，花了30亿Token，参考了300多份历史资料，试着复原了被毁前的圆明园。\n92.5秒，2220帧，原生4K。\n从今天的断壁残垣开始，让时间倒流。\n看大水法重新喷涌，看海晏堂前的十二生肖喷水报时，走进皇帝的书房，再飞越福海，俯瞰曾经的万园之园。\n从清代的建筑图纸、宫廷绘画，到考古发掘报告和学术复原资料，所有画面，都是GPT-6.3 Astra通过代码搭建的三维世界。\n我一直在想，如果能带着一台现代电影摄影机，穿越回圆明园被毁之前，我们究竟能拍到什么？\n这就是我给出的答案。\n一定要开最高画质观看，去看看那座我们再也没有机会亲眼见到的圆明园吧。\n希望大家喜欢！",
-      "url": "https://x.com/Khazix0918/status/2132275712455540912",
-      "engagement": {
-        "views": 109641,
-        "likes": 1131,
-        "replies": 161,
-        "reposts": 104,
-        "quotes": 44
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132272146915487791",
-      "created_at": "2026-12-14T00:31:10.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "PANewsCN",
-        "name": "PANews丨APP全面升级"
-      },
-      "text": "🙄Dario Amodei 改口称：未来 AI 灭绝人类概率应“接近 0%”\n\nAnthropic CEO Dario Amodei 接受 CBS《60 Minutes》记者 Ross Douthat 采访时称，未来 AI 模型导致人类灭绝的概率都应“非常接近 0%”，并否认未来十年该概率超 10% 的说法。\n\n此前，他曾多次公开给出 10%–25% 的灾难概率估值，引发多重 “AI 末日论” 恐慌。\n\n他这次表示，不该用概率衡量这一问题，公司与行业必须确保每一步决策引发灾难的风险都趋近于0。 https://t.co/erV0CfiPAB",
-      "url": "https://x.com/PANewsCN/status/2132272146915487791",
-      "engagement": {
-        "views": 2116,
-        "likes": 2,
-        "replies": 3,
-        "reposts": 0,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132261867829821913",
-      "created_at": "2026-12-13T23:50:19.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "Khazix0918",
-        "name": "数字生命卡兹克"
-      },
-      "text": "我用GPT-6.3 Astra花了24小时，14亿Token，复刻了《流浪地球2》的太空电梯。\n150秒，3600帧，原生4K，一镜到底。\n从地面到太空，从穿越云层到深入空间站。\n所有画面，都是GPT-6.3 Astra通过代码搭建的三维世界。\n一定要开最高画质观看，感受渲染的魅力吧。\n希望大家喜欢！ https://t.co/suo6i06itF",
-      "url": "https://x.com/Khazix0918/status/2132261867829821913",
-      "engagement": {
-        "views": 74472,
-        "likes": 934,
-        "replies": 169,
-        "reposts": 50,
-        "quotes": 34
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132127676085494021",
-      "created_at": "2026-12-13T14:57:05.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "PANewsCN",
-        "name": "PANews丨APP全面升级"
-      },
-      "text": "Vitalik：若以太坊因“AI网络安全末日”崩溃，个人净资产将缩水约90%，但自己不会卖出\n\n以太坊联合创始人 Vitalik Buterin 发帖称，如果以太坊因“AI 网络安全末日”而崩溃，个人净资产将缩水约 90%。 Vitalik 强调，自己不会卖出 ETH；相反，要挺过这场“AI 网络安全末日”。",
-      "url": "https://x.com/PANewsCN/status/2132127676085494021",
-      "engagement": {
-        "views": 3678,
-        "likes": 7,
-        "replies": 6,
-        "reposts": 0,
-        "quotes": 1
+        "quotes": 0
       },
       "external_urls": [],
       "quote": {
-        "tweet_id": "2132091765842972908",
-        "username": "VitalikButerin",
-        "name": "vitalik.eth",
-        "text": "regular reminder that if ethereum breaks due to the AI cybersecurity apocalypse my personal net worth drops by ~90%\n\nand I am not selling\n\ninstead we're gonna survive the AI cybersecurity apocalypse",
-        "created_at": "2026-12-13T12:34:23.000000Z",
-        "url": "https://x.com/VitalikButerin/status/2132091765842972908",
+        "tweet_id": "2132529300184469720",
+        "username": "burrytracker",
+        "name": "Michael Burry Stock Tracker ♟",
+        "text": "Michael Burry says China tech never been this cheap\n\nHis thesis: “blood in the streets,” Hong Kong tech is cheaper than almost anytime in history\n\nBuying\n• JD Logistics $JDLGF: doesn’t own it yet, says “I plan to buy some here under HK$9”\n\nHolding\n• JD $JD: his largest Hong Kong position, says the stock “controls its own destiny”\n• Meituan $MPNGF: rates it 8/10, just swung back to profit after losing 67% of its market cap\n\nExited\n• Alibaba $BABA: got out, favored JD instead, admits that bet “hasn’t worked either”\n\nWatching\n• Xiaomi $XIACF: “I’ll be patient for the teens” before buying more\n\nAvoiding\n• Baidu $BIDU: stock back to 2010 levels even with cash exceeding its market cap\n• Kuaishou $KSHTY: Burry says Hong Kong “takes no prisoners” on this one\n\nFlagged\n• Tencent $TCEHY: AI spending crushing free cash flow\n• BYD $BYDDF: “the most advantaged car company in the world,” now its cheapest in years\n• Prada $PRDSY: a global Italian brand dragged down just for being listed in Hong Kong\n• Samsonite $SMSEY: $2.6B luggage maker trades at ~10x earnings for the same reason\n• Haidilao $HDALF: hurting from a weak Chinese consumer and the delivery price wars\n\nHe says even the Great Depression was kinder to US stocks than this has been to Hong Kong",
+        "created_at": "2026-12-14T17:33:00+00:00",
+        "url": "https://x.com/burrytracker/status/2132529300184469720",
         "external_urls": []
       },
       "quote_context_missing": false,
@@ -545,111 +123,30 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2132120161847279780",
-      "created_at": "2026-12-13T14:27:14.000000Z",
-      "kind": "original",
+      "tweet_id": "2132663378397265966",
+      "created_at": "2026-12-15T02:25:47+00:00",
+      "kind": "quote",
       "author": {
-        "username": "nbblock",
-        "name": "CJ_Blockchain, CFA"
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
       },
-      "text": "【复盘与展望】\n\n美股\n\n这周是超级波动周，不过纳指最后只跌了1%左右。加息落地、CPI数据落地、英伟达10Q短暂落地。\n\n当前的这段走势很像是2018年。当时美联储在2018年加息了4次，然后因为贸易战市场下调了2019年的盈利预期，标普纳指经历了深度回撤，优缺点是当时也是特朗普当总统，也是中期选举年。\n\n当时的情况是指数在12月24日见底，然后在2019年获得了大幅的上涨，起因一开始市场都觉得美联储会在2019年再加息几次，可最后鲍威尔在2019年年初表示会暂停加息，甚至在随后的2019年里，美联储进入了降息周期。\n\n回看2026年的今天，我们进入了美联储加息周期，明年肉眼可见的还要再加两次，同样是中期选举年，同样是12月。\n\n确实有很多相似之处，但也有不同的点。\n\n首先是宏观环境，当时2018年通胀并没有非常高，已经非常接近2%，所以美联储后续降息的空间是足够的，但我们当前这个时间点，通胀距离2%还有很远的距离，油价也刚刚开始下跌，伊朗战争还没结束。\n\n从估值和盈利角度，纳指的估值当前是比2018年还低的，且远期盈利增速远远高于2018年。2018年的下跌属于是估值和eps预期上的双杀，目前2026年我们还仅仅在杀估值的阶段。明年指数的盈利预期增速大概是30%左右，但市场根本不愿意给这种增速定价，因为AI资本开支周期的不确定。\n\n所以市场想要完成究极反转，还是看两件事。\n\n1、通胀能否回落，让美联储暂停加息，甚至开始降息\n\n2、AI资本开支能否继续，这点主要看明年的大科技财报，还有Anthropic的财报。虽然大家都很讨厌ANT，但不可否认的是整个半导体产业链明年年初的走势其实都靠A畜了。\n\n看最后这小半个月美股走势的话，我觉得不会有太大的波动了，马上圣诞假期一来，机构都陆续放假了。大的东西也就下周美光的财报了（美光财报我是真的怕，每次财报一发，就是全市场大跌，屡试不爽。希望这次不一样？）\n\n另外美联储在加息之后又计划向市场投放100亿的流动性，这是停止RMF之后四个月的首次投放，我觉得算是流动性的利好吧，虽然最近一周因为财政部释放流动性，流动性危机本来就有所缓解。\n\nCrypto\n\n目前还是看反弹而不是反转，目前的增量流动性全来自于ETF，上涨的几天都是美国ETF流入，但是周四周五ETF又开始流出了.\n\n目前的思路还是做交易所内的Pair Trade和链上以小博大吧。\n\n目前pair trade的逻辑有两点：\n\n1、确实已经有一些山寨标的走到了我觉得性价比还可以的位置，特别是一些有回购和数据可以论证的，但这里我又不太想裸多，就需要对冲一下。 \n\n2、有一些本身赛道类似但基本面有差距的标的，很适合用来做pair trade，并且从历史相对K线看也走到支撑位的标的，是值得做pair trade的。",
-      "url": "https://x.com/nbblock/status/2132120161847279780",
+      "text": "AI 发现一个密码学漏洞，可能只需要很短的时间。\n\n但要让全球数十亿台设备、数千家金融机构，以及过去几十年建立起来的数字基础设施完成一次安全升级，可能需要数年。\n\n这或许才是 AI 时代最危险的时间差。\n\n推荐读一下 @OKX 创始人兼 CEO Star @star_okx 今天发布的长文《密码学不是加密行业的问题，而是人类文明的问题》。\n\n从二战时期图灵破解 Enigma 密码机，到 1991 年 PGP 让普通人拥有加密通信的能力，再到 2009 年比特币诞生，Star 回顾了过去百年密码学如何改变人类历史。\n\n而今天，AI 正在挑战支撑这一切的数学基础。\n\n过去，人们担心量子计算机拥有足够强大的算力，能够破解现有密码学算法。\n\n但 AI 带来了另一种可能性。它或许能够发现一种人类从未找到过的数学方法，让原本需要天文数字般算力才能解决的问题变得简单。\n\n尽管目前没有证据表明 RSA 或椭圆曲线密码学已被攻破，但 Star 在文章中给出了一个更值得关注的判断：\n\n从实际应用和经济价值的角度来看，AGI 已经到来。\n\n人类社会过去建立的制度、组织架构和安全体系，都是基于人类自身的智力水平和能力边界设计的。\n\n当 AI 开始突破这些边界，人类文明的进化速度，能否跟得上智能进化的速度？",
+      "url": "https://x.com/BlockBeatsAsia/status/2132663378397265966",
       "engagement": {
-        "views": 1446,
-        "likes": 4,
-        "replies": 4,
-        "reposts": 2,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132113875021746560",
-      "created_at": "2026-12-13T14:02:15.000000Z",
-      "kind": "reply",
-      "author": {
-        "username": "0xSleepinRain",
-        "name": "雨中狂睡SleepinRain"
-      },
-      "text": "前情提要在tg channel里。这几天一直在外面，推特上更新少，就拿tg channel里的更新来凑个数。",
-      "url": "https://x.com/0xSleepinRain/status/2132113875021746560",
-      "engagement": {
-        "views": 772,
-        "likes": 1,
+        "views": 488,
+        "likes": 0,
         "replies": 0,
         "reposts": 0,
         "quotes": 0
       },
       "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132113869241720991",
-      "created_at": "2026-12-13T14:02:13.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "0xSleepinRain",
-        "name": "雨中狂睡SleepinRain"
-      },
-      "text": "对当前市场的一些想法\n\n1、net如预期，假突破跌下来，从基本面来看，net的估值非常高，这是做空的基础理由。看k线它是有出现比较好的建仓和加仓机会。假突破跌下来是建仓机会，跌破之前的平台是加仓机会。而且给你建仓加仓的时间非常充足。ant的话，下周一和下周二都有关键事件。时间节点也是比较清晰的，可以问问AI。\n\n2、meme最近出了一些不错的叙事，但现在面临一个非常严重的问题就是分流，本质上还是市场流动性不足的原因。我觉的比较好的叙事：奶娃（跟哈基米差不多，挺有意思的）、alm（政治议题）、calypso（anthropic ceo的马）。alm因为分流是真g了。奶娃价格比较坚挺，我觉得是有生命力的。calypso是一个反anthropic的叙事，可能要等ant开始跌之后，才会有更多人明白它的讽刺意味。alm被严重分流，直接g了。现在唯一的问题就是参与meme的上限不高，100k入场还有得玩。\n\n3、xten看基本面没什么用，空投后，主要就是看供需方面的事情，思考买盘在哪里，卖盘在哪里。值得关注的增量是zengo的接入和数据变化。\n\n4、papertrade看了这么久下来，从高点下降的每日成交量算是稳住了。下周一要开一个rwa每日到期市场，可能会对其产生一些正面影响。papertrade确实是一个很牛逼的项目，我会想获得一些敞口，最好的方式是pstr。\n\n5、btc我会重点关注45k这个位置。以及，pearl买盘回来了，可以重点关注一下了。",
-      "url": "https://x.com/0xSleepinRain/status/2132113869241720991",
-      "engagement": {
-        "views": 4359,
-        "likes": 16,
-        "replies": 6,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132094095942389886",
-      "created_at": "2026-12-13T12:43:39.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "PANewsCN",
-        "name": "PANews丨APP全面升级"
-      },
-      "text": "Vitalik谈加密与传统金融安全：加密可自选“可撤销性”，优于银行不透明保护\n\n以太坊联合创始人 Vitalik Buterin 发帖称，人们很容易高估传统金融中所谓的“可撤销性”所能提供的实际安全保障。自己认识一些在传统金融体系中遭遇诈骗的人，而银行系统在帮助他们追回资金方面，完全没能提供任何实质性的帮助。\n\nVitalik 认为，加密金融并非意味着“完全不可撤销”，而是让你能够“自主选择可逆机制，并获得明确的保障”。例如构建这样的机制：一个密钥就能批准转账，但转账后有两天的时间可以撤销（而且随着形式化验证的应用，这类机制会越来越容易实现，也能更灵活地针对组织或个人需求进行定制）。对许多人而言，这或许是一种比传统银行系统更优越的安全模式。毕竟，传统银行体系往往不够透明，且其提供的保护也极不稳定，有时能奏效，有时却毫无用处。",
-      "url": "https://x.com/PANewsCN/status/2132094095942389886",
-      "engagement": {
-        "views": 3750,
-        "likes": 9,
-        "replies": 1,
-        "reposts": 1,
-        "quotes": 0
-      },
-      "external_urls": [],
       "quote": {
-        "tweet_id": "2132088143272923417",
-        "username": "VitalikButerin",
-        "name": "vitalik.eth",
-        "text": "I know people who were scammed via tradfi, and the banking system gave them absolutely zero help in getting the funds back.\n\nIt's easy over-estimate how much security the supposed \"reversibility\" of tradfi actually gives you.\n\nI see crypto finance as being not \"zero reversibility\", but rather \"choose your own reversibility and get clear guarantees about it\". For example, you can implement structures like: one key can approve a transfer, but it takes two days within which you can revert it (and with formal verification, such things will become easier and easier to implement and ultra-customize to your org's / personal needs).\n\nFor many, this will be a better security model than opaque sometimes-protects-you-sometimes-doesn't traditional banking systems.",
-        "created_at": "2026-12-13T12:20:00.000000Z",
-        "url": "https://x.com/VitalikButerin/status/2132088143272923417",
+        "tweet_id": "2132639936897806341",
+        "username": "star_okx",
+        "name": "Star_OKX",
+        "text": "https://t.co/xFAr25MwZm",
+        "created_at": "2026-12-15T00:52:38+00:00",
+        "url": "https://x.com/star_okx/status/2132639936897806341",
         "external_urls": []
       },
       "quote_context_missing": false,
@@ -661,129 +158,30 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2132084683018207264",
-      "created_at": "2026-12-13T12:06:15.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "PANewsCN",
-        "name": "PANews丨APP全面升级"
-      },
-      "text": "数据：PIEVERSE、CRO、ZRO等代币下周将迎来大额解锁，其中PIEVERSE解锁价值近1.66亿美元\n\nToken Unlocks数据显示，PIEVERSE、CRO、ZRO、ARB和YZY代币下周将迎来大额解锁，其中：\n\nPieverse（PIEVERSE）将于北京时间12月14日晚上7点解锁约3619万枚代币，与流通量的比值约为9.84%，价值约1.66亿美元\nCronos（CRO）将于12月17日凌晨5点03分解锁约11.7亿枚代币，与流通量的比值约为2.25%，价值约3910万美元\nLayerZero（ZRO）将于北京时间12月20日晚上7点解锁约2328万枚代币，与流通量的比值约为3.56%，价值约1530万美元\nArbitrum（ARB）将于北京时间12月16日晚上9点解锁约9265万枚代币，与流通量的比值约为1.50%，价值约930万美元\nYZY（YZY）将于北京时间12月14日上午11点解锁约2917万枚代币，与流通量的比值约为3.95%，价值约840万美元\nStarknet（STRK）将于北京时间12月15日上午8点解锁约1.27亿枚代币，与流通量的比值约为3.15%，价值约480万美元\nLista DAO（LISTA）将于北京时间12月20日下午5点解锁约3344万枚代币，与流通量的比值约为4.82%，价值约270万美元\nDGrid AI（DGAI）将于北京时间12月14日下午4点解锁约248万枚代币，与流通量的比值约为1.33%，价值约210万美元",
-      "url": "https://x.com/PANewsCN/status/2132084683018207264",
-      "engagement": {
-        "views": 2566,
-        "likes": 2,
-        "replies": 5,
-        "reposts": 1,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132075566828249247",
-      "created_at": "2026-12-13T11:30:01.000000Z",
+      "tweet_id": "2132661280297070649",
+      "created_at": "2026-12-15T02:17:26+00:00",
       "kind": "quote",
       "author": {
         "username": "TechFlowPost",
         "name": "TechFlow 深潮｜APP 已上线"
       },
-      "text": "这波行情到底有多难做，看看刚刚这笔接近 1 亿美元的巨鲸操作就知道了。\n\n在反复震荡和下跌的盘面里，很多人都觉得价格跌得差不多了，想搏一个大级别反弹，顺便用浮盈滚仓吃一波大的。\n\n链上知名的滚仓交易员 AguilaTrades 今天就在这么干。\n\n根据 Lookonchain 监测，他刚刚又往 40 倍多单里加仓了 432 枚 BTC，把总仓位推高到了 2000 枚 BTC，价值约 9650 万美元。\n\n虽然这单目前账面浮盈 233 万美元，但他的开仓均价已经抬升到 47,087 美元，清算价46,985 美元，中间只留了 100 美元的缓冲空间，插针一下就是万劫不复。\n\n而之所以愿意这么高倍赌，或许也跟他的历史有关。AguilaTrades 的交易记录显示，他的历史总亏损高达 3257 万美元，这单的浮盈233万只是杯水车薪。\n\n而这或许也代表了一部分在这波行情中历经大亏，但又不甘心想填平亏损的人的心态。",
-      "url": "https://x.com/TechFlowPost/status/2132075566828249247",
+      "text": "“大空头”Michael Burry 更新对中国科技股的看法，认为当前港股科技股估值处于历史极低水平，市场情绪已接近“血流成河”。\n\n持仓与加仓计划：\n\n已清仓阿里巴巴 $BABA 并转投京东 $JD，目前京东是其最大的港股持仓，他认为公司能掌控自身发展；美团 $MPNGF 则获得其 8/10 评分。\n\n不过他也承认，退出阿里换仓京东这一策略目前尚未奏效。\n\n此外他还盯着两个买点：当京东物流 $JDLGF 跌破 9 港元时买入，小米 $XIACF 回落至十几美元区间再考虑增持。\n\n其他几家：Burry 关注百度现金储备与市值的差距，认为腾讯的 AI 投入正在挤压自由现金流，并称比亚迪是全球最具优势的汽车公司之一，目前估值处于多年低位。",
+      "url": "https://x.com/TechFlowPost/status/2132661280297070649",
       "engagement": {
-        "views": 9816,
-        "likes": 18,
-        "replies": 7,
-        "reposts": 1,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "quote": {
-        "tweet_id": "2132050884435861903",
-        "username": "lookonchain",
-        "name": "Lookonchain",
-        "text": "AguilaTrades(@AguilaTrades) just added ~432 $BTC (~$20.9M) to the 40x long — now only 2.62% away from liquidation!\n\nPosition: 2,000 $BTC ($96.5M)\nEntry: $47,087.70\nLiquidation: $46,985.92\nUnrealized PnL: +$2.33M\n\nUp $5.8M this month, but still down $32.57M all-time on Hyperliquid.\n\nhttps://t.co/8ARBFkpcCs",
-        "created_at": "2026-12-13T09:51:57.000000Z",
-        "url": "https://x.com/lookonchain/status/2132050884435861903",
-        "external_urls": [
-          "https://hypurrscan.io/address/0x1f250df59a777d61cb8bd043c12970f3afe4f925"
-        ]
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132072633655296089",
-      "created_at": "2026-12-13T11:18:22.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "0xSleepinRain",
-        "name": "雨中狂睡SleepinRain"
-      },
-      "text": "完全对 ascend 的币失望了。",
-      "url": "https://x.com/0xSleepinRain/status/2132072633655296089",
-      "engagement": {
-        "views": 3058,
-        "likes": 5,
-        "replies": 3,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "quote": {
-        "tweet_id": "2131864922258837511",
-        "username": "Hallobetmen",
-        "name": "Betmen",
-        "text": "Dont touch @AscendLaunch coins i warn you, DO NOT TOUCH IT \n\nyll better bid some small mcap in @MontraXYZ than you touch the runner of @AscendLaunch \n\nway more presence from the team, good communication, top future plan, airdrop, clarity and transparent. \n\n$ICE just rugged 😅",
-        "created_at": "2026-12-12T21:33:00.000000Z",
-        "url": "https://x.com/Hallobetmen/status/2131864922258837511",
-        "external_urls": []
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132071510076768632",
-      "created_at": "2026-12-13T11:13:54.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "brucexu_eth",
-        "name": "brucexu.eth"
-      },
-      "text": "继 AI 把前端、Web 开发这些方向干没了之后，游戏开发也差不多完蛋了，基本上人人都在开发游戏了（包括我）🤣\n\nWhat's next ?",
-      "url": "https://x.com/brucexu_eth/status/2132071510076768632",
-      "engagement": {
-        "views": 795,
-        "likes": 2,
+        "views": 1149,
+        "likes": 0,
         "replies": 2,
         "reposts": 0,
         "quotes": 0
       },
       "external_urls": [],
       "quote": {
-        "tweet_id": "2132029492508144004",
-        "username": "luinlee",
-        "name": "Zihua",
-        "text": "Astra 6.3 刚把我之前搁置很久的游戏的寻路算法解决了…之前 Astra 6，Fable 5.1，Opus 5.5，Fable 5.2 都没处理好图1下高坡时的部队队形和下坡速度的协调。Astra 6.3 搞了3个小时就搞好了。\n\n目前 Astra 6.3 还是不如 Fabld 5.2 的地方感觉只有速度和熟悉度（不如 Fable 懂我…）了 https://t.co/eztA82QnYQ",
-        "created_at": "2026-12-13T08:26:56.000000Z",
-        "url": "https://x.com/luinlee/status/2132029492508144004",
+        "tweet_id": "2132529300184469720",
+        "username": "burrytracker",
+        "name": "Michael Burry Stock Tracker ♟",
+        "text": "Michael Burry says China tech never been this cheap\n\nHis thesis: “blood in the streets,” Hong Kong tech is cheaper than almost anytime in history\n\nBuying\n• JD Logistics $JDLGF: doesn’t own it yet, says “I plan to buy some here under HK$9”\n\nHolding\n• JD $JD: his largest Hong Kong position, says the stock “controls its own destiny”\n• Meituan $MPNGF: rates it 8/10, just swung back to profit after losing 67% of its market cap\n\nExited\n• Alibaba $BABA: got out, favored JD instead, admits that bet “hasn’t worked either”\n\nWatching\n• Xiaomi $XIACF: “I’ll be patient for the teens” before buying more\n\nAvoiding\n• Baidu $BIDU: stock back to 2010 levels even with cash exceeding its market cap\n• Kuaishou $KSHTY: Burry says Hong Kong “takes no prisoners” on this one\n\nFlagged\n• Tencent $TCEHY: AI spending crushing free cash flow\n• BYD $BYDDF: “the most advantaged car company in the world,” now its cheapest in years\n• Prada $PRDSY: a global Italian brand dragged down just for being listed in Hong Kong\n• Samsonite $SMSEY: $2.6B luggage maker trades at ~10x earnings for the same reason\n• Haidilao $HDALF: hurting from a weak Chinese consumer and the delivery price wars\n\nHe says even the Great Depression was kinder to US stocks than this has been to Hong Kong",
+        "created_at": "2026-12-14T17:33:00+00:00",
+        "url": "https://x.com/burrytracker/status/2132529300184469720",
         "external_urls": []
       },
       "quote_context_missing": false,
@@ -795,21 +193,21 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2132069278228897803",
-      "created_at": "2026-12-13T11:05:02.000000Z",
+      "tweet_id": "2132657905967263919",
+      "created_at": "2026-12-15T02:04:02+00:00",
       "kind": "original",
       "author": {
-        "username": "brucexu_eth",
-        "name": "brucexu.eth"
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
       },
-      "text": "实测 Astra 6.3 如果使劲蹬，还是能一天蹬完一个 100 刀账号的。早上刚 reset，现在还剩一半了。。",
-      "url": "https://x.com/brucexu_eth/status/2132069278228897803",
+      "text": "股神巴菲特遗嘱的全文。\n\n老哥非常强势，甚至在里面提到，谁要是直接或间接质疑遗嘱，反对遗嘱认证，或反对遗产转移，给他的一切都作废，就当他比我先去世。\n\n所以这也可能是这份遗嘱，虽然早在 2024 年就立了，但是没有内部家族争议的原因。 https://t.co/GusgpEnoea",
+      "url": "https://x.com/_FORAB/status/2132657905967263919",
       "engagement": {
-        "views": 712,
-        "likes": 1,
-        "replies": 0,
-        "reposts": 0,
-        "quotes": 0
+        "views": 8328,
+        "likes": 39,
+        "replies": 19,
+        "reposts": 6,
+        "quotes": 1
       },
       "external_urls": [],
       "quote": null,
@@ -822,30 +220,57 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2132068323139440743",
-      "created_at": "2026-12-13T11:01:14.000000Z",
+      "tweet_id": "2132657127550574927",
+      "created_at": "2026-12-15T02:00:56+00:00",
+      "kind": "original",
+      "author": {
+        "username": "PANewsCN",
+        "name": "PANews丨APP全面升级"
+      },
+      "text": "巴菲特 23 页遗嘱曝光：约 1,575 亿美元，99.8% 没留给家人\n\n巴菲特 23 页遗嘱公开，按 12 月 1 日股价估算约 1,575 亿美元遗产中，超 99.8% 归入慈善，亲友与员工合计分得不到 0.2%（约 2.2 亿美元）。\n\n妻子 Astrid 拿 1 亿美元指数基金信托和奥马哈老宅；\n三名子女各得 2,000 万美元及农场、湖船与土地；\n贴身助理 300 万、前 CFO 200 万、9 位孙辈每人 50 万、总部合规员工每人至少 10 万；\n另设 2,000 万 28 人应急信托（含主播 Becky Quick），贾恩基金会获 2,500 万。\n\n最大反差：接班 CEO 阿贝尔与过去 20 年拿走约 478 亿的盖茨基金会，均分得 0 美元。\n\n剩余约 1,570 亿美元股票归巴菲特家族基金会（个人余款归苏珊·汤普森·巴菲特基金会），三子女须一致同意并在 2034 年底前捐清——按 8 年折算，年均须捐约 197 亿美元，是巴菲特生前均值的 5 倍以上。",
+      "url": "https://x.com/PANewsCN/status/2132657127550574927",
+      "engagement": {
+        "views": 916,
+        "likes": 3,
+        "replies": 2,
+        "reposts": 0,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132652116305158270",
+      "created_at": "2026-12-15T01:41:01+00:00",
       "kind": "quote",
       "author": {
-        "username": "TechFlowPost",
-        "name": "TechFlow 深潮｜APP 已上线"
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
       },
-      "text": "硬件钱包的安全再次受到挑战和质疑。\n\n今天 Kaspa 生态最大钱包之一被彻底盗空，攻击者甚至在链上留言，直接把锅甩给了 @Ledger  的签名漏洞。\n\n回顾一下从今年 9 月至今，这家全球市占率最高的硬件钱包相关的负向安全事件：\n\n1.2026年9月10日起，东南亚线下渠道首现改装设备\n新加坡陆续出现硬件钱包被盗案。新加坡警方随后通报，包括本地连锁店 Challenger 在内的零售渠道售出的设备存在异常。\n\n2.2026年10月9日：大规模盗币爆发，损失逼近 1 亿美元\n大批用户钱包资产被清空，链上调查员 @SpecterAnalyst 追踪估算首批损失超 8,600 万美元；Bitquery 后续统计全网累计损失约 1.02 亿美元、涉及 335 个钱包。\nLedger 随即确认对东南亚授权经销商 CryptoBilis 展开调查并暂停其销售。\n\n3. 2026年10月13日：拆解实锤，正品内部被加装“eSIM 间谍主板”\nBen Yorke 在新加坡樟宜机场 Metapod 购买的 Ledger Flex 发现外壳异常后送检，前 Mt. Gox CEO Mark Karpelès（@MagicalTux）拆解证实，正品主板里被犯罪集团加装了带 eSIM 卡的微型窃听电路板，直接读取屏幕上的 24 个助记词并通过蜂窝网络回传。\n\n随后德国柏林 MediaMarkt 和迪拜 Virgin Megastore 也陆续查出同类改装设备，Ledger 紧急叫停东南亚 7 个市场及香港的线下销售。\n\n4. 2026年11月12日：软件层首现严重漏洞，低调冷处理\n\n与 10 月的硬件篡改不同，这次问题出在 Ledger 自家软件代码的随机数生成环节，如果同一地址多次签名，黑客可直接从链上反推出私钥。\n\n安全研究者 Robert Clarke 上报该漏洞后，Ledger 当时并未公开发布安全警告，而是低调推送了 Bitcoin 应用 2.6.0 更新，对外仅称“常规安全加固”，实际在后台悄悄关闭了受影响的比特币新格式地址（Taproot）签名功能。\n\n5. 2026年12月初：纸包不住火，1,200 枚 BTC 暴露且已发生真实被盗\n\n由于有些用户仍在使用未升级的旧版应用，12 月初链上开始出现利用该签名漏洞的真实盗币案例，Ledger 被迫正式公开披露漏洞详情。根据 Galaxy Research（@glxyresearch）测算，仅比特币 Taproot 地址就有约 5.2 万个高频签名账户、合计 1,211 枚 BTC 处于潜在暴露风险中。\n\n6. 2026年12月12日：软件漏洞波及面扩大，另 7 款币种应用确认中招\n\nLedger 官方昨天完成全面排查并发布公告确认，除了比特币之外，包括 Kaspa、Qtum、Babylon Vault 在内的另外 7 款设备应用同样存在该签名漏洞，一旦未升级软件并多次使用同一地址签名，私钥同样面临被反推的风险。\n\n7. 2026年12月13日（今日）：Kaspa 大户被盗空，漏洞风波仍在发酵\n\nKaspa 生态最大钱包之一遭清空，攻击者留下的链上信息直指 Ledger 签名漏洞，Kaspa 官方（@kaspaunchained）随后连发推文强调链本身未受影响，问题出在 Ledger 签名软件，呼吁所有在 Ledger 上持有 KAS 的用户立即按官方指引升级并转移资产。\n\n对普通持有者而言，以下4条自查原则依然管用：\n\n仅从官网直购、及时升级固件与币种应用、避免同一地址高频重复签名、大额资产做好多签或分仓隔离。",
-      "url": "https://x.com/TechFlowPost/status/2132068323139440743",
+      "text": "OpenAI 这是一边跟苹果打官司，一边走苹果的路哇。\n\n先是彭博 Gurman 爆料，后续要推的 Donut 语音交互硬件，操刀的设计师都是前苹果的。紧接着又是在中国注册子公司，对接苹果供应链的零件厂商。\n\n软件端则同步推出了 Skydive AI 语音助手，旨在动动嘴就能让 ChatGPT，替人操作电脑，满满 Siri 风。\n\n很好奇特努斯和库克，此时的心情。。",
+      "url": "https://x.com/_FORAB/status/2132652116305158270",
       "engagement": {
-        "views": 13768,
-        "likes": 33,
-        "replies": 16,
+        "views": 8080,
+        "likes": 19,
+        "replies": 18,
         "reposts": 0,
         "quotes": 1
       },
       "external_urls": [],
       "quote": {
-        "tweet_id": "2131955016768295025",
-        "username": "Cointelegraph",
-        "name": "Cointelegraph",
-        "text": "⚡ JUST IN: One of Kaspa's biggest wallets just got emptied, and the on-chain message left behind blames a Ledger signing bug. https://t.co/1nbjwX3aDn",
-        "created_at": "2026-12-13T03:31:00.000000Z",
-        "url": "https://x.com/Cointelegraph/status/2131955016768295025",
+        "tweet_id": "2132557293476823050",
+        "username": "OpenAI",
+        "name": "OpenAI",
+        "text": "You speak. Skydive does.\n\nIntroducing Skydive in ChatGPT: a whole new way of using your computer. Just tell it what you want, by speaking or typing, and watch it happen at lightning speed.\n\nRolling out today in the ChatGPT desktop app for macOS to Pro users outside the EEA, UK, and Switzerland, and Business Premium users everywhere.",
+        "created_at": "2026-12-14T19:24:14+00:00",
+        "url": "https://x.com/OpenAI/status/2132557293476823050",
         "external_urls": []
       },
       "quote_context_missing": false,
@@ -857,30 +282,30 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2132060240522998049",
-      "created_at": "2026-12-13T10:29:07.000000Z",
+      "tweet_id": "2132651303029686697",
+      "created_at": "2026-12-15T01:37:48+00:00",
       "kind": "quote",
       "author": {
-        "username": "0xStudy",
-        "name": "0xStudy"
+        "username": "brucexu_eth",
+        "name": "brucexu.eth"
       },
-      "text": "卧槽 Tibo真送了我一个Pro  牛逼!!\n\n@OpenAI  @thsottiaux https://t.co/1vkAAyCJ9C",
-      "url": "https://x.com/0xStudy/status/2132060240522998049",
+      "text": "友情再次提醒。蹬不完的可以送我我最近需要大量的 token 😘",
+      "url": "https://x.com/brucexu_eth/status/2132651303029686697",
       "engagement": {
-        "views": 22250,
-        "likes": 76,
-        "replies": 39,
+        "views": 382,
+        "likes": 1,
+        "replies": 0,
         "reposts": 0,
-        "quotes": 1
+        "quotes": 0
       },
       "external_urls": [],
       "quote": {
-        "tweet_id": "2131982894872789205",
-        "username": "thsottiaux",
-        "name": "Tibo",
-        "text": "If you have FOMO and feel that you are on the wrong subscription, then DM me and will gift you a free month of Pro 100 to try out GPT-6.3 Astra.\n\nI have 500 codes to hand out.",
-        "created_at": "2026-12-13T05:21:47.000000Z",
-        "url": "https://x.com/thsottiaux/status/2131982894872789205",
+        "tweet_id": "2132412301634601130",
+        "username": "brucexu_eth",
+        "name": "brucexu.eth",
+        "text": "友情提醒，之前 ChatGPT 200 Pro 给的 6 万多积分，这个月底就结束了，还有半个月，赶紧使劲蹬。",
+        "created_at": "2026-12-14T09:48:05+00:00",
+        "url": "https://x.com/brucexu_eth/status/2132412301634601130",
         "external_urls": []
       },
       "quote_context_missing": false,
@@ -892,18 +317,18 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2132058693210615815",
-      "created_at": "2026-12-13T10:22:58.000000Z",
+      "tweet_id": "2132650909943648545",
+      "created_at": "2026-12-15T01:36:14+00:00",
       "kind": "original",
       "author": {
         "username": "brucexu_eth",
         "name": "brucexu.eth"
       },
-      "text": "人类和类人生物的多样性经常让我和外星人发出感叹。 https://t.co/qDgXCEHF6p",
-      "url": "https://x.com/brucexu_eth/status/2132058693210615815",
+      "text": "把 Mac Studio 清理了一遍，重装完系统，彻底交给 Agent 管理了。主要用于开发、编译、测试、做游戏等等。主力服务器还是 Linux。\n\n配置方法也比较简单，就是重装之后，安装 Tailscale、启用远程连接、同步一下 SSH key 上去、安装 Thumbs（过两周发布）、授权。之后就可以让 Hermes Agent 彻底接管，安装各种软件都可以。\n\n基于 Thumbs，甚至还可以省掉 UU 远程。功能已经完全验证好了，还需要加固一下做下 UI 优化就好了。\n\n正好今天 OpenAI 刚出的 Skydive 也是类似效果，直接开口说，让 AI 操作 Mac。\n\n越来越觉得，电脑这东西根本就该给 Agent 用。界面这么复杂，功能这么多，找个设置都得找半天。为啥呀？图啥呀？直接让 AI 自己搞定不好吗？\n\n重点还是要关注要想实现什么。\n\n现在我做一个 iPhone App，只需要一句话在 Hermes Agent，从开发、测试到安装到我的 iPhone，全自动完成。就一句话啊。",
+      "url": "https://x.com/brucexu_eth/status/2132650909943648545",
       "engagement": {
-        "views": 646,
-        "likes": 2,
+        "views": 478,
+        "likes": 1,
         "replies": 1,
         "reposts": 0,
         "quotes": 0
@@ -919,281 +344,202 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2132054723591360582",
-      "created_at": "2026-12-13T10:07:12.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "_FORAB",
-        "name": "AB Kuai.Dong"
-      },
-      "text": "有个疑惑，阿里成立 27 年有几十万名员工了\n\n如果内部要求花名必须是唯一的，不能重名，那作为第四十多万名的新员工，在选名问题上，岂不是很难受 https://t.co/i9pTwAdgmh",
-      "url": "https://x.com/_FORAB/status/2132054723591360582",
-      "engagement": {
-        "views": 91362,
-        "likes": 133,
-        "replies": 60,
-        "reposts": 1,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132052702209425580",
-      "created_at": "2026-12-13T09:59:10.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "Khazix0918",
-        "name": "数字生命卡兹克"
-      },
-      "text": "我用 GPT-6.3 Astra 大人重建圆明园的影片的冰山一角：\n图 1：左边是渲染静帧，右边是实拍。\n图 2： 海晏堂十二铜首。\n我不敢想象最终成片的质量。。。 https://t.co/jwUe0YT0DI",
-      "url": "https://x.com/Khazix0918/status/2132052702209425580",
-      "engagement": {
-        "views": 48508,
-        "likes": 212,
-        "replies": 90,
-        "reposts": 4,
-        "quotes": 6
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132043991759876409",
-      "created_at": "2026-12-13T09:24:33.000000Z",
-      "kind": "reply",
-      "author": {
-        "username": "0xSleepinRain",
-        "name": "雨中狂睡SleepinRain"
-      },
-      "text": "@nbblock 重仓谷歌的人是怎么看待这个风险的呢？",
-      "url": "https://x.com/0xSleepinRain/status/2132043991759876409",
-      "engagement": {
-        "views": 769,
-        "likes": 1,
-        "replies": 0,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132038858628096003",
-      "created_at": "2026-12-13T09:04:09.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "Khazix0918",
-        "name": "数字生命卡兹克"
-      },
-      "text": "这两天真的兴奋到睡不着觉，感觉又回到了 18 年第一次用 C4D 的时光。\n那时候，我自己徒手建模然后本地渲染，做一个不到 10 秒的 3D 片子，全流程都得一个月起步，那时候，我还只有一张 1060Ti 的显卡。\n那也是第一次感受到，创作时硬件的制衡，我一直想，如果有一张 1080 的卡，我肯定会起飞的。\n可也在那时候，是我觉得我是创作欲最爆棚的时候，每天都不想睡觉，每一天都想创作。\n如今，好像又回到了 8 年前，一切都没有变，可好像，一切又都变了。\n真是，伟大的时代。",
-      "url": "https://x.com/Khazix0918/status/2132038858628096003",
-      "engagement": {
-        "views": 36966,
-        "likes": 256,
-        "replies": 53,
-        "reposts": 11,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "quote": {
-        "tweet_id": "2132033090902229031",
-        "username": "Khazix0918",
-        "name": "数字生命卡兹克",
-        "text": "为了给 GPT-6.3 Astra 大人做 3D 和渲染，已经给了这么多卡了，渲染现在勉强能跟上 GPT 大人的进度，但是又卡存储了，被迫又买了 4T 的固态。。。\n很多人问我为啥不用渲染农场，因为根本没法用，GPT 大人用渲染的节点实在太碎了....只能自己搞卡还方便点 https://t.co/qA4YvkepdI",
-        "created_at": "2026-12-13T08:41:14.000000Z",
-        "url": "https://x.com/Khazix0918/status/2132033090902229031",
-        "external_urls": []
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132033090902229031",
-      "created_at": "2026-12-13T08:41:14.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "Khazix0918",
-        "name": "数字生命卡兹克"
-      },
-      "text": "为了给 GPT-6.3 Astra 大人做 3D 和渲染，已经给了这么多卡了，渲染现在勉强能跟上 GPT 大人的进度，但是又卡存储了，被迫又买了 4T 的固态。。。\n很多人问我为啥不用渲染农场，因为根本没法用，GPT 大人用渲染的节点实在太碎了....只能自己搞卡还方便点 https://t.co/qA4YvkepdI",
-      "url": "https://x.com/Khazix0918/status/2132033090902229031",
-      "engagement": {
-        "views": 95851,
-        "likes": 261,
-        "replies": 119,
-        "reposts": 6,
-        "quotes": 11
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132023722290937956",
-      "created_at": "2026-12-13T08:04:01.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "nbblock",
-        "name": "CJ_Blockchain, CFA"
-      },
-      "text": "好奇谷歌持有者们是怎么看谷歌的广告收入的。\n\n如果Q4的广告收入增速继续下降，对谷歌感觉又是非常坏的消息。\n\n很多人因为看好谷歌的AI发展而买入谷歌，那么假设AI越牛逼，就越可能冲击搜索业务，对于谷歌自身来说，反而不见得是什么好消息？\n\n重仓谷歌的人是怎么看待这个风险的呢？",
-      "url": "https://x.com/nbblock/status/2132023722290937956",
-      "engagement": {
-        "views": 20893,
-        "likes": 43,
-        "replies": 39,
-        "reposts": 1,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132022415018557907",
-      "created_at": "2026-12-13T07:58:49.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "nbblock",
-        "name": "CJ_Blockchain, CFA"
-      },
-      "text": "papertrade @papertrade_xyz  马上要开SPY500交易了。\n我觉得这个生态绕不过去的一个标的就是 $PSTR @paperstrategy_ \n\n我为什么看好 $PSTR？\n\n• 生态红利：Papertrade 上线两个月累计收入达8260万美元，近30天收入887万美元。\n\n• 核心资产：PSTR累计获取2.19亿枚 PAPER，占总供应量2.27%，成为第二大 PAPER 质押者。\n\n• 真实收益：累计获得超130万美元质押收入，并通过回购反哺代币持有者。\n\n• 极致通缩：已累计回购销毁初始供应量的25.3%。\n\n• 低估值：当前市值310万美元，年化净回购188万美元，对应回购口径 PE 仅1.65倍，年化回购收益率约60%。\n\n• 回购潜力：假设币价和当前回购速度不变，理论上仅需20个月即可回购全部剩余代币。\n\n• 增长预期：Papertrade 拓展美股交易，PSTR 自有交易终端累计交易量已突破2.2亿美元，有望贡献增量收入。",
-      "url": "https://x.com/nbblock/status/2132022415018557907",
-      "engagement": {
-        "views": 1640,
-        "likes": 7,
-        "replies": 0,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132017730815770883",
-      "created_at": "2026-12-13T07:40:12.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "nbblock",
-        "name": "CJ_Blockchain, CFA"
-      },
-      "text": "grok bot这类agent bot产品。\n\n微信难道不是最好的入口吗？甚至从产品体验、交互直觉这几个方面来说。微信都不用改什么UI。\n\n微信办公和沟通已经融入每个打工人的血液之中了，只需要加上一个agent bot聊天窗口。\n\n这就是中国最大的agent 产品。\n\n腾讯到底在干嘛啊。",
-      "url": "https://x.com/nbblock/status/2132017730815770883",
-      "engagement": {
-        "views": 3010,
-        "likes": 4,
-        "replies": 3,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132016060677423248",
-      "created_at": "2026-12-13T07:33:34.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "0xStudy",
-        "name": "0xStudy"
-      },
-      "text": "我朋友圈现在只剩下这两种文案\n\n1️⃣\n收Vt as Gemini \n收oai  6.3 6.1a 6.2\n收Gemini ultra\n\ngemini跑付的来  有量新台\n继续来单子 供不应求！！！\n大量出rt普号 ，速度来 接受预订\n\n出成品号20x，XXX号，反重力一验  二验  三验开工，日产xxxx+有码赶紧甩\n\n出2000反重力普号 美区 可包二验，手慢无\n\n​美国谷歌账号到2000+有需要的抓紧时间联系，大量出反重力普号 美区 包二验\n\n2️⃣老狼：\n出5000 var积分 需要联系\n\n收20个loop白 有货来谈",
-      "url": "https://x.com/0xStudy/status/2132016060677423248",
-      "engagement": {
-        "views": 5643,
-        "likes": 28,
-        "replies": 19,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2132014681711874089",
-      "created_at": "2026-12-13T07:28:05.000000Z",
+      "tweet_id": "2132646572735226252",
+      "created_at": "2026-12-15T01:19:00+00:00",
       "kind": "quote",
       "author": {
         "username": "PANewsCN",
         "name": "PANews丨APP全面升级"
       },
-      "text": "Alliance DAO 联创：5 年来首次持有 ETH，止盈目标 8888 美元\n\nAlliance DAO 联合创始人 Qiao Wang 发帖称，他 5 年来首次持有 ETH，止盈价设为 8888 美元，不设止损。\n\n他列出的理由包括：\n机构真正接受的加密资产只有 BTC 和 ETH；\n以太坊将于第一季度在执行层实现 pqai，而比特币仍在讨论初始提案；\nETH 很快会受到机构认可；\n从高时间周期看，ETH 已完全投降（capitulated）；\nVitalik“是个好人”。\n\n他随后补充称，ETH 是机构的 pqai 加密货币，ZEC 是散户的 pqai 加密货币（“暂时如此”）。",
-      "url": "https://x.com/PANewsCN/status/2132014681711874089",
+      "text": "Vitalik：以太坊长期安全目标应提至 160 位，应对 AI 密码分析风险\n\nVitalik Buterin 发文称，128 位安全级别难以保证长期安全，尤其是 AI 驱动的密码分析可能超预期突破，以太坊应将长期安全目标提至 160 位。\n\n尽管部分场景的数据体积与计算开销将增加 25%–50%，但他认为这一成本可以接受。\n\n目前，后量子签名方案 leanSPHINCS 与 leanXMSS 已采用 160 位标准，leanVM 也将于本月跟进。Vitalik 建议无需一步到位，在未来各模块重大改造时逐步升级即可。",
+      "url": "https://x.com/PANewsCN/status/2132646572735226252",
       "engagement": {
-        "views": 8423,
-        "likes": 37,
-        "replies": 16,
-        "reposts": 6,
-        "quotes": 1
+        "views": 1464,
+        "likes": 3,
+        "replies": 1,
+        "reposts": 0,
+        "quotes": 0
       },
       "external_urls": [],
       "quote": {
-        "tweet_id": "2131819651541643516",
-        "username": "QwQiao",
-        "name": "qw",
-        "text": "ok i successfully talked myself into owning eth for the first time in 5 yrs:\n\n- institutions are only really comfortable with 2 cryptoassets btc and eth\n- eth will be execution-layer-pqai in q1 while btc still debating initial proposals\n- eth will look good in the eyes of institutions v soon\n- eth looks fully capitulated on the htf\n- vitalik is a good guy\n\ntp at $8888. no stop loss. will sink with the ship.",
-        "created_at": "2026-12-12T18:33:06.000000Z",
-        "url": "https://x.com/QwQiao/status/2131819651541643516",
+        "tweet_id": "2132623515660779926",
+        "username": "VitalikButerin",
+        "name": "vitalik.eth",
+        "text": "I made this post on EthMag: Ethereum should settle on a target security level of 160 bits:\n\nhttps://t.co/GV7VgWVsMx\n\nBeing able to not change parameters for a very long time is good for people and applications relying on the chain. 128 bits is not guaranteed to be future-proof, especially with the risk of AI-driven cryptanalysis advances going further than we think. Going above 128 bits has a cost; once we rip that bandaid off, we might as well get a lot out of it. Hence, 160 bits.\n\nWe already made this decision for leanSPHINCS and leanXMSS (the PQAI signature schemes), and we're making it for leanVM this month. So at this point, we are already locked in to either eventually upgrade other parts of Ethereum to 160 bits, or have inconsistent security levels.\n\nThis post argues that we should just upgrade other parts of Ethereum to 160 bit security, and make that Ethereum's long-term global security level. Not super urgently. Not today. But whenever we get around to making the next big revamp to some particular part of Ethereum, revamp it to be 160 bit secure along the way.\n\nThe main cost is ~25-50% greater data size and compute cost in some circumstances. In many cases, 40 byte hashes instead of 32 bytes. IMO very absorbable, especially given that in many cases AI-driven optimizations have already given us that level of size *reduction* over the last two months.",
+        "created_at": "2026-12-14T23:47:23+00:00",
+        "url": "https://x.com/VitalikButerin/status/2132623515660779926",
+        "external_urls": [
+          "https://ethereum-magicians.org/t/why-160-bits-should-be-ethereums-long-term-security-level/30775"
+        ]
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132644924554424756",
+      "created_at": "2026-12-15T01:12:27+00:00",
+      "kind": "original",
+      "author": {
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
+      },
+      "text": "看完巴菲特的遗嘱，发现一些小细节。\n\n巴菲特留给老婆的 1 亿美元，按规定要放进信托，买成指数基金。早在 2013 年的股东信里，他就写过，自己身后留给太太的钱，90% 要买标普 500 指数。\n\n他 3 个孩子各拿到 2000 万美元，跟他约 1600 亿美元的伯克希尔股票比，几乎是零头。\n\n这也符合他常说的那句话，给孩子的钱，要多到让他们想做什么都能做，又不能多到让他们什么都不做。\n\n遗嘱名单里还出现了一位外部记者，即 CNBC 主播 Becky Quick。她是巴菲特多年的老朋友，巴菲特多次接受她的长篇专访。\n\n她被列进一个 2000 万美元的应急信托，看病或者遇到财务危机时可以动用，但她表示不打算用这笔钱。\n\n最幸福的是伯克希尔总部的二十几名员工，只要干满半年，每人至少拿 10 万美元，包括前台和收拾办公桌的行政人员。\n\n而接班的 CEO 阿贝尔一分没有，盖茨基金会也不在名单上，据福布斯的信源，巴菲特今年 7 月已经停止给盖茨基金会捐款，后者与马斯克这几天爆发了激烈的争吵。\n\n目前最大头是他手里全部的伯克希尔股票，大约 1600 亿美元，另外再加 1000 万美元现金，都给了新成立的巴菲特家族基金会，由三个孩子负责在 8 年内，全部捐给慈善。",
+      "url": "https://x.com/_FORAB/status/2132644924554424756",
+      "engagement": {
+        "views": 19115,
+        "likes": 55,
+        "replies": 21,
+        "reposts": 2,
+        "quotes": 3
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132644228656505059",
+      "created_at": "2026-12-15T01:09:41+00:00",
+      "kind": "original",
+      "author": {
+        "username": "brucexu_eth",
+        "name": "brucexu.eth"
+      },
+      "text": "说实话，功能很酷炫，视频很有趣，但是看着太鸡肋了。\n\n我直接描述我要实现的功能不就好了？我为什么要对着一个屏幕讲，你要一步一步怎么做呢？\n\n其实这个功能或者体验是要做到手机上的，然后能够控制 Mac 做相应的工作或者任务。这个过程中应该不需要人盯着一步一步跟它说要做什么事情，这个太蠢了。\n\n实际上我现在做的一个项目配合 Hermes 已经可以实现大概 80% 的功能了，甚至可以把 UU 远程给换掉了。最快下周发布吧，或者下下周再打磨一下。 https://t.co/ckZTurn7d1",
+      "url": "https://x.com/brucexu_eth/status/2132644228656505059",
+      "engagement": {
+        "views": 796,
+        "likes": 1,
+        "replies": 2,
+        "reposts": 0,
+        "quotes": 2
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132643951572398468",
+      "created_at": "2026-12-15T01:08:35+00:00",
+      "kind": "original",
+      "author": {
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
+      },
+      "text": "巴菲特遗嘱曝光：给每位符合条件的总部员工，至少留下了自己一年的薪水。\n\n12 月 14 日，据美联社报道，巴菲特的遗嘱细节正式披露。\n\n妻子将获得 1 亿美元及其居住了近 70 年的奥马哈住宅，三个子女各获得 2000 万美元，九个孙辈每人获得 50 万美元。\n\n而对于陪伴自己多年的员工，巴菲特同样没有忘记。\n\n所有在伯克希尔·哈撒韦总部工作满六个月的员工，均可获得至少 10 万美元。其中，长期助理黛比·博萨内克将获得 300 万美元，长期首席财务官马克·汉堡将获得 200 万美元。\n\n有意思的是，巴菲特执掌伯克希尔数十年，其本人年薪长期维持在 10 万美元。\n\n他还专门设立了一笔 2000 万美元的紧急援助信托，为 28 名指定人士应对重大疾病或财务危机提供保障。名单中甚至包括长期采访他的 CNBC 主持人 Becky Quick、为他编辑多年股东信的《财富》杂志前记者 Carol Loomis，以及他的老牌友。\n\n至于价值约 1534 亿美元的伯克希尔股票，将由三个子女负责在 2034 年底前完成慈善分配。\n\n巴菲特曾说，希望留给子女足够的钱，让他们可以做任何事，但又不至于多到可以什么都不做。\n\n而在去世前 15 天，也就是今年 11 月 16 日，巴菲特在最后一封感恩节公开信中，留下了这样一段话：\n\n「去年感恩节，我写道，善意无需成本，却价值无穷。一年后的今天，我只想再补充一点，善意也会产生复利，而且回报率比查理和我买过的任何投资都要高。」",
+      "url": "https://x.com/BlockBeatsAsia/status/2132643951572398468",
+      "engagement": {
+        "views": 2146,
+        "likes": 7,
+        "replies": 1,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132643169020047638",
+      "created_at": "2026-12-15T01:05:28+00:00",
+      "kind": "original",
+      "author": {
+        "username": "PANewsCN",
+        "name": "PANews丨APP全面升级"
+      },
+      "text": "Arthur Hayes：美元流动性将推高比特币至明年 3 月，Maelstrom 已加仓\n\nArthur Hayes 发文称，后量子密码学恐慌消退后，美元流动性将重新主导比特币走势，利好环境有望延续至 2027 年 3 月。旗下基金 Maelstrom 已因此增加加密敞口。\n\n他指出，美联储重启 RMP、财政部消耗 TGA、美国银行业扩表及中国出口资金回流美元，将共同推高流动性。但若伊乌局势推高能源价格或 AI 泡沫破裂，仍会拖累行情，因此不会将仓位拉至极端。\n\n比特币下半夜跌破 46,000 美元，现报约 45,670 美元。",
+      "url": "https://x.com/PANewsCN/status/2132643169020047638",
+      "engagement": {
+        "views": 2225,
+        "likes": 8,
+        "replies": 8,
+        "reposts": 1,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132641916860936417",
+      "created_at": "2026-12-15T01:00:30+00:00",
+      "kind": "original",
+      "author": {
+        "username": "binancezh",
+        "name": "币安Binance华语"
+      },
+      "text": "GM 🤫 点击暂停，即可掌握隐身魔法 https://t.co/fdEzF5kSzh",
+      "url": "https://x.com/binancezh/status/2132641916860936417",
+      "engagement": {
+        "views": 6646,
+        "likes": 38,
+        "replies": 17,
+        "reposts": 3,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132641499271880926",
+      "created_at": "2026-12-15T00:58:50+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "PANewsCN",
+        "name": "PANews丨APP全面升级"
+      },
+      "text": "OKX CEO Star：AI 挑战密码学不是币圈危机，而是数字文明危机！\n\n@okx CEO Star @star_okx 发文称，近期顶尖 AI 实验室在密码学领域的突破引发币圈担忧，但这并非单纯的加密行业问题，而是关乎银行、政府、互联网乃至 AI 公司自身的数字文明危机。\n\n他指出，OpenAI 与 Anthropic 近期均证实其未发布模型发现了现有密码学基础的弱点，并加速向后量子密码迁移。相比可冻结账户的传统银行，公链完全依赖数字签名确权、历史公钥永久公开，且去中心化网络协调升级难度极大，必须提前应对。\n\nStar 强调，应对之道不是限制 AI 发展，而是加快部署 NIST 后量子标准、建立可快速切换算法的“密码敏捷性”，并用 AI 强化安全防御，让文明演进跑赢技术风险。",
+      "url": "https://x.com/PANewsCN/status/2132641499271880926",
+      "engagement": {
+        "views": 1669,
+        "likes": 4,
+        "replies": 2,
+        "reposts": 2,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132639936897806341",
+        "username": "star_okx",
+        "name": "Star_OKX",
+        "text": "https://t.co/xFAr25MwZm",
+        "created_at": "2026-12-15T00:52:38+00:00",
+        "url": "https://x.com/star_okx/status/2132639936897806341",
         "external_urls": []
       },
       "quote_context_missing": false,
@@ -1205,17 +551,116 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2132012003447443707",
-      "created_at": "2026-12-13T07:17:27.000000Z",
-      "kind": "reply",
+      "tweet_id": "2132616067013058666",
+      "created_at": "2026-12-14T23:17:47+00:00",
+      "kind": "retweet",
       "author": {
-        "username": "0xStudy",
-        "name": "0xStudy"
+        "username": "GeminiApp",
+        "name": "Google Gemini"
       },
-      "text": "@spark888 长期理财沉淀资金选手🤓",
-      "url": "https://x.com/0xStudy/status/2132012003447443707",
+      "text": "RT @adampolselli: We're rolling out a new Gemini agent today that doesn't wait to be asked. My favorite moment so far: it spotted my holida…",
+      "url": "https://x.com/GeminiApp/status/2132616067013058666",
       "engagement": {
-        "views": 111,
+        "views": 12268,
+        "likes": 90,
+        "replies": 10,
+        "reposts": 7,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": {
+        "tweet_id": "2132567521345888266",
+        "username": "adampolselli",
+        "name": "Adam Polselli",
+        "text": "We're rolling out a new Gemini agent today that doesn't wait to be asked. My favorite moment so far: it spotted my holiday party table was delayed in shipping, called a reputable SF rental spot, and got a backup delivered to my place the next day (tablecloth included).",
+        "created_at": "2026-12-14T20:04:52+00:00",
+        "url": "https://x.com/adampolselli/status/2132567521345888266",
+        "external_urls": []
+      },
+      "retweet_is_quote": true,
+      "retweet_quote": {
+        "tweet_id": "2132522045238051174",
+        "username": "GeminiApp",
+        "name": "Google Gemini",
+        "text": "What's New:\n\nKeep everything in one ongoing conversation: Ask quick questions, pick up right where you left off, and hand off tasks in a single conversation—with visual cues whenever Gemini is working in the background or waiting for your input.\n\nGet proactive help when it counts: Wake up to a tailored morning rundown in your chat, plus quiet nudges on urgent updates and loose ends so nothing slips through the cracks.\n\nDelegate multiple tasks without waiting: You can hand off many tasks at a time - from tracking down savings, to calling local businesses, to checking out with Google Pay—and let Gemini take it from here. See Gemini’s progress live and step in at any time.\n\nTalk hands-free or turn what you see into finished work with Gemini Live: Gemini Live is now the only place you can talk things through, show what you see, and hand off tasks that keep working after you hang up, free of charge in 70+ languages and dialects. Point your camera or share your screen to compare products, organize a space, or turn what's in front of you into a Doc or Sheet.\n\nReady on day one with your Google Account: It works natively with your @Gmail and Calendar—no connecting them to a third-party app.\n\nFree of charge: The new Gemini agent starts rolling out today and ramping up in the coming days in the U.S., Canada, Australia, and South Korea on Android, iOS, web, macOS, and Windows. New agentic capabilities in Gemini Live are also rolling out on @Android and iOS across 190+ countries.",
+        "created_at": "2026-12-14T17:04:10+00:00",
+        "url": "https://x.com/GeminiApp/status/2132522045238051174",
+        "external_urls": []
+      },
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132612939320553826",
+      "created_at": "2026-12-14T23:05:21+00:00",
+      "kind": "original",
+      "author": {
+        "username": "OpenAI",
+        "name": "OpenAI"
+      },
+      "text": "Preserving human understanding is essential to keeping people in control of technology. It’s also a goal in its own right.\n\nWe’re sharing our current thinking on the limits human understanding should place on AI capabilities. This includes the steps we’re taking to make models’ work easier to understand and evaluate, maintain human accountability, and keep research under human direction.\n\nImportant questions remain, including how to measure gaps in our understanding and when those gaps warrant slowing or pausing development. We welcome broader discussion as we work through them and will continue to share how our thinking evolves.\n\nhttps://t.co/k7du0cqdyh",
+      "url": "https://x.com/OpenAI/status/2132612939320553826",
+      "engagement": {
+        "views": 372189,
+        "likes": 2836,
+        "replies": 238,
+        "reposts": 281,
+        "quotes": 172
+      },
+      "external_urls": [
+        "https://openai.com/index/preserving-human-understanding/"
+      ],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132602055613415749",
+      "created_at": "2026-12-14T22:22:06+00:00",
+      "kind": "original",
+      "author": {
+        "username": "brucexu_eth",
+        "name": "brucexu.eth"
+      },
+      "text": "基于 Rust 的重构的套利系统上线了，开始把所有方向系统性的拆分然后加入，未来看到潜在套利机会，可以一键交给 Agent 编排进去拆解、回测、Paper。\n\n太爽了，可以把之前乱七八糟的量化、套利、回测脚本，全部慢慢迁移进去啦。架构清晰解耦，性能从一开始就打好基础。感谢 Fable 和 Astra，现在可以使劲蹬。\n\n话说，要不要开第二期套利残酷共学？现在这个市场还有人对套利感兴趣吗？",
+      "url": "https://x.com/brucexu_eth/status/2132602055613415749",
+      "engagement": {
+        "views": 5446,
+        "likes": 43,
+        "replies": 16,
+        "reposts": 1,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132593196379369499",
+      "created_at": "2026-12-14T21:46:54+00:00",
+      "kind": "original",
+      "author": {
+        "username": "brucexu_eth",
+        "name": "brucexu.eth"
+      },
+      "text": "感觉过了好久，今天终于又打开了一次 VSCode。这波不会要把 VSCode 都带走了吧。。。",
+      "url": "https://x.com/brucexu_eth/status/2132593196379369499",
+      "engagement": {
+        "views": 374,
         "likes": 0,
         "replies": 0,
         "reposts": 0,
@@ -1232,19 +677,615 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2132010198533542325",
-      "created_at": "2026-12-13T07:10:16.000000Z",
-      "kind": "reply",
+      "tweet_id": "2132580140375040288",
+      "created_at": "2026-12-14T20:55:01+00:00",
+      "kind": "original",
       "author": {
-        "username": "spark888",
-        "name": "spark🌟"
+        "username": "OpenAI",
+        "name": "OpenAI"
       },
-      "text": "@0xStudy 富豪的象征 熊老板明年投资点",
-      "url": "https://x.com/spark888/status/2132010198533542325",
+      "text": "“If I had this when my body started to decline, I would not have had all the mental anguish and self-deprecation that I had. But I’m so grateful that at 35, I now have something I lost forever.”\n\n@TheSteveWay to @DannyKurtzman of @The_Good_Bad_X when he tried Skydive in ChatGPT for the first time.",
+      "url": "https://x.com/OpenAI/status/2132580140375040288",
       "engagement": {
-        "views": 191,
-        "likes": 1,
-        "replies": 1,
+        "views": 556349,
+        "likes": 7247,
+        "replies": 229,
+        "reposts": 685,
+        "quotes": 320
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132575727300325503",
+      "created_at": "2026-12-14T20:37:29+00:00",
+      "kind": "retweet",
+      "author": {
+        "username": "GeminiApp",
+        "name": "Google Gemini"
+      },
+      "text": "RT @sundarpichai: Really enjoy using the new Gemini agent in one continuous thread, we are rolling it out starting today and will be expand…",
+      "url": "https://x.com/GeminiApp/status/2132575727300325503",
+      "engagement": {
+        "views": 191447,
+        "likes": 3279,
+        "replies": 266,
+        "reposts": 188,
+        "quotes": 21
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": {
+        "tweet_id": "2132549554658504884",
+        "username": "sundarpichai",
+        "name": "Sundar Pichai",
+        "text": "Really enjoy using the new Gemini agent in one continuous thread, we are rolling it out starting today and will be expanding to many countries soon!",
+        "created_at": "2026-12-14T18:53:29+00:00",
+        "url": "https://x.com/sundarpichai/status/2132549554658504884",
+        "external_urls": []
+      },
+      "retweet_is_quote": true,
+      "retweet_quote": {
+        "tweet_id": "2132521071551402326",
+        "username": "joshwoodward",
+        "name": "Josh Woodward",
+        "text": "🎉 LAUNCH DAY\n\nThe new Gemini agent is one continuous thread, like texting a trusted assistant for quick questions and background errands. It's FREE and starting to roll out today across the US, Canada, Australia, and South Korea.\n\nWe’ve been using it for a while internally and with trusted testers, and it crossed an important threshold last week: when we temporarily turned it off, people complained and wanted it back. :)\n\nYour normal chats aren't going anywhere. They're still the best place for writing, coding, and deep work. And we’re already testing an upgraded chat harness internally that will match today's new agentic harness.\n\nEnjoy today’s big update!",
+        "created_at": "2026-12-14T17:00:18+00:00",
+        "url": "https://x.com/joshwoodward/status/2132521071551402326",
+        "external_urls": []
+      },
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132548735767036077",
+      "created_at": "2026-12-14T18:50:14+00:00",
+      "kind": "original",
+      "author": {
+        "username": "OpenAI",
+        "name": "OpenAI"
+      },
+      "text": "Use your computer at the speed of thought.\n\nhttps://t.co/qKmToHng49",
+      "url": "https://x.com/OpenAI/status/2132548735767036077",
+      "engagement": {
+        "views": 3706169,
+        "likes": 10629,
+        "replies": 622,
+        "reposts": 798,
+        "quotes": 966
+      },
+      "external_urls": [
+        "https://openai.com/live"
+      ],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132538890355605892",
+      "created_at": "2026-12-14T18:11:06+00:00",
+      "kind": "retweet",
+      "author": {
+        "username": "GeminiApp",
+        "name": "Google Gemini"
+      },
+      "text": "RT @demishassabis: Big step towards the vision of a universal assistant! The new @GeminiApp agent handles errands in the background across…",
+      "url": "https://x.com/GeminiApp/status/2132538890355605892",
+      "engagement": {
+        "views": 98139,
+        "likes": 1812,
+        "replies": 108,
+        "reposts": 130,
+        "quotes": 15
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": {
+        "tweet_id": "2132537798754267231",
+        "username": "demishassabis",
+        "name": "Demis Hassabis",
+        "text": "Big step towards the vision of a universal assistant! The new @GeminiApp agent handles errands in the background across your apps &amp; web in one ongoing thread - and Gemini Live can now take action on what you see &amp; talk about. Rolling out at https://t.co/VceSsBFjnF - enjoy!",
+        "created_at": "2026-12-14T18:06:46+00:00",
+        "url": "https://x.com/demishassabis/status/2132537798754267231",
+        "external_urls": [
+          "https://gemini.google"
+        ]
+      },
+      "retweet_is_quote": true,
+      "retweet_quote": {
+        "tweet_id": "2132521071551402326",
+        "username": "joshwoodward",
+        "name": "Josh Woodward",
+        "text": "🎉 LAUNCH DAY\n\nThe new Gemini agent is one continuous thread, like texting a trusted assistant for quick questions and background errands. It's FREE and starting to roll out today across the US, Canada, Australia, and South Korea.\n\nWe’ve been using it for a while internally and with trusted testers, and it crossed an important threshold last week: when we temporarily turned it off, people complained and wanted it back. :)\n\nYour normal chats aren't going anywhere. They're still the best place for writing, coding, and deep work. And we’re already testing an upgraded chat harness internally that will match today's new agentic harness.\n\nEnjoy today’s big update!",
+        "created_at": "2026-12-14T17:00:18+00:00",
+        "url": "https://x.com/joshwoodward/status/2132521071551402326",
+        "external_urls": []
+      },
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132524648894238948",
+      "created_at": "2026-12-14T17:14:31+00:00",
+      "kind": "retweet",
+      "author": {
+        "username": "GeminiApp",
+        "name": "Google Gemini"
+      },
+      "text": "RT @Google: Meet the new @GeminiApp agent, built to stay steps ahead whether you're typing or talking it out Live ✨\n\nQuick questions, ongoi…",
+      "url": "https://x.com/GeminiApp/status/2132524648894238948",
+      "engagement": {
+        "views": 428472,
+        "likes": 2344,
+        "replies": 119,
+        "reposts": 197,
+        "quotes": 101
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": {
+        "tweet_id": "2132523506436903388",
+        "username": "Google",
+        "name": "Google",
+        "text": "Meet the new @GeminiApp agent, built to stay steps ahead whether you're typing or talking it out Live ✨\n\nQuick questions, ongoing plans, and background errands now live together in one continuous conversation that remembers where you left off 🧵 https://t.co/kbzEwrN74b",
+        "created_at": "2026-12-14T17:09:58+00:00",
+        "url": "https://x.com/Google/status/2132523506436903388",
+        "external_urls": []
+      },
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132521286895386968",
+      "created_at": "2026-12-14T17:01:09+00:00",
+      "kind": "retweet",
+      "author": {
+        "username": "GeminiApp",
+        "name": "Google Gemini"
+      },
+      "text": "RT @joshwoodward: 🎉 LAUNCH DAY\n\nThe new Gemini agent is one continuous thread, like texting a trusted assistant for quick questions and bac…",
+      "url": "https://x.com/GeminiApp/status/2132521286895386968",
+      "engagement": {
+        "views": 656465,
+        "likes": 4126,
+        "replies": 474,
+        "reposts": 352,
+        "quotes": 207
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": {
+        "tweet_id": "2132521071551402326",
+        "username": "joshwoodward",
+        "name": "Josh Woodward",
+        "text": "🎉 LAUNCH DAY\n\nThe new Gemini agent is one continuous thread, like texting a trusted assistant for quick questions and background errands. It's FREE and starting to roll out today across the US, Canada, Australia, and South Korea.\n\nWe’ve been using it for a while internally and with trusted testers, and it crossed an important threshold last week: when we temporarily turned it off, people complained and wanted it back. :)\n\nYour normal chats aren't going anywhere. They're still the best place for writing, coding, and deep work. And we’re already testing an upgraded chat harness internally that will match today's new agentic harness.\n\nEnjoy today’s big update!",
+        "created_at": "2026-12-14T17:00:18+00:00",
+        "url": "https://x.com/joshwoodward/status/2132521071551402326",
+        "external_urls": []
+      },
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132513502808182876",
+      "created_at": "2026-12-14T16:30:13+00:00",
+      "kind": "original",
+      "author": {
+        "username": "OpenAI",
+        "name": "OpenAI"
+      },
+      "text": "Dive in. https://t.co/Qt0NMhfowH",
+      "url": "https://x.com/OpenAI/status/2132513502808182876",
+      "engagement": {
+        "views": 2742885,
+        "likes": 11001,
+        "replies": 942,
+        "reposts": 677,
+        "quotes": 854
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132512372795568634",
+      "created_at": "2026-12-14T16:25:44+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "binancezh",
+        "name": "币安Binance华语"
+      },
+      "text": "⚠️ 安全提醒 | iPhone 用户请留意 iOS 漏洞 Hotd0g\n\n据安全研究人员披露，iOS 漏洞 Hotd0g 可让已安装的恶意 App 读取和修改其他 App 的本地文件及相册内容。该漏洞影响 iOS 15 及之后的版本，截至发稿，包括最新正式版 iOS 27.2.1 。Apple 尚未发布修复，目前更新系统还无法防护，修复推出后请第一时间更新。\n\n【自查】是否安装过不是从 App Store 下载的 App？比如破解版 App，或者通过网页链接、电脑助手软件、别人发来的文件安装的 App。\n查看路径：设置 → 通用 → VPN 与设备管理\n\n如果装过，建议立即：\n1️⃣ 删除这些 App；「VPN 与设备管理」里有不认识的名称，也一并删除\n2️⃣ 删除相册中的助记词、私钥截图，清空「最近删除」，并检查 iCloud 照片里是否还有同步副本\n\n如果怀疑信息已经泄露：请在未安装过可疑 App 的设备上新建钱包并转移资产。\n\n据目前披露的信息，该漏洞需要恶意 App 在设备上运行才能触发，仅打开网页不会触发。\n\n🔒 Apple 的修复只会通过系统更新推送，不会让你另外下载安装任何「修复工具」「安全检测 App」。币安也不会以任何理由索要你的助记词、私钥或验证码。",
+      "url": "https://x.com/binancezh/status/2132512372795568634",
+      "engagement": {
+        "views": 21883,
+        "likes": 48,
+        "replies": 10,
+        "reposts": 10,
+        "quotes": 11
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2120093246399430770",
+        "username": "binance",
+        "name": "Binance",
+        "text": "A vulnerability (worse_query) affecting iOS 26.7.1, 27.0.1, and 27.2 allows malicious apps to read local files from other apps, putting seed phrases, private keys, and login credentials at risk across the entire ecosystem. This is an iOS-level issue, not unique to Binance.\n\nImmediate Action Required:\n- Delete any apps installed from untrusted sources (such as sideloaded or manually signed IPAs).\n- Update iOS and all apps to the latest official versions.\n- If you suspect a breach, transfer funds to a new wallet created on a clean device and reset all active login sessions.\n\nNever install unauthorized packages, and keep your software up to date.",
+        "created_at": "2026-11-10T09:56:34+00:00",
+        "url": "https://x.com/binance/status/2120093246399430770",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132496606343594252",
+      "created_at": "2026-12-14T15:23:05+00:00",
+      "kind": "original",
+      "author": {
+        "username": "TechFlowPost",
+        "name": "TechFlow 深潮｜APP 已上线"
+      },
+      "text": "继此前给国民发消费券、补贴看电影看演出后，韩国政府又推出了“全民 AI”（AI for All）服务。\n\n据韩联社、彭博社报道，这项由韩国科学技术信息通信部推出，SK Telecom、KT 和 Kakao 牵头的三个联盟共同开发的服务，将于 12 月 15 日起向公众开放。\n\n约 5200 万韩国国民通过电话、短信、KakaoTalk、手机应用甚至电视就能直接调用 AI 智能体，代订 KTX 火车票、办理政府证明、查询福利资格。\n\n韩国政府计划至少补贴到 2030 年，通用聊天和接入政务系统的服务将保持免费且不限使用次数（部分专业服务未来可能逐步收费）。为此，韩国明年已安排 2500 亿韩元（约 1.89 亿美元）预算，其中 1700 亿韩元专门用来兜底基础设施和算力。\n\n韩国总统李在明称，这是“全球前所未有的大胆挑战”。",
+      "url": "https://x.com/TechFlowPost/status/2132496606343594252",
+      "engagement": {
+        "views": 2680,
+        "likes": 6,
+        "replies": 7,
+        "reposts": 1,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132479254101409944",
+      "created_at": "2026-12-14T14:14:08+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
+      },
+      "text": "Tom Lee @fundstrat 即将完成「买下全球 5% 以太坊」的目标。\n\n12 月 14 日，BitMine @BitMNR 公布最新持仓数据，上周再度增持 7,578 枚 ETH，总持仓达到 6,109,405 枚，价值约 90.3 亿美元，占 ETH 总供应量的 4.99%。\n\n按照目前约 1.223 亿枚 ETH 的总供应量计算，BitMine 距离 5% 的持仓目标仅差约 5,595 枚 ETH。若维持上周的增持速度，下周公布持仓时就有望宣布达成目标。\n\n自 2025 年 6 月 30 日启动以太坊财库战略以来，无论牛熊，BitMine 每周均有买入 ETH。\n\n目前，BitMine 已质押约 522.7 万枚 ETH，占其总持仓的 85.6%，全规模质押后预计年化质押奖励约 2.39 亿美元。\n\n不过，相比继续囤积 ETH，BitMine 近期似乎更倾向于回购自家股票。上周其斥资约 1.21 亿美元回购普通股，是同期增持 ETH 参考估值的近 11 倍。\n\n当「买下全球 5% ETH」的目标实现后，Tom Lee 的下一步是什么？\n\n继续扩大 ETH 持仓，还是转向质押收益与股票回购？",
+      "url": "https://x.com/BlockBeatsAsia/status/2132479254101409944",
+      "engagement": {
+        "views": 5128,
+        "likes": 18,
+        "replies": 6,
+        "reposts": 3,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132470004662804651",
+        "username": "TheBlockCo",
+        "name": "The Block",
+        "text": "THE BLOCK: Tom Lee's Bitmine $BMNR acquired another 7,578 ethereum:native over the past week, bringing its total holdings to 6,109,405 ETH, or 4.99% of the total supply.\n\nThe company also repurchased approximately $121 million of its own shares at an average price of $11.81. https://t.co/5a1SYMgmzv",
+        "created_at": "2026-12-14T13:37:23+00:00",
+        "url": "https://x.com/TheBlockCo/status/2132470004662804651",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132472872186912834",
+      "created_at": "2026-12-14T13:48:46+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "TechFlowPost",
+        "name": "TechFlow 深潮｜APP 已上线"
+      },
+      "text": "你知道今天浏览量最大的帖子之一是啥吗？\n\n就是海外顶流视频博主野兽先生 MrBeast 这条，19 小时拿下 3480 多万浏览量。\n\n甚至超过了成功学大师 Dan Koe 的新长文。\n\n在大家都在围观各种 AI 出新版本、忙着搞表演型作品时；\n\n海外视频顶流还在坚持手搓最原始的现实创意：定一个反直觉的现实挑战，做完了直接给钱。\n\n给出 100 万美元奖金，让你在“猜对一次抛硬币”、“吃光整家杂货店”、“开车环游世界”和“从 1 数到 100 万且不能出错”里四选一...\n\n简单粗暴，重赏有效。\n\n一边是 AI 圈每天追着新模型做各种赛博尝试，另一边是最顶级的流量内容依然在玩最简单的物理世界游戏，两个完全是不同的商业打法。\n\n没有谁对谁错，只是在如今这个时间点看，这两边的反差还挺有意思的。\n\n祝大家都能内容变现。",
+      "url": "https://x.com/TechFlowPost/status/2132472872186912834",
+      "engagement": {
+        "views": 30619,
+        "likes": 25,
+        "replies": 3,
+        "reposts": 1,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132176974999433259",
+        "username": "MrBeast",
+        "name": "MrBeast",
+        "text": "I’ll give you $1,000,000 but you have to complete one of these challenges, which you choosing?\n\nA.) Correctly call a coin flip\nB.) Eat an entire grocery store\nC.) Drive around the world\nD.) Count to 1,000,000 but if you make a mistake you lose",
+        "created_at": "2026-12-13T18:12:59+00:00",
+        "url": "https://x.com/MrBeast/status/2132176974999433259",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132470188096487497",
+      "created_at": "2026-12-14T13:38:06+00:00",
+      "kind": "original",
+      "author": {
+        "username": "PANewsCN",
+        "name": "PANews丨APP全面升级"
+      },
+      "text": "Bitmine过去一周增持7578枚ETH，总持仓达610.9万枚 \n\nBitmine Immersion Technologies（BMNR）披露过去一周新增购入7,578枚ETH，使其ETH总持仓达到610.9万枚。\n\n截至12月13日，该公司累计质押ETH为5,227,037枚，加密资产与现金及可交易证券合计规模约95亿美元。",
+      "url": "https://x.com/PANewsCN/status/2132470188096487497",
+      "engagement": {
+        "views": 2499,
+        "likes": 6,
+        "replies": 3,
+        "reposts": 0,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132463585964233143",
+      "created_at": "2026-12-14T13:11:52+00:00",
+      "kind": "original",
+      "author": {
+        "username": "PANewsCN",
+        "name": "PANews丨APP全面升级"
+      },
+      "text": "比特币单周暴跌 23%，Hyperliquid 收入却创新高\n\n11 月 30 日至 12 月 6 日，Hyperliquid 单周协议收入达 3277 万美元，刷新纪录；12 月 3 日单日收入峰值 921.2 万美元，但次周回落 51%。\n\n这是抄底信号还是回光返照？\n\n收入从哪来、谁在贡献成交，点开可查：\nhttps://t.co/PJTvAn9Ess",
+      "url": "https://x.com/PANewsCN/status/2132463585964233143",
+      "engagement": {
+        "views": 1826,
+        "likes": 0,
+        "replies": 2,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [
+        "http://interactive.panewslab.com/hyperliquid-revenue-record"
+      ],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132459173514473909",
+      "created_at": "2026-12-14T12:54:20+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
+      },
+      "text": "梁文锋这波封神了。性能大跃进的新版 DeepSeek 模型，官宣确认是通过英伟达 GPU 和华为国产昇腾 950DT 芯片联合训练的。\n\n昇腾 950DT 是华为最新的 AI 训练芯片，用的是华为自己造的高速内存。 https://t.co/tBNCq35qgd",
+      "url": "https://x.com/_FORAB/status/2132459173514473909",
+      "engagement": {
+        "views": 43530,
+        "likes": 184,
+        "replies": 47,
+        "reposts": 4,
+        "quotes": 4
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132452704144458070",
+        "username": "deepseek_ai",
+        "name": "DeepSeek",
+        "text": "🔬 Building towards recursive self-improvement\n\nV4.1-Flash-1214 strengthens key capabilities needed for its own training, including kernel development and framework design.\n\nTo measure these capabilities, we built two internal benchmarks:\n🔹 Internal-RSI-Infra-Bench covers distributed parallelism & communication, RL infrastructure, agent harness development, fault-tolerant storage, and failure diagnosis & performance troubleshooting in large-scale clusters.\n🔹 Internal-Ascend-Kernel-Bench specifically evaluates the ability to write complex kernels for Ascend 950DT accelerators.\n\nHere's how V4.1-Flash-1214 performs on these self-training tasks.\n\n4/5",
+        "created_at": "2026-12-14T12:28:38+00:00",
+        "url": "https://x.com/deepseek_ai/status/2132452704144458070",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132457367833079977",
+      "created_at": "2026-12-14T12:47:10+00:00",
+      "kind": "original",
+      "author": {
+        "username": "0xStudy",
+        "name": "0xStudy"
+      },
+      "text": "大家跑付帮大厂蒸馏后 Deepseek显著提升! https://t.co/F6ftK4ZpWa",
+      "url": "https://x.com/0xStudy/status/2132457367833079977",
+      "engagement": {
+        "views": 5663,
+        "likes": 27,
+        "replies": 12,
+        "reposts": 1,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132456358641627223",
+      "created_at": "2026-12-14T12:43:09+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
+      },
+      "text": "发生了什么？DeepSeek 各项数据一下跨越这么大，这才过了不到 2 个月的时间。\n\n而且 DeepSeek 还让 AI 给华为昇腾 950DT 芯片写底层代码了，目标是让模型帮着训练它自己。不到 2 个月，新版写这种代码的通过率，从 50% 冲到 65.3%。 https://t.co/WyKA1GQQcm",
+      "url": "https://x.com/_FORAB/status/2132456358641627223",
+      "engagement": {
+        "views": 45336,
+        "likes": 99,
+        "replies": 16,
+        "reposts": 6,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132452693746864478",
+        "username": "deepseek_ai",
+        "name": "DeepSeek",
+        "text": "🚀 DeepSeek-V4.1-Flash-1214 is here! More autonomy. Less effort.\n\nNow live across Web, App & API, with stronger agentic capabilities and faster task completion. API calls remain unchanged.\n\nV4.1-Flash-1214 systematically addresses key limitations of its predecessor and dramatically reduces end-to-end task time through parallel tool calls at comparable output lengths. On benchmarks, it now rivals open-source models several times its size in overall performance, though a gap remains with leading proprietary models.\n\n1/5",
+        "created_at": "2026-12-14T12:28:35+00:00",
+        "url": "https://x.com/deepseek_ai/status/2132452693746864478",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132454108229726631",
+      "created_at": "2026-12-14T12:34:13+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "0xSleepinRain",
+        "name": "雨中狂睡SleepinRain"
+      },
+      "text": "目前我的时间线在实操上还是很热情的。",
+      "url": "https://x.com/0xSleepinRain/status/2132454108229726631",
+      "engagement": {
+        "views": 1808,
+        "likes": 5,
+        "replies": 2,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132393538478539224",
+        "username": "0xSleepinRain",
+        "name": "雨中狂睡SleepinRain",
+        "text": "xQc直播用ai制作游戏是一个非常有意思的注意力事件。我们一起来观察一下后续的影响。不过我觉得由ai制作的3a大作短期不会出现。但肯定会有更多的游戏公司会把ai接入到其游戏的制作流程当中。\n\n当下ai小游戏更多是在与ai短剧抢注意力，而不是直接与3a游戏以及游戏性极高的独立游戏去竞争。\n\n可以预见的未来是，随着ai的发展，小游戏的制作成本下降，供给无限通胀，真正稀缺的其实是注意力。而能主导这些注意力分配的平台就能够捕获价值。roblox会在这次注意力事件中受益。 $RBLX \n\n另外一个受益的资产是unity $U 。\n\n一是unity vector的广告业务正在经历爆发式增长。接着上面的话题，小游戏高速通胀，注意力成稀缺资产。unity是游戏引擎开发商，有能力获得游戏内部的用户行为数据，这是它的优势。基于这些数据，vector可以帮助内容创作者（游戏开发商）以更低成本获得高质量玩家（用户画像匹配），并推进后续的商业化操作。\n\n二是unity spark。这是一个unity与google合作推出的ai游戏制作工具，预计2027年正式推出，分发端通过google的平台进行分发，并直接与roblox竞争。简单理解的话，roblox就像是苹果生态，unity和google合作的spark则像是安卓生态。ai小游戏相关的东西，大概就是这两类。\n\n回归交易层面，我觉得rblx是最直接受益的标的。但从目前的估值、基本面的增长速度以及周线结构来看，我个人更喜欢unity，它是我一直很喜欢的一类资产：在其他东西都在通胀的时候，自身稀缺性反而得到了进一步强化的资产。",
+        "created_at": "2026-12-14T08:33:32+00:00",
+        "url": "https://x.com/0xSleepinRain/status/2132393538478539224",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132451789572108457",
+      "created_at": "2026-12-14T12:25:00+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
+      },
+      "text": "华尔街这是在喊你接盘吗？\n\n今天，13 家投行集体喊买入。明天，369 亿美元的股票解禁。\n\n12 月 14 日，@AnthropicAI（$ANT）IPO 承销商静默期结束，短短一天内，已有至少 13 家机构发布首次覆盖研报，清一色看多。\n\n其中花旗给出了 185 美元的目标价，较上周五收盘价还有 52% 的上涨空间，摩根士丹利和 TD Cowen 则给出了 175 美元的目标价。\n\n翻阅 Anthropic 的招股书可以发现，今天喊买入的高盛、摩根士丹利、TD Cowen 和 Cantor Fitzgerald，其关联方均持有 Anthropic 股份。\n\n而就在明天（12 月 15 日），Anthropic 将迎来最多 3.03 亿股股票解禁，市值约 369 亿美元，全部来自 IPO 前的外部股东。具体解禁机构及额度暂未披露。\n\n时间上，多少有点巧合。",
+      "url": "https://x.com/BlockBeatsAsia/status/2132451789572108457",
+      "engagement": {
+        "views": 2933,
+        "likes": 7,
+        "replies": 2,
+        "reposts": 0,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132422465456640413",
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!",
+        "text": "华尔街是真这么看好 Anthropic，还是明天解禁的股票需要有人接盘？\n\n据 @TradingBeatsX 数据，链上近三分之二的交易员正在做空 Anthropic（ $ANT）\n\n而华尔街却有 33 家机构喊买入，0 家喊卖出。\n\n更巧的是，明天 @AnthropicAI 将迎来价值约 369 亿美元的股票解禁。\n\n目前，ANT 永续合约报价 117.55 美元，过去 24 小时下跌 2.11%，未平仓合约价值达 4.72 亿美元。\n\n· 做空人数：3,826 人，占比 63.6%\n· 做多人数：2,192 人，占比 36.4%\n· 多空人数比：0.57:1\n· 资金费率：-0.0022%\n\n与此同时，今天，随着 Anthropic IPO 承销商静默期结束，曾参与其上市承销的多家华尔街投行集中发布首次覆盖研报，几乎清一色看多。\n\n以下为各家目标价及较上周五收盘价的潜在涨幅：\n\n· 摩根士丹利：175 美元（+43.9%）\n· TD Cowen：175 美元（+43.9%）\n· 杰富瑞：165 美元（+35.6%）\n· 高盛：164 美元（+34.8%）\n· 瑞银：160 美元（+31.5%）\n· 加拿大皇家银行：154 美元（+26.6%）\n· 巴克莱：148 美元（+21.7%）\n· 瑞穗：145 美元（+19.2%）\n\n据彭博 @Bloomberg 统计，Anthropic 已获得 33 个买入评级、4 个持有评级，卖出评级为 0。\n\n上市不到一个月，Anthropic 股价已较 83 美元的发行价上涨 46.6%。\n\n而就在明天，最多将有 3.03 亿股股票解禁，早期投资者和员工将迎来套现机会。\n\n今天，承销商集体喊买入。\n\n明天，原始股东就能卖了。",
+        "created_at": "2026-12-14T10:28:28+00:00",
+        "url": "https://x.com/BlockBeatsAsia/status/2132422465456640413",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132444482964734097",
+      "created_at": "2026-12-14T11:55:58+00:00",
+      "kind": "original",
+      "author": {
+        "username": "0xStudy",
+        "name": "0xStudy"
+      },
+      "text": "Unitas 20%为什么没人存 🤔 https://t.co/vJDhH0TDRJ",
+      "url": "https://x.com/0xStudy/status/2132444482964734097",
+      "engagement": {
+        "views": 7506,
+        "likes": 17,
+        "replies": 22,
         "reposts": 0,
         "quotes": 0
       },
@@ -1259,19 +1300,1052 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2132000963863155046",
-      "created_at": "2026-12-13T06:33:35.000000Z",
+      "tweet_id": "2132437954278965530",
+      "created_at": "2026-12-14T11:30:01+00:00",
+      "kind": "original",
+      "author": {
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
+      },
+      "text": "在美国造车 12 年，花了近 40 亿美元，贾跃亭 @YTJiaFF 不造车了，改做机器人。\n\n根据法拉第未来此前向美国 SEC 提交的文件，其全部机器人产品均依赖中国的代工厂商。\n\n这让人想起了 2025 年 6 月，Scale AI 创始人 Alexandr Wang @alexandr_wang 与 Y Combinator CEO Garry Tan @garrytan 的一场对谈。\n\n聊到中美机器人竞赛时，Garry Tan 给出了一组惊人的硬件物料成本（BOM）估算。同样一台机器人：\n\n· 美国：2 万至 3 万美元\n· 中国：2000 至 4000 美元\n\n而 Alexandr Wang 则透露，美国机器人产业对中国的依赖，甚至已经延伸到了 AI 训练数据。\n\n中国已经出现了专门为机器人采集训练数据的大规模工厂，不少美国机器人公司也在使用来自中国的数据训练自己的机器人基础模型。\n\n在大模型时代，美国拥有算法和算力优势。但当 AI 从数字世界走向物理世界，中国过去几十年积累的制造业、供应链和工业基础，或许将迎来一次新的价值重估。\n\n造车 12 年未能实现的梦想，这一次，靠着中国供应链，在美国卖机器人，贾会计能成功吗？",
+      "url": "https://x.com/BlockBeatsAsia/status/2132437954278965530",
+      "engagement": {
+        "views": 2198,
+        "likes": 5,
+        "replies": 5,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132432556578766873",
+      "created_at": "2026-12-14T11:08:34+00:00",
       "kind": "original",
       "author": {
         "username": "_FORAB",
         "name": "AB Kuai.Dong"
       },
-      "text": "绷不住了。看群里一位券商的客户经理，安慰一位因为买了科技股，下半年巨亏的大户。\n\n说至少明年不用担心交税了。",
-      "url": "https://x.com/_FORAB/status/2132000963863155046",
+      "text": "一台星链，一台小米移动电源\n\n准备进深山过冬了，到没有任何信号的地方 https://t.co/cxUOtStuhN",
+      "url": "https://x.com/_FORAB/status/2132432556578766873",
       "engagement": {
-        "views": 28739,
-        "likes": 112,
-        "replies": 35,
+        "views": 35035,
+        "likes": 82,
+        "replies": 23,
+        "reposts": 1,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132430438476157421",
+      "created_at": "2026-12-14T11:00:09+00:00",
+      "kind": "original",
+      "author": {
+        "username": "binancezh",
+        "name": "币安Binance华语"
+      },
+      "text": "一步完成法币间的兑换，并享受即时结算 🚀\n\n现已支持更多法币：AED、ARS、BRL、COP、HKD、KZT、JPY、MXN 和 ZAR\n\n立即体验 👉：https://t.co/Zhj4pS1eBo https://t.co/uJv0HBF7Je",
+      "url": "https://x.com/binancezh/status/2132430438476157421",
+      "engagement": {
+        "views": 14969,
+        "likes": 26,
+        "replies": 13,
+        "reposts": 3,
+        "quotes": 0
+      },
+      "external_urls": [
+        "https://app.binance.com/uni-qr/convert?fromCoin=USD&toCoin=BNB&tabType=RECURRING"
+      ],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132422465456640413",
+      "created_at": "2026-12-14T10:28:28+00:00",
+      "kind": "original",
+      "author": {
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
+      },
+      "text": "华尔街是真这么看好 Anthropic，还是明天解禁的股票需要有人接盘？\n\n据 @TradingBeatsX 数据，链上近三分之二的交易员正在做空 Anthropic（ $ANT）\n\n而华尔街却有 33 家机构喊买入，0 家喊卖出。\n\n更巧的是，明天 @AnthropicAI 将迎来价值约 369 亿美元的股票解禁。\n\n目前，ANT 永续合约报价 117.55 美元，过去 24 小时下跌 2.11%，未平仓合约价值达 4.72 亿美元。\n\n· 做空人数：3,826 人，占比 63.6%\n· 做多人数：2,192 人，占比 36.4%\n· 多空人数比：0.57:1\n· 资金费率：-0.0022%\n\n与此同时，今天，随着 Anthropic IPO 承销商静默期结束，曾参与其上市承销的多家华尔街投行集中发布首次覆盖研报，几乎清一色看多。\n\n以下为各家目标价及较上周五收盘价的潜在涨幅：\n\n· 摩根士丹利：175 美元（+43.9%）\n· TD Cowen：175 美元（+43.9%）\n· 杰富瑞：165 美元（+35.6%）\n· 高盛：164 美元（+34.8%）\n· 瑞银：160 美元（+31.5%）\n· 加拿大皇家银行：154 美元（+26.6%）\n· 巴克莱：148 美元（+21.7%）\n· 瑞穗：145 美元（+19.2%）\n\n据彭博 @Bloomberg 统计，Anthropic 已获得 33 个买入评级、4 个持有评级，卖出评级为 0。\n\n上市不到一个月，Anthropic 股价已较 83 美元的发行价上涨 46.6%。\n\n而就在明天，最多将有 3.03 亿股股票解禁，早期投资者和员工将迎来套现机会。\n\n今天，承销商集体喊买入。\n\n明天，原始股东就能卖了。",
+      "url": "https://x.com/BlockBeatsAsia/status/2132422465456640413",
+      "engagement": {
+        "views": 6757,
+        "likes": 8,
+        "replies": 2,
+        "reposts": 0,
+        "quotes": 2
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132420446524154155",
+      "created_at": "2026-12-14T10:20:27+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "PANewsCN",
+        "name": "PANews丨APP全面升级"
+      },
+      "text": "CZ：ASTER仅占个人持仓一小部分，至今未卖出 \n\n币安创始人赵长鹏（CZ）在X平台回帖称，ASTER只占其个人持仓的一小部分，他至今没有卖出任何ASTER。",
+      "url": "https://x.com/PANewsCN/status/2132420446524154155",
+      "engagement": {
+        "views": 4553,
+        "likes": 6,
+        "replies": 1,
+        "reposts": 0,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132414879894270342",
+        "username": "cz_binance",
+        "name": "CZ 🔶 BNB",
+        "text": "@Web3Orbital It's a small portion of my bag. Haven't sold any though.",
+        "created_at": "2026-12-14T09:58:20+00:00",
+        "url": "https://x.com/cz_binance/status/2132414879894270342",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132416717271994811",
+      "created_at": "2026-12-14T10:05:38+00:00",
+      "kind": "original",
+      "author": {
+        "username": "TechFlowPost",
+        "name": "TechFlow 深潮｜APP 已上线"
+      },
+      "text": "今天早上 8 点，比特币终于收出了一根久违的周阳线，结束了长达 9 周、累计跌幅达 46.3% 的连跌。\n\n翻遍过去 12 年的比特币周线，算上今天，这是历史上唯二的9连阴。\n\n但坏消息是，收阳可能并不意味着见底。\n\n上一次是什么时候呢？\n\n2022 年 6 月 5 日，比特币同样在九连阴后收阳，报 29,889 美元。\n\n仅仅 13 天后，比特币便跌至 17,593 美元。\n\n又跌了 41.1%。\n\n那 13 天里发生了什么？\n\nLUNA 崩盘的余震尚未散去，加密借贷巨头 Celsius 暂停提现，美联储一次性加息 75 个基点，三箭资本因无法补足保证金，遭多家交易所强制平仓...\n\n一场席卷整个加密行业的债务危机，在周线收阳之后才迎来高潮。\n\n可以看到，黑天鹅是万恶之源，而我们无法预测黑天鹅何时出现。\n\n谨慎乐观的迎接新一年的行情。",
+      "url": "https://x.com/TechFlowPost/status/2132416717271994811",
+      "engagement": {
+        "views": 9545,
+        "likes": 37,
+        "replies": 9,
+        "reposts": 2,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132412301634601130",
+      "created_at": "2026-12-14T09:48:05+00:00",
+      "kind": "original",
+      "author": {
+        "username": "brucexu_eth",
+        "name": "brucexu.eth"
+      },
+      "text": "友情提醒，之前 ChatGPT 200 Pro 给的 6 万多积分，这个月底就结束了，还有半个月，赶紧使劲蹬。",
+      "url": "https://x.com/brucexu_eth/status/2132412301634601130",
+      "engagement": {
+        "views": 1535,
+        "likes": 4,
+        "replies": 2,
+        "reposts": 0,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132411195386945557",
+      "created_at": "2026-12-14T09:43:41+00:00",
+      "kind": "original",
+      "author": {
+        "username": "binancezh",
+        "name": "币安Binance华语"
+      },
+      "text": "量子计算真的会威胁比特币吗 🔐？\n\n【区块链一百人前沿对话】首期，我们邀请到 Molly @bigmagicdao  和 Kowei @kowei1995\n\n一起聊聊从近期的技术进展出发，这些看似遥远的研究与加密资产安全有什么关系，普通用户该如何应对 🤔\n\n📅  12 月 16 日（周三） 20:00（UTC+8）\n📍  币安广场 与 X 同步直播\n\n立即预约 👉：https://t.co/yOnLUnLDfP",
+      "url": "https://x.com/binancezh/status/2132411195386945557",
+      "engagement": {
+        "views": 19801,
+        "likes": 68,
+        "replies": 27,
+        "reposts": 6,
+        "quotes": 4
+      },
+      "external_urls": [
+        "https://www.binance.com/zh-CN/square/audio?id=49839692872777"
+      ],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132407043617439759",
+      "created_at": "2026-12-14T09:27:12+00:00",
+      "kind": "original",
+      "author": {
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
+      },
+      "text": "此前挖掘爆料田柯宇在字节恶意篡改代码、攻击内部项目的凤凰网，竟被田柯宇委托的律师给告了。\n\n结果发过来的侵权通知，最下面一段，出现了 AI 生成提示词。。现在凤凰网还能看到那篇报道。 https://t.co/CMETOgz7Cs",
+      "url": "https://x.com/_FORAB/status/2132407043617439759",
+      "engagement": {
+        "views": 23711,
+        "likes": 67,
+        "replies": 19,
+        "reposts": 2,
+        "quotes": 2
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132403281007890529",
+      "created_at": "2026-12-14T09:12:14+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "spark888",
+        "name": "spark🌟"
+      },
+      "text": "Saturn发布了路线图三部曲，值得一看\n\n第一步：数字信贷（已上线）\n一切起源于微策略的优先股，Saturn围绕 $STRC 做成sUSDat，并通过与Morpho/Pendle/Curve/Strata的整合，形成一套不同策略的金融产品系统。\n\n第二步：基于STRC的数字货币（已上线）\n通过分层保护高级（senior）和初级（junior）、超额抵押借贷两种方法，降低数字信贷的波动性，让产品更接近“低波动的数字货币”。\n\n第三步：基于代币化股票的数字货币（正在推进）\nMorpho上的Saturn代币化股票金库已经成熟，可以用代币化股票、sUSDat等资产作为抵押品。未来将引入更多Ondo上的代币化股票作为抵押物，扩大底层资产。\n\nSaturn的最终目的，应该是建立一个流动性强、组合性强的数字美元，背后由多元化的代币化股票超额抵押借贷支撑，实现较高年化收益分配。\n\n项目逐步上线以太坊、BNB Chain、和Monad。近期在XLayer迅速扩展，Pendle上的USDat市场规模超过2500万美元 ，Morpho上Saturn金库中拥有超过2300万美元。\n\nFlowdesk和Serafund两家机构也认可项目的价值观，选择在Saturn部署资金。 \n\n加密项目通常在TGE后TVL迅速下降，Saturn通过有效的产品组合，TVL反而上涨了20%+。\n\n我个人其实挺期待有产品能做到BTC、代币化股票、RWA和链上DeFi的结合，也许会是2027年加密行业的热门方向。\n\n本文仅供参考，非投资建议，不面向美国受众，DYOR",
+      "url": "https://x.com/spark888/status/2132403281007890529",
+      "engagement": {
+        "views": 2883,
+        "likes": 34,
+        "replies": 27,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132350285914022138",
+        "username": "saturn_credit",
+        "name": "Saturn Foundation",
+        "text": "https://t.co/6AEJfwBgB4",
+        "created_at": "2026-12-14T05:41:39+00:00",
+        "url": "https://x.com/saturn_credit/status/2132350285914022138",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132402866169987522",
+      "created_at": "2026-12-14T09:10:36+00:00",
+      "kind": "original",
+      "author": {
+        "username": "nbblock",
+        "name": "CJ_Blockchain, CFA"
+      },
+      "text": "最近Unity涨了很多。\n\n但目前看到的都是AI对供给侧的改善。\n\nAI让游戏开发变得容易、游戏更多了，游戏开发者需要为获取注意力投入更多的营销预算。\n\nAI让推荐算法升级，Unity广告推广效率抬升，捕获了更多的广告费份额。\n\n但这些其实都是供给侧的改善， 如果AI开发的游戏，能让更多的人开始玩游戏，更愿意付费，把盘子做大，才是这几个标的真正起飞的时刻。\n\n不然目前更像是存量博弈。",
+      "url": "https://x.com/nbblock/status/2132402866169987522",
+      "engagement": {
+        "views": 2741,
+        "likes": 6,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132398671039803563",
+      "created_at": "2026-12-14T08:53:55+00:00",
+      "kind": "original",
+      "author": {
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
+      },
+      "text": "本周市场大事件（12.14–12.20）：三大央行利率决议、@AnthropicAI 首批限售股解禁、AI 巨头财报密集来袭。\n\n🔹 周一：G20 领导人峰会在美国迈阿密举行，@Polymarket 上线全新撮合引擎 Nex；\n\n🔹 周二：Anthropic 首批最多约 3.03 亿股限售股解禁，美国公布 11 月 PPI 数据，甲骨文公布财报；\n\n🔹 周三：美国公布 11 月零售销售数据及 12 月制造业 PMI 初值，以太坊 Glamsterdam 升级在 Hoodi 测试网激活；\n\n🔹 周四：英国央行、欧洲央行公布利率决议，埃森哲公布财报，美国商务部长就芯片出口管制作证；\n\n🔹 周五：日本央行公布利率决议，美光公布财报。\n\n加密市场方面，本周还将迎来 $STRK、 $ARB、 crypto-com-chain:native、 $ZRO 等多个代币解锁。\n\n临近年底，全球货币政策走向、AI 板块财报表现以及 Anthropic 大规模限售股解禁，或将成为影响本周市场风险偏好的重要变量。\n\n完整市场日历可前往 BlockBeats 官网及 APP 查看，建议收藏。👇",
+      "url": "https://x.com/BlockBeatsAsia/status/2132398671039803563",
+      "engagement": {
+        "views": 2192,
+        "likes": 7,
+        "replies": 3,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132398345872134401",
+      "created_at": "2026-12-14T08:52:38+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "PANewsCN",
+        "name": "PANews丨APP全面升级"
+      },
+      "text": "以太坊基金会启动战时模式，Vitalik 罕见为 ETH 喊单\n\n即便 AI 引发安全危机、个人净资产缩水 90%，Vitalik 也表示不会卖出 ETH，并称「我们会挺过这场由 AI 引发的网络安全危机」。\n\nETH 自 2025 年 9 月高点已跌超 70%，近期触及四年低点，质押退出队列超过 144 万枚。以太坊基金会已将抗量子与 AI 安全列为首要任务，并支持 Hegotá 升级于 2027 年第一季度上线主网。",
+      "url": "https://x.com/PANewsCN/status/2132398345872134401",
+      "engagement": {
+        "views": 3638,
+        "likes": 16,
+        "replies": 4,
+        "reposts": 1,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132397546358419721",
+        "username": "0xNancyshi",
+        "name": "Nancy",
+        "text": "https://t.co/UCobQe3rn7",
+        "created_at": "2026-12-14T08:49:27+00:00",
+        "url": "https://x.com/0xNancyshi/status/2132397546358419721",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132393538478539224",
+      "created_at": "2026-12-14T08:33:32+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "0xSleepinRain",
+        "name": "雨中狂睡SleepinRain"
+      },
+      "text": "xQc直播用ai制作游戏是一个非常有意思的注意力事件。我们一起来观察一下后续的影响。不过我觉得由ai制作的3a大作短期不会出现。但肯定会有更多的游戏公司会把ai接入到其游戏的制作流程当中。\n\n当下ai小游戏更多是在与ai短剧抢注意力，而不是直接与3a游戏以及游戏性极高的独立游戏去竞争。\n\n可以预见的未来是，随着ai的发展，小游戏的制作成本下降，供给无限通胀，真正稀缺的其实是注意力。而能主导这些注意力分配的平台就能够捕获价值。roblox会在这次注意力事件中受益。 $RBLX \n\n另外一个受益的资产是unity $U 。\n\n一是unity vector的广告业务正在经历爆发式增长。接着上面的话题，小游戏高速通胀，注意力成稀缺资产。unity是游戏引擎开发商，有能力获得游戏内部的用户行为数据，这是它的优势。基于这些数据，vector可以帮助内容创作者（游戏开发商）以更低成本获得高质量玩家（用户画像匹配），并推进后续的商业化操作。\n\n二是unity spark。这是一个unity与google合作推出的ai游戏制作工具，预计2027年正式推出，分发端通过google的平台进行分发，并直接与roblox竞争。简单理解的话，roblox就像是苹果生态，unity和google合作的spark则像是安卓生态。ai小游戏相关的东西，大概就是这两类。\n\n回归交易层面，我觉得rblx是最直接受益的标的。但从目前的估值、基本面的增长速度以及周线结构来看，我个人更喜欢unity，它是我一直很喜欢的一类资产：在其他东西都在通胀的时候，自身稀缺性反而得到了进一步强化的资产。",
+      "url": "https://x.com/0xSleepinRain/status/2132393538478539224",
+      "engagement": {
+        "views": 5830,
+        "likes": 22,
+        "replies": 8,
+        "reposts": 1,
+        "quotes": 2
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132334898468065566",
+        "username": "woody168888",
+        "name": "Woody",
+        "text": "Steam最近AI小遊戲越來越強大了\n估計很快也會有AI大作上市…\n類似的投資機會RBLX",
+        "created_at": "2026-12-14T04:40:31+00:00",
+        "url": "https://x.com/woody168888/status/2132334898468065566",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132390216187121819",
+      "created_at": "2026-12-14T08:20:20+00:00",
+      "kind": "retweet",
+      "author": {
+        "username": "GeminiApp",
+        "name": "Google Gemini"
+      },
+      "text": "RT @GoogleIndia: Made these without typing a single prompt\nExplore new styles and templates with Nano Banana 3 in Gemini. Type @ stylename…",
+      "url": "https://x.com/GeminiApp/status/2132390216187121819",
+      "engagement": {
+        "views": 30719,
+        "likes": 174,
+        "replies": 12,
+        "reposts": 20,
+        "quotes": 2
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": {
+        "tweet_id": "2130629678868357519",
+        "username": "GoogleIndia",
+        "name": "Google India",
+        "text": "Made these without typing a single prompt\nExplore new styles and templates with Nano Banana 3 in Gemini. Type @ stylename to start creating ✨ https://t.co/pdGBDKi1Jm",
+        "created_at": "2026-12-09T11:44:35+00:00",
+        "url": "https://x.com/GoogleIndia/status/2130629678868357519",
+        "external_urls": []
+      },
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132390133294874680",
+      "created_at": "2026-12-14T08:20:00+00:00",
+      "kind": "original",
+      "author": {
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
+      },
+      "text": "2027 年，资金会重新流向加密货币，还是继续涌入 AI？\n\n12 月 13 日，@Bitwise 首席投资官 Matt Hougan @Matt_Hougan 在 Altcoin Daily 最新专访中，谈及 AI 与加密货币之间的资金竞争、传统金融资产代币化的发展前景，以及比特币与以太坊各自的投资逻辑，并分享了他对 2027 年加密市场的三大预测。\n\n过去几周，从 AI 破解密码学到量子计算威胁，加密市场的讨论似乎越来越集中于行业的生存危机。\n\n但回归资金流向、行业基本面和长期投资逻辑，在 AI 成为全球资本市场核心叙事的背景下，加密货币还能靠什么吸引资金？2027 年又有哪些值得期待的投资机会？\n\n3 分钟采访精华，值得一看。",
+      "url": "https://x.com/BlockBeatsAsia/status/2132390133294874680",
+      "engagement": {
+        "views": 5535,
+        "likes": 19,
+        "replies": 0,
+        "reposts": 3,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132389936636826095",
+      "created_at": "2026-12-14T08:19:13+00:00",
+      "kind": "original",
+      "author": {
+        "username": "binancezh",
+        "name": "币安Binance华语"
+      },
+      "text": "无需再凭感觉摸索策略 ✅\n\n所有策略，均已通过回测验证！\n\n在使用币安 AI Pro 选择策略前，您可以先查看其过去 30 天的历史表现，在交易前DYOR 🔥\n\n立即体验 👉 https://t.co/faXUb8dfHV https://t.co/QCK8xHCyAI",
+      "url": "https://x.com/binancezh/status/2132389936636826095",
+      "engagement": {
+        "views": 14372,
+        "likes": 31,
+        "replies": 13,
+        "reposts": 2,
+        "quotes": 1
+      },
+      "external_urls": [
+        "https://ai.binance.com"
+      ],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132383649106743624",
+      "created_at": "2026-12-14T07:54:14+00:00",
+      "kind": "original",
+      "author": {
+        "username": "PANewsCN",
+        "name": "PANews丨APP全面升级"
+      },
+      "text": "香港一男子遭遇网恋诈骗，一个月被骗走逾 1500 万港元 ETH\n\n据《南华早报》报道，香港一名中年男子遭遇网恋投资诈骗，约一个月内分 17 次向诈骗钱包转入以太坊，累计损失逾 1500 万港元（约 190 万美元）。\n\n该男子在交友平台结识自称“加密货币投资专家”的骗子，转至 WhatsApp 建立恋爱关系后，被诱骗至虚假网站投资 ETH。起初平台显示盈利并允许小额提现，使其放松警惕；直到尝试大额提现被要求先缴“保证金”和“税款”，他才报警。\n\n香港警方披露，该案是过去两周接获的逾 30 宗网恋诈骗之一，这些案件合计损失已超 2200 万港元。",
+      "url": "https://x.com/PANewsCN/status/2132383649106743624",
+      "engagement": {
+        "views": 3557,
+        "likes": 1,
+        "replies": 3,
+        "reposts": 0,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132374863180669056",
+      "created_at": "2026-12-14T07:19:19+00:00",
+      "kind": "original",
+      "author": {
+        "username": "brucexu_eth",
+        "name": "brucexu.eth"
+      },
+      "text": "感觉 Astro 开始降智了。不是，哥们，这才几天呀？痛苦的回忆又要回来了。",
+      "url": "https://x.com/brucexu_eth/status/2132374863180669056",
+      "engagement": {
+        "views": 1970,
+        "likes": 10,
+        "replies": 4,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132374793999790576",
+      "created_at": "2026-12-14T07:19:03+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "Khazix0918",
+        "name": "数字生命卡兹克"
+      },
+      "text": "人生成就+1。\n造了一条微博热搜第一。。。\n有的时候就是这样，你只顾去创作，这个世界总会在不经意间，在某个时刻，会奖励你的。\n感谢大佬们的喜欢和支持！泪目了😭 https://t.co/3LYuCruzcy",
+      "url": "https://x.com/Khazix0918/status/2132374793999790576",
+      "engagement": {
+        "views": 196504,
+        "likes": 1918,
+        "replies": 327,
+        "reposts": 23,
+        "quotes": 18
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132275712455540912",
+        "username": "Khazix0918",
+        "name": "数字生命卡兹克",
+        "text": "我用GPT-6.3 Astra，24小时，花了30亿Token，参考了300多份历史资料，试着复原了被毁前的圆明园。\n92.5秒，2220帧，原生4K。\n从今天的断壁残垣开始，让时间倒流。\n看大水法重新喷涌，看海晏堂前的十二生肖喷水报时，走进皇帝的书房，再飞越福海，俯瞰曾经的万园之园。\n从清代的建筑图纸、宫廷绘画，到考古发掘报告和学术复原资料，所有画面，都是GPT-6.3 Astra通过代码搭建的三维世界。\n我一直在想，如果能带着一台现代电影摄影机，穿越回圆明园被毁之前，我们究竟能拍到什么？\n这就是我给出的答案。\n一定要开最高画质观看，去看看那座我们再也没有机会亲眼见到的圆明园吧。\n希望大家喜欢！",
+        "created_at": "2026-12-14T00:45:20+00:00",
+        "url": "https://x.com/Khazix0918/status/2132275712455540912",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132373777111556412",
+      "created_at": "2026-12-14T07:15:00+00:00",
+      "kind": "original",
+      "author": {
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
+      },
+      "text": "比特币公钥暴露余额变化追踪\n\n短短 7 天，公钥已暴露的比特币余额减少了 83 万枚。\n\n据 @ChainQuery 数据，12 月 6 日至 13 日，公钥已暴露的 BTC 余额从 718.55 万枚降至 635.53 万枚，降幅达 11.55%，目前占比特币流通供应量的 31.6%。\n\n其中，95.45% 的净减少量来自复用地址。\n\n即使比特币尚未完成抗量子升级，持有者也可以通过将资产转移至公钥尚未暴露的新地址，降低长期公钥暴露风险。\n\n这 83 万枚 BTC 的余额变化，也并不意味着发生了等量抛售。",
+      "url": "https://x.com/BlockBeatsAsia/status/2132373777111556412",
+      "engagement": {
+        "views": 3561,
+        "likes": 8,
+        "replies": 6,
+        "reposts": 1,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132372100069695884",
+      "created_at": "2026-12-14T07:08:20+00:00",
+      "kind": "original",
+      "author": {
+        "username": "binancezh",
+        "name": "币安Binance华语"
+      },
+      "text": "一周热点速递，#安友周一观察团 准时上线 🔔！  \n\n上周哪件大事，让你忍不住多看了几眼 K 线？📈\n\n 🙋 投票并在评论区留下你的选择的理由RT或者分享其他热点，抽 4位送10U 话题讨论奖励",
+      "url": "https://x.com/binancezh/status/2132372100069695884",
+      "engagement": {
+        "views": 16852,
+        "likes": 183,
+        "replies": 197,
+        "reposts": 138,
+        "quotes": 2
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132365204617073056",
+      "created_at": "2026-12-14T06:40:56+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "PANewsCN",
+        "name": "PANews丨APP全面升级"
+      },
+      "text": "OnchainLens：因某平台误标地址曾多次错误报告以太坊基金会出售ETH \n\nOnchain Lens 发文表示，研究人员长期依赖地址标签平台，其中一家平台曾将一个地址错误标记为以太坊基金会地址。\n\n受此影响，OnchainLens 也曾多次错误报告以太坊基金会出售 ETH。以太坊基金会实际抛售的 ETH 数量，远没有业内此前报道的那么多。",
+      "url": "https://x.com/PANewsCN/status/2132365204617073056",
+      "engagement": {
+        "views": 3600,
+        "likes": 8,
+        "replies": 0,
+        "reposts": 1,
+        "quotes": 2
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132347368037392623",
+        "username": "OnchainLens",
+        "name": "Onchain Lens",
+        "text": "Sadly, this meme is not relevant anymore.\n\nFor a very long time, researchers have relied on labeling platforms, and one such platform had incorrectly labeled an address as belonging to the Ethereum Foundation.\n\nWe too mistakenly reported the EF selling $ETH on multiple occasions.\n\nIt seems like human intelligence is slowly sinking into an endless void with the rise of AI and automated systems.\n\nThey undoubtedly make our work easier, but it is also collectively making us dumber with each passing day.\n\nThe @ethereumfndn has not sold nearly as much ETH as has been reported across the industry.\n\n@VitalikButerin has undoubtedly built one of the most important foundations of our industry.\n\nAs researchers, we owe it to the ecosystem to question our sources, verify our findings, and correct our mistakes rather than contribute to misleading narratives.",
+        "created_at": "2026-12-14T05:30:04+00:00",
+        "url": "https://x.com/OnchainLens/status/2132347368037392623",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132359934100525449",
+      "created_at": "2026-12-14T06:20:00+00:00",
+      "kind": "original",
+      "author": {
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
+      },
+      "text": "10 月，Ledger 正品硬件钱包被植入恶意芯片，助记词遭窃取，涉及上亿美元资产。\n\n11 月，Ledger 官网被植入恶意脚本，可篡改用户的收款地址。\n\n12 月，Ledger 再曝底层签名漏洞，涉及 BTC、KAS 等 8 款应用，部分用户私钥面临泄露风险。\n\n连续三个月，三个不同环节出现安全事故。\n\n过去六年，@Ledger 相关生态至少发生 8 起安全事故，疑似被盗资产累计约 1.06 亿美元，仅今年就有 4 起。\n\n这让我好奇，Ledger 现在到底靠什么赚钱？\n\n翻了下 Ledger 官网的招聘信息，发现两个有意思的细节：\n\n- 买卖币、Swap 等交易业务已成为其服务收入的主要来源。\n- 公司希望法币出入金及支付业务在未来两到三年实现 10 倍收入增长。\n\n一台冷钱包能用五六年，买完之后长期囤币、不交易、不交互的用户，很难再给 Ledger 贡献收入。\n\n对于累计卖出超过 800 万台设备、今年曾寻求以 40 亿美元估值赴美上市的 Ledger 来说，如何持续变现这批高净值用户，显然是一门更大的生意。\n\n但越来越多的金融功能、第三方服务和软件依赖，也意味着越来越复杂的安全风险。\n\n这里存在一个很有意思的商业矛盾。\n\n用户买冷钱包，是为了远离交易所。\n\n而冷钱包厂商，却越来越想做交易所的生意。",
+      "url": "https://x.com/BlockBeatsAsia/status/2132359934100525449",
+      "engagement": {
+        "views": 10471,
+        "likes": 43,
+        "replies": 11,
+        "reposts": 8,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132359241922949389",
+      "created_at": "2026-12-14T06:17:15+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "PANewsCN",
+        "name": "PANews丨APP全面升级"
+      },
+      "text": "xQc在镜头前打了个滚，AI直接把他做进了游戏里！\n\n主播xQc对着摄像头在地上翻了个滚，然后把视频甩给Codex，就一句话：照这个做。\n\n几分钟后，游戏里的骑士真滚起来了。\n\nxQc当场破防，连喊“我的天！我的天！”😂😂\n\n越玩越上头，后面他干脆一口气录了25个动作，全让AI塞进游戏里",
+      "url": "https://x.com/PANewsCN/status/2132359241922949389",
+      "engagement": {
+        "views": 10753,
+        "likes": 36,
+        "replies": 4,
+        "reposts": 5,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132313903174738208",
+        "username": "PANewsCN",
+        "name": "PANews丨APP全面升级",
+        "text": "😂2026 顶尖软件工程师 be like\n\n视频来自 @satellitedown",
+        "created_at": "2026-12-14T03:17:05+00:00",
+        "url": "https://x.com/PANewsCN/status/2132313903174738208",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132355218360918359",
+      "created_at": "2026-12-14T06:01:15+00:00",
+      "kind": "original",
+      "author": {
+        "username": "PANewsCN",
+        "name": "PANews丨APP全面升级"
+      },
+      "text": "贾跃亭不造车了，开始为机器人“窒息”！😗\n\n造车12年，烧掉近40亿美元，交付约20辆车。如今，FF宣布退出整车制造，全面转向具身机器人。\n\n回顾老贾这些年追过的风口：\n互联网电视 → 新能源汽车 → 加密资产 → 具身智能\n\n不得不说，贾跃亭对风口的执着，一直遥遥领先。\n\n站在投资者的角度，有没有一种可能：\n\n当贾跃亭都开始全面押注具身机器人的时候，这个赛道的情绪是不是也快到顶了？😂",
+      "url": "https://x.com/PANewsCN/status/2132355218360918359",
+      "engagement": {
+        "views": 10199,
+        "likes": 24,
+        "replies": 10,
+        "reposts": 5,
+        "quotes": 3
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132353327287673067",
+      "created_at": "2026-12-14T05:53:45+00:00",
+      "kind": "original",
+      "author": {
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
+      },
+      "text": "这几天网友们吵翻的一件事\n\n同是 2026 年的采访\n\n谷爱凌到底从没从斯坦福顺利毕业\n\n为何前期报道她学的是量子物理，最近又变成国际关系了 https://t.co/NRO8W3cKx7",
+      "url": "https://x.com/_FORAB/status/2132353327287673067",
+      "engagement": {
+        "views": 24227,
+        "likes": 73,
+        "replies": 26,
+        "reposts": 2,
+        "quotes": 2
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132349395069001842",
+      "created_at": "2026-12-14T05:38:07+00:00",
+      "kind": "original",
+      "author": {
+        "username": "0xXIAOc",
+        "name": "小C | 🔶BNB"
+      },
+      "text": "原来想在币圈赚外快，结果发现币圈才是我最大的开销。",
+      "url": "https://x.com/0xXIAOc/status/2132349395069001842",
+      "engagement": {
+        "views": 10608,
+        "likes": 54,
+        "replies": 22,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132342641584906697",
+      "created_at": "2026-12-14T05:11:17+00:00",
+      "kind": "original",
+      "author": {
+        "username": "spark888",
+        "name": "spark🌟"
+      },
+      "text": "这波Gemini跑付就搞了一个号，利润2000块\n\n复盘一下，赚钱要摒弃老登思维，偏见会导致执行力太慢\n\n我是看到华佬的图才开始的，这应该是他第二天上号的量。体现了啥是撸毛头部玩家，执行力NO.1，看准了有利润就猛干...\n\n现在有谷歌老邮箱的还能玩，自己搓字母号成本低，土区开Gemini 20X便宜点，IP环境因人而异，我个人感觉无所谓\n\n另外找个靠谱的上级别跑路了，价格都差不多2.3/2.4\n\n赚不赚最关键的是子号质量，决定能撸多少钱。很多买的子号质量贼垃圾，跑10U就封，撸毛人的老号跑满了都不封\n\n所以买号跑付的不建议了，太贵了，风险高很多。美团偷额度量序没缺口，风控也越来越严格，这波行情应该也没两天了\n\n别的也没啥了攻略满天飞\n\n几个群都说下午量序有巨量，搓好了号准备最后一战吧！",
+      "url": "https://x.com/spark888/status/2132342641584906697",
+      "engagement": {
+        "views": 15121,
+        "likes": 67,
+        "replies": 39,
+        "reposts": 3,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132340987305558121",
+      "created_at": "2026-12-14T05:04:43+00:00",
+      "kind": "original",
+      "author": {
+        "username": "binancezh",
+        "name": "币安Binance华语"
+      },
+      "text": "合约单人锦标赛第二轮正式开跑🔥\n\n三大赛道，瓜分 950,000 USDC 奖池！\n\n🔹 主流币与 Altcoin 交易赛\n🔹 TradFi 合约交易赛\n🔹 额外奖池- EDEN, STRK &amp; ZEC 交易赛\n\n立即参与👉 https://t.co/XNuBaLoRCx https://t.co/1L2ThPUfcs",
+      "url": "https://x.com/binancezh/status/2132340987305558121",
+      "engagement": {
+        "views": 14151,
+        "likes": 24,
+        "replies": 9,
+        "reposts": 3,
+        "quotes": 1
+      },
+      "external_urls": [
+        "https://www.binance.com/activity/trading-competition/Trading-Tournament-Championship/futuresmajor-r2?utm_source=social"
+      ],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132339583975412015",
+      "created_at": "2026-12-14T04:59:08+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
+      },
+      "text": "当整个加密行业都在讨论 AI 和量子计算会不会破解比特币时，一场与量子计算无关的私钥泄露事件，已经真实发生了。\n\nLedger 此次签名漏洞最值得警惕的地方在于：即使助记词从未泄露、硬件钱包从未离开过自己身边，攻击者依然可能通过历史交易签名反推出私钥。\n\n更令人担忧的是，从修复版本发布到官方公开预警，中间相隔了整整 29 天。而对于受影响的用户来说，升级固件和应用并不意味着风险已经解除。\n\n律动这篇文章详细梳理了此次漏洞的技术原理、事件时间线、实际损失、潜在影响范围，以及普通用户应该如何排查风险和安全迁移资产。\n\n无论你是不是 Ledger 用户，都推荐认真读一遍。\n\n我们习惯了把「Not your keys, not your coins」挂在嘴边，但掌握私钥，并不意味着掌握了绝对的安全。\n\n在加密世界，理解安全机制本身，也是保护资产的一部分。👇",
+      "url": "https://x.com/BlockBeatsAsia/status/2132339583975412015",
+      "engagement": {
+        "views": 3295,
+        "likes": 12,
+        "replies": 4,
+        "reposts": 1,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132332521107144846",
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!",
+        "text": "https://t.co/Lvbo5dREPS",
+        "created_at": "2026-12-14T04:31:04+00:00",
+        "url": "https://x.com/BlockBeatsAsia/status/2132332521107144846",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132339342962237948",
+      "created_at": "2026-12-14T04:58:10+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
+      },
+      "text": "那个男人又回来了。当初在 X 上撰写文章，创下 5 亿阅读量，仅 1 个人就做到 1000 万美元生意的网红博主 Dan Koe，又写下了一篇人生文。名为我 30 岁了，如果你 20 多岁感到迷茫，试试读读这篇。\n\n他认为 20 多岁迷茫不是你的错，而是这个时代本来就没有铁饭碗了。\n\nAI 让所有技能都在贬值，你以为稳定的工作，老板一句话就能没，大方向从来不在你手里。\n\n他觉得现在的人们，学东西的顺序被搞反了。往往都是先囤一堆课，看一堆教程，结果什么都没做出来。\n\n正确的做法，应该是先定一个想做的东西，边做边学，卡住了再去查，这样学得最快。\n\n而人之所以焦虑，是因为闲下来脑子就会胡思乱想，上班久了又会觉得无聊和枯燥。真正让人踏实的，是全身心投入一件难度刚好的事，并且这件事是你自己选的，不是别人硬塞。\n\n所以他建议在未来，人要活出独特的自己，以及融入比自己更大的事业。\n\n只消费不创造的，肯定会是旁观者，可替代的是螺丝钉，做了东西没人看的是隐士，两样都做到的才是建造者。",
+      "url": "https://x.com/_FORAB/status/2132339342962237948",
+      "engagement": {
+        "views": 74123,
+        "likes": 352,
+        "replies": 48,
+        "reposts": 50,
+        "quotes": 3
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132159151375876178",
+        "username": "thedankoe",
+        "name": "DAN KOE",
+        "text": "https://t.co/li77S90ikk",
+        "created_at": "2026-12-13T17:02:09+00:00",
+        "url": "https://x.com/thedankoe/status/2132159151375876178",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132333348232310952",
+      "created_at": "2026-12-14T04:34:21+00:00",
+      "kind": "original",
+      "author": {
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
+      },
+      "text": "599 元包月的特斯拉自动驾驶服务要来了？特斯拉全球网站，最新显示按月付费订阅 FSD 的地区列表，对象已包含中国。\n\n此前该功能需要缴纳 64000 元，一次性买断，但随着全球多地陆续推出按月付费方式，这个价格已被取消。\n\n在上周，FSD 正式入华向部分车主开放。 https://t.co/ExYb1yOtpf",
+      "url": "https://x.com/_FORAB/status/2132333348232310952",
+      "engagement": {
+        "views": 39718,
+        "likes": 84,
+        "replies": 37,
+        "reposts": 5,
+        "quotes": 4
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132332521107144846",
+      "created_at": "2026-12-14T04:31:04+00:00",
+      "kind": "original",
+      "author": {
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
+      },
+      "text": "https://t.co/Lvbo5dREPS",
+      "url": "https://x.com/BlockBeatsAsia/status/2132332521107144846",
+      "engagement": {
+        "views": 5946,
+        "likes": 5,
+        "replies": 2,
+        "reposts": 1,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132332255527764168",
+      "created_at": "2026-12-14T04:30:01+00:00",
+      "kind": "original",
+      "author": {
+        "username": "PANewsCN",
+        "name": "PANews丨APP全面升级"
+      },
+      "text": "Anthropic CEO 达里奥遭灵魂拷问：你们在背叛人类吗？\n\n一边警告 AI 可能失控，一边亲手打造更强大的 AI。\n\n在《60分钟》专访中，Claude 背后的男人达里奥坦言，他们甚至不知道自己开发的 AI 究竟是如何运作的。\n\n更疯狂的是，他们已经开始让 AI 制造下一代 AI。\n\n主持人毫不客气地追问：“你有没有担心过，你们这个行业正在背叛全人类？”\n\n达里奥沉默了两秒。\n\n当一个人既是危险的警告者，又是推动危险发生的人，我们该相信他的哪一面？",
+      "url": "https://x.com/PANewsCN/status/2132332255527764168",
+      "engagement": {
+        "views": 3968,
+        "likes": 10,
+        "replies": 1,
+        "reposts": 1,
+        "quotes": 1
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132323848335069447",
+      "created_at": "2026-12-14T03:56:36+00:00",
+      "kind": "original",
+      "author": {
+        "username": "PANewsCN",
+        "name": "PANews丨APP全面升级"
+      },
+      "text": "诺奖得主、AI教父Hinton：大银行很可能被AI攻陷！\n\n诺贝尔奖得主、“AI教父”Geoffrey Hinton在未来生命研究所12月11日发布的播客访谈中说：“我认为大型银行很有可能遭到攻陷。”\n\nHinton表示，银行能防住自己看得懂的攻击，但更强的AI可以设计出安全团队很难预判的攻击手段。访谈中，他还谈到AI失控、大规模失业等风险，并批评AI公司为了商业竞争忽视安全。\n\n今年11月初，Hinton在接受《卫报》采访时也说过，今年年底或明年可能出现AI引发的重大事故，比如金融系统瘫痪一周。",
+      "url": "https://x.com/PANewsCN/status/2132323848335069447",
+      "engagement": {
+        "views": 5404,
+        "likes": 23,
+        "replies": 3,
         "reposts": 1,
         "quotes": 3
       },
@@ -1286,19 +2360,19 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2131985924104114473",
-      "created_at": "2026-12-13T05:33:49.000000Z",
+      "tweet_id": "2132319738785349794",
+      "created_at": "2026-12-14T03:40:16+00:00",
       "kind": "original",
       "author": {
-        "username": "0xStudy",
-        "name": "0xStudy"
+        "username": "0xXIAOc",
+        "name": "小C | 🔶BNB"
       },
-      "text": "pearl-2:native \n\n现在一张5060ti除去电费一天赚1.4U😂\n113TH  130W  开始\n\n等升级后看了，如果不是自己的卡跑，也别去乱租卡，市场上流通的卡都是没利润的卡，昨天有个哥们非要说自己去租机子挖，搞半天\n\nGate现在卖Pearl很方便 不用去Safetrade了，直接gate收款地址拿去挖，加个有交易权限的api  能全自动到账sell🤣",
-      "url": "https://x.com/0xStudy/status/2131985924104114473",
+      "text": "📢Alpha 日报\n1️⃣12月14日 暂无空投预告\n\n思多乱其志，行者多披靡。\n\n2️⃣ 昨日限价单总交易量：780,066,630\n（较前一日-5.37% ）\n\n3️⃣交易赛进度\nSTABLE 交易赛\n昨日51196 → 今日98880\n(增加了47684)\n\n4️⃣今日推荐（30 天内上线代币，积分 ×4）\n交易赛推荐：暂无\n纯交易量推荐： 限价单刷STRN（剩25天）",
+      "url": "https://x.com/0xXIAOc/status/2132319738785349794",
       "engagement": {
-        "views": 5886,
-        "likes": 18,
-        "replies": 8,
+        "views": 6174,
+        "likes": 21,
+        "replies": 2,
         "reposts": 0,
         "quotes": 0
       },
@@ -1313,75 +2387,139 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2131984966024372690",
-      "created_at": "2026-12-13T05:30:00.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "BlockBeatsAsia",
-        "name": "BlockBeats｜We're hiring!"
-      },
-      "text": "达里奥刚刚当选《时代》杂志年度人物，All-In 就对 @AnthropicAI 发起了猛烈批评。\n\n在最新一期 All-In Podcast 中，David Sacks @davidsacks47 直言：「达里奥已经实现了对华盛顿的监管俘获。」\n\n随着开源 AI 模型的使用量不断增长，闭源 AI 巨头正面临越来越激烈的竞争。\n\nSacks 认为，Anthropic 所推动的 AI 安全监管，可能为大型 AI 公司建立新的竞争壁垒。\n\n安全测试、第三方审计及其他合规要求所产生的固定成本，大型 AI 实验室可以承担，但小型创业公司和开源开发者未必能够承受。\n\n节目还讨论了限制开源 AI 可能对技术创新、网络安全及行业竞争产生的负面影响。\n\n一边是 Anthropic 强调 AI 安全风险、呼吁加强监管，另一边是硅谷投资人质疑这些监管措施可能进一步集中行业权力。\n\nAI 安全究竟是全人类需要共同面对的问题，还是正在成为科技巨头新的商业护城河？",
-      "url": "https://x.com/BlockBeatsAsia/status/2131984966024372690",
-      "engagement": {
-        "views": 2633,
-        "likes": 7,
-        "replies": 8,
-        "reposts": 0,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2131981687257227708",
-      "created_at": "2026-12-13T05:16:59.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "0xStudy",
-        "name": "0xStudy"
-      },
-      "text": "lfg🥸 https://t.co/2TjRhzQ6NC",
-      "url": "https://x.com/0xStudy/status/2131981687257227708",
-      "engagement": {
-        "views": 3660,
-        "likes": 26,
-        "replies": 16,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2131981524484644922",
-      "created_at": "2026-12-13T05:16:20.000000Z",
+      "tweet_id": "2132319395259293891",
+      "created_at": "2026-12-14T03:38:55+00:00",
       "kind": "quote",
       "author": {
         "username": "PANewsCN",
         "name": "PANews丨APP全面升级"
       },
-      "text": "顶流主播发明「咆哮式编程」，连AI都想连夜跑路！\n\n别人用 AI 编程靠提示词，他靠嗓门。\n国外顶流游戏主播 xQc 直播用 Claude 开发 Roblox 游戏，短短几天就无师自通了资本家的管理艺术。\n\n不仅让一个 AI 去训斥另一个 AI，甚至还给 AI 画饼，承诺干得好就给它介绍女朋友。\n\n网友：如果有一天 AI 觉醒了，这哥们多少得负点责任。😂",
-      "url": "https://x.com/PANewsCN/status/2131981524484644922",
+      "text": "Arthur Hayes 痛骂 Dario Amodei 小丑：上市前很危险，为了上市赚钱全都很安全！\n\nArthur Hayes 转发彭博报道，直骂 Anthropic CEO Dario Amodei 是“小丑”。   \n\nHayes 称，一开始说“模型强到可能破解现代密码学”，现在变成“完了，作为上市公司得赚钱了，所有模型都很安全”。   \n\n此前，Amodei 在《60 Minutes》采访中称，Anthropic 没有任何模型危险或不可预测到无法发布。",
+      "url": "https://x.com/PANewsCN/status/2132319395259293891",
       "engagement": {
-        "views": 20025,
-        "likes": 116,
-        "replies": 5,
-        "reposts": 8,
+        "views": 6672,
+        "likes": 49,
+        "replies": 3,
+        "reposts": 5,
         "quotes": 1
+      },
+      "external_urls": [],
+      "quote": {
+        "tweet_id": "2132313740695703559",
+        "username": "CryptoHayes",
+        "name": "Arthur Hayes",
+        "text": "How it started: “our models are so powerful they might have broken modern cryptography”\n\nHow it’s going: “oh shit we gotta make money as a public company, all our models are safe”\n\nFucking joker. https://t.co/12DQ0iQkGn",
+        "created_at": "2026-12-14T03:16:26+00:00",
+        "url": "https://x.com/CryptoHayes/status/2132313740695703559",
+        "external_urls": []
+      },
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132318817712017414",
+      "created_at": "2026-12-14T03:36:37+00:00",
+      "kind": "original",
+      "author": {
+        "username": "_FORAB",
+        "name": "AB Kuai.Dong"
+      },
+      "text": "马斯克刚创办 SpaceX 时的员工面试题。\n\n你站在地球表面，往南走 1 英里，往西走 1 英里，再往北走 1 英里，结果正好回到了出发点。你在哪？\n\n不过据马斯克传记作者 Ashlee 说，马斯克并不太看重答没答对，而是看怎么思考和解题的。 https://t.co/Vi6v2WSQqe",
+      "url": "https://x.com/_FORAB/status/2132318817712017414",
+      "engagement": {
+        "views": 85543,
+        "likes": 157,
+        "replies": 54,
+        "reposts": 0,
+        "quotes": 2
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132315574894223425",
+      "created_at": "2026-12-14T03:23:44+00:00",
+      "kind": "original",
+      "author": {
+        "username": "binancezh",
+        "name": "币安Binance华语"
+      },
+      "text": "看行情、找机会、查信息，本周 #币安 钱包迎来多项更新，产品体验官们来看看：\n\n• DeFi 新增 RWA 理财，探索代币化真实世界资产\n• 币股交易模式支持限价单与拆单，下单方式更灵活\n• 交易员详情页 K 线新增喊单点位，历史表现更直观\n• 代币详情页侧边栏新增流动性、开发者信息及类似代币\n• Meme Rush 网页端现支持顶部栏展示最近浏览代币\n\n👉 立即体验：https://t.co/fLgTn3O9WW",
+      "url": "https://x.com/binancezh/status/2132315574894223425",
+      "engagement": {
+        "views": 13966,
+        "likes": 26,
+        "replies": 15,
+        "reposts": 1,
+        "quotes": 2
+      },
+      "external_urls": [
+        "https://app.binance.com/uni-qr/web3-markets-trending?utm_source=xpost&utm_medium=bncn&chain=bsc"
+      ],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132314635965436372",
+      "created_at": "2026-12-14T03:20:00+00:00",
+      "kind": "original",
+      "author": {
+        "username": "BlockBeatsAsia",
+        "name": "BlockBeats｜We're hiring!"
+      },
+      "text": "采访结束仅 24 小时，@AnthropicAI 露了尚未发布的 AI 模型 Model 7 的安全风险。\n\n12 月 14 日，@CBS《60 Minutes》播出 Anthropic CEO @DarioAmodei 的最新独家专访。\n\n当主持人询问 Anthropic 是否已经拥有危险到不适合发布的AI模型时，达里奥给出了否定的回答。\n\n然而，CBS 随后指出，采访结束 24 小时后，Anthropic发布了 Model 7 的风险报告，涉及未经授权的内部部署及隐蔽行为等潜在风险。\n\n达里奥还谈到了 AI 自主研发下一代 AI 的滚雪球效应，以及人类可能越来越难以理解新一代模型的问题。\n\n对于 Anthropic 研究员提出的未来十年AI导致人类灭绝的概率超过 10 %的观点，达里奥认为实际概率远低于这一数字，但没有给出具体估计。\n\n当 AI 开始参与研发更强大的 AI，人类还能否始终掌握技术发展的主动权？",
+      "url": "https://x.com/BlockBeatsAsia/status/2132314635965436372",
+      "engagement": {
+        "views": 3432,
+        "likes": 10,
+        "replies": 7,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "external_urls": [],
+      "quote": null,
+      "quote_context_missing": false,
+      "retweet": null,
+      "retweet_is_quote": false,
+      "retweet_quote": null,
+      "retweet_quote_context_missing": false
+    },
+    {
+      "list_name": "List-2",
+      "list_id": "2062314900266127784",
+      "tweet_id": "2132313903174738208",
+      "created_at": "2026-12-14T03:17:05+00:00",
+      "kind": "quote",
+      "author": {
+        "username": "PANewsCN",
+        "name": "PANews丨APP全面升级"
+      },
+      "text": "😂2026 顶尖软件工程师 be like\n\n视频来自 @satellitedown",
+      "url": "https://x.com/PANewsCN/status/2132313903174738208",
+      "engagement": {
+        "views": 84863,
+        "likes": 812,
+        "replies": 9,
+        "reposts": 78,
+        "quotes": 10
       },
       "external_urls": [],
       "quote": {
@@ -1389,7 +2527,7 @@
         "username": "PANewsCN",
         "name": "PANews丨APP全面升级",
         "text": "这两天，顶流游戏主播 xQc 靠着一手「咆哮式编程」，成功火出了圈😂😂😂\n\n他直播用 AI 开发 Roblox 游戏：\n\n不知道什么是 Git，让 AI “do Git thing”\n开最高档Claude，疯狂召唤 Agent 集群，成立汽车部、地图部、功能部\n发现地图部没干活，让另一个 Claude 去骂他们\n骂完汽车部觉得自己太凶了，回去道歉，还承诺给它介绍个叫 Claudia 的对象\n恰逢 GPT-6.3 Astra 发布，拿来做了个宝箱\n宝箱做得太好了，让 Claude 自己开除自己，做好工作交接\n让 Claude 教会 Astra 怎么带团队\n告诉 Astra 自己有花不完的钱，尽管招人\n开始嫌弃 Astra 听不懂人话、反应慢\n开始怀念 Claude\n和 Astra 吵了一整场直播\n\n12月12日，xQc 发推表示：\n\n“刚把剩下的 Token 全烧光了。明天我要把这几天学到的所有东西（什么都没学到）付诸实践，纯靠咆哮式编程和成群的 Agent 做一款传统游戏。”\n https://t.co/et6qdtHhCG",
-        "created_at": "2026-12-13T02:11:49.000000Z",
+        "created_at": "2026-12-13T02:11:49+00:00",
         "url": "https://x.com/PANewsCN/status/2131935091844882825",
         "external_urls": []
       },
@@ -1402,190 +2540,21 @@
     {
       "list_name": "List-2",
       "list_id": "2062314900266127784",
-      "tweet_id": "2131979441379459439",
-      "created_at": "2026-12-13T05:08:03.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "PANewsCN",
-        "name": "PANews丨APP全面升级"
-      },
-      "text": "Conflux官方：主网约6:30出现出块异常，近期将发布紧急hardfork修复 \n\nConflux官方发布《Conflux主网出块异常通知》称，Conflux主网大约在北京时间6:30出现出块异常。目前未发现CFX异常增发和恶意攻击。出于安全考虑，各交易所暂时停止CFX充提，恢复时间待定。\n\n目前，Conflux官方技术团队正在紧急处理，近期将发布紧急hardfork予以修复。",
-      "url": "https://x.com/PANewsCN/status/2131979441379459439",
-      "engagement": {
-        "views": 3898,
-        "likes": 8,
-        "replies": 3,
-        "reposts": 3,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "quote": {
-        "tweet_id": "2131966250230387085",
-        "username": "Conflux_CN",
-        "name": "Conflux中文",
-        "text": "Conflux 主網出塊異常通知（2026.12.13）\n\nConflux 主網大約在 6:30（UTC+8）出現出塊異常。目前未發現 CFX 異常增發和惡意攻擊。出於安全考慮，各交易所暫時停止 CFX 充提，恢復時間待定。目前，Conflux 官方技術團隊正在緊急處理，近期將發佈緊急 Hardfork 予以修復。\n\n我們將持續跟進事件處理進展，並及時同步相關資訊。感謝各方的理解與配合！\n\nConflux 技術團隊\n\n詳情參見：https://t.co/wkTIq8xoyB",
-        "created_at": "2026-12-13T04:15:38.000000Z",
-        "url": "https://x.com/Conflux_CN/status/2131966250230387085",
-        "external_urls": [
-          "https://forum.conflux.fun/t/conflux-2026-1213/24854"
-        ]
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2131966858077380693",
-      "created_at": "2026-12-13T04:18:03.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "0xXIAOc",
-        "name": "小C | 🔶BNB"
-      },
-      "text": "我分别问了Gemini和ChatGPT同一个问题。\n站在普通用户的角度考虑，预测市场和 Perp（永续合约），哪个赚钱的概率更大？\n\n两个 AI 选择了预测市场 https://t.co/6DFPhRBYty",
-      "url": "https://x.com/0xXIAOc/status/2131966858077380693",
-      "engagement": {
-        "views": 12559,
-        "likes": 31,
-        "replies": 13,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "quote": {
-        "tweet_id": "2131946200358437219",
-        "username": "syk233",
-        "name": "syk233",
-        "text": "预测市场感觉赚钱的概率 比 perp 大一些\n\n有很多结构性错位的机会\n\n可以多关注一下预测市场",
-        "created_at": "2026-12-13T02:55:58.000000Z",
-        "url": "https://x.com/syk233/status/2131946200358437219",
-        "external_urls": []
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2131965750961393746",
-      "created_at": "2026-12-13T04:13:39.000000Z",
-      "kind": "quote",
+      "tweet_id": "2132312642807349488",
+      "created_at": "2026-12-14T03:12:05+00:00",
+      "kind": "original",
       "author": {
         "username": "_FORAB",
         "name": "AB Kuai.Dong"
       },
-      "text": "目前看下来，游戏行业的从业者，对于这次 AI 冲击都比较悲观。\n\n黑神话制作人冯骥说，看了 GPT-6.3 Astra 的实测，他还是被震住了，觉得 AI 强到让人绝望。他认为现在再争论 AI 有多强已经没意义。\n\n而心动娱乐创始人黄一孟，也觉得留给人们的时间不多了。 https://t.co/rS64c2i2L3",
-      "url": "https://x.com/_FORAB/status/2131965750961393746",
+      "text": "Dario 30 岁时还在研究医学\n\n黄仁勋 30 岁时创办英伟达，后来差点破产\n\n纳德拉 30 岁时，还是微软普通工程师\n\nJK 罗琳 30 岁时单亲妈妈，哈利波特书稿四处被拒\n\n马斯克 30 岁前一年，刚被赶下 PayPal CEO 的位子\n\n任何时候都不晚",
+      "url": "https://x.com/_FORAB/status/2132312642807349488",
       "engagement": {
-        "views": 99586,
-        "likes": 496,
-        "replies": 73,
-        "reposts": 47,
-        "quotes": 8
-      },
-      "external_urls": [],
-      "quote": {
-        "tweet_id": "2131761732578365892",
-        "username": "DashHuang",
-        "name": "Dash",
-        "text": "差不多是这个意思。留给我们的时间不多了，过去所有能力上的积累，很快都会没有意义。现在只能和时间赛跑，在自己的优势都消失前，尽可能多玩出些花，多占一点坑。",
-        "created_at": "2026-12-12T14:42:57.000000Z",
-        "url": "https://x.com/DashHuang/status/2131761732578365892",
-        "external_urls": []
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2131961702069702934",
-      "created_at": "2026-12-13T03:57:34.000000Z",
-      "kind": "quote",
-      "author": {
-        "username": "_FORAB",
-        "name": "AB Kuai.Dong"
-      },
-      "text": "补充：不过前阵子马斯克还回应过，意思是她不是我女朋友，我们只见过几次面。\n\nhttps://t.co/CE44kyJlVH",
-      "url": "https://x.com/_FORAB/status/2131961702069702934",
-      "engagement": {
-        "views": 22496,
-        "likes": 48,
-        "replies": 4,
-        "reposts": 1,
-        "quotes": 1
-      },
-      "external_urls": [],
-      "quote": {
-        "tweet_id": "2109266705679798692",
-        "username": "elonmusk",
-        "name": "Elon Musk",
-        "text": "@enews Ashley St Clair was not my girlfriend. We only saw each other a few times.",
-        "created_at": "2026-10-11T12:55:45.000000Z",
-        "url": "https://x.com/elonmusk/status/2109266705679798692",
-        "external_urls": []
-      },
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2131959080189354177",
-      "created_at": "2026-12-13T03:47:09.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "BlockBeatsAsia",
-        "name": "BlockBeats｜We're hiring!"
-      },
-      "text": "曾两个月亏掉约 3760 万美元的滚仓巨鲸 AguilaTrades，又杀回来了。\n\n据 @TradingBeatsX 监测，@AguilaTrades 再次成为 Hyperliquid 第一大 BTC 多头，持仓规模高达 7506 万美元。\n\n回顾其交易时间线：\n\n- 2025 年 6—8 月：巨亏约 3760 万美元后淡出市场；\n- 2026 年 10 月：时隔 14 个月重返 Hyperliquid；\n- 11 月：一度大赚超千万美元，随后又回吐大量利润；\n- 12 月 12 日：再次开启 BTC 滚仓做多模式。\n\n当前持仓数据：\n\n· 多单规模：7506 万美元\n· 杠杆倍数：40 倍\n· 开仓均价：46,756 美元\n· 强平价格：46,451 美元\n· 当前浮盈：175 万美元\n· 历史永续累计亏损：3314 万美元\n\n按照当前价格，BTC 只需再下跌约 3%，就将触及其强平线。\n\n离场 14 个月，累计亏损 3000 多万美元，归来依旧是 40 倍杠杆滚仓。\n\n这次能翻身吗？",
-      "url": "https://x.com/BlockBeatsAsia/status/2131959080189354177",
-      "engagement": {
-        "views": 2959,
-        "likes": 13,
-        "replies": 14,
-        "reposts": 0,
-        "quotes": 0
-      },
-      "external_urls": [],
-      "quote": null,
-      "quote_context_missing": false,
-      "retweet": null,
-      "retweet_is_quote": false,
-      "retweet_quote": null,
-      "retweet_quote_context_missing": false
-    },
-    {
-      "list_name": "List-2",
-      "list_id": "2062314900266127784",
-      "tweet_id": "2131949307221741767",
-      "created_at": "2026-12-13T03:08:19.000000Z",
-      "kind": "original",
-      "author": {
-        "username": "0xXIAOc",
-        "name": "小C | 🔶BNB"
-      },
-      "text": "📢Alpha 日报\n1️⃣12月13日 周末无空投\n\n看到狮子不用怕，靠近它也没关系，很安全\n但看到鸡和鸭，快逃。它们会把你活活吃掉\n说这句话的，是一只蚯蚓\n每个人给的建议，都来自他自己的世界\n听建议之前，先看看对方是谁\n\n2️⃣ 昨日限价单总交易量：824,336,907\n（较前一日-29.66% ）\n\n3️⃣交易赛进度\nSTABLE 交易赛\n昨日373 → 今日51196\n(增加了50823)\n\n4️⃣今日推荐（30 天内上线代币，积分 ×4）\n交易赛推荐：暂无\n纯交易量推荐： 限价单刷STRN（剩26天）",
-      "url": "https://x.com/0xXIAOc/status/2131949307221741767",
-      "engagement": {
-        "views": 7092,
-        "likes": 31,
-        "replies": 9,
-        "reposts": 0,
-        "quotes": 0
+        "views": 64250,
+        "likes": 607,
+        "replies": 100,
+        "reposts": 38,
+        "quotes": 11
       },
       "external_urls": [],
       "quote": null,
@@ -1598,15 +2567,15 @@
   ],
   "executionLineage": {
     "schemaVersion": 2,
-    "runId": "x-intelligence:manual-49198770415",
-    "requestId": "manual-49198770415",
-    "triggerSha": "9c8d34951277cfebbccbc99c3bf4c7b0a819b872",
-    "githubRunId": 49198770415,
+    "runId": "x-intelligence:manual-49448790512",
+    "requestId": "manual-49448790512",
+    "triggerSha": "e3b66abc42c37dcf93266e6189867603dfd3a873",
+    "githubRunId": 49448790512,
     "scheduledAt": null,
-    "startedAt": "2026-12-14T02:29:42.428359+00:00",
-    "sourceCheckedAt": "2026-12-14T02:29:46.619138+00:00",
-    "sourceUpdatedAt": "2026-12-14T02:29:26+00:00",
-    "completedAt": "2026-12-14T02:29:46.619191+00:00",
+    "startedAt": "2026-12-15T02:41:14.385180+00:00",
+    "sourceCheckedAt": "2026-12-15T02:42:38.789621+00:00",
+    "sourceUpdatedAt": "2026-12-15T02:33:06+00:00",
+    "completedAt": "2026-12-15T02:42:38.789678+00:00",
     "publishedAt": null
   }
 }

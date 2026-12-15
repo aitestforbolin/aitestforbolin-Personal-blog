@@ -1,36 +1,67 @@
 {
   "schemaVersion": 2,
   "automation": "x-intelligence",
-  "runId": "x-intelligence:manual-49444016071",
-  "requestId": "manual-49444016071",
-  "result": "failed",
+  "runId": "x-intelligence:manual-49448790512",
+  "requestId": "manual-49448790512",
+  "result": "in_progress",
   "lineage": {
     "triggerType": "workflow_dispatch",
-    "triggerSha": "8981e38c5eaaff20a544a1900cfa75969f0adc6e",
-    "githubRunId": 49444016071,
+    "triggerSha": "e3b66abc42c37dcf93266e6189867603dfd3a873",
+    "githubRunId": 49448790512,
     "githubRunAttempt": 1
   },
   "timestamps": {
     "scheduledAt": null,
-    "startedAt": "2026-12-15T02:07:06.089248+00:00",
-    "sourceCheckedAt": "2026-12-15T02:08:23.950645+00:00",
-    "sourceUpdatedAt": null,
-    "completedAt": "2026-12-15T02:08:23.950645+00:00",
+    "startedAt": "2026-12-15T02:41:14.385180+00:00",
+    "sourceCheckedAt": "2026-12-15T02:42:38.789621+00:00",
+    "sourceUpdatedAt": "2026-12-15T02:33:06+00:00",
+    "completedAt": "2026-12-15T02:42:38.789678+00:00",
     "publishedAt": null
   },
   "legacyRequestedAt": null,
   "stages": {
     "collection": {
-      "status": "fetch_failed",
-      "completedAt": "2026-12-15T02:08:23.950645+00:00",
+      "status": "success",
+      "completedAt": "2026-12-15T02:42:38.789678+00:00",
       "details": {
-        "errorCode": "fetch_failed",
-        "httpStatus": 500,
-        "message": "HTTP 500: {\"status\":\"error\",\"message\":\"Failed to fetch data from Twitter\"}"
+        "listsRequested": 1,
+        "listsCompleted": 1,
+        "postCount": 82,
+        "providersUsed": [
+          "twitterapi_io"
+        ],
+        "providerAttempts": [
+          {
+            "provider": "socialdata",
+            "listId": "2062314900266127784",
+            "status": "failed",
+            "httpStatus": 500,
+            "message": "SocialData HTTP 500: {\"status\":\"error\",\"message\":\"Failed to fetch data from Twitter\"}"
+          },
+          {
+            "provider": "twitterapi_io",
+            "listId": "2062314900266127784",
+            "status": "success"
+          }
+        ],
+        "providerUsage": {
+          "socialdata": {
+            "billedTweets": 0,
+            "pages": 0,
+            "estimatedCostUsd": 0.0
+          },
+          "twitterapi_io": {
+            "billedTweets": 145,
+            "pages": 2,
+            "estimatedCostUsd": 0.02175
+          }
+        },
+        "estimatedCostUsd": 0.02175
       }
     },
     "validation": {
-      "status": "not_run"
+      "status": "success",
+      "completedAt": "2026-12-15T02:42:38.789678+00:00"
     },
     "publication": {
       "status": "not_run"
