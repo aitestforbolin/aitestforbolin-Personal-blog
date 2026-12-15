@@ -92,10 +92,11 @@ EXCLUDED_TITLE_SUBSTRINGS = (
     "nfl:",
     "nhl:",
     "mlb:",
+    "rental price", "average price", "close above", "close below", "above $", "below $",
 )
 
-# 24 小时成交额倒序，向 Polymarket Gamma API 分页拉取当前活跃且未关闭的事件（默认 2 页 × 50 条，最多 100 条）。
-def fetch_events(pages: int = 2, limit: int = 50) -> list[dict]:
+# 24 小时成交额倒序，向 Polymarket Gamma API 分页拉取当前活跃且未关闭的事件（默认 4 页 × 50 条，最多 200 条）。
+def fetch_events(pages: int = 4, limit: int = 50) -> list[dict]:
     events: list[dict] = []
     for page in range(pages):
         offset = page * limit
@@ -170,12 +171,12 @@ def is_excluded(title: str, tags: set[str]) -> bool:
     lowered = title.lower()
     return any(sub in lowered for sub in EXCLUDED_TITLE_SUBSTRINGS)
 
-#对原始事件去重、过滤噪音并筛掉 24 小时成交额低于 5 万美元的盘口，整理出每个事件最活跃的前 5 个子盘口与单日最大波幅（maxSwing24h），最后按 24 小时成交额倒序截取前 18 个候选。
+#对原始事件去重、过滤噪音并筛掉 24 小时成交额低于 2 万美元的盘口，整理出每个事件最活跃的前 5 个子盘口与单日最大波幅（maxSwing24h），最后按 24 小时成交额倒序截取前 30 个候选。
 def build_candidates(
     events: list[dict],
     prev_streaks: dict[str, int],
-    max_candidates: int = 18,
-    min_vol24: float = 50000.0,
+    max_candidates: int = 30,
+    min_vol24: float = 20000.0,
 ) -> list[dict]:
     candidates: list[dict] = []
     seen_slugs: set[str] = set()
@@ -283,7 +284,7 @@ def main() -> int:
     parser.add_argument(
         "--limit",
         type=int,
-        default=18,
+        default=30,
         help="Maximum number of filtered candidates to output.",
     )
     parser.add_argument(
@@ -296,7 +297,7 @@ def main() -> int:
     today_str = now_sh.strftime("%Y-%m-%d")
 
     prev_streaks = load_previous_streaks(Path(args.latest_json), today_str)
-    raw_events = fetch_events(pages=2, limit=50)
+    raw_events = fetch_events(pages=4, limit=50)
     candidates = build_candidates(raw_events, prev_streaks, max_candidates=args.limit)
 
     payload = {

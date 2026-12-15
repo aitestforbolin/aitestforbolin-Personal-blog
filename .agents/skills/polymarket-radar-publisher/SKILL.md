@@ -12,21 +12,17 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
    - Read the latest `main` version of this Skill and `data/polymarket-radar/candidates.json` in `aitestforbolin/aitestforbolin-Personal-blog`.
    - Cloudflare Cron starts the collection Actions at 08:00 Asia/Shanghai; GPT analysis is intended for 08:15. GPT must not dispatch collection or fetch Gamma API itself.
    - Require today's Shanghai `reportDate`, timezone-aware `fetchedAt` no older than 6 hours (nor over 5 minutes in the future), a `packetId`, and at least 6 candidates. If invalid or missing, report the exact blocker and stop; never republish stale data as today's edition.
-   - Check `data/polymarket-radar/archive/<reportDate>.json`. If today's archive already exists, return `already_published`; do not overwrite unless the user explicitly requests a replacement.
+   - Do not read historical archive contents for topic selection. Use the candidate packet's `streakDays`; leave duplicate-publication protection to Actions.
    - Candidate filtering, numeric snapshots and streaks are computed by Python. Select only candidate slugs and exact `topMarkets[].label` values. Never fabricate or rewrite market numbers.
 
-3. **Shortlist 6 primary topics + 2 backups (with quotas & freshness rules)**
-   - From the 18 candidates, merge closely related markets into one cohesive entry (using the highest-volume `slug` as primary, e.g. "Israel PM" + "Israeli government formation") and drop pure meme/novelty bets (e.g. aliens).
+2. **Shortlist 6 primary topics + 2 backups**
+   - From the 30 candidates, merge closely related markets into one cohesive entry (using the highest-volume `slug` as primary, e.g. "Israel PM" + "Israeli government formation") and drop pure meme/novelty bets (e.g. aliens).
    - Focus strictly on: **宏观/央行、地缘与国际政治、科技/AI、重大公共政策或商业事件**.
-   - Build a shortlist of **6 primary picks + 2 backups** using a **2 + 2 + 2** target split:
-     - **2 Core Flow (`资金主线`)**: highest `volume24hUsd`. *Downgrade* any market whose leading outcome is already >95% with <1pp 24h move, **unless** today/tomorrow is its official decision or resolution day.
-     - **2 Big Movers (`概率异动`)**: largest `maxSwing24h` (not already picked above).
-     - **2 High-Divergence Picks (`前沿分歧`)**: leading outcome probability between **15% and 85%**, prioritizing **宏观、科技商业、AI 前沿、全球政策或地缘事件**.
-     *(If a bucket lacks qualified candidates, backfill from the strongest remaining candidates.)*
-   - **Category cap (anti-monotony)**: Allow **at most 2 items** from elections / national leadership races (e.g. presidential or PM nominations/elections) per edition so political races do not crowd out macro, tech/AI, or geopolitics.
-   - **Streak freshness (`streakDays >= 2`)**: Returning topics may stay only if they have a **material new development in the last 24–48h** or a meaningful odds shift; otherwise rotate them out for fresh topics.
+   - **Category balance**: 政治与地缘军事（中东、欧洲安全、美洲政治）合并最多 2 条；宏观、科技商业与 AI 前沿合计至少 3 条。不做 2+2+2 分桶配额。
+   - **Streak cutoff**: `streakDays >= 3`（即已连续上榜 2 天）的话题直接跳过，除非当天单日波动达到 20 个百分点以上，或当天正式出结果。
+   - **Ordering**: 新上榜（`streakDays = 1`）的宏观、科技商业与 AI 话题排在前列；连榜老话题和规则争议排在最后。
 
-4. **Research real-world context, swap weak picks, and finalize 6 items**
+3. **Research real-world context, swap weak picks, and finalize 6 items**
    - For each shortlisted event, run focused web searches using the available web search tool including the current calendar year and month.
    - **Drop-and-replace check**: If a primary pick has **no verifiable real-world catalyst or meaningful update in the last 48 hours** (e.g. stale news or unexplained wash volume), drop it and promote a backup so the final edition has **6 genuinely news-driven items**.
    - Verify for every finalized item:
@@ -35,7 +31,7 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
      3. **Balanced Pro vs. Con logic**: articulate the concrete evidence/thesis behind both sides of the market.
      4. **Verified news sources**: include 1–2 real, directly verified reporting URLs per item (`sources: [{publisher, url}]`). Never invent URLs.
 
-5. **Compose analysis-only publish request**
+4. **Compose analysis-only publish request**
    - **Title rule (STRICT)**: `title` must state ONLY the core event or question neutrally (ideally <= 22 Chinese characters, e.g. `美联储 12 月利率决议`, `美以—伊朗停火能否维持至 12 月底`, `黄仁勋复职后是否会再次卸任英伟达 CEO`). *Never* append conclusions, viewpoints, explanations, or probability numbers after a colon or question mark — keep all analysis in the body.
    - **Readability & Anti-Bloat Rules (STRICT)**:
      - **Do NOT echo card header numbers**: The UI already displays `marketSnapshot` (`probability`, `change24h`, `volume24hUsd`). Never repeat the primary outcome's current odds, 24h change, or 24h volume in `whyHotToday` or `background`. (Only cite a number when referencing a *different* rival/related contract or a concrete real-world figure.)
@@ -75,7 +71,7 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
      ```
    - Do not supply `publishedAt`, `marketSnapshot`, `streakDays` or `polymarketUrl`; Actions fills these from the matching candidate packet. The card volume is the event volume; primary probability and move come from the chosen market. Other top market probabilities become secondary outcomes.
 
-6. **Observe validation and publication**
+5. **Observe validation and publication**
    - The request push starts `publish-polymarket-radar.yml`. Do not manually dispatch a second publisher or run publication locally.
    - Actions pins the request and packet to the triggering commit, validates the fingerprint, date, freshness, exactly 6 unique candidate slugs, field lengths and required sources, then writes latest JSON, archive and index in one commit. It calls `scripts/deploy_pages.py` exactly once and waits for that Pages run.
    - Track the publisher whose trigger SHA matches your request commit. Claim live publication only after that publisher and its Pages deployment succeed. If publication fails, inspect its logs and report the actual blocker.

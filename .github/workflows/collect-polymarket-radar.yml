@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Fetch filtered candidate packet
-        run: python scripts/fetch_polymarket_radar.py --latest-json data/polymarket-radar.json --limit 18 --output data/polymarket-radar/candidates.json
+        run: python scripts/fetch_polymarket_radar.py --latest-json data/polymarket-radar.json --limit 30 --output data/polymarket-radar/candidates.json
       - name: Commit candidate packet only
         run: |
           git config user.name 'github-actions[bot]'
