@@ -248,217 +248,272 @@
   grid-column: 2;
 }
 
+/* 首页与明细页共用：通胀两列、就业三行，保持日期与数值层级一致。 */
+.us-macro-home {
+  padding: 46px 0 52px;
+}
 .us-macro-home-head {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  align-items: end;
-  margin-bottom: 24px;
+  gap: 20px;
+  margin-bottom: 22px;
 }
-
+.us-macro-home-head .eyebrow {
+  margin: 0 0 7px;
+  font-size: 0.66rem;
+  letter-spacing: 0.15em;
+}
+.us-macro-home-head h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.15rem);
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+.us-macro-period-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.73rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.us-macro-home-head .button {
+  flex-shrink: 0;
+  min-height: 0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+}
 .us-macro-home-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: clamp(12px, 1.8vw, 22px);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 18px;
 }
-
 .us-macro-home-card {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  padding: 0 clamp(14px, 2vw, 24px) 8px;
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--surface);
+  box-shadow: 0 4px 18px rgba(45, 42, 38, 0.025);
 }
-
 .us-macro-home-card-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
-  padding: 16px 0 12px;
+  padding: 17px 20px;
   border-bottom: 1px solid var(--line);
+  background: rgba(117, 108, 97, 0.025);
 }
-
 .us-macro-home-card-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   margin: 0;
-  color: var(--text);
-  font-family: var(--font-display, serif);
-  font-size: 1.18rem;
+  font-size: 1rem;
   line-height: 1.35;
 }
-
-.us-macro-home-badge {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--surface-strong);
-  color: var(--muted);
-  font-size: 0.74rem;
-  font-weight: 650;
+.us-macro-home-card-head h3::before {
+  width: 5px;
+  height: 15px;
+  border-radius: 3px;
+  background: var(--accent-dark);
+  content: "";
 }
-
-.us-macro-home-badge[data-tone="weakening"] {
-  background: #f3e7df;
-  color: var(--macro-weakening);
+#macro-employment .us-macro-home-card-head h3::before {
+  background: var(--macro-cooling);
 }
-
-.us-macro-home-badge[data-tone="expanding"],
-.us-macro-home-badge[data-tone="cooling"] {
-  background: #e8ede7;
-  color: var(--macro-cooling);
-}
-
-.us-macro-home-card dl,
-.us-macro-home-row dd {
+.us-macro-home-card dl {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   margin: 0;
 }
-
+#macro-employment dl {
+  grid-template-columns: minmax(0, 1fr);
+}
 .us-macro-home-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 126px;
+  gap: 13px;
+  padding: 18px 20px;
   border-bottom: 1px solid var(--line);
   line-height: 1.35;
 }
-
-.us-macro-home-row:last-child {
+#macro-inflation .us-macro-home-row:nth-child(odd) {
+  border-right: 1px solid var(--line);
+}
+#macro-inflation .us-macro-home-row:nth-last-child(-n+2),
+#macro-employment .us-macro-home-row:last-child {
   border-bottom: 0;
 }
-
 .us-macro-home-row dt {
-  font-size: 0.88rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.82rem;
   font-weight: 650;
 }
-
-.us-macro-home-row dt small,
+.us-macro-home-row dt > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .us-macro-home-period {
-  display: block;
-  margin-top: 2px;
+  flex-shrink: 0;
   color: var(--muted);
-  font-size: 0.74rem;
+  font-size: 0.65rem;
   font-weight: 400;
+  line-height: 1.7;
+  white-space: nowrap;
 }
-
 .us-macro-home-row dd {
-  text-align: right;
+  margin: 0;
 }
-
 .us-macro-readings {
   display: flex;
+  align-items: flex-end;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px 18px;
+  gap: 10px 28px;
 }
-
 .us-macro-reading {
   display: inline-flex;
   flex-direction: column;
-  align-items: flex-end;
+  gap: 3px;
 }
-
 .us-macro-reading small {
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.67rem;
   font-weight: 400;
 }
-
+.us-macro-reading strong {
+  color: var(--text);
+  font-size: clamp(1.3rem, 2.1vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
 .us-macro-reading .us-macro-stale {
   color: var(--macro-weakening);
 }
-
-.us-macro-page [data-us-macro-groups] {
-  padding: 32px 0;
-}
-
-.us-macro-home-row strong {
-  color: var(--text);
-  font-size: 1.15rem;
-  font-variant-numeric: tabular-nums;
-}
-
 .us-macro-home-footer,
 .us-macro-home-status {
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
+  line-height: 1.7;
 }
-
 .us-macro-home-footer {
-  margin: 12px 0 0;
-  text-align: right;
+  margin: 13px 0 0;
+  text-align: left;
 }
-
 .us-macro-home-footer:empty {
   display: none;
 }
-
 .us-macro-home-status {
   grid-column: 1 / -1;
 }
-
-@media (max-width: 760px) {
+.us-macro-page [data-us-macro-groups] {
+  padding: 28px 0;
+}
+.us-macro-hero {
+  grid-template-columns: 1fr;
+  gap: 20px;
+  padding: 48px 0 28px;
+}
+.us-macro-hero h1 {
+  margin: 8px 0 14px;
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  line-height: 1.15;
+}
+.us-macro-asof {
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.us-macro-asof strong {
+  font-weight: 500;
+}
+@media (max-width: 960px) {
   .us-macro-home-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-@media (max-width: 920px) {
-  .us-macro-card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  #macro-employment dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #macro-employment .us-macro-home-row {
+    border-bottom: 0;
+  }
+  #macro-employment .us-macro-home-row:not(:last-child) {
+    border-right: 1px solid var(--line);
   }
 }
-
-@media (max-width: 660px) {
+@media (max-width: 600px) {
+  .us-macro-home {
+    padding: 34px 0 38px;
+  }
+  .us-macro-home-head {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .us-macro-home-head h2 {
+    font-size: 1.45rem;
+  }
+  .us-macro-home-head .eyebrow {
+    font-size: 0.57rem;
+  }
+  .us-macro-home-head .button {
+    margin-top: 22px;
+    padding: 7px 10px;
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+  .us-macro-period-note {
+    font-size: 0.67rem;
+  }
+  .us-macro-home-card dl,
+  #macro-employment dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .us-macro-home-card-head {
+    padding: 15px 18px;
+  }
+  .us-macro-home-row {
+    min-height: 110px;
+    padding: 16px 18px;
+  }
+  #macro-inflation .us-macro-home-row:nth-child(odd),
+  #macro-employment .us-macro-home-row:not(:last-child) {
+    border-right: 0;
+  }
+  #macro-inflation .us-macro-home-row:nth-last-child(2),
+  #macro-employment .us-macro-home-row:not(:last-child) {
+    border-bottom: 1px solid var(--line);
+  }
+  .us-macro-home-row dt {
+    font-size: 0.86rem;
+  }
+  .us-macro-reading strong {
+    font-size: 1.5rem;
+  }
   .us-macro-page {
     width: min(100% - 28px, 1120px);
   }
-
   .us-macro-hero {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 54px 0 42px;
+    padding: 34px 0 24px;
   }
-
-  .us-macro-asof {
-    padding: 0;
-    border: 0;
-  }
-
-  .us-macro-section-head {
-    grid-template-columns: 36px minmax(0, 1fr);
-    gap: 10px;
-  }
-
-  .us-macro-card-grid {
-    grid-template-columns: 1fr;
-    margin-left: 0;
-  }
-
-  .us-macro-card {
-    min-height: 0;
-    padding: 16px;
-  }
-
-  .us-macro-row {
-    grid-template-columns: minmax(82px, 1.2fr) repeat(3, minmax(44px, 0.62fr));
-    gap: 5px;
-    font-size: 0.73rem;
-  }
-
-  .us-macro-home-head {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
-
   .us-macro-method {
     grid-template-columns: 1fr;
   }
-
   .us-macro-method [data-us-macro-quality] {
     grid-column: 1;
   }
 }
-

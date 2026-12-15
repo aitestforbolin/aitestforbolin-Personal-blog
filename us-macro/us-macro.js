@@ -51,15 +51,14 @@
     const period = sharedPeriod.size === 1 ? [...sharedPeriod][0] : null;
     const values = readings.map(reading => {
       const stale = reading.status === "stale";
-      return `<span class="us-macro-reading">${readings.length > 1 ? `<small>${escapeHtml(reading.label)}</small>` : ""}
+      return `<span class="us-macro-reading"><small>${escapeHtml(reading.label)}</small>
         <strong>${reading.actual === null || reading.actual === undefined ? "—" : escapeHtml(reading.actual)}</strong>
         ${!period && reading.period ? `<small>${escapeHtml(periodText(reading.period))}</small>` : ""}
         ${stale ? '<small class="us-macro-stale">上次值</small>' : ""}</span>`;
     }).join("");
     return `<div class="us-macro-home-row">
-      <dt><span>${escapeHtml(metric.title)}</span>${readings.length === 1 ? `<small>${escapeHtml(readings[0].label)}</small>` : ""}</dt>
-      <dd><span class="us-macro-readings">${values}</span>
-        <span class="us-macro-home-period">${escapeHtml(period ? periodText(period) : historical ? "历史数据" : readings.some(reading => reading.actual != null) ? "" : "等待同步")}</span></dd>
+      <dt><span>${escapeHtml(metric.title)}</span><small class="us-macro-home-period">${escapeHtml(period ? periodText(period) : historical ? "历史数据" : readings.some(reading => reading.actual != null) ? "" : "等待同步")}</small></dt>
+      <dd><span class="us-macro-readings">${values}</span></dd>
     </div>`;
   }
 
