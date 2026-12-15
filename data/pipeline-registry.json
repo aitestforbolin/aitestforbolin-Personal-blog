@@ -147,7 +147,8 @@
       "scripts": [
         "scripts/update_x_intelligence_input.py",
         "scripts/publish_x_intelligence.py",
-        "scripts/execution_receipt.py"
+        "scripts/execution_receipt.py",
+        "scripts/x_intelligence_providers.py"
       ],
       "dataFiles": [
         "data/x-intelligence-sources.json",
@@ -182,7 +183,8 @@
             ".github/workflows/update-x-intelligence-input.yml",
             "scripts/update_x_intelligence_input.py",
             "data/x-intelligence-input.json",
-            "data/x-intelligence-refresh-status.json"
+            "data/x-intelligence-refresh-status.json",
+            "scripts/x_intelligence_providers.py"
           ]
         },
         {

@@ -23,7 +23,7 @@ flowchart LR
   subgraph Pipelines["业务生产链路"]
     P_daily_market_briefing["每日市场早报 (2 yml / 5 脚本)"]
     P_home_yahoo_quotes["首页实时行情 (0 yml / 0 脚本)"]
-    P_x_intelligence["X Intelligence 情报简报 (2 yml / 3 脚本)"]
+    P_x_intelligence["X Intelligence 情报简报 (2 yml / 4 脚本)"]
     P_polymarket_radar["Polymarket 全球热点雷达 (2 yml / 2 脚本)"]
     P_us_macro["美国宏观日历与基本面 (0 yml / 0 脚本)"]
     P_tech_company_events["AI/云/半导体财报追踪 (1 yml / 1 脚本)"]
@@ -72,7 +72,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | **每日市场早报** | 混合 (Agent + Actions) | [`build-market-briefing-packet.yml`](.github/workflows/build-market-briefing-packet.yml)<br>[`publish-x-manual.yml`](.github/workflows/publish-x-manual.yml) | [`cloud-daily-briefing-publisher`](.agents/skills/cloud-daily-briefing-publisher/SKILL.md) | [`build_market_briefing_packet.py`](scripts/build_market_briefing_packet.py)<br>[`assemble_market_briefing.py`](scripts/assemble_market_briefing.py)<br>[`deploy_pages.py`](scripts/deploy_pages.py)<br>[`finalize_run_status.py`](scripts/finalize_run_status.py)<br>[`send_gmail_notification.py`](scripts/send_gmail_notification.py) | [`market-briefing-commentary.json`](data/market-briefing-commentary.json)<br>[`daily-market-status.json`](data/daily-market-status.json)<br>等 3 个 JSON<br>分支 `market-briefing-data`<br>[`daily-market-status/`](daily-market-status/)<br>[`index.html#daily-market-status`](index.html) |
 | **首页实时行情** | Cloudflare Worker | — | — | — | [`index.html`](index.html) |
-| **X Intelligence 情报简报** | 混合 (Agent + Actions) | [`update-x-intelligence-input.yml`](.github/workflows/update-x-intelligence-input.yml)<br>[`publish-x-intelligence.yml`](.github/workflows/publish-x-intelligence.yml) | [`x-intelligence-publisher`](.agents/skills/x-intelligence-publisher/SKILL.md) | [`update_x_intelligence_input.py`](scripts/update_x_intelligence_input.py)<br>[`publish_x_intelligence.py`](scripts/publish_x_intelligence.py)<br>[`execution_receipt.py`](scripts/execution_receipt.py) | [`x-intelligence-sources.json`](data/x-intelligence-sources.json)<br>[`x-intelligence-input.json`](data/x-intelligence-input.json)<br>等 5 个 JSON<br>[`x-intelligence/`](x-intelligence/)<br>[`index.html`](index.html) |
+| **X Intelligence 情报简报** | 混合 (Agent + Actions) | [`update-x-intelligence-input.yml`](.github/workflows/update-x-intelligence-input.yml)<br>[`publish-x-intelligence.yml`](.github/workflows/publish-x-intelligence.yml) | [`x-intelligence-publisher`](.agents/skills/x-intelligence-publisher/SKILL.md) | [`update_x_intelligence_input.py`](scripts/update_x_intelligence_input.py)<br>[`publish_x_intelligence.py`](scripts/publish_x_intelligence.py)<br>[`execution_receipt.py`](scripts/execution_receipt.py)<br>[`x_intelligence_providers.py`](scripts/x_intelligence_providers.py) | [`x-intelligence-sources.json`](data/x-intelligence-sources.json)<br>[`x-intelligence-input.json`](data/x-intelligence-input.json)<br>等 5 个 JSON<br>[`x-intelligence/`](x-intelligence/)<br>[`index.html`](index.html) |
 | **Polymarket 全球热点雷达** | 混合 (Agent + Actions) | [`collect-polymarket-radar.yml`](.github/workflows/collect-polymarket-radar.yml)<br>[`publish-polymarket-radar.yml`](.github/workflows/publish-polymarket-radar.yml) | [`polymarket-radar-publisher`](.agents/skills/polymarket-radar-publisher/SKILL.md) | [`fetch_polymarket_radar.py`](scripts/fetch_polymarket_radar.py)<br>[`publish_polymarket_radar.py`](scripts/publish_polymarket_radar.py) | [`polymarket-radar.json`](data/polymarket-radar.json)<br>[`polymarket-radar/`](polymarket-radar/)<br>[`index.html`](index.html) |
 | **美国宏观日历与基本面** | Cloudflare Worker | — | — | — | [`us-macro-config.json`](data/us-macro-config.json)<br>[`us-macro-dashboard.json`](data/us-macro-dashboard.json)<br>等 3 个 JSON<br>[`us-macro/`](us-macro/)<br>[`index.html#us-macro`](index.html) |
 | **AI/云/半导体财报追踪** | GitHub Actions | [`update-tech-company-events.yml`](.github/workflows/update-tech-company-events.yml) | — | [`update_tech_company_events.py`](scripts/update_tech_company_events.py) | [`tech-company-event-sources.json`](data/tech-company-event-sources.json)<br>[`tech-company-events-curated.json`](data/tech-company-events-curated.json)<br>等 3 个 JSON<br>[`index.html#tech-events`](index.html) |
@@ -83,7 +83,7 @@ flowchart LR
 | **圆桌播客** | 混合 (Agent + Actions) | [`build-roundtable-packet.yml`](.github/workflows/build-roundtable-packet.yml)<br>[`publish-roundtable-episode.yml`](.github/workflows/publish-roundtable-episode.yml)<br>[`check-roundtable-contracts.yml`](.github/workflows/check-roundtable-contracts.yml)<br>[`test-single-youtube.yml`](.github/workflows/test-single-youtube.yml)<br>[`diagnose-roundtable-youtube.yml`](.github/workflows/diagnose-roundtable-youtube.yml)<br>[`diagnose-roundtable-youtube-slices.yml`](.github/workflows/diagnose-roundtable-youtube-slices.yml) | [`roundtable-podcast-publisher`](.agents/skills/roundtable-podcast-publisher/SKILL.md) | [`build_roundtable_packet.py`](scripts/build_roundtable_packet.py)<br>[`roundtable_youtube.py`](scripts/roundtable_youtube.py)<br>[`roundtable_youtube_prompt.py`](scripts/roundtable_youtube_prompt.py)<br>[`publish_roundtable_episode.py`](scripts/publish_roundtable_episode.py)<br>[`diagnose_roundtable_youtube.py`](scripts/diagnose_roundtable_youtube.py)<br>[`diagnose_roundtable_youtube_slices.py`](scripts/diagnose_roundtable_youtube_slices.py) | [`sources.json`](data/roundtable/sources.json)<br>[`latest_input_packet.json`](data/roundtable/latest_input_packet.json)<br>等 8 个 JSON<br>分支 `roundtable-audio-cdn`<br>[`roundtable/`](roundtable/)<br>[`index.html`](index.html) |
 
 <details>
-<summary>展开反查：全部 21 个 <code>scripts/</code> 文件归属表</summary>
+<summary>展开反查：全部 22 个 <code>scripts/</code> 文件归属表</summary>
 
 | 脚本文件 | 所属业务链路 |
 |---|---|
@@ -108,6 +108,7 @@ flowchart LR
 | [`scripts/update_btc_etf_flow.py`](scripts/update_btc_etf_flow.py) | BTC ETF 资金流 |
 | [`scripts/update_tech_company_events.py`](scripts/update_tech_company_events.py) | AI/云/半导体财报追踪 |
 | [`scripts/update_x_intelligence_input.py`](scripts/update_x_intelligence_input.py) | X Intelligence 情报简报 |
+| [`scripts/x_intelligence_providers.py`](scripts/x_intelligence_providers.py) | X Intelligence 情报简报 |
 
 </details>
 <!-- PIPELINE_MAP:END -->
