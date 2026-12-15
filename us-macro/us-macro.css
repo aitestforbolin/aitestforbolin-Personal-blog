@@ -258,7 +258,8 @@
 
 .us-macro-home-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: clamp(12px, 1.8vw, 22px);
 }
 
@@ -343,6 +344,33 @@
 
 .us-macro-home-row dd {
   text-align: right;
+}
+
+.us-macro-readings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 18px;
+}
+
+.us-macro-reading {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.us-macro-reading small {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+
+.us-macro-reading .us-macro-stale {
+  color: var(--macro-weakening);
+}
+
+.us-macro-page [data-us-macro-groups] {
+  padding: 32px 0;
 }
 
 .us-macro-home-row strong {
@@ -433,3 +461,4 @@
     grid-column: 1;
   }
 }
+

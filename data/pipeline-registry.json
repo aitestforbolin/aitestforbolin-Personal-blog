@@ -291,40 +291,53 @@
       "name": "美国宏观日历与基本面",
       "category": "macro",
       "triggerMode": "worker",
-      "schedule": "浏览器直连 Cloudflare Worker；Edge Cache 缓存 6 小时",
-      "summary": "Cloudflare Worker 代理 Forex Factory 周更 JSON，仅展示美国中高影响日程、预期及前值；不回填 Actual。us-macro/ 与基本面数据静态保留，停止自动更新。",
+      "schedule": "日历直连代理；FRED 北京时间周一至周五23:32（Worker待用户部署）",
+      "summary": "日历代理Forex Factory日程；通胀与就业9项实际值由独立FRED Worker定时同步到KV，首页与明细页共用配置。代码已就绪，FRED Key、KV和Cron待用户配置。",
       "workflows": [],
       "skills": [],
       "scripts": [],
       "dataFiles": [
+        "data/us-macro-config.json",
         "data/us-macro-dashboard.json",
         "data/us-macro-history.json"
       ],
       "branches": [],
       "pages": [
         "us-macro/",
+        "index.html#us-macro",
         "index.html#macro-calendar"
       ],
       "statusSource": null,
       "stages": [
         {
           "role": "collect",
-          "label": "Cloudflare Worker 纯代理",
-          "detail": "仅请求 Forex Factory 周更 JSON，缓存 6 小时；USD High / Medium 事件转换为美东与北京时间。",
+          "label": "日历Worker代理",
+          "detail": "Forex Factory周更JSON代理与缓存，日程、预期及前值继续独立展示。",
           "files": [
-            "cloudflare/us-macro-calendar/worker.js"
+            "cloudflare/us-macro-calendar/worker.js",
+            "macro-calendar.js"
+          ]
+        },
+        {
+          "role": "collect",
+          "label": "FRED实际值定时同步",
+          "detail": "周一至周五23:32读取9项指标、11个实际值并写入KV；Secret、KV绑定与Cron待用户配置。",
+          "files": [
+            "cloudflare/us-macro-data/worker.js",
+            "cloudflare/us-macro-data/wrangler.toml",
+            "cloudflare/us-macro-data/README.md",
+            "data/us-macro-config.json"
           ]
         },
         {
           "role": "output",
-          "label": "首页直连与静态历史",
-          "detail": "前端直连 Worker 显示日程、预期与前值；us-macro/ 保留静态历史快照，不再更新。",
+          "label": "通胀与就业两块卡片",
+          "detail": "首页与明细页按配置显示实际值和所属月份；同步失败保留最近成功值，接通前明确标记历史数据。",
           "files": [
-            "macro-calendar.js",
-            "macro-calendar-model.js",
-            "us-macro/",
-            "data/us-macro-dashboard.json",
-            "data/us-macro-history.json"
+            "us-macro/us-macro.js",
+            "us-macro/us-macro.css",
+            "us-macro/index.html",
+            "index.html"
           ]
         }
       ]

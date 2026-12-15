@@ -1,0 +1,169 @@
+// 用途：北京时间周一至周五23:32按配置同步 FRED 实际值，写入 KV 供网页读取。
+const CONFIG_URL = "https://raw.githubusercontent.com/aitestforbolin/aitestforbolin-Personal-blog/main/data/us-macro-config.json";
+const SNAPSHOT_KEY = "us-macro:latest:v1";
+const VALID_UNITS = new Set(["lin", "chg", "ch1", "pch", "pc1", "pca", "cch", "cca", "log"]);
+const RETRY_DELAYS = [0, 1500, 4000];
+
+// 仅输出受控错误代码，避免把带 API Key 的上游 URL 写入响应和日志。
+class SourceError extends Error {
+  constructor(code, retryable = false) { super(code); this.retryable = retryable; }
+}
+
+async function getJson(url) {
+  for (let attempt = 0; attempt < RETRY_DELAYS.length; attempt += 1) {
+    if (RETRY_DELAYS[attempt]) await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(12000), headers: { Accept: "application/json" } });
+      if (!response.ok) {
+        if (response.body) await response.body.cancel();
+        throw new SourceError(`upstream_http_${response.status}`, response.status === 429 || response.status >= 500);
+      }
+      try { return await response.json(); }
+      catch { throw new SourceError("invalid_json"); }
+    } catch (error) {
+      const safe = error instanceof SourceError ? error : new SourceError("network_or_timeout", true);
+      if (!safe.retryable || attempt === RETRY_DELAYS.length - 1) throw safe;
+    }
+  }
+}
+
+export function validateConfig(config) {
+  if (config?.schemaVersion !== 1 || !Array.isArray(config.groups) || !config.groups.length) throw new SourceError("invalid_config");
+  const schedule = config.schedule;
+  if (!schedule?.label || !Number.isInteger(schedule.utcHour) || schedule.utcHour < 0 || schedule.utcHour > 23 || !Number.isInteger(schedule.utcMinute) || schedule.utcMinute < 0 || schedule.utcMinute > 59 || !Array.isArray(schedule.utcWeekdays) || !schedule.utcWeekdays.length || schedule.utcWeekdays.some(day => !Number.isInteger(day) || day < 0 || day > 6)) throw new SourceError("invalid_schedule");
+  const ids = new Set(), groups = new Set();
+  let count = 0;
+  for (const group of config.groups) {
+    if (!group.id || !group.title || groups.has(group.id) || !Array.isArray(group.metrics) || !group.metrics.length) throw new SourceError("invalid_group");
+    groups.add(group.id);
+    for (const metric of group.metrics) {
+      if (!metric.id || ids.has(metric.id) || !metric.title || !/^[A-Za-z0-9_]+$/.test(metric.seriesId) || !Array.isArray(metric.readings) || !metric.readings.length) throw new SourceError("invalid_metric");
+      ids.add(metric.id);
+      const readings = new Set();
+      for (const reading of metric.readings) {
+        if (!reading.id || readings.has(reading.id) || !reading.label || !VALID_UNITS.has(reading.units) || !Number.isInteger(reading.precision) || reading.precision < 0 || reading.precision > 4 || !Number.isFinite(reading.scale ?? 1) || !(reading.scale ?? 1) || !["%", "万人"].includes(reading.unit)) throw new SourceError("invalid_reading");
+        readings.add(reading.id);
+        count += 1;
+      }
+    }
+  }
+  // 免费计划每次执行最多 50 个子请求，为配置、KV 和有限重试预留余量。
+  if (count > 14) throw new SourceError("too_many_readings");
+  return config;
+}
+
+// 按实际计划计算下一次执行时间，周六与周日不会触发停更判断。
+export function nextSyncAt(checkedAt, schedule) {
+  const start = new Date(checkedAt);
+  for (let offset = 0; offset <= 7; offset += 1) {
+    const candidate = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate() + offset, schedule.utcHour, schedule.utcMinute));
+    if (candidate > start && schedule.utcWeekdays.includes(candidate.getUTCDay())) return candidate.toISOString();
+  }
+  throw new SourceError("invalid_schedule");
+}
+
+export function formatValue(value, reading) {
+  let rounded = Number((value * (reading.scale ?? 1)).toFixed(reading.precision));
+  if (Object.is(rounded, -0)) rounded = 0;
+  return `${reading.signed && rounded > 0 ? "+" : ""}${rounded.toFixed(reading.precision)}${reading.unit === "%" ? "%" : " 万人"}`;
+}
+
+function findPrevious(snapshot, metricId, reading) {
+  for (const group of snapshot?.groups || []) {
+    const metric = group.metrics?.find(item => item.id === metricId);
+    const old = metric?.readings?.find(item => item.id === reading.id);
+    // 口径变化时不能把另一条序列或另一种转换的值作为当前配置的缓存。
+    if (metric?.seriesId && old && metric.seriesId === reading.seriesId && old.units === reading.units && (old.scale ?? 1) === (reading.scale ?? 1)) return old;
+  }
+  return null;
+}
+
+async function collectReading(metric, reading, previous, checkedAt, apiKey) {
+  const definition = { ...reading, seriesId: metric.seriesId };
+  const old = findPrevious(previous, metric.id, definition);
+  const url = new URL("https://api.stlouisfed.org/fred/series/observations");
+  url.search = new URLSearchParams({ series_id: metric.seriesId, api_key: apiKey, file_type: "json", sort_order: "desc", limit: "3", units: reading.units });
+  try {
+    const payload = await getJson(url.toString());
+    // FRED 用 '.' 表示缺失，必须跳过，不能转换成 0。
+    const observation = payload.observations?.find(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && typeof item.value === "string" && item.value.trim() && Number.isFinite(Number(item.value)));
+    if (!observation) throw new SourceError("no_valid_observation");
+    if (old?.period && observation.date < old.period) throw new SourceError("older_observation");
+    const value = Number(observation.value);
+    return { ...reading, actual: formatValue(value, reading), value: value * (reading.scale ?? 1), period: observation.date, syncedAt: checkedAt, status: "ok", error: null };
+  } catch (error) {
+    return { ...reading, actual: old?.value != null ? formatValue(old.value / (old.scale ?? 1), reading) : null,
+      value: old?.value ?? null, period: old?.period ?? null, syncedAt: old?.syncedAt ?? null,
+      status: old?.actual != null ? "stale" : "unavailable", error: error instanceof SourceError ? error.message : "collection_failed" };
+  }
+}
+
+export async function refresh(env) {
+  if (!env.MACRO_KV) throw new SourceError("missing_kv");
+  if (!env.FRED_API_KEY) throw new SourceError("missing_fred_key");
+  const checkedAt = new Date().toISOString();
+  const previous = await env.MACRO_KV.get(SNAPSHOT_KEY, "json");
+  try {
+    const config = validateConfig(await getJson(CONFIG_URL));
+    // 分批处理，最多四个上游连接并行，避免超过 Workers 的六连接限制。
+    const tasks = config.groups.flatMap(group => group.metrics.flatMap(metric => metric.readings.map(reading => ({ metric, reading }))));
+    const results = [];
+    for (let index = 0; index < tasks.length; index += 4) {
+      results.push(...await Promise.all(tasks.slice(index, index + 4).map(({ metric, reading }) => collectReading(metric, reading, previous, checkedAt, env.FRED_API_KEY))));
+    }
+    let offset = 0;
+    const groups = config.groups.map(group => ({ id: group.id, title: group.title, metrics: group.metrics.map(metric => ({
+      id: metric.id, title: metric.title, seriesId: metric.seriesId,
+      source: "FRED", sourceUrl: `https://fred.stlouisfed.org/series/${metric.seriesId}`,
+      readings: metric.readings.map(() => results[offset++]),
+    })) }));
+    const successful = results.filter(item => item.status === "ok").length;
+    const available = results.filter(item => item.actual !== null).length;
+    const snapshot = { schemaVersion: 3, source: "FRED", schedule: config.schedule, checkedAt,
+      nextSyncAt: nextSyncAt(checkedAt, config.schedule),
+      lastSuccessAt: successful ? checkedAt : previous?.lastSuccessAt ?? null,
+      lastCompleteSuccessAt: successful === results.length ? checkedAt : previous?.lastCompleteSuccessAt ?? null,
+      status: successful === results.length ? "healthy" : successful ? "partial" : available ? "stale" : "unavailable",
+      successfulReadings: successful, totalReadings: results.length, groups };
+    await env.MACRO_KV.put(SNAPSHOT_KEY, JSON.stringify(snapshot));
+    console.log(JSON.stringify({ event: "us_macro_sync", status: snapshot.status, successful, total: results.length }));
+    return snapshot;
+  } catch (error) {
+    const code = error instanceof SourceError ? error.message : "sync_failed";
+    if (previous) await env.MACRO_KV.put(SNAPSHOT_KEY, JSON.stringify({ ...previous, checkedAt, nextSyncAt: nextSyncAt(checkedAt, previous.schedule), status: "stale", error: code,
+      groups: previous.groups.map(group => ({ ...group, metrics: group.metrics.map(metric => ({ ...metric, readings: metric.readings.map(reading => ({ ...reading, status: reading.actual === null ? "unavailable" : "stale" })) })) })) }));
+    throw new SourceError(code);
+  }
+}
+
+function respond(data, status = 200, head = false) {
+  return new Response(head ? null : JSON.stringify(data), { status, headers: {
+    "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS", "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+  } });
+}
+
+export default {
+  async scheduled(controller, env, ctx) {
+    // 真正的更新由 Cron 启动，与用户是否访问网页无关。
+    await refresh(env);
+  },
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") return respond(null, 204, true);
+    if (!["GET", "HEAD"].includes(request.method)) return respond({ error: "method_not_allowed" }, 405);
+    const path = new URL(request.url).pathname;
+    if (!["/", "/health"].includes(path)) return respond({ error: "not_found" }, 404);
+    try {
+      if (!env.MACRO_KV || !env.FRED_API_KEY) return respond({ schemaVersion: 3, status: "awaiting_configuration", message: "宏观自动更新尚未配置完成。" }, 503, request.method === "HEAD");
+      let snapshot = await env.MACRO_KV.get(SNAPSHOT_KEY, "json");
+      // 初次配置好 Key 后，访问一次正式地址即可初始化；以后只读 KV。
+      if (!snapshot && request.method === "GET") snapshot = await refresh(env);
+      if (!snapshot) return respond({ schemaVersion: 3, status: "awaiting_first_sync" }, 503, request.method === "HEAD");
+      if (Date.now() > Date.parse(snapshot.nextSyncAt) + 3600000) snapshot = { ...snapshot, status: "stale", error: "sync_overdue" };
+      return respond(snapshot, snapshot.status === "unavailable" ? 503 : 200, request.method === "HEAD");
+    } catch {
+      return respond({ schemaVersion: 3, status: "unavailable", message: "宏观数据暂时不可用。" }, 503, request.method === "HEAD");
+    }
+  },
+};

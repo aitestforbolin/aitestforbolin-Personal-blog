@@ -39,6 +39,7 @@ on:
       - 'CNAME'
       - 'data/new-findings.json'
       - 'data/us-macro-dashboard.json'
+      - 'data/us-macro-config.json'
       - 'data/us-macro-history.json'
       - '!scripts/**'
       - '!tests/**'
@@ -122,4 +123,5 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
 

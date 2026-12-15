@@ -6,10 +6,10 @@
     <title>美国宏观核心数据 | Bolin Brief</title>
     <meta
       name="description"
-      content="用15项核心指标记录美国通胀、就业、消费与经济活动的当前状态。"
+      content="自动同步美国通胀与就业的9项核心指标，仅展示最新实际值。"
     />
     <link rel="stylesheet" href="../styles.css?v=20260819-us-macro-1" />
-    <link rel="stylesheet" href="us-macro.css?v=20261127-detail" />
+    <link rel="stylesheet" href="us-macro.css?v=20261215-fred" />
   </head>
   <body>
     <header class="site-header">
@@ -34,23 +34,23 @@
           <p class="eyebrow">US Macro Core Dashboard</p>
           <h1>美国宏观核心数据</h1>
           <p class="us-macro-intro">
-            静态历史快照：保留各项指标的已存公布值、市场预期、前值和趋势，已停止自动更新。
+            通胀与就业共9项指标，仅展示实际值及其所属月份。
           </p>
         </div>
         <div class="us-macro-asof">
-          <span>数据截至</span>
+          <span>同步状态</span>
           <strong data-us-macro-updated>读取中…</strong>
         </div>
       </header>
 
-      <div data-us-macro-groups>
+      <div class="us-macro-home-grid" data-us-macro-groups>
         <p role="status">正在载入指标明细…</p>
       </div>
 
       <footer class="us-macro-method">
         <strong>阅读方法</strong>
         <p>
-          Actual、Forecast与Previous均来自 Forex Factory；本页仅保留迁移前已保存的数据，不再自动采集或回填。趋势结论优先参考最近数期，不因单月波动轻易改变。
+          数据源为 FRED，北京时间周一至周五23:32自动同步。PCE与核心PCE展示环比和同比，其余通胀指标及平均时薪展示环比；非农展示当月新增人数，失业率展示当月水平。
         </p>
         <p data-us-macro-quality></p>
       </footer>
@@ -59,6 +59,7 @@
     <footer class="site-footer">
       <p>© 2026 Bolin Brief · Independent notes from Asia / Shanghai.</p>
     </footer>
-    <script src="us-macro.js?v=20261209-static"></script>
+    <script src="us-macro.js?v=20261215-fred"></script>
   </body>
 </html>
+
