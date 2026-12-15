@@ -43,7 +43,9 @@ jobs:
 
       # 步骤 4：预编译检查回执模块与采集脚本，提前拦截语法错误。
       - name: Validate collector
-        run: python -m py_compile scripts/execution_receipt.py scripts/update_x_intelligence_input.py
+        run: |
+          python -m py_compile scripts/execution_receipt.py scripts/x_intelligence_providers.py scripts/update_x_intelligence_input.py
+          python -m unittest discover -s tests -p 'test_x_intelligence*.py'
 
       # 步骤 5：注入 API 密钥与预算/时间窗口参数并运行采集脚本（允许单步报错，确保后续能落盘失败回执）。
       - name: Fetch X Lists
@@ -51,6 +53,7 @@ jobs:
         continue-on-error: true
         env:
           SOCIALDATA_API_KEY: ${{ secrets.SOCIALDATA_API_KEY }}
+          TWITTERAPI_IO_API_KEY: ${{ secrets.TWITTERAPI_IO_API_KEY }}
           X_INTELLIGENCE_MAX_COST_USD: "0.50"
           X_INTELLIGENCE_WINDOW_HOURS: "24"
           X_INTELLIGENCE_MAX_PAGES: "50"

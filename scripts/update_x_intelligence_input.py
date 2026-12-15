@@ -3,14 +3,12 @@
 import json
 import os
 import sys
-import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-import requests
-
 try:
+    from scripts.x_intelligence_providers import LABELS, PRICES, SourceFetchError, parse_dt, request_page
     from scripts.execution_receipt import (
         lineage_for_payload,
         new_receipt,
@@ -22,6 +20,7 @@ try:
         write_json_atomic,
     )
 except ModuleNotFoundError:  # 兼容直接运行：python scripts/update_x_intelligence_input.py
+    from x_intelligence_providers import LABELS, PRICES, SourceFetchError, parse_dt, request_page
     from execution_receipt import (
         lineage_for_payload,
         new_receipt,
@@ -33,8 +32,6 @@ except ModuleNotFoundError:  # 兼容直接运行：python scripts/update_x_inte
         write_json_atomic,
     )
 
-API_BASE = "https://api.socialdata.tools/twitter/list/{list_id}/tweets"
-PRICE_PER_TWEET = 0.0002  # SocialData 单条推文估算成本（美元）
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES_PATH = ROOT / "data" / "x-intelligence-sources.json"       # 列表配置文件
 OUTPUT_PATH = ROOT / "data" / "x-intelligence-input.json"          # 输出的去重帖子包
@@ -42,67 +39,97 @@ TRIGGER_PATH = ROOT / "data" / "x-intelligence-trigger.json"       # 兼容历�
 RECEIPT_PATH = ROOT / "data" / "x-intelligence-refresh-status.json"  # 执行状态回执文件
 
 
-class SourceFetchError(RuntimeError):
-    """自定义抓取异常：用于在失败回执中区分“上游接口抓取失败”与“本地代码异常”，并保留 HTTP 状态码。"""
-
-    def __init__(self, message, *, http_status=None):
-        super().__init__(message)
-        self.http_status = http_status
+def get_page(api_key, list_id, cursor=None, on_response=None):
+    """主源分页入口，保留现有调用约定。"""
+    return request_page("socialdata", api_key, list_id, cursor, on_response=on_response)
 
 
-def parse_dt(value):
-    """将推文中的 ISO 时间字符串解析为带 UTC 时区的 datetime 对象，解析失败则返回 None。"""
-    if not value:
-        return None
-    try:
-        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    except ValueError:
-        return None
+class CollectionUsage:
+    """累计两家已成功返回的页面费用，包括切换后舍弃的主源页面。"""
+
+    def __init__(self, max_cost):
+        self.max_cost = max_cost
+        self.providers = {name: {"billedTweets": 0, "pages": 0, "estimatedCostUsd": 0.0} for name in PRICES}
+
+    @property
+    def cost(self):
+        return sum(item["estimatedCostUsd"] for item in self.providers.values())
+
+    @property
+    def billed(self):
+        return sum(item["billedTweets"] for item in self.providers.values())
+
+    def check(self):
+        if self.cost >= self.max_cost:
+            raise RuntimeError(f"Collection budget reached: estimated_cost_usd={self.cost:.6f}")
+
+    def charge(self, provider, count):
+        item = self.providers[provider]
+        item["billedTweets"] += count
+        item["pages"] += 1
+        # TwitterAPI.io 对空页面也收取一条结果的最低费用。
+        units = max(1, count) if provider == "twitterapi_io" else count
+        item["estimatedCostUsd"] = round(item["estimatedCostUsd"] + units * PRICES[provider], 6)
+        self.check()
 
 
-def get_page(api_key, list_id, cursor=None):
-    """
-    向 SocialData 请求单个 X List 的一页推文。
-    业务逻辑：
-    - 200 正常返回 JSON；
-    - 402 余额不足直接报错终止；
-    - 429/500/502/503/504 或网络异常时，最多尝试 5 次，按 5s/10s/20s/40s 指数退避重试。
-    """
-    headers = {"Authorization": "Bearer " + api_key, "Accept": "application/json"}
-    params = {"cursor": cursor} if cursor else {}
-    last_error = None
-    max_attempts = 5
-    for attempt in range(max_attempts):
-        try:
-            response = requests.get(
-                API_BASE.format(list_id=list_id),
-                headers=headers,
-                params=params,
-                timeout=30,
-            )
-            if response.status_code == 200:
-                return response.json()
-            if response.status_code == 402:
-                raise SourceFetchError(
-                    "SocialData balance is insufficient (HTTP 402)", http_status=402
-                )
-            if response.status_code in (429, 500, 502, 503, 504):
-                last_error = SourceFetchError(
-                    "HTTP %s: %s" % (response.status_code, response.text[:300]),
-                    http_status=response.status_code,
-                )
-                if attempt < max_attempts - 1:
-                    time.sleep(5 * (2 ** attempt))
+def collect_list(source, api_key, fallback_key, cutoff, max_pages, usage, attempts):
+    """主源失败后用备用从第一页重采本列表，绝不跨服务复用 cursor。"""
+    list_id = str(source["id"])
+    list_name = str(source.get("name") or list_id)
+    primary_error = None
+    for provider, key in (("socialdata", api_key), ("twitterapi_io", fallback_key)):
+        if not key:
+            attempts.append({"provider": provider, "listId": list_id, "status": "not_configured"})
+            if provider == "socialdata":
+                primary_error = SourceFetchError("Missing SOCIALDATA_API_KEY")
                 continue
-            raise SourceFetchError(
-                "HTTP %s: %s" % (response.status_code, response.text[:500]),
-                http_status=response.status_code,
-            )
-        except requests.RequestException as exc:
-            last_error = SourceFetchError(str(exc))
-            if attempt < max_attempts - 1:
-                time.sleep(5 * (2 ** attempt))
-    raise last_error or SourceFetchError("Failed to fetch list %s" % list_id)
+            error = primary_error or SourceFetchError("No X API credentials configured")
+            error.provider_attempts = attempts
+            error.usage = usage.providers
+            raise error
+        cursor = None
+        seen_cursors = set()
+        rows = []
+        returned = 0
+        crossed_cutoff = False
+        try:
+            for page_number in range(1, max_pages + 1):
+                usage.check()
+                charge = lambda count: usage.charge(provider, count)
+                page = get_page(key, list_id, cursor, on_response=charge) if provider == "socialdata" else request_page(provider, key, list_id, cursor, on_response=charge)
+                tweets = page["tweets"]
+                returned += len(tweets)
+                page_rows = [normalize(tweet, list_name, list_id) for tweet in tweets]
+                rows.extend(page_rows)
+                dates = [parse_dt(row["created_at"]) for row in page_rows]
+                crossed_cutoff = any(date is not None and date < cutoff for date in dates)
+                next_cursor = page.get("next_cursor")
+                if not tweets or not next_cursor or crossed_cutoff:
+                    break
+                if next_cursor in seen_cursors:
+                    raise SourceFetchError(f"{LABELS[provider]} repeated pagination cursor")
+                seen_cursors.add(next_cursor)
+                cursor = next_cursor
+            else:
+                raise SourceFetchError(f"{LABELS[provider]} reached page limit before completing list")
+            within = sum(1 for row in rows if parse_dt(row["created_at"]) is not None and parse_dt(row["created_at"]) >= cutoff)
+            attempts.append({"provider": provider, "listId": list_id, "status": "success"})
+            return rows, {
+                "name": list_name, "id": list_id, "provider": provider,
+                "pages": page_number, "returned": returned, "within_window": within,
+                "discarded_old": returned - within, "crossed_cutoff": crossed_cutoff,
+            }
+        except SourceFetchError as exc:
+            attempts.append({"provider": provider, "listId": list_id, "status": "failed", "httpStatus": exc.http_status, "message": str(exc)[:500]})
+            if provider == "socialdata":
+                primary_error = exc
+                print(f"SocialData failed for list {list_id}; " + ("trying TwitterAPI.io from first page" if fallback_key else "TWITTERAPI_IO_API_KEY is not configured"), flush=True)
+                continue
+            error = SourceFetchError(f"Both X API providers failed: SocialData: {primary_error}; TwitterAPI.io: {exc}", http_status=exc.http_status)
+            error.provider_attempts = attempts
+            error.usage = usage.providers
+            raise error from exc
 
 
 def tweet_url(tweet):
@@ -168,7 +195,7 @@ def normalize(tweet, list_name, list_id):
     tweet_id = str(tweet.get("id_str") or tweet.get("id") or "")
     username = user.get("screen_name") or ""
     retweeted = tweet.get("retweeted_status")
-    is_retweet = isinstance(retweeted, dict)
+    is_retweet = isinstance(retweeted, dict) or bool(tweet.get("is_retweet"))
     is_reply = bool(tweet.get("in_reply_to_status_id_str"))
     is_quote = bool((not is_retweet) and quote_flag(tweet))
     retweet_is_quote = bool(is_retweet and quote_flag(retweeted))
@@ -228,8 +255,7 @@ def main():
     write_json_atomic(RECEIPT_PATH, receipt)
 
     api_key = os.environ.get("SOCIALDATA_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("Missing SOCIALDATA_API_KEY")
+    fallback_key = os.environ.get("TWITTERAPI_IO_API_KEY", "").strip()
 
     # 读取费用、分页和时间窗口上限，控制采集范围。
     max_cost = float(os.environ.get("X_INTELLIGENCE_MAX_COST_USD", "0.50"))
@@ -243,73 +269,21 @@ def main():
 
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(hours=window_hours)
-    billed = 0
+    usage = CollectionUsage(max_cost)
     all_rows = []
     per_list = []
-    stopped = False
+    attempts = []
 
-    # 按列表分页拉取帖子，遇到旧帖、游标结束或预算限制时停止。
+    # 每个列表独立切换；成功主源页面的费用即使重采也仍然计入预算。
     for source in lists:
-        if stopped:
-            break
-        list_id = str(source["id"])
-        list_name = str(source.get("name") or list_id)
-        cursor = None
-        seen_cursors = set()
-        returned = 0
-        pages = 0
-        list_rows = []
-        crossed_cutoff = False
-
-        for _ in range(max_pages):
-            payload = get_page(api_key, list_id, cursor)
-            tweets = payload.get("tweets") or []
-            next_cursor = payload.get("next_cursor")
-            billed += len(tweets)
-            returned += len(tweets)
-            pages += 1
-
-            rows = [normalize(tweet, list_name, list_id) for tweet in tweets]
-            list_rows.extend(rows)
-            all_rows.extend(rows)
-
-            dates = [parse_dt(row.get("created_at")) for row in rows]
-            dates = [value for value in dates if value is not None]
-            if dates and min(dates) < cutoff:
-                crossed_cutoff = True
-
-            if billed * PRICE_PER_TWEET >= max_cost:
-                stopped = True
-                break
-            if not tweets or not next_cursor or crossed_cutoff:
-                break
-            next_cursor_str = str(next_cursor)
-            if next_cursor_str in seen_cursors:
-                break
-            seen_cursors.add(next_cursor_str)
-            cursor = next_cursor_str
-
-        within = []
-        for row in list_rows:
-            dt = parse_dt(row.get("created_at"))
-            if dt is not None and dt >= cutoff:
-                within.append(row)
-
-        per_list.append({
-            "name": list_name,
-            "id": list_id,
-            "pages": pages,
-            "returned": returned,
-            "within_window": len(within),
-            "discarded_old": max(0, returned - len(within)),
-            "crossed_cutoff": crossed_cutoff,
-        })
-
-    if stopped or len(per_list) != len(lists):
-        raise RuntimeError(
-            "Collection stopped before all lists completed: completed=%s/%s, estimated_cost_usd=%.4f"
-            % (len(per_list), len(lists), billed * PRICE_PER_TWEET)
-        )
+        try:
+            rows, summary = collect_list(source, api_key, fallback_key, cutoff, max_pages, usage, attempts)
+        except Exception as exc:
+            exc.provider_attempts = attempts
+            exc.usage = usage.providers
+            raise
+        all_rows.extend(rows)
+        per_list.append(summary)
 
     # 按帖子编号跨列表去重，再过滤窗口外内容并按时间排序。
     unique = {}
@@ -323,7 +297,7 @@ def main():
         dt = parse_dt(row.get("created_at"))
         if dt is not None and dt >= cutoff:
             posts.append(row)
-    posts.sort(key=lambda item: item.get("created_at") or "", reverse=True)
+    posts.sort(key=lambda item: parse_dt(item["created_at"]), reverse=True)
 
     # 计算来源最新时间并填写采集和校验阶段的回执。
     source_checked_at = utc_now()
@@ -342,7 +316,10 @@ def main():
             "listsRequested": len(lists),
             "listsCompleted": len(per_list),
             "postCount": len(posts),
-            "estimatedCostUsd": round(billed * PRICE_PER_TWEET, 6),
+            "providersUsed": list(dict.fromkeys(item["provider"] for item in per_list)),
+            "providerAttempts": attempts,
+            "providerUsage": usage.providers,
+            "estimatedCostUsd": round(usage.cost, 6),
         },
     )
     set_validation(receipt, "success", completed_at=completed_at)
@@ -351,18 +328,20 @@ def main():
     # 汇总帖子、成本、内容统计和执行来源，生成输入包。
     output = {
         "schemaVersion": 1,
-        "source": "SocialData X List Tweets",
+        "source": " + ".join(dict.fromkeys(LABELS[item["provider"]] for item in per_list)) + " X List Tweets",
+        "providerUsage": usage.providers,
+        "providerAttempts": attempts,
         "generatedAt": now.isoformat(),
         "windowHours": window_hours,
         "cutoffUtc": cutoff.isoformat(),
         "listsRequested": len(lists),
         "listsCompleted": len(per_list),
         "stoppedForBudget": False,
-        "estimatedCostUsd": round(billed * PRICE_PER_TWEET, 6),
+        "estimatedCostUsd": round(usage.cost, 6),
         "stats": {
-            "billedTweets": billed,
+            "billedTweets": usage.billed,
             "uniqueTweetsInWindow": len(posts),
-            "usefulRatio": round(len(posts) / billed, 4) if billed else 0.0,
+            "usefulRatio": round(len(posts) / usage.billed, 4) if usage.billed else 0.0,
             "contentMix": {
                 "originals": sum(1 for item in posts if item["kind"] == "original"),
                 "replies": sum(1 for item in posts if item["kind"] == "reply"),
@@ -381,7 +360,7 @@ def main():
     print(json.dumps({
         "listsCompleted": len(per_list),
         "posts": len(posts),
-        "billedTweets": billed,
+        "billedTweets": usage.billed,
         "estimatedCostUsd": output["estimatedCostUsd"],
     }, ensure_ascii=False))
 
@@ -405,7 +384,7 @@ def run_main():
             )
             completed_at = utc_now()
             http_status = getattr(exc, "http_status", None)
-            missing_credentials = str(exc) == "Missing SOCIALDATA_API_KEY"
+            missing_credentials = str(exc).startswith(("Missing ", "No X API credentials"))
             is_fetch_failure = isinstance(exc, SourceFetchError) or missing_credentials
             failure_status = "fetch_failed" if is_fetch_failure else "failed"
             error_code = "http_404" if http_status == 404 else failure_status
@@ -419,6 +398,8 @@ def run_main():
                     "errorCode": error_code,
                     "httpStatus": http_status,
                     "message": str(exc)[:500],
+                    "providerAttempts": getattr(exc, "provider_attempts", []),
+                    "providerUsage": getattr(exc, "usage", {}),
                 },
             )
             validate_receipt(receipt)
