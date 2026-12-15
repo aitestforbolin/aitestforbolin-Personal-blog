@@ -18,17 +18,19 @@ on:
 # 声明任务执行所需的仓库与部署权限。
 permissions:
   contents: write
+  actions: write
 
 # 按业务分组控制并发，避免任务同时写入同一份数据。
 concurrency:
   group: update-technology-company-events
   cancel-in-progress: false
+  queue: max
 
 # 定义任务的运行环境、超时和执行步骤。
 jobs:
   update-events:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 45
 
     steps:
       # 获取仓库代码及后续提交所需的历史。
@@ -55,6 +57,7 @@ jobs:
 
       # 数据文件变化时提交，并在推送冲突后同步 main 重试。
       - name: Commit and push semantic changes
+        id: commit
         run: |
           if git diff --quiet -- data/tech-company-events.json; then
             echo "Technology company events are already up to date."
@@ -70,6 +73,7 @@ jobs:
             git fetch origin main
             git rebase origin/main
             if git push origin HEAD:main; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             echo "Push raced with another site update; retrying (${attempt}/3)."
@@ -78,3 +82,10 @@ jobs:
           echo "Unable to push technology company events after three attempts."
           exit 1
 
+
+      # 成品提交后只请求一次统一部署，并等待本次请求对应的运行成功。
+      - name: Deploy company calendar through unified Pages
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/deploy_pages.py

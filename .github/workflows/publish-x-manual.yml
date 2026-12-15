@@ -2,6 +2,7 @@
 name: Publish daily market commentary
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
@@ -9,16 +10,17 @@ on:
 
 permissions:
   contents: write
-  pages: write
+  actions: write
 
 concurrency:
   group: market-commentary-publisher
   cancel-in-progress: false
+  queue: max
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,7 +69,9 @@ jobs:
           as_of=$(python -c 'import json; print(json.load(open("data/daily-market-status.json"))["asOf"])')
           python scripts/finalize_run_status.py --status success --stage done --as-of "$as_of" --briefing-commit "$BRIEFING_COMMIT" --reason-code x_publication_paused
           git add data/run-status.json
-          git commit -m "Record market briefing content commit"
+          if ! git diff --cached --quiet; then
+            git commit -m "Record market briefing content commit"
+          fi
           for attempt in 1 2 3; do
             if git push origin HEAD:main; then exit 0; fi
             git fetch origin main
@@ -75,12 +79,12 @@ jobs:
           done
           exit 1
 
-      # 保留原有部署确认；仅提交成功不足以发送网站发布成功邮件。
+      # 正文、归档和状态就绪后只部署一次；按本次部署结果发送邮件。
       - name: Deploy updated website
         id: deploy
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python scripts/deploy_market_briefing.py
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/deploy_pages.py
 
       # 部署或提交失败时覆盖成功回执，并保存回 main，避免仓库一直显示旧成功。
       - name: Record publication failure
@@ -117,4 +121,5 @@ jobs:
           ICLOUD_APP_PASSWORD: ${{ secrets.ICLOUD_APP_PASSWORD }}
           EMAIL_NOTIFY_TO: ${{ secrets.EMAIL_NOTIFY_TO }}
         run: python scripts/send_gmail_notification.py --run-url "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
 

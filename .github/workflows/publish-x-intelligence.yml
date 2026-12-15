@@ -1,4 +1,4 @@
-# 用途：用一个 Python 脚本生成 X 正文、归档和状态，一次提交后发送邮件，不回写邮件结果。
+# 用途：一次提交 X 正文、归档和状态，等待统一 Pages 部署成功后发送邮件。
 name: Publish X intelligence
 # 配置此工作流接受的触发方式和输入参数。
 on:
@@ -10,12 +10,17 @@ on:
 # 声明任务执行所需的仓库与部署权限。
 permissions:
   contents: write
-  pages: write
+  actions: write
+# 同栏目请求依次处理，避免写入和通知互相覆盖。
+concurrency:
+  group: x-intelligence-publication
+  cancel-in-progress: false
+  queue: max
 # 定义任务的运行环境、超时和执行步骤。
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 40
     steps:
       # 获取仓库代码，供本次任务读取和执行。
       - uses: actions/checkout@v4
@@ -35,13 +40,15 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- data/x-intelligence.json data/x-intelligence/archive data/x-intelligence-refresh-status.json
-          git commit -m "Publish X intelligence"
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish X intelligence"
+          fi
           git push origin HEAD:main
-      # 请求 GitHub Pages 重新构建，使机器人提交的内容上线。
-      - name: Request Pages rebuild
+      # 成品提交后只请求一次统一部署，并等待本次请求对应的运行成功。
+      - name: Deploy X report through unified Pages
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" > /dev/null
+        run: python scripts/deploy_pages.py
       # 工作流成功后发送发布完成邮件。
       - name: Send success email
         if: success()
@@ -60,3 +67,4 @@ jobs:
           EMAIL_NOTIFY_TO: ${{ secrets.EMAIL_NOTIFY_TO }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python scripts/publish_x_intelligence.py --notify failure --run-url "$RUN_URL"
+

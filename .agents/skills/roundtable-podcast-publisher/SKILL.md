@@ -95,4 +95,5 @@ description: Write the weekday three-person Roundtable Podcast from the current 
 }
 ```
 
-保留原 A/B/C 声音映射：`zh-CN-YunxiNeural`、`zh-CN-XiaoxiaoNeural`、`zh-CN-YunjianNeural`。Cloudflare Cron 触发 `.github/workflows/build-roundtable-packet.yml` 只负责采集；16:30 GPT 独立写作；`.github/workflows/publish-roundtable-episode.yml` 负责 TTS 与发布。GPT 不直接运行 TTS，只有确认合成与发布成功才宣称发布。
+保留原 A/B/C 声音映射：`zh-CN-YunxiNeural`、`zh-CN-XiaoxiaoNeural`、`zh-CN-YunjianNeural`。Cloudflare Cron 触发 `.github/workflows/build-roundtable-packet.yml` 只负责采集；16:30 GPT 独立写作；`.github/workflows/publish-roundtable-episode.yml` 负责 TTS 与发布。采集素材不触发部署；成品、归档和 RSS 就绪后由发布工作流调用一次 `deploy-pages.yml` 并等待该次部署成功。GPT 不额外触发部署，不直接运行 TTS，只有确认合成与部署成功才宣称发布。
+

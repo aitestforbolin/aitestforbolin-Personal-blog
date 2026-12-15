@@ -8,15 +8,17 @@ on:
 # 声明任务执行所需的仓库与部署权限。
 permissions:
   contents: write
+  actions: write
 # 按业务分组控制并发，避免任务同时写入同一份数据。
 concurrency:
   group: world-notes-publication
   cancel-in-progress: false
+  queue: max
 # 定义任务的运行环境、超时和执行步骤。
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 40
     steps:
       # 获取仓库代码，供本次任务读取和执行。
       - uses: actions/checkout@v4
@@ -47,3 +49,24 @@ jobs:
             sleep 5
           done
           exit 1
+
+      # 核对本次请求、当前成品、当日归档和索引，再进入部署。
+      - name: Verify World Notes publication
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          read = lambda p: json.loads(Path(p).read_text(encoding='utf-8'))
+          request = read('data/world-notes-publish-request.json')
+          current = read('data/world-notes.json')
+          date = current['reportDate']
+          assert current['requestId'] == request['requestId']
+          assert len(current['items']) == 5
+          assert current == read(f'data/world-notes/archive/{date}.json')
+          assert date in read('data/world-notes/index.json')['dates']
+          PY
+      # 成品提交后只请求一次统一部署，并等待本次请求对应的运行成功。
+      - name: Deploy World Notes through unified Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/deploy_pages.py

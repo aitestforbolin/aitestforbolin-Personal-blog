@@ -9,6 +9,7 @@ description: Research daily U.S. market commentary; the publisher merges Yahoo q
 - Use GitHub Connector for every repository read and write. 
 - Determine the latest completed NYSE regular session (09:30–16:00 ET close benchmark, covering the full 23/5 trade date from 21:00 ET the prior evening plus major post-close corporate events). Stop without publishing on Shanghai mornings after a weekend or U.S. exchange holiday with no new completed regular session. 
 - Commit ONLY `data/market-briefing-commentary.json` with `{ asOf, previousTradingDate, publishedAt (+08:00 ISO), view, verdict, sourceAudit: { evidenceUrls } }` (no extra fields or `markets`).
+- The publisher saves the report, archive and status, then calls `deploy-pages.yml` once and waits for that deployment run before emailing. Do not request a legacy Pages rebuild or add deployment-trigger commits.
 - If research or submission fails, record failed status in `data/run-status.json` (`runDate`, `asOf`, `stage`, `reasonCode`) using commit prefix `"Finalize early market briefing status"`.
 
 ## 2. Research (2–3 focused searches)
@@ -26,3 +27,4 @@ description: Research daily U.S. market commentary; the publisher merges Yahoo q
   - `宏观资产（美股时段）：` Connect the macro/policy trigger → Fed expectations & Treasury yields → only the 1–2 cross-asset ripples that mattered. Explain why key levels held or broke rather than calling the roll of every asset.
   - `看法和观点：` Zero recap of paragraphs 1–2. Pinpoint what market consensus or habit yesterday's move just broke (or confirmed), the sharpest contradiction in current pricing, and the 1–2 decisive tests over the next 1–3 days (Beijing time) with clear directional stakes.
 - **`verdict`**: One plain, crisp sentence (≤55 Chinese characters): `昨日属于：[核心主线]的一天，[真实资金格局]，[下一个决胜关口]。`
+

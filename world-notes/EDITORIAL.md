@@ -54,10 +54,11 @@
 1. **提交发布请求**：写入 `data/world-notes-publish-request.json`（结构校验以 `scripts/publish_world_notes.py` 为准）：
    * 顶层：`requestId`（唯一安全字符）、`payload`（`schemaVersion: 1`、`reportDate`: 上海当天、`items`: 长度固定为 5）。
    * 单条字段：`id`（日期+英文短名）、`title`、`body`、`location`、`materialDate`、`evidenceType`、`category`（`数据`/`规则`/`报道`/`个体`）、`sources`（数组，每项含 `publisher`、`url`、`evidence` 关键句或条款位置，不复制全文）、`image`（对象或 `null`）。**不得设置 `initialEdition`**。
-2. **等待归档并触发部署**：等待 `Publish World Notes` Action 成功，回读当天归档、`data/world-notes.json` 和 `index.json` 确认 `requestId` 与条目一致；随后更新 `data/world-notes-deploy-trigger.json`（含 `reportDate`、`requestId`、`verifiedAt`，重跑前先查重避免重复写入）以触发 Pages 构建。
+2. **等待归档和统一部署**：`Publish World Notes` Action 生成并核对当天归档、`data/world-notes.json` 和 `index.json`，确认 `requestId` 与条目一致后，自动调用一次 `.github/workflows/deploy-pages.yml` 并等待该次部署成功。GPT 等待此 Action 成功后回读核验，不另写部署触发文件、不重复请求部署；失败时先检查原 Action 与其日志中关联的部署运行 ID。
 3. **公开验收**：使用 HTTP 或网页读取工具确认公开站点 `https://aitestforbolin.github.io/aitestforbolin-Personal-blog/` 的 `data/world-notes.json` 与 `data/world-notes/archive/YYYY-MM-DD.json` 回读一致后，在会话返回今日标题与 `world-notes/?date=YYYY-MM-DD`。
 4. **失败降级与邮件告警**：不发布 1–4 条半期内容，不用旧稿凑数。若无法完成发布、Action/部署失败或无法确认公开上线，必须通过 Gmail 给自己（`to=me`）发送故障邮件：
    * 主题：`世界切片未发布/发布待确认｜YYYY-MM-DD`
    * 正文：写明日期、失败阶段、已确认原因、是否已写入仓库、当前可读期数链接及已采取的恢复动作。
    * 发送后按邮件 ID 回读核验；当天同一故障不重复发，恢复后可回复该邮件。
+
 

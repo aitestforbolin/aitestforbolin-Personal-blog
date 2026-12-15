@@ -109,4 +109,6 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
      git commit -m "Publish Polymarket Radar for <reportDate>"
      git push origin main
      ```
+   - Push all final JSON files in one commit. The final `data/polymarket-radar.json` push triggers the unified `deploy-pages.yml`; do not also dispatch another deployment. Wait for this deployment to succeed before claiming the edition is live.
    - Do **not** send an email notification unless the user explicitly asks to enable email alerts later.
+
