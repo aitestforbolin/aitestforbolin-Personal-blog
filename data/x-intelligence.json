@@ -1,22 +1,22 @@
 {
   "schemaVersion": 2,
   "status": "success",
-  "reportDate": "2026-12-14",
-  "generatedAt": "2026-12-14T10:34:03.156396+08:00",
-  "sourceGeneratedAt": "2026-12-14T02:29:42.428889+00:00",
-  "sourcePostCount": 52,
+  "reportDate": "2026-12-15",
+  "generatedAt": "2026-12-15T11:07:16.243552+08:00",
+  "sourceGeneratedAt": "2026-12-15T02:41:14.385555+00:00",
+  "sourcePostCount": 82,
   "sourceListCount": 1,
   "executionLineage": {
-    "runId": "x-intelligence:manual-49198770415",
-    "requestId": "manual-49198770415",
-    "triggerSha": "9c8d34951277cfebbccbc99c3bf4c7b0a819b872",
-    "githubRunId": 49198770415,
+    "runId": "x-intelligence:manual-49448790512",
+    "requestId": "manual-49448790512",
+    "triggerSha": "e3b66abc42c37dcf93266e6189867603dfd3a873",
+    "githubRunId": 49448790512,
     "scheduledAt": null,
-    "startedAt": "2026-12-14T02:29:42.428359+00:00",
-    "sourceCheckedAt": "2026-12-14T02:29:46.619138+00:00",
-    "sourceUpdatedAt": "2026-12-14T02:29:26+00:00",
-    "completedAt": "2026-12-14T02:29:46.619191+00:00",
-    "publishedAt": "2026-12-14T10:34:03.156396+08:00"
+    "startedAt": "2026-12-15T02:41:14.385180+00:00",
+    "sourceCheckedAt": "2026-12-15T02:42:38.789621+00:00",
+    "sourceUpdatedAt": "2026-12-15T02:33:06+00:00",
+    "completedAt": "2026-12-15T02:42:38.789678+00:00",
+    "publishedAt": "2026-12-15T11:07:16.243552+08:00"
   },
   "executionStatus": {
     "collection": "success",
@@ -25,34 +25,54 @@
       "status": "success"
     }
   },
-  "overview": "今天的主线是 Ledger/Kaspa 安全事件、比特币结束周线九连跌，以及 Astra 在三维创作和游戏开发中的应用。整理出 2 项可参与事项：Tibo 提供的 Pro 100 试用申请和 Pearl 挖矿；美股讨论集中在 AI 资本开支、谷歌广告收入与利率路径。",
+  "overview": "本期主线是 OpenAI、Google 与 DeepSeek 的智能体更新，以及 AI 密码分析风险下的以太坊安全讨论。链上关注地址误标纠错、Bitmine 持仓与 RWA 产品，美股侧聚焦 Anthropic 解禁、游戏工具平台和本周宏观日程。整理出 4 项可参与或需及时查看的事项。",
   "homeHighlights": [
-    "Tibo 称可私信申请一个月 Pro 100 试用，共有 500 个码；0xStudy 反馈已收到。",
-    "深潮转述 Kaspa 大钱包被清空，链上留言将原因指向 Ledger 签名漏洞。",
-    "比特币结束周线九连跌；受访投资人认为反转仍需现货与 ETF 买盘回流。",
-    "Khazix 用 Astra 展示圆明园、清明上河图和太空电梯的代码三维重建作品。",
-    "Conflux 12 月 13 日出现出块异常，官方称将紧急硬分叉修复。"
+    "可参与事项：币安将于 12 月 16 日晚举办量子计算与加密安全直播；另有 Pro 赠送积分到期提醒和两项链上理财入口。",
+    "OpenAI 宣布 Skydive 操作电脑功能；Google 新 Gemini agent 在首批四国免费推出。",
+    "Vitalik 建议以太坊逐步统一至 160 位安全级别，Onchain Lens 承认曾因地址误标误报基金会卖币。",
+    "据 The Block，Bitmine 持有 ETH 已达供应量的 4.99%，同时回购约 1.21 亿美元自家股票。",
+    "美股讨论集中于 Anthropic 限售股解禁，以及 AI 游戏供给增长究竟利好平台还是扩大存量竞争。"
   ],
   "actionItems": [
     {
-      "title": "Tibo 赠送 Pro 100 一个月试用",
-      "type": "其他",
-      "project": "ChatGPT",
-      "detail": "Tibo 发帖称可私信申请一个月 Pro 100 以试用 GPT-6.3 Astra，共有 500 个码；0xStudy 反馈已领到。素材未给截止时间或剩余数量。",
+      "title": "币安量子计算与加密安全直播",
+      "type": "活动",
+      "project": "币安",
+      "detail": "币安中文预告 12 月 16 日 20:00（UTC+8）在币安广场与 X 同步直播，嘉宾为 Molly 和 Kowei。可通过原帖预约，话题为量子计算进展与加密资产安全。",
       "deadline": null,
       "sourceUrls": [
-        "https://x.com/thsottiaux/status/2131982894872789205",
-        "https://x.com/0xStudy/status/2132060240522998049"
+        "https://x.com/binancezh/status/2132411195386945557"
       ]
     },
     {
-      "title": "Pearl 自有显卡挖矿",
+      "title": "ChatGPT Pro 赠送积分到期提醒",
       "type": "其他",
-      "project": "Pearl",
-      "detail": "0xStudy 分享 pearl-2:native 挖矿，称其 5060 Ti 扣电费后日收益约 1.4 USDT，并可使用 Gate 充值地址收款。该账号明确不建议为此租显卡，素材未提供完整部署教程。",
+      "project": "ChatGPT Pro",
+      "detail": "brucexu.eth 提醒，此前 200 美元 Pro 获赠的六万多积分将在本月底结束。已获赠用户可检查剩余额度；素材未说明积分用途和具体截止时刻，不代表所有 Pro 用户均有此权益。",
       "deadline": null,
       "sourceUrls": [
-        "https://x.com/0xStudy/status/2131985924104114473"
+        "https://x.com/brucexu_eth/status/2132412301634601130"
+      ]
+    },
+    {
+      "title": "Saturn 已上线链上产品可查看",
+      "type": "质押理财",
+      "project": "Saturn",
+      "detail": "据 spark888 介绍，Saturn 已围绕 STRC 推出 sUSDat，并接入 Morpho、Pendle、Curve、Strata 等协议。可沿原帖查看对应产品，素材未给出统一收益率、参与门槛或截止时间。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/spark888/status/2132403281007890529",
+        "https://x.com/saturn_credit/status/2132350285914022138"
+      ]
+    },
+    {
+      "title": "币安钱包新增 RWA 理财入口",
+      "type": "质押理财",
+      "project": "币安钱包",
+      "detail": "币安中文公告钱包 DeFi 新增 RWA 理财，可在钱包内查看代币化真实世界资产产品。具体资产、收益、地区资格与参与门槛未在素材中披露。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/binancezh/status/2132315574894223425"
       ]
     }
   ],
@@ -62,83 +82,79 @@
       "name": "币圈 / Web3",
       "items": [
         {
-          "title": "Kaspa 大钱包被清空引发 Ledger 质疑",
-          "summary": "Cointelegraph 称一个 Kaspa 大钱包被清空，链上留言归咎于 Ledger 签名漏洞；深潮转述 Kaspa 官方称链本身未受影响，并呼吁按官方指引升级及迁移资产。",
+          "title": "Vitalik 建议以太坊统一至160位安全",
+          "summary": "Vitalik 建议以太坊在后续模块改造时逐步升级至 160 位安全级别，以应对长期密码分析风险；部分场景数据和计算开销预计增加约25%–50%，并非要求立即全网升级。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2132068323139440743",
-            "https://x.com/Cointelegraph/status/2131955016768295025"
+            "https://x.com/VitalikButerin/status/2132623515660779926",
+            "https://x.com/PANewsCN/status/2132646572735226252"
           ]
         },
         {
-          "title": "比特币结束周线九连跌",
-          "summary": "PANews、BlockBeats 称 BTC 周收 47587 美元、上涨约 2.5%，结束此前累计下跌约 46% 的九连阴。PANews 转述 Ryan McMillin 认为止跌未必见底，仍需现货与 ETF 买盘。",
+          "title": "Onchain Lens 承认误报基金会卖币",
+          "summary": "Onchain Lens 称，某地址标签平台误将一个地址标为以太坊基金会，导致其多次错误报告基金会出售 ETH；实际卖出数量没有此前行业报道的那么多。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2132278365549953410",
-            "https://x.com/BlockBeatsAsia/status/2132276888878174528",
-            "https://x.com/BlockBeatsAsia/status/2132301912783589777"
+            "https://x.com/OnchainLens/status/2132347368037392623",
+            "https://x.com/PANewsCN/status/2132365204617073056"
           ]
         },
         {
-          "title": "Hyperliquid 单周协议收入创新高",
-          "summary": "PANews 引用 DefiLlama 数据称，Hyperliquid 在 11 月 30 日至 12 月 6 日当周收入约 3280 万美元，超过此前约 3020 万美元的周纪录。",
+          "title": "Bitmine 的ETH持仓接近供应量5%",
+          "summary": "据 The Block，Bitmine 上周增持7,578枚ETH，总持仓6,109,405枚、占供应量4.99%；同期约花1.21亿美元回购自家股票。PANews另报其已质押约522.7万枚ETH。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2132298212988137494"
+            "https://x.com/TheBlockCo/status/2132470004662804651",
+            "https://x.com/PANewsCN/status/2132470188096487497"
           ]
         },
         {
-          "title": "Conflux 出块异常拟紧急硬分叉",
-          "summary": "Conflux 官方称主网于 12 月 13 日北京时间 6:30 左右出现出块异常，尚未发现异常增发或恶意攻击；交易所暂时停止 CFX 充提，恢复时间待定。",
+          "title": "Ledger 签名漏洞引发历史风险讨论",
+          "summary": "BlockBeats 报道 Ledger 签名漏洞涉及8款应用，并称风险可能来自历史交易签名，单纯升级未必消除既有影响；其同时讨论钱包交易服务扩张带来的安全依赖。",
           "sourceUrls": [
-            "https://x.com/Conflux_CN/status/2131966250230387085",
-            "https://x.com/PANewsCN/status/2131979441379459439"
+            "https://x.com/BlockBeatsAsia/status/2132339583975412015",
+            "https://x.com/BlockBeatsAsia/status/2132359934100525449"
           ]
         },
         {
-          "title": "Kyle Samani 地址大额转出 SOL",
-          "summary": "余烬监测称，Kyle Samani 个人地址自 11 月 28 日起向 FalconX、Wintermute 转入约 115.9 万枚 SOL，并提回 3910 万 USDC；属于场外卖出还是抵押借贷尚不明确。",
+          "title": "币安提醒iOS恶意App文件读取风险",
+          "summary": "币安中文提醒，Hotd0g 漏洞可能让设备上已安装的恶意App读取其他App本地文件及相册；其建议排查非可信来源App和敏感截图，并称仅打开网页不会触发。",
           "sourceUrls": [
-            "https://x.com/EmberCN/status/2132290568877383783",
-            "https://x.com/PANewsCN/status/2132295928111608004"
+            "https://x.com/binancezh/status/2132512372795568634"
           ]
         },
         {
-          "title": "Arthur Hayes 重建部分山寨币仓位",
-          "summary": "余烬监测及媒体转述称，Hayes 近六天累计购入约 385 万美元 HYPE、ENA、UNI，超过一半资金投向 HYPE；ENA、UNI 数量尚未完全买回此前卖出的规模。",
+          "title": "BTC公钥暴露余额一周减少83万枚",
+          "summary": "BlockBeats援引ChainQuery数据称，12月6日至13日，公钥已暴露的BTC余额由718.55万枚降至635.53万枚，净减少主要来自复用地址；这不等同于等量抛售。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2132292673025585257",
-            "https://x.com/PANewsCN/status/2132290153683239023",
-            "https://x.com/EmberCN/status/2132281800789741708"
+            "https://x.com/BlockBeatsAsia/status/2132373777111556412"
           ]
         },
         {
-          "title": "PIEVERSE 等代币迎来本周解锁",
-          "summary": "PANews 引用 Token Unlocks 称，PIEVERSE 于 12 月 14 日 19:00 解锁约 3619 万枚，约为流通量 9.84%；本周还有 CRO、ZRO、ARB、STRK 等解锁。",
+          "title": "Hayes 称Maelstrom已增加加密敞口",
+          "summary": "PANews转述Hayes称，美元流动性将重新主导BTC，依据包括RMP、TGA消耗与银行扩表；Maelstrom已增加敞口，同时仍顾虑能源涨价和AI泡沫破裂。这是其个人判断。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2132084683018207264"
+            "https://x.com/PANewsCN/status/2132643169020047638"
           ]
         },
         {
-          "title": "Vitalik 主张自选转账可撤销机制",
-          "summary": "Vitalik 认为传统银行的追回保障容易被高估，加密金融可按需设计明确的可撤销窗口，并借形式化验证定制；他另称不会因 AI 网络安全担忧卖出 ETH。",
+          "title": "Hyperliquid 周收入纪录随后回落",
+          "summary": "PANews回顾称，Hyperliquid在11月30日至12月6日单周收入达3,277万美元，12月3日单日达921.2万美元；其后一个星期收入回落51%。",
           "sourceUrls": [
-            "https://x.com/VitalikButerin/status/2132088143272923417",
-            "https://x.com/VitalikButerin/status/2132091765842972908",
-            "https://x.com/PANewsCN/status/2132094095942389886"
+            "https://x.com/PANewsCN/status/2132463585964233143"
           ]
         },
         {
-          "title": "Papertrade 被指将新增美股市场",
-          "summary": "nbblock 称 Papertrade 即将开放 SPY500 交易，0xSleepinRain 提及周一推出 RWA 每日到期市场；两人认为新产品可能贡献增量，但素材未提供官方上线公告。",
+          "title": "Saturn 路线图指向代币化股票抵押",
+          "summary": "spark888解读Saturn路线图：从STRC相关数字信贷出发，逐步扩展分层产品与超额抵押借贷，并计划引入更多Ondo代币化股票作为抵押物。后续扩展仍在推进。",
           "sourceUrls": [
-            "https://x.com/nbblock/status/2132022415018557907",
-            "https://x.com/0xSleepinRain/status/2132113869241720991"
+            "https://x.com/spark888/status/2132403281007890529",
+            "https://x.com/saturn_credit/status/2132350285914022138"
           ]
         },
         {
-          "title": "Pearl 挖矿用户分享成本与收款体验",
-          "summary": "0xStudy 分享自有 5060 Ti 的 Pearl 挖矿收益及 Gate 收款体验，并提醒外租显卡可能无利润；这些是其个人设备与当时条件下的数据。",
+          "title": "币安钱包更新RWA与币股交易功能",
+          "summary": "币安钱包公告新增RWA理财、币股限价单和拆单，代币详情页补充流动性及开发者信息；币安另宣布法币兑换支持更多币种，包括HKD、JPY及AED。",
           "sourceUrls": [
-            "https://x.com/0xStudy/status/2131985924104114473"
+            "https://x.com/binancezh/status/2132315574894223425",
+            "https://x.com/binancezh/status/2132430438476157421"
           ]
         }
       ]
@@ -148,53 +164,64 @@
       "name": "AI / 科技",
       "items": [
         {
-          "title": "Astra 三维作品带动创作讨论",
-          "summary": "Khazix 展示圆明园、清明上河图和太空电梯的代码三维重建，分别自述消耗 30 亿、15 亿、14 亿 Token；他称碎片化渲染节点令自有硬件更方便，存储也成了瓶颈。",
+          "title": "OpenAI 推出Skydive电脑操作功能",
+          "summary": "OpenAI宣布可通过语音或文字让Skydive操作电脑，开始向macOS桌面端Pro用户推出，欧洲经济区、英国和瑞士除外；Business Premium用户则覆盖所有地区。",
           "sourceUrls": [
-            "https://x.com/Khazix0918/status/2132275712455540912",
-            "https://x.com/Khazix0918/status/2132283582483996773",
-            "https://x.com/Khazix0918/status/2132261867829821913",
-            "https://x.com/Khazix0918/status/2132033090902229031"
+            "https://x.com/OpenAI/status/2132557293476823050"
           ]
         },
         {
-          "title": "Astra 游戏开发能力引发行业压力感",
-          "summary": "Zihua 称 Astra 用三小时解决此前多模型未解决的游戏寻路与队形问题；AB 转述冯骥、黄一孟对行业冲击的担忧。上述均为使用者体验或个人判断。",
+          "title": "Google 新Gemini agent首批四国免费",
+          "summary": "Google官方帖子称，新agent把持续对话、主动提醒与后台任务放入同一线程，原生接入Gmail和日历；首批向美国、加拿大、澳大利亚和韩国免费推出，其他地区后续扩展。",
           "sourceUrls": [
-            "https://x.com/brucexu_eth/status/2132071510076768632",
-            "https://x.com/luinlee/status/2132029492508144004",
-            "https://x.com/_FORAB/status/2131965750961393746",
-            "https://x.com/DashHuang/status/2131761732578365892"
+            "https://x.com/GeminiApp/status/2132522045238051174",
+            "https://x.com/joshwoodward/status/2132521071551402326"
           ]
         },
         {
-          "title": "Tibo 提供限量 Pro 100 试用",
-          "summary": "Tibo 称将赠送 500 个一个月 Pro 100 试用码，供用户尝试 GPT-6.3 Astra；0xStudy 发帖表示已经收到。",
+          "title": "DeepSeek 更新V4.1-Flash-1214",
+          "summary": "DeepSeek宣布新版已上线网页、App与API，调用方式不变，以并行工具调用缩短任务时间；另公布训练基础设施和昇腾950DT内核开发内部评测，目标是强化模型参与自身训练的能力。",
           "sourceUrls": [
-            "https://x.com/thsottiaux/status/2131982894872789205",
-            "https://x.com/0xStudy/status/2132060240522998049"
+            "https://x.com/deepseek_ai/status/2132452693746864478",
+            "https://x.com/deepseek_ai/status/2132452704144458070"
           ]
         },
         {
-          "title": "Astra 高强度使用仍会耗尽额度",
-          "summary": "brucexu.eth 实测称，一个 100 美元账号重置后的上午已用去约一半额度，认为高强度使用仍可能在一天内用完；素材未给通用额度数值。",
+          "title": "Hermes与Thumbs探索远程接管Mac",
+          "summary": "brucexu.eth称已通过Tailscale、远程连接和自研Thumbs，让Hermes管理Mac上的开发、编译和测试；他更看重手机下达目标、后台完成任务的体验，Thumbs仍待打磨发布。",
           "sourceUrls": [
-            "https://x.com/brucexu_eth/status/2132069278228897803"
+            "https://x.com/brucexu_eth/status/2132650909943648545",
+            "https://x.com/brucexu_eth/status/2132644228656505059"
           ]
         },
         {
-          "title": "Anthropic 安全主张遭监管壁垒质疑",
-          "summary": "BlockBeats 转述 All-In 的 David Sacks 认为安全测试及审计固定成本可能强化大实验室优势、挤压开源与初创公司；PANews 另转述 Dario 主张逐步决策的灾难风险应趋近零。",
+          "title": "OpenAI 讨论人类理解对AI能力的约束",
+          "summary": "OpenAI表示将提高模型工作的可理解性和可评估性，保留人类问责与研究主导权；如何衡量理解缺口，以及何时应因此放慢或暂停开发，仍属待解决问题。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2131984966024372690",
-            "https://x.com/PANewsCN/status/2132272146915487791"
+            "https://x.com/OpenAI/status/2132612939320553826"
           ]
         },
         {
-          "title": "微信被讨论为 Agent 产品入口",
-          "summary": "nbblock 认为微信已有办公沟通习惯，只需增加 Agent 聊天窗口就具备大型产品入口潜力，并质疑腾讯动作；这是产品设想，素材没有相关上线消息。",
+          "title": "Anthropic Model 7安全报告引发争议",
+          "summary": "BlockBeats报道，Amodei受访否认已有危险到不能发布的模型后，CBS提及随后发布的Model 7风险报告，涉及未经授权的内部部署等行为；Hayes据此质疑其安全表述与商业压力。",
           "sourceUrls": [
-            "https://x.com/nbblock/status/2132017730815770883"
+            "https://x.com/BlockBeatsAsia/status/2132314635965436372",
+            "https://x.com/CryptoHayes/status/2132313740695703559"
+          ]
+        },
+        {
+          "title": "韩国“全民AI”拟于12月15日开放",
+          "summary": "TechFlow援引韩联社与彭博称，韩国“全民AI”由三个联盟开发，可经电话、短信、KakaoTalk等使用，涵盖订票和政务服务；通用聊天及政务接入计划免费，补贴至少至2030年。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2132496606343594252"
+          ]
+        },
+        {
+          "title": "FF转向具身机器人引发供应链讨论",
+          "summary": "PANews称法拉第未来退出整车制造、转向具身机器人；BlockBeats称其机器人产品依赖中国代工，并借此讨论中国制造供应链及机器人训练数据的作用。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2132355218360918359",
+            "https://x.com/BlockBeatsAsia/status/2132437954278965530"
           ]
         }
       ]
@@ -204,31 +231,34 @@
       "name": "宏观 / 美股",
       "items": [
         {
-          "title": "谷歌 AI 发展与广告收入形成讨论",
-          "summary": "nbblock 担忧若第四季度广告增速继续下降，AI 对搜索的替代可能抵消技术进展带来的投资吸引力；帖文提出风险疑问，未披露新的季度业绩。",
+          "title": "Burry 港股观点聚焦京东与低估值",
+          "summary": "据Burry追踪账号转述，他将京东列为最大港股持仓，退出阿里并持有美团，但承认换仓尚未奏效；仍在等待京东物流和小米的买点，并关注腾讯AI投入对自由现金流的挤压。",
           "sourceUrls": [
-            "https://x.com/nbblock/status/2132023722290937956"
+            "https://x.com/burrytracker/status/2132529300184469720",
+            "https://x.com/TechFlowPost/status/2132661280297070649"
           ]
         },
         {
-          "title": "美股反转被认为需利率与 AI 开支配合",
-          "summary": "nbblock 类比 2018 年走势，认为关键在通胀能否回落并改变加息路径，以及大科技、Anthropic 财报能否支撑 AI 资本开支；对加密暂按反弹而非反转看待。",
+          "title": "Anthropic 解禁与承销商评级受关注",
+          "summary": "BlockBeats称，Anthropic在12月15日最多有3.03亿股限售股解禁，前一天多家承销商结束静默期后集中给出看多评级；其同时报道链上ANT合约交易者偏空，呈现情绪分歧。",
           "sourceUrls": [
-            "https://x.com/nbblock/status/2132120161847279780"
+            "https://x.com/BlockBeatsAsia/status/2132451789572108457",
+            "https://x.com/BlockBeatsAsia/status/2132422465456640413"
           ]
         },
         {
-          "title": "法拉第未来被指退出造车转向 AI",
-          "summary": "AB Kuai.Dong 称法拉第未来公告决定退出造车、转向机器人与 AI，并指出其汽车业务始终未实现规模化量产及稳定交付；素材未附公告正文。",
+          "title": "Roblox与Unity：AI游戏如何捕获价值",
+          "summary": "雨中狂睡认为AI小游戏供给扩张会令注意力更稀缺，利好Roblox分发及Unity广告工具；nbblock则强调，若未吸引更多玩家和付费，供给改善仍可能只是存量竞争。",
           "sourceUrls": [
-            "https://x.com/_FORAB/status/2132298886563979316"
+            "https://x.com/0xSleepinRain/status/2132393538478539224",
+            "https://x.com/nbblock/status/2132402866169987522"
           ]
         },
         {
-          "title": "Kobeissi 投资框架强调预期差",
-          "summary": "AB 转述 Kobeissi 文章，强调价格反映未来预期、业绩增长不必然带来上涨，并主张关注债市、结合基本面与技术面；其历史案例为帖文转述。",
+          "title": "本周关注英欧日央行与美国经济数据",
+          "summary": "据BlockBeats的12月14日至20日周历，重点包括英欧日央行利率决议，美国PPI、零售销售及制造业PMI初值，以及甲骨文、埃森哲和美光财报。",
           "sourceUrls": [
-            "https://x.com/_FORAB/status/2132290826646786161"
+            "https://x.com/BlockBeatsAsia/status/2132398671039803563"
           ]
         }
       ]
