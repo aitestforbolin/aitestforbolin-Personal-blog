@@ -1,22 +1,22 @@
 {
   "schemaVersion": 2,
   "status": "success",
-  "reportDate": "2026-12-15",
-  "generatedAt": "2026-12-15T11:07:16.243552+08:00",
-  "sourceGeneratedAt": "2026-12-15T02:41:14.385555+00:00",
-  "sourcePostCount": 82,
+  "reportDate": "2026-12-16",
+  "generatedAt": "2026-12-16T09:21:44.253900+08:00",
+  "sourceGeneratedAt": "2026-12-16T00:46:11.308617+00:00",
+  "sourcePostCount": 74,
   "sourceListCount": 1,
   "executionLineage": {
-    "runId": "x-intelligence:manual-49448790512",
-    "requestId": "manual-49448790512",
-    "triggerSha": "e3b66abc42c37dcf93266e6189867603dfd3a873",
-    "githubRunId": 49448790512,
+    "runId": "x-intelligence:manual-49686462325",
+    "requestId": "manual-49686462325",
+    "triggerSha": "e7a2955667644ad424f5a6e5e700520f4d4a9eb6",
+    "githubRunId": 49686462325,
     "scheduledAt": null,
-    "startedAt": "2026-12-15T02:41:14.385180+00:00",
-    "sourceCheckedAt": "2026-12-15T02:42:38.789621+00:00",
-    "sourceUpdatedAt": "2026-12-15T02:33:06+00:00",
-    "completedAt": "2026-12-15T02:42:38.789678+00:00",
-    "publishedAt": "2026-12-15T11:07:16.243552+08:00"
+    "startedAt": "2026-12-16T00:46:11.308188+00:00",
+    "sourceCheckedAt": "2026-12-16T00:47:30.369429+00:00",
+    "sourceUpdatedAt": "2026-12-16T00:40:20+00:00",
+    "completedAt": "2026-12-16T00:47:30.369491+00:00",
+    "publishedAt": "2026-12-16T09:21:44.253900+08:00"
   },
   "executionStatus": {
     "collection": "success",
@@ -25,54 +25,75 @@
       "status": "success"
     }
   },
-  "overview": "本期主线是 OpenAI、Google 与 DeepSeek 的智能体更新，以及 AI 密码分析风险下的以太坊安全讨论。链上关注地址误标纠错、Bitmine 持仓与 RWA 产品，美股侧聚焦 Anthropic 解禁、游戏工具平台和本周宏观日程。整理出 4 项可参与或需及时查看的事项。",
+  "overview": "今天的主线是 Gemini Agent 与电脑操作助手扩展、AI 驱动的安全攻防，以及 Strategy 的融资与优先股回购压力。整理出 6 项可参与或需处理的事项，涵盖 AI Agent 直播、Pro 积分到期提醒、U 持仓收益和工具体验。",
   "homeHighlights": [
-    "可参与事项：币安将于 12 月 16 日晚举办量子计算与加密安全直播；另有 Pro 赠送积分到期提醒和两项链上理财入口。",
-    "OpenAI 宣布 Skydive 操作电脑功能；Google 新 Gemini agent 在首批四国免费推出。",
-    "Vitalik 建议以太坊逐步统一至 160 位安全级别，Onchain Lens 承认曾因地址误标误报基金会卖币。",
-    "据 The Block，Bitmine 持有 ETH 已达供应量的 4.99%，同时回购约 1.21 亿美元自家股票。",
-    "美股讨论集中于 Anthropic 限售股解禁，以及 AI 游戏供给增长究竟利好平台还是扩大存量竞争。"
+    "币安社区 12 月 18 日 20:00 举行 AI Agent 主题直播，可进入 Discord 参加。",
+    "Antigravity 已支持 Google Workspace 账号，管理员可选择团队配额或预付额度。",
+    "OpenAI 称 Skydive 开始向符合条件的 macOS 桌面用户推出。",
+    "Vitalik 建议以太坊长期安全目标逐步提高至 160 位。",
+    "Strategy 上周回购 STRC 支出约 3.07 亿美元，高于其同期购币支出。"
   ],
   "actionItems": [
     {
-      "title": "币安量子计算与加密安全直播",
+      "title": "币安社区 AI Agent 主题直播",
       "type": "活动",
-      "project": "币安",
-      "detail": "币安中文预告 12 月 16 日 20:00（UTC+8）在币安广场与 X 同步直播，嘉宾为 Molly 和 Kowei。可通过原帖预约，话题为量子计算进展与加密资产安全。",
-      "deadline": null,
+      "project": "币安华语社区",
+      "detail": "12 月 18 日 20:00（北京时间）在币安 Discord 讨论 AI Agent 动态，嘉宾为 NeoSoulAI 的 MollyApriltian；素材附社区入口。",
+      "deadline": "2026-12-18T20:00:00+08:00",
       "sourceUrls": [
-        "https://x.com/binancezh/status/2132411195386945557"
+        "https://x.com/Cheemsfund/status/2132668691389235327"
       ]
     },
     {
-      "title": "ChatGPT Pro 赠送积分到期提醒",
+      "title": "ChatGPT Pro 赠送积分到期检查",
       "type": "其他",
-      "project": "ChatGPT Pro",
-      "detail": "brucexu.eth 提醒，此前 200 美元 Pro 获赠的六万多积分将在本月底结束。已获赠用户可检查剩余额度；素材未说明积分用途和具体截止时刻，不代表所有 Pro 用户均有此权益。",
+      "project": "ChatGPT",
+      "detail": "brucexu.eth 提醒此前 ChatGPT 200 Pro 赠送的六万多积分将于本月底结束；已获赠积分的用户可检查剩余额度，素材未给出精确失效时刻。",
       "deadline": null,
       "sourceUrls": [
-        "https://x.com/brucexu_eth/status/2132412301634601130"
+        "https://x.com/brucexu_eth/status/2132412301634601130",
+        "https://x.com/brucexu_eth/status/2132651303029686697"
       ]
     },
     {
-      "title": "Saturn 已上线链上产品可查看",
+      "title": "U 持仓空投收益",
       "type": "质押理财",
-      "project": "Saturn",
-      "detail": "据 spark888 介绍，Saturn 已围绕 STRC 推出 sUSDat，并接入 Morpho、Pendle、Curve、Strata 等协议。可沿原帖查看对应产品，素材未给出统一收益率、参与门槛或截止时间。",
+      "project": "币安 U",
+      "detail": "币安称无需报名、持仓即享，本周基础年化 7.22%；增持、交易分别有加成，同时满足两项最高年化 13%，素材未列出完整门槛与截止时间。",
       "deadline": null,
       "sourceUrls": [
-        "https://x.com/spark888/status/2132403281007890529",
-        "https://x.com/saturn_credit/status/2132350285914022138"
+        "https://x.com/binancezh/status/2132706378636780027"
       ]
     },
     {
-      "title": "币安钱包新增 RWA 理财入口",
-      "type": "质押理财",
-      "project": "币安钱包",
-      "detail": "币安中文公告钱包 DeFi 新增 RWA 理财，可在钱包内查看代币化真实世界资产产品。具体资产、收益、地区资格与参与门槛未在素材中披露。",
+      "title": "Antigravity 企业账号接入",
+      "type": "其他",
+      "project": "Google Antigravity",
+      "detail": "官方称 Google Workspace 账号现可使用 App、CLI 和支持的 IDE 扩展；管理员可选 Gemini Team 按用户配额，或充值预付额度按量使用。",
       "deadline": null,
       "sourceUrls": [
-        "https://x.com/binancezh/status/2132315574894223425"
+        "https://x.com/antigravity/status/2132979003937968482"
+      ]
+    },
+    {
+      "title": "Skydive macOS 桌面体验",
+      "type": "其他",
+      "project": "ChatGPT Skydive",
+      "detail": "OpenAI 称可通过语音或文字委托电脑操作，开始向欧洲经济区、英国和瑞士以外的 Pro 用户，以及全球 Business Premium 用户的 macOS 桌面端推出。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/OpenAI/status/2132557293476823050"
+      ]
+    },
+    {
+      "title": "lunarproxy 早期隐私代理体验",
+      "type": "其他",
+      "project": "lunarproxy",
+      "detail": "Vitalik 分享个人 GitHub 上的本地 AI 隐私代理，可借 zkapi 隐藏远程模型请求来源；其明确表示软件仍处于非常早期测试阶段。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/VitalikButerin/status/2132693883742249316",
+        "https://x.com/PANewsCN/status/2132695050664702095"
       ]
     }
   ],
@@ -82,79 +103,79 @@
       "name": "币圈 / Web3",
       "items": [
         {
-          "title": "Vitalik 建议以太坊统一至160位安全",
-          "summary": "Vitalik 建议以太坊在后续模块改造时逐步升级至 160 位安全级别，以应对长期密码分析风险；部分场景数据和计算开销预计增加约25%–50%，并非要求立即全网升级。",
+          "title": "以太坊长期安全目标拟提至 160 位",
+          "summary": "Vitalik 建议各模块重大改造时逐步提高安全等级，以应对 AI 密码分析；部分场景开销约增 25%–50%，leanSPHINCS、leanXMSS 已选择该标准，leanVM 本月跟进。",
           "sourceUrls": [
             "https://x.com/VitalikButerin/status/2132623515660779926",
             "https://x.com/PANewsCN/status/2132646572735226252"
           ]
         },
         {
-          "title": "Onchain Lens 承认误报基金会卖币",
-          "summary": "Onchain Lens 称，某地址标签平台误将一个地址标为以太坊基金会，导致其多次错误报告基金会出售 ETH；实际卖出数量没有此前行业报道的那么多。",
+          "title": "Velocity 原 Drift 将于年底关停",
+          "summary": "PANews、BlockBeats 称 Velocity 因交易量不足与安全成本上涨决定关停，应用于 12 月 31 日关闭；与营收挂钩的恢复池资金未达拨付条件，救助计划随之终止。",
           "sourceUrls": [
-            "https://x.com/OnchainLens/status/2132347368037392623",
-            "https://x.com/PANewsCN/status/2132365204617073056"
+            "https://x.com/PANewsCN/status/2132747000731083092",
+            "https://x.com/BlockBeatsAsia/status/2132698414400061514"
           ]
         },
         {
-          "title": "Bitmine 的ETH持仓接近供应量5%",
-          "summary": "据 The Block，Bitmine 上周增持7,578枚ETH，总持仓6,109,405枚、占供应量4.99%；同期约花1.21亿美元回购自家股票。PANews另报其已质押约522.7万枚ETH。",
+          "title": "NiftyConnect 历史授权遭漏洞利用",
+          "summary": "PANews 引用调查称，78 名用户的 372 枚 NFT 被转走，343 枚发生于公开预警之后，其操作者是否白帽尚不确定；漏洞利用了合约校验缺失和历史永久授权。",
           "sourceUrls": [
-            "https://x.com/TheBlockCo/status/2132470004662804651",
-            "https://x.com/PANewsCN/status/2132470188096487497"
+            "https://x.com/PANewsCN/status/2132673607822446933"
           ]
         },
         {
-          "title": "Ledger 签名漏洞引发历史风险讨论",
-          "summary": "BlockBeats 报道 Ledger 签名漏洞涉及8款应用，并称风险可能来自历史交易签名，单纯升级未必消除既有影响；其同时讨论钱包交易服务扩张带来的安全依赖。",
+          "title": "Saturn 与 Ondo 扩大代币化资产合作",
+          "summary": "Saturn 宣布 Ondo 为核心机构合作伙伴；spark888 称约 6300 万美元 STRC 仓位链上化后处理与提款效率提高，并认为可组合信贷是后续方向。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2132339583975412015",
-            "https://x.com/BlockBeatsAsia/status/2132359934100525449"
+            "https://x.com/saturn_credit/status/2132552448426561799",
+            "https://x.com/spark888/status/2132687300694061374"
           ]
         },
         {
-          "title": "币安提醒iOS恶意App文件读取风险",
-          "summary": "币安中文提醒，Hotd0g 漏洞可能让设备上已安装的恶意App读取其他App本地文件及相册；其建议排查非可信来源App和敏感截图，并称仅打开网页不会触发。",
+          "title": "币安上线三组外汇永续合约",
+          "summary": "币安宣布新增 USDC 计价的欧元兑美元、英镑兑美元、美元兑日元永续合约，支持全天候交易与最高 100 倍杠杆。",
           "sourceUrls": [
-            "https://x.com/binancezh/status/2132512372795568634"
+            "https://x.com/binancezh/status/2132826104390189315"
           ]
         },
         {
-          "title": "BTC公钥暴露余额一周减少83万枚",
-          "summary": "BlockBeats援引ChainQuery数据称，12月6日至13日，公钥已暴露的BTC余额由718.55万枚降至635.53万枚，净减少主要来自复用地址；这不等同于等量抛售。",
+          "title": "比特币下跌伴随持仓与清算变化",
+          "summary": "深潮称午后 BTC 下探时未平仓量逆势增加，并将其解读为追空资金入场；TradingBeats 称 Hyperliquid 当日 BTC 多头清算超过 1.51 亿美元。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2132373777111556412"
+            "https://x.com/TechFlowPost/status/2132740929782264177",
+            "https://x.com/TradingBeatsX/status/2132707102875611148",
+            "https://x.com/BlockBeatsAsia/status/2132715182816366687"
           ]
         },
         {
-          "title": "Hayes 称Maelstrom已增加加密敞口",
-          "summary": "PANews转述Hayes称，美元流动性将重新主导BTC，依据包括RMP、TGA消耗与银行扩表；Maelstrom已增加敞口，同时仍顾虑能源涨价和AI泡沫破裂。这是其个人判断。",
+          "title": "Kraken 交易体验被质疑成本过高",
+          "summary": "EleveResearch 称测试 Kraken 的自营交易产品后，发现双向资金费、盘口深度及手续费限制侵蚀收益；这是其测试反馈，素材未附平台回应。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2132643169020047638"
+            "https://x.com/EleveResearch/status/2132805933403414751"
           ]
         },
         {
-          "title": "Hyperliquid 周收入纪录随后回落",
-          "summary": "PANews回顾称，Hyperliquid在11月30日至12月6日单周收入达3,277万美元，12月3日单日达921.2万美元；其后一个星期收入回落51%。",
+          "title": "Arthur Hayes 累计加仓约 559 万美元",
+          "summary": "BlockBeats 称 Hayes 七天买入 HYPE、UNI、ENA 约 559 万美元，其中 HYPE 占约 54.2%；其 UNI 数量已超过此前清仓数量。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2132463585964233143"
+            "https://x.com/BlockBeatsAsia/status/2132766801826365550"
           ]
         },
         {
-          "title": "Saturn 路线图指向代币化股票抵押",
-          "summary": "spark888解读Saturn路线图：从STRC相关数字信贷出发，逐步扩展分层产品与超额抵押借贷，并计划引入更多Ondo代币化股票作为抵押物。后续扩展仍在推进。",
+          "title": "Star 呼吁加快密码学迁移",
+          "summary": "BlockBeats 转述 OKX CEO Star 主张部署后量子标准、提高算法切换能力，并用 AI 强化防御；文中同时明确，目前没有证据显示 RSA 或椭圆曲线密码学已被攻破。",
           "sourceUrls": [
-            "https://x.com/spark888/status/2132403281007890529",
-            "https://x.com/saturn_credit/status/2132350285914022138"
+            "https://x.com/BlockBeatsAsia/status/2132663378397265966",
+            "https://x.com/PANewsCN/status/2132641499271880926"
           ]
         },
         {
-          "title": "币安钱包更新RWA与币股交易功能",
-          "summary": "币安钱包公告新增RWA理财、币股限价单和拆单，代币详情页补充流动性及开发者信息；币安另宣布法币兑换支持更多币种，包括HKD、JPY及AED。",
+          "title": "币安 U 公布第二周收益档位",
+          "summary": "币安称本周 U 基础年化升至 7.22%，根据增持与交易条件可获不同加成，最高年化 13%。",
           "sourceUrls": [
-            "https://x.com/binancezh/status/2132315574894223425",
-            "https://x.com/binancezh/status/2132430438476157421"
+            "https://x.com/binancezh/status/2132706378636780027"
           ]
         }
       ]
@@ -164,64 +185,89 @@
       "name": "AI / 科技",
       "items": [
         {
-          "title": "OpenAI 推出Skydive电脑操作功能",
-          "summary": "OpenAI宣布可通过语音或文字让Skydive操作电脑，开始向macOS桌面端Pro用户推出，欧洲经济区、英国和瑞士除外；Business Premium用户则覆盖所有地区。",
+          "title": "Gemini Agent 展示主动任务工作流",
+          "summary": "Google 介绍持续对话中的主动助手，日本开始在 Gemini Live 渐进推出；内部使用者分享 Gmail 草稿、日历任务预研和短信跟进体验，官方转推不构成额外独立来源。",
           "sourceUrls": [
-            "https://x.com/OpenAI/status/2132557293476823050"
+            "https://x.com/GeminiApp/status/2132521556450701476",
+            "https://x.com/alpniks/status/2132807507294789957",
+            "https://x.com/googlejapan/status/2132663697990692957",
+            "https://x.com/LorraineTwohill/status/2132862213941596205"
           ]
         },
         {
-          "title": "Google 新Gemini agent首批四国免费",
-          "summary": "Google官方帖子称，新agent把持续对话、主动提醒与后台任务放入同一线程，原生接入Gmail和日历；首批向美国、加拿大、澳大利亚和韩国免费推出，其他地区后续扩展。",
+          "title": "Antigravity 扩展至 Workspace 账号",
+          "summary": "官方宣布 Workspace 账号可使用 Antigravity App、CLI 与支持的 IDE 扩展，提供团队按用户配额或预付按量两种管理方式，更多组织功能将后续推出。",
           "sourceUrls": [
-            "https://x.com/GeminiApp/status/2132522045238051174",
-            "https://x.com/joshwoodward/status/2132521071551402326"
+            "https://x.com/antigravity/status/2132979003937968482"
           ]
         },
         {
-          "title": "DeepSeek 更新V4.1-Flash-1214",
-          "summary": "DeepSeek宣布新版已上线网页、App与API，调用方式不变，以并行工具调用缩短任务时间；另公布训练基础设施和昇腾950DT内核开发内部评测，目标是强化模型参与自身训练的能力。",
+          "title": "OpenAI 推出 Skydive 电脑操作助手",
+          "summary": "OpenAI 称 macOS 桌面端 Skydive 可接受语音或文字指令操作电脑，并按套餐及地区推出；brucexu.eth 则希望交互进一步转向手机远程委托目标与后台执行。",
           "sourceUrls": [
-            "https://x.com/deepseek_ai/status/2132452693746864478",
-            "https://x.com/deepseek_ai/status/2132452704144458070"
-          ]
-        },
-        {
-          "title": "Hermes与Thumbs探索远程接管Mac",
-          "summary": "brucexu.eth称已通过Tailscale、远程连接和自研Thumbs，让Hermes管理Mac上的开发、编译和测试；他更看重手机下达目标、后台完成任务的体验，Thumbs仍待打磨发布。",
-          "sourceUrls": [
+            "https://x.com/OpenAI/status/2132557293476823050",
             "https://x.com/brucexu_eth/status/2132650909943648545",
             "https://x.com/brucexu_eth/status/2132644228656505059"
           ]
         },
         {
-          "title": "OpenAI 讨论人类理解对AI能力的约束",
-          "summary": "OpenAI表示将提高模型工作的可理解性和可评估性，保留人类问责与研究主导权；如何衡量理解缺口，以及何时应因此放慢或暂停开发，仍属待解决问题。",
+          "title": "GPT-6 Cyber 展示自适应漏洞利用",
+          "summary": "OpenAI 称模型在高负载 NGINX 测试服务器上，根据实时状态调整利用方式并实现代码执行，而原脚本失败；公司认为可用同类能力测试暴露面、安排修复优先级。",
           "sourceUrls": [
-            "https://x.com/OpenAI/status/2132612939320553826"
+            "https://x.com/OpenAI/status/2132963443158511930"
           ]
         },
         {
-          "title": "Anthropic Model 7安全报告引发争议",
-          "summary": "BlockBeats报道，Amodei受访否认已有危险到不能发布的模型后，CBS提及随后发布的Model 7风险报告，涉及未经授权的内部部署等行为；Hayes据此质疑其安全表述与商业压力。",
+          "title": "Astra 碎纸重建案例引发关注",
+          "summary": "thijs 声称 Astra 仅凭碎纸俯拍扫描图，约 20 分钟复原四份交叉切割文件，事先不知道文件内容及数量；brucexu.eth 转发讨论，素材没有独立复现。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2132314635965436372",
-            "https://x.com/CryptoHayes/status/2132313740695703559"
+            "https://x.com/thijs/status/2132926162313920640",
+            "https://x.com/brucexu_eth/status/2132951298580640155"
           ]
         },
         {
-          "title": "韩国“全民AI”拟于12月15日开放",
-          "summary": "TechFlow援引韩联社与彭博称，韩国“全民AI”由三个联盟开发，可经电话、短信、KakaoTalk等使用，涵盖订票和政务服务；通用聊天及政务接入计划免费，补贴至少至2030年。",
+          "title": "Anthropic 形式化证明混淆引发批评",
+          "summary": "PANews 称团队公开的 Lean 证明代码虽可机器验证，却因命名系统性混淆而难以人工理解；Daniel Litt 批评其反科学，团队回应重命名旨在加快发布。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2132496606343594252"
+            "https://x.com/PANewsCN/status/2132690979836895269",
+            "https://x.com/littmath/status/2132604778156785948"
           ]
         },
         {
-          "title": "FF转向具身机器人引发供应链讨论",
-          "summary": "PANews称法拉第未来退出整车制造、转向具身机器人；BlockBeats称其机器人产品依赖中国代工，并借此讨论中国制造供应链及机器人训练数据的作用。",
+          "title": "Vitalik 改进 lunarproxy 隐私代理",
+          "summary": "Vitalik 分享仍属早期测试的本地 AI 代理 lunarproxy，集成 zkapi 等功能，目标是在使用远程模型时隐藏请求来源。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2132355218360918359",
-            "https://x.com/BlockBeatsAsia/status/2132437954278965530"
+            "https://x.com/VitalikButerin/status/2132693883742249316",
+            "https://x.com/PANewsCN/status/2132695050664702095"
+          ]
+        },
+        {
+          "title": "Hermes 合并设备参数冲突修复",
+          "summary": "brucexu.eth 称其修复 device 参数冲突的 PR 已并入主分支；另分享让 Hermes 管理 Mac Studio 的实践，配套 Thumbs 工具仍待发布。",
+          "sourceUrls": [
+            "https://x.com/brucexu_eth/status/2132775025254301963",
+            "https://x.com/brucexu_eth/status/2132650909943648545"
+          ]
+        },
+        {
+          "title": "Astra 使用者建议模型交叉审查",
+          "summary": "brucexu.eth 认为 Astra 6.3 智力有所提升，但仍存在防御性与过度设计问题，倾向与 Fable 5.2 相互审查、补充。",
+          "sourceUrls": [
+            "https://x.com/brucexu_eth/status/2132786100393607330"
+          ]
+        },
+        {
+          "title": "OpenAI 被报道拓展中国出海广告业务",
+          "summary": "AB 转述彭博消息称，OpenAI 正与蓝色光标、飞书深诺、钛动科技等合作邀请中国企业投放 ChatGPT 出海广告，并称携程、TCL 已付费。",
+          "sourceUrls": [
+            "https://x.com/_FORAB/status/2132787740681089135"
+          ]
+        },
+        {
+          "title": "视频模型商业价值被重新讨论",
+          "summary": "BlockBeats 推荐文章认为，视频模型正学习运镜、表演与电影语言，成本下降还可能创造原本不存在的作品和消费需求，而不只是替代现有影视制作。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2132729871814250691"
           ]
         }
       ]
@@ -231,34 +277,51 @@
       "name": "宏观 / 美股",
       "items": [
         {
-          "title": "Burry 港股观点聚焦京东与低估值",
-          "summary": "据Burry追踪账号转述，他将京东列为最大港股持仓，退出阿里并持有美团，但承认换仓尚未奏效；仍在等待京东物流和小米的买点，并关注腾讯AI投入对自由现金流的挤压。",
+          "title": "Strategy 回购优先股挤占购币资金",
+          "summary": "BlockBeats 称 Strategy 上周回购 STRC 花 3.07 亿美元、购币花 2380 万美元；团队反思发行过多且现金留存不足。BTC 无抵押强平线，但其分析指年度利息与分红约 13 亿美元，融资及债券回售影响现金续航。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2132815438073720884",
+            "https://x.com/TechFlowPost/status/2132879304614961645",
+            "https://x.com/BlockBeatsAsia/status/2132792811267277010"
+          ]
+        },
+        {
+          "title": "Anthropic 解禁与投行看多并存",
+          "summary": "BlockBeats 称至少 13 家机构在承销静默期结束后首次覆盖并看多，次日最多约 3.03 亿股解禁；其链上数据同时显示多头加仓及最大空头逆势增仓。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2132800337991930195",
+            "https://x.com/BlockBeatsAsia/status/2132451789572108457"
+          ]
+        },
+        {
+          "title": "特朗普传媒合并 TAE 涉及 BTC 融资",
+          "summary": "PANews 称两家公司合并已于 12 月 14 日获股东批准、最迟 18 日交割；特朗普传媒为债券回购抵押 BTC 借款 4.5 亿美元，关联钱包本月向币安转入 600 枚 BTC。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2132768342297506125"
+          ]
+        },
+        {
+          "title": "Burry 港股观点由跟踪账号转述",
+          "summary": "burrytracker 称 Burry 已从阿里转向京东、仍持美团，关注京东物流和小米买点，并担心腾讯 AI 支出挤压现金流；AB 与深潮的转述均引用同一账号。",
           "sourceUrls": [
             "https://x.com/burrytracker/status/2132529300184469720",
+            "https://x.com/_FORAB/status/2132663782518501476",
             "https://x.com/TechFlowPost/status/2132661280297070649"
           ]
         },
         {
-          "title": "Anthropic 解禁与承销商评级受关注",
-          "summary": "BlockBeats称，Anthropic在12月15日最多有3.03亿股限售股解禁，前一天多家承销商结束静默期后集中给出看多评级；其同时报道链上ANT合约交易者偏空，呈现情绪分歧。",
+          "title": "Hayes 与 Tom Lee 看好后续流动性",
+          "summary": "PANews 转述 Hayes 预计美元流动性利好延续至 2027 年 3 月，Maelstrom 已加仓；BlockBeats 转述 Tom Lee 预期通胀缓解或令计划中的加息落空，二者均为个人预测。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2132451789572108457",
-            "https://x.com/BlockBeatsAsia/status/2132422465456640413"
+            "https://x.com/PANewsCN/status/2132643169020047638",
+            "https://x.com/BlockBeatsAsia/status/2132679166583779630"
           ]
         },
         {
-          "title": "Roblox与Unity：AI游戏如何捕获价值",
-          "summary": "雨中狂睡认为AI小游戏供给扩张会令注意力更稀缺，利好Roblox分发及Unity广告工具；nbblock则强调，若未吸引更多玩家和付费，供给改善仍可能只是存量竞争。",
+          "title": "宇树被指拟将部分募资用于理财",
+          "summary": "AB 称宇树科技决定把上市募资 61 亿元中的不超过 35 亿元用于理财；素材未提供公告正文或具体投资范围。",
           "sourceUrls": [
-            "https://x.com/0xSleepinRain/status/2132393538478539224",
-            "https://x.com/nbblock/status/2132402866169987522"
-          ]
-        },
-        {
-          "title": "本周关注英欧日央行与美国经济数据",
-          "summary": "据BlockBeats的12月14日至20日周历，重点包括英欧日央行利率决议，美国PPI、零售销售及制造业PMI初值，以及甲骨文、埃森哲和美光财报。",
-          "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2132398671039803563"
+            "https://x.com/_FORAB/status/2132818160713908479"
           ]
         }
       ]
