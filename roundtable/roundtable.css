@@ -332,3 +332,12 @@
 .rt-audit-tokens { margin: .65rem 0 0; line-height: 1.9; font-size: .85rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .rt-cast-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 600px) { .rt-cast-grid { grid-template-columns: 1fr; } .rt-audit { padding: .8rem; } }
+
+/* 原片议题导航：时间与短标题整行可点击，手机自动换行。 */
+.rt-audit-timeline { margin-top: .85rem; padding-top: .75rem; border-top: 1px solid #e1e7e3; }
+.rt-audit-nav-title { margin: 0 0 .5rem; color: #586761; font-size: .8rem; }
+.rt-audit-topics { list-style: none; padding: 0; margin: 0; display: grid; gap: .2rem; }
+.rt-audit-topic { display: flex; align-items: baseline; gap: .65rem; padding: .35rem 0; text-decoration: none; color: #244c46; font-size: .85rem; line-height: 1.5; }
+.rt-audit-topic:hover .rt-audit-topic-label { text-decoration: underline; }
+.rt-audit-topic-time { flex: 0 0 3.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rt-audit-topic-label { min-width: 0; overflow-wrap: anywhere; }

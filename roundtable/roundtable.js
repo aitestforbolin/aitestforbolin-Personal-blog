@@ -83,6 +83,27 @@
       text(row, "span", `输出 ${num(tokens.output)}`, tokens.output < 800 ? "is-warning" : "");
       text(row, "span", " · ");
       text(row, "span", `思考 ${num(tokens.thoughts)}`, tokens.thoughts > 5000 ? "is-warning" : "");
+      if (Array.isArray(v.topicNavigation) && v.topicNavigation.length) {
+        const nav = text(card, "div", "", "rt-audit-timeline");
+        text(nav, "p", "原片议题定位 · 点击时间跳转 YouTube", "rt-audit-nav-title");
+        const topics = text(nav, "ul", "", "rt-audit-topics");
+        for (const topic of v.topicNavigation) {
+          try {
+            const url = new URL(v.url);
+            if (url.protocol !== "https:" || !["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"].includes(url.hostname) ||
+                !Number.isInteger(topic.seconds) || topic.seconds < 0 || topic.seconds >= v.durationSeconds ||
+                typeof topic.topic !== "string" || !topic.topic.trim()) continue;
+            url.searchParams.set("t", `${topic.seconds}s`);
+            const li = text(topics, "li", "");
+            const a = text(li, "a", "", "rt-audit-topic");
+            a.href = url.href;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            text(a, "span", fmtTime(topic.seconds), "rt-audit-topic-time");
+            text(a, "span", topic.topic, "rt-audit-topic-label");
+          } catch {}
+        }
+      }
       list.appendChild(card);
     }
   }

@@ -213,4 +213,29 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(audit['totals']['currentRunTotalTokens'],0)
 
 
+
+class TopicNavigationTests(unittest.TestCase):
+    def test_native_item_timestamps_labels_sorting_and_validation(self):
+        v = video()
+        v['items'] = [
+            {'ts':'27:32','creator_take':'旧长文本'},
+            {'ts':'01:02:03','facts_and_details':'小时格式'},
+            {'ts':'99:99','facts_and_details':'非法秒数'},
+            {'ts':'','facts_and_details':'缺少定位'},
+            {'ts':'75:00','facts_and_details':'恰好原片结尾'},
+            {'ts':'00:30','creator_take':'新闻。多余句子'},
+        ]
+        rows = pub.build_topic_navigation(v, [{'itemRefs':['video:0'],'topic':'百元命案与代际剥夺'}])
+        self.assertEqual([r['seconds'] for r in rows], [30,1652,3723])
+        self.assertEqual(rows[1]['topic'],'百元命案与代际剥夺')
+        self.assertTrue(rows[1]['url'].endswith('&t=1652s'))
+        self.assertEqual(rows[2]['ts'],'62:03')
+        self.assertEqual(rows[0]['topic'],'新闻')
+
+    def test_legacy_navigation_preserves_separate_positions(self):
+        v = video()
+        v['sourceTimestamps']=['53:24 - 养老责任','27:32 - 百元命案','27:32 - 百元命案','99:99 - 错误']
+        rows = pub.build_topic_navigation(v, [])
+        self.assertEqual([(r['ts'],r['topic']) for r in rows],[('27:32','百元命案'),('53:24','养老责任')])
+
 if __name__=='__main__': unittest.main()

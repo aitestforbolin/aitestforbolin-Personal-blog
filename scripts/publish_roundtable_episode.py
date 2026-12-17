@@ -18,13 +18,14 @@ from email.utils import format_datetime
 import html
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 from zoneinfo import ZoneInfo
 
-from roundtable_youtube import extraction_telemetry
+from roundtable_youtube import extraction_telemetry, canonical_url
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 ROOT = Path(__file__).resolve().parents[1]
@@ -157,6 +158,47 @@ def validate_v3_request(req, packet):
     return errors
 
 
+def build_topic_navigation(video, coverage_groups):
+    """原片定位只取输入时间戳；无效或越界时间不生成链接。"""
+    def seconds_of(ts):
+        parts = str(ts).split(':')
+        if len(parts) not in (2, 3) or not all(p.isdigit() for p in parts):
+            return None
+        values = list(map(int, parts))
+        if values[-1] >= 60 or (len(values) == 3 and values[-2] >= 60):
+            return None
+        seconds = sum(n * unit for n, unit in zip(reversed(values), (1, 60, 3600)))
+        return seconds if 0 <= seconds < video.get('durationSeconds', 0) else None
+
+    labels = {ref: g.get('topic', '') for g in coverage_groups for ref in g.get('itemRefs', [])}
+    candidates = []
+    if video.get('sourceTimestamps'):
+        for line in video['sourceTimestamps']:
+            match = re.match(r'^\s*(\d{1,3}:\d{2}(?::\d{2})?)\s*-\s*(.+)$', line)
+            if match:
+                candidates.append((match[1], match[2]))
+    else:
+        for i, item in enumerate(video.get('items', [])):
+            label = labels.get(f"{video['fingerprint']}:{i}") or item.get('creator_take') or item.get('facts_and_details', '')
+            candidates.append((item.get('ts', ''), label))
+    result, seen = [], set()
+    for ts, label in candidates:
+        seconds = seconds_of(ts)
+        if seconds is None:
+            continue
+        label = re.sub(r'【(?:作者观点/推测|作者引用，未独立核实|时间戳待核对)】', '', str(label))
+        label = re.sub(r'\s+', ' ', label).strip()
+        label = re.split(r'[。\n]', label, maxsplit=1)[0]
+        if len(label) > 64:
+            label = label[:64] + '…'
+        if not label or (seconds, label) in seen:
+            continue
+        seen.add((seconds, label))
+        result.append({'ts': f'{seconds // 60:02d}:{seconds % 60:02d}', 'seconds': seconds,
+                       'topic': label, 'url': canonical_url(video['url']) + f'&t={seconds}s'})
+    return sorted(result, key=lambda row: row['seconds'])
+
+
 def build_extraction_audit(packet, req, audio_seconds):
     # 仅信任采集包；忽略发布请求中的同名审计字段。
     if packet.get('schemaVersion') != 3:
@@ -173,6 +215,7 @@ def build_extraction_audit(packet, req, audio_seconds):
             'fingerprint': v['fingerprint'], 'channelName': v.get('sourceName', ''),
             'title': v.get('title', ''), 'url': v.get('url', ''),
             'durationSeconds': v.get('durationSeconds', 0), **telemetry,
+            'topicNavigation': build_topic_navigation(v, req.get('coverageGroups', [])),
         })
     seconds = sum(v['durationSeconds'] for v in rows)
     return {

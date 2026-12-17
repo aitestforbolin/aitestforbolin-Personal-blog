@@ -29,6 +29,18 @@ assert.match(nodes.auditSummary.text,/2次调用未返回用量/);
 const warnings=nodes.auditVideos.all().filter(e=>e.className?.includes('is-warning'));
 assert.equal(warnings.length,4); // media, tier, output, thoughts
 assert.equal(nodes.auditVideos.all().filter(e=>e.tag==='script').length,0);
+audit.videos[0].topicNavigation = [
+ {seconds:1652,topic:"百元命案与代际剥夺"},
+ {seconds:30,topic:"芯片出口"},
+ {seconds:99999,topic:"越界定位"},
+ {seconds:-1,topic:"负数定位"}
+];
+ctx.renderExtractionAudit(audit,1600);
+const links=nodes.auditVideos.all().filter(e=>e.className==="rt-audit-topic");
+assert.equal(links.length,2);
+assert.equal(new URL(links[0].href).searchParams.get("t"),"1652s");
+assert.equal(links[0].target,"_blank");
+assert.match(links[0].text,/27:32百元命案/);
 ctx.renderExtractionAudit(undefined,1600);
 assert.equal(nodes.extractionAudit.hidden,true);
 assert.equal(nodes.auditVideos.children.length,0);
