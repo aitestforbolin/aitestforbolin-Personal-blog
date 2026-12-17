@@ -729,7 +729,9 @@
       ],
       "scripts": [],
       "dataFiles": [
-        "data/new-findings.json"
+        "data/new-findings.json",
+        "data/new-findings/index.json",
+        "data/new-findings/archive/"
       ],
       "branches": [],
       "pages": [
@@ -750,17 +752,19 @@
         },
         {
           "role": "publish",
-          "label": "校验与统一 Pages 发布",
-          "detail": "通过 check.py 查重与结构校验后推送 main，由 deploy-pages.yml 监听 data/new-findings.json 自动构建发布",
+          "label": "校验、同步归档与统一 Pages 发布",
+          "detail": "执行 check.py --sync-archive 校验查重并同步生成独立归档 JSON 与 index.json，推送 main 自动触发 deploy-pages.yml",
           "files": [
             "new-findings/check.py",
-            "data/new-findings.json"
+            "data/new-findings.json",
+            "data/new-findings/index.json",
+            "data/new-findings/archive/"
           ]
         },
         {
           "role": "output",
-          "label": "首页文章卡片与往期阅读页",
-          "detail": "首页直接展示当期完整短文，new-findings/ 提供按日期标题浏览的全部往期归档",
+          "label": "首页文章卡片与可检索归档页",
+          "detail": "首页展示当期完整短文与「进入往期归档」按钮，new-findings/ 支持按分类筛选、关键词搜索与上下期翻阅",
           "files": [
             "new-findings/",
             "index.html#new-findings"

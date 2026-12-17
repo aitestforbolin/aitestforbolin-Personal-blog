@@ -1,6 +1,6 @@
 # 新发现
 
-《新发现》显示在 Bolin Brief 首页底部，正文与全部往期归档位于 `new-findings/`，唯一数据文件为 `data/new-findings.json`。首页自动渲染最新一期的完整文章，往期均保留在归档页中按日期浏览。
+《新发现》显示在 Bolin Brief 首页底部，正文与全部往期归档位于 `new-findings/`。主数据文件为 `data/new-findings.json`，同时自动生成索引 `data/new-findings/index.json` 与每期独立归档 `data/new-findings/archive/<期号>.json`。首页自动渲染最新一期的完整文章并提供「进入往期归档」按钮，归档页支持按分类筛选、关键词搜索与上下期翻阅。
 
 ## 每日自动发布
 
@@ -9,7 +9,7 @@
   1. 避开求职、赚钱等高频焦虑重力井，轮换探索语言与阅读、运动与身体、思维与棋艺、创作与表达、日常工具、存量权益、研究信源与生活认知等维度；
   2. 严禁推荐需要写代码或折腾运维的方案，只选非程序员 10–15 分钟内低门槛可试的内容；
   3. 严格公开脱敏：公开发布的正文不泄露任何私人笔记、个人信息或私密账号细节；
-  4. 每次提交前必须通过 `python3 new-findings/check.py data/new-findings.json --previous /tmp/nf-previous.json` 校验；推送 `data/new-findings.json` 到 `main` 后由统一 `.github/workflows/deploy-pages.yml` 自动建站发布。
+  4. 每次提交前必须通过 `python3 new-findings/check.py data/new-findings.json --previous /tmp/nf-previous.json --sync-archive` 校验并同步归档；推送 `data/new-findings.json` 与 `data/new-findings/` 到 `main` 后由统一 `.github/workflows/deploy-pages.yml` 自动建站发布。
 
 ## 数据结构
 

@@ -1,4 +1,4 @@
-"""Validate public New Findings editions and preserve previously published entries."""
+"""Validate public New Findings editions, preserve history, and sync per-edition archives."""
 import argparse
 import json
 import re
@@ -112,6 +112,50 @@ def validate(editions):
             by_title[title] = topic
 
 
+def sync_archive(editions, candidate_path: Path):
+    """Write per-edition archive JSON files and lightweight index.json alongside candidate."""
+    archive_root = candidate_path.parent / "new-findings"
+    archive_dir = archive_root / "archive"
+    archive_dir.mkdir(parents=True, exist_ok=True)
+
+    index_entries = []
+    for edition in editions:
+        edition_id = edition["id"]
+        rel_path = f"archive/{edition_id}.json"
+        dest = archive_dir / f"{edition_id}.json"
+        dest.write_text(
+            json.dumps(edition, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        lead = edition["items"][0]
+        index_entries.append(
+            {
+                "id": edition_id,
+                "date": edition["date"],
+                "slug": lead["id"],
+                "category": lead["category"],
+                "title": lead["title"],
+                "summary": lead["summary"],
+                "evidence": lead.get("evidence", ""),
+                "reading_minutes": lead.get("reading_minutes"),
+                "item_count": len(edition["items"]),
+                "path": rel_path,
+            }
+        )
+
+    index_payload = {
+        "schemaVersion": 1,
+        "count": len(index_entries),
+        "latestId": index_entries[0]["id"] if index_entries else None,
+        "editions": index_entries,
+    }
+    (archive_root / "index.json").write_text(
+        json.dumps(index_payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return archive_root
+
+
 def read(path):
     return json.loads(path.read_text(encoding="utf-8"))["editions"]
 
@@ -120,6 +164,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidate", type=Path)
     parser.add_argument("--previous", type=Path, help="发布前从 main 读取的当前文件")
+    parser.add_argument(
+        "--sync-archive",
+        action="store_true",
+        help="校验通过后同步生成 data/new-findings/index.json 与各期独立归档 JSON",
+    )
     args = parser.parse_args()
     try:
         editions = read(args.candidate)
@@ -130,6 +179,9 @@ def main():
                 "每次只在文件开头新增一期。过去各期必须原样保留",
             )
         validate(editions)
+        if args.sync_archive:
+            archive_root = sync_archive(editions, args.candidate)
+            print(f"归档已同步至 {archive_root}")
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         parser.exit(1, f"检查未通过：{error}\n")
     print(f"检查通过，共 {len(editions)} 期")

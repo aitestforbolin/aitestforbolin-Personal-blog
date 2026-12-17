@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="us-macro/us-macro.css?v=20261215-fred-layout2" />
   <link rel="stylesheet" href="world-notes/world-notes.css?v=20261113-images">
     <link rel="stylesheet" href="polymarket-radar/polymarket-radar.css?v=20261209-streak" />
-    <link rel="stylesheet" href="new-findings/new-findings.css?v=20261217" />
+    <link rel="stylesheet" href="new-findings/new-findings.css?v=20261217-2" />
     <link rel="stylesheet" href="home-roundtable.css?v=20261208-1" />
     <link rel="stylesheet" href="home-layout.css?v=20261210-reading-order" />
   </head>
@@ -331,13 +331,23 @@
               <p class="eyebrow">New Findings</p>
               <h2 id="new-findings-title">新发现</h2>
             </div>
-            <span class="nf-meta" data-nf-meta></span>
+            <div class="nf-head-actions">
+              <span class="nf-meta" data-nf-meta></span>
+              <a class="nf-btn nf-btn--primary" href="new-findings/">
+                <span>进入往期归档</span>
+                <span class="nf-btn-count" data-nf-archive-count>1 篇</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
           </header>
           <p class="nf-empty" data-nf-status role="status">正在读取新发现…</p>
           <div data-nf-items></div>
           <footer class="nf-panel-footer">
-            <span class="nf-meta">每日一题 · 跳出惯性视野的低门槛实践笔记</span>
-            <a href="new-findings/">浏览全部往期</a>
+            <span class="nf-meta">每日 07:00 更新 · 每期自动独立归档，支持按分类与关键词检索</span>
+            <a class="nf-btn nf-btn--outline" href="new-findings/" data-nf-reader-btn>
+              <span>打开独立阅读页与全部归档</span>
+              <span aria-hidden="true">→</span>
+            </a>
           </footer>
         </div>
       </section>
@@ -379,7 +389,7 @@
     <script src="us-macro/us-macro.js?v=20261215-fred-layout2"></script>
   <script src="world-notes/world-notes.js?v=20261113-images" defer></script>
     <script src="polymarket-radar/polymarket-radar.js?v=20261209-streak" defer></script>
-    <script src="new-findings/new-findings.js?v=20261217" defer></script>
+    <script src="new-findings/new-findings.js?v=20261217-2" defer></script>
     <script src="home-roundtable.js?v=20261209-cdn" defer></script>
   </body>
 </html>

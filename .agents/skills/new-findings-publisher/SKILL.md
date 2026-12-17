@@ -114,20 +114,20 @@ Write **exactly 1 item** inside a new edition prepended to the start of `edition
 - **Zero private leaks** (re-read every sentence to confirm no personal details, account names, or "your KB" phrasing remain).
 - Natural Chinese prose: short clauses, clear logical flow, no robotic bullet dumps inside `paragraphs`.
 
-### Step 5: Validate, Push & Verify Live Deployment
+### Step 5: Validate, Sync Archive, Push & Verify Live Deployment
 
-1. Run the validator against the saved snapshot:
+1. Run the validator with `--sync-archive` against the saved snapshot:
    ```bash
-   python3 new-findings/check.py data/new-findings.json --previous /tmp/nf-previous.json
+   python3 new-findings/check.py data/new-findings.json --previous /tmp/nf-previous.json --sync-archive
    ```
-   Fix any schema, duplicate slug/title/source, or formatting issue before proceeding.
-2. Clean up `/tmp/nf-kb/` and verify `git status` shows **only** `data/new-findings.json` modified.
+   This validates schema/dedup/history preservation and automatically writes `data/new-findings/index.json` plus `data/new-findings/archive/YYYY-MM-DD-01.json`. Fix any issue before proceeding.
+2. Clean up `/tmp/nf-kb/` and verify `git status` shows **only** `data/new-findings.json`, `data/new-findings/index.json`, and `data/new-findings/archive/YYYY-MM-DD-01.json` modified/added.
 3. Commit and push to `main`:
    ```bash
-   git add data/new-findings.json
+   git add data/new-findings.json data/new-findings/index.json data/new-findings/archive/
    git commit -m "Publish New Findings YYYY-MM-DD: <short-slug>"
    git push origin main
    ```
-   (Pushing `data/new-findings.json` automatically triggers `.github/workflows/deploy-pages.yml`.)
+   (Pushing `data/new-findings.json` automatically triggers `.github/workflows/deploy-pages.yml`, deploying both the latest homepage essay and the updated archive files.)
 4. Verify the Pages deployment workflow triggered by this commit succeeds via `gh run list --workflow deploy-pages.yml --limit 3` (wait briefly if still in progress).
-5. Return a concise run summary with today's title, category, commit SHA, and Pages status. Do **not** send outbound emails.
+5. Return a concise run summary with today's title, category, commit SHA, archive file path, and Pages status. Do **not** send outbound emails.
