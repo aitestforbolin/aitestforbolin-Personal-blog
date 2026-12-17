@@ -1,37 +1,46 @@
 # 新发现
 
-《新发现》显示在 Bolin Brief 首页最末。正文、原文与往期入口位于 `new-findings/`。所有已公开期次存于 `data/new-findings.json`。首页自动读取首项，数据文件只需更新一次。
+《新发现》显示在 Bolin Brief 首页底部，正文与全部往期归档位于 `new-findings/`，唯一数据文件为 `data/new-findings.json`。首页自动渲染最新一期的完整文章，往期均保留在归档页中按日期浏览。
 
-## 手动发布
+## 每日自动发布
 
-1. 从 `main` 读取当前 `data/new-findings.json`，保存一份作为 `previous.json`。它是公开往期的完整记录。
-2. 使用公开来源独立选题。先按实际用途、路径和适用条件查全部往期。同一路径沿用原条目键，无实质变化则跳过。每个条目至少附一条可读原文。活动或机会链接指向官方公告。
-3. 在 `editions` 数组最前新增一期。期号用 `YYYY-MM-DD-NN`，同日从 `01` 开始。按阅读顺序放一条主发现和最多四条短讯。原有期次完整保留。
-4. 执行 `python3 new-findings/check.py draft.json --previous previous.json`。检查覆盖重复主题键、重复标题、含跟踪参数的同源链接、续报关系和旧期改写。同一来源可支撑不同用途，添加 `why_distinct` 说明。检查工具基于条目键和文字，定稿前继续对照内容的实际用途。
-5. 把核实后的草稿写回 `data/new-findings.json`。提交前确认 `main` 上的文件仍与之前读取的版本一致，若有更新先重查。发布后验证首页与详情使用同一期，同时能打开至少一个历史期次。
+- **排程**：每日北京时间 `07:00` 由云端 Agent 按 [`.agents/skills/new-findings-publisher/SKILL.md`](../.agents/skills/new-findings-publisher/SKILL.md) 执行。
+- **核心边界**：
+  1. 避开求职、赚钱等高频焦虑重力井，轮换探索语言与阅读、运动与身体、思维与棋艺、创作与表达、日常工具、存量权益、研究信源与生活认知等维度；
+  2. 严禁推荐需要写代码或折腾运维的方案，只选非程序员 10–15 分钟内低门槛可试的内容；
+  3. 严格公开脱敏：公开发布的正文不泄露任何私人笔记、个人信息或私密账号细节；
+  4. 每次提交前必须通过 `python3 new-findings/check.py data/new-findings.json --previous /tmp/nf-previous.json` 校验；推送 `data/new-findings.json` 到 `main` 后由统一 `.github/workflows/deploy-pages.yml` 自动建站发布。
 
-每条至少包含 `id`、`category`、`title`、`summary`、`evidence` 和 `sources`。原文项使用 `title` 和 `url`。详情为可选的 `details` 文本数组。证据写「官方确认」「多人独立实测」或「单一报告」。有实质变化时，复用条目 `id`，使用 `update_of` 指向该主题上次入选的期号，写清 `what_changed`。
+## 数据结构
+
+每期包含 1 篇完整短文（同时兼容旧版多条 `details` 结构）：
 
 ```json
 {
   "editions": [
     {
-      "id": "2026-01-01-01",
-      "date": "2026-01-01",
+      "id": "2026-12-17-01",
+      "date": "2026-12-17",
       "items": [
         {
-          "id": "example-new-capability",
-          "category": "服务与工具",
-          "title": "虚构示例标题",
-          "summary": "简述新多了什么选择",
-          "evidence": "官方确认",
-          "details": ["写明适用条件、成本或期限"],
-          "sources": [{"title": "虚构示例来源", "url": "https://example.com/notice"}]
+          "id": "topic-slug",
+          "category": "语言与阅读",
+          "reading_minutes": 3,
+          "title": "文章标题",
+          "summary": "60–110 字导语",
+          "evidence": "多人独立实测",
+          "sections": [
+            {
+              "heading": "小节标题",
+              "paragraphs": ["正文段落一", "正文段落二"]
+            }
+          ],
+          "caveats": ["适用边界与泼冷水提醒"],
+          "next_step": ["10 分钟内可做的最小验证步骤"],
+          "sources": [{ "title": "一手来源标题", "url": "https://example.com" }]
         }
       ]
     }
   ]
 }
 ```
-
-公开数据使用通用适用条件。个人资源和私有试刊仅在各自私有环境中读取。栏目采用手动更新。

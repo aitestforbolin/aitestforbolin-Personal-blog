@@ -1,115 +1,54 @@
 {
   "editions": [
     {
-      "id": "2026-11-27-02",
-      "date": "2026-11-27",
+      "id": "2026-12-17-01",
+      "date": "2026-12-17",
       "items": [
         {
-          "id": "gemini-app-tasks-public-research",
-          "category": "Q1｜AI 工具",
-          "title": "原来可以直接在 Gemini 应用里安排定时查资料",
-          "summary": "在支持的地区和账号中，Gemini 的「任务」可按时间运行。定时收集公开资料，可以先用应用内功能试跑。",
-          "evidence": "官方确认",
-          "details": [
-            "合资格的 Google AI Pro 或 Ultra 账号可以安排指定时间、Gmail 条件或主题触发。账户设置里需要开启活动记录。功能是否可用，以应用里是否出现「任务」入口为准。",
-            "第一步可交给它一个具体任务，例如每周在固定时间查看三家机构的公开公告，返回发布日期、变化和原文链接。拿结果对照人工搜集，核对漏项与重复。"
-          ],
-          "sources": [
+          "id": "zero-friction-epub-read-along",
+          "category": "语言与阅读",
+          "reading_minutes": 3,
+          "title": "不用再手动配 MP3 了：把英文分级 EPUB 变成免费同步听读",
+          "summary": "做英文分级小说泛读时，很多人放弃同步听读并不是不想练听力，而是嫌找配套 MP3、切 App、手动对齐进度太麻烦。现在用两款零配置的免费阅读器，直接导入现成 EPUB 就能得到真人级语音与逐词同步高亮。",
+          "evidence": "多人独立实测",
+          "sections": [
             {
-              "title": "Google：创建和管理 Gemini 任务排程",
-              "url": "https://support.google.com/gemini/answer/17094710?hl=zh-Hans"
+              "heading": "为什么“纯默读”容易卡在流畅度与听力的夹缝里",
+              "paragraphs": [
+                "用 B1/B2 级别成人分级小说做泛读，最大的目标是建立不查词、不中断的英文语流。但只靠眼睛纯默读时，大脑很容易在陌生表达前下意识停顿回读，而原本就偏弱的听力又不得不另外找时间单独补课。",
+                "在二语习得实践里，边听边看（Reading While Listening）恰恰是打破这个瓶颈的最省力做法：只要把语音速度调到略快于默读的舒适区（例如 1.05×–1.15×），声音就会轻轻拉着视线往前走，既打断回读惯性，又在不增加额外学习时间的前提下把听力打包练了。过去这套方法难以坚持，核心阻力其实只是“配音频和找进度”的流程摩擦太高。"
+              ]
             },
             {
-              "title": "Google：在 Gemini 应用中管理任务和工作流",
-              "url": "https://support.google.com/gemini/answer/17094507?hl=zh-Hans"
+              "heading": "两个零配置免费方案：音质天花板与无上限开源平替",
+              "paragraphs": [
+                "第一个选择是 ElevenLabs 官方推出的 ElevenReader（支持 iOS、Android 与网页端同步）。把从 English e-Reader 等渠道下载的现成 EPUB 直接导入，就可以在 1,000 多个真人级情感声线里挑选英音或美音主播，播放时屏幕会逐词同步高亮跟随，而且电脑与手机进度互通——早间读不完，出门散步时锁屏戴上耳机就能从同一句接着听。",
+                "更划算的是它的免费额度：截至 2026 年 12 月核实，ElevenReader 免费档每月赠送 10 小时自导入文件朗读时长，每月自动重置且无需绑卡。按“每周 4 次、每次 25 分钟”的轻量泛读节奏算，全月总计约 6.7 小时，免费额度刚好能零成本全覆盖。",
+                "如果阅读量更大、不想受每月 10 小时限制，开源跨平台阅读器 Readest（iOS 与 macOS App Store 均已上架）是极佳平替。它在联网状态下默认免费调用微软 Edge 神经语音，同样提供逐词高亮、自动翻页、歌词式同步字幕与锁屏后台播放；遇到彻底卡壳的句子时，划词弹出的瞬时翻译关掉即走，不会强制建生词本，很契合极简泛读的纪律。"
+              ]
             }
-          ]
-        },
-        {
-          "id": "mac-mirror-selected-nearby-iphone",
-          "category": "Q3｜Apple 设备",
-          "title": "有两台 iPhone，Mac 可以选一台来镜像",
-          "summary": "兼容设备登录同一 Apple 账号并在附近时，Mac 可以切换镜像对象，从电脑查看选中手机的 App 和通知。",
-          "evidence": "官方确认",
-          "details": [
-            "需要支持 iPhone 镜像的 Mac 和至少 macOS Sequoia 15，iPhone 至少 iOS 18。两台设备使用同一 Apple 账号和双重认证，开启 Wi‑Fi、蓝牙，手机保持锁定并位于附近。",
-            "打开 Mac 上的 iPhone 镜像应用，按 Apple 的版本对应说明切换。Mac 检测到多台可用 iPhone 时才会出现选择。"
+          ],
+          "caveats": [
+            "ElevenReader 免费档不支持离线缓存，播放时需保持联网（地铁无信号段会中断）；且不可导出 MP3，App Store 需外区账号与 iOS 18 及以上系统。",
+            "Readest 的免费 Edge 神经语音自然度略逊于 ElevenLabs，离线音频打包同样需付费解锁；另外它内置了整本双语翻译开关，做纯英泛读时记得不要随手打开，以免退回中文拐杖。"
+          ],
+          "next_step": [
+            "在手机上安装 ElevenReader（外区 App Store）或开源免费版 Readest，装完即用，无需复杂设置。",
+            "把当前正在读的一本英文 EPUB 直接分享导入，选一个听感自然、不刺耳的朗读声线。",
+            "下一次 25 分钟泛读时，把语速调到 1.05× 左右打开逐词高亮跟读，结束后只看一个体感：听着声音走，是不是比纯默读更顺、更不容易走神。"
           ],
           "sources": [
             {
-              "title": "Apple：iPhone 镜像条件和切换设备",
-              "url": "https://support.apple.com/en-au/120421"
+              "title": "ElevenReader：EPUB 文本转语音官方指南",
+              "url": "https://elevenreader.io/blog/epub-text-to-speech"
             },
             {
-              "title": "Apple 用户指南：在 Mac 控制 iPhone",
-              "url": "https://support.apple.com/en-gb/guide/mac-help/mchl444d53a6/26/mac/26"
-            }
-          ]
-        },
-        {
-          "id": "github-actions-dispatch-run-receipt",
-          "category": "Q7｜定时工作流",
-          "title": "触发 GitHub Actions 时，可以直接拿到本次运行链接",
-          "summary": "调用 workflow_dispatch 时请求运行详情，触发端就能把回执直接连到本次运行。",
-          "evidence": "官方确认",
-          "details": [
-            "对于支持该参数的调用，使用 return_run_details 获取 workflow_run_id 和网页链接。记录 ID 后，可以沿着这一条运行看执行和发布状态。",
-            "先在非发布工作流试一次，校对回执链接与实际运行。收到运行 ID 表示已建立本次运行，最终结果仍看后续状态。"
-          ],
-          "sources": [
-            {
-              "title": "GitHub：触发工作流时返回运行 ID",
-              "url": "https://github.blog/changelog/2026-02-19-workflow-dispatch-api-now-returns-run-ids/"
+              "title": "ElevenReader：2026 定价与免费额度说明",
+              "url": "https://elevenreader.io/pricing"
             },
             {
-              "title": "GitHub REST API：工作流接口",
-              "url": "https://docs.github.com/en/rest/actions/workflows?apiVersion=2022-11-28"
-            }
-          ]
-        },
-        {
-          "id": "google-drive-encrypted-dated-backups",
-          "category": "Q8｜现有资源用法",
-          "title": "用已有的 Google Drive 做一份加密备份",
-          "summary": "用 rclone 的本地加密层，把带日期的副本单向复制到 Google Drive，方便单独恢复某一版。",
-          "evidence": "官方确认",
-          "details": [
-            "从一个测试文件夹开始，先建带日期的副本，再通过 rclone crypt 包装 Drive 目标，用 copy 上传。copy 不会因为本地删除文件而删除云端副本，使用带日期的文件名还能避免同名覆盖。",
-            "验收时下载并解密一份样本，确认内容能恢复。把恢复所需的加密设置和口令放在另一处。"
-          ],
-          "sources": [
-            {
-              "title": "rclone：本地加密与恢复条件",
-              "url": "https://rclone.org/crypt/"
-            },
-            {
-              "title": "rclone：copy 的复制与删除行为",
-              "url": "https://rclone.org/commands/rclone_copy/"
-            },
-            {
-              "title": "rclone：连接 Google Drive",
-              "url": "https://rclone.org/drive/"
-            }
-          ]
-        },
-        {
-          "id": "buzz-nvidia-local-transcription",
-          "category": "Q6｜闲置设备",
-          "title": "旧显卡可以试跑本地录音转写",
-          "summary": "开源桌面工具 Buzz 支持离线转写。其文档建议，有 6 GB 或以上显存的 NVIDIA 显卡可以试 Faster Whisper。",
-          "evidence": "官方确认",
-          "details": [
-            "安装官方发行版并准备模型后，用一段十分钟的录音在本机试转写。Windows 可参考 Buzz 的 CUDA 加速说明。",
-            "比较实际耗时和专有名词错误率。需要保留句子时间戳时，可以输出字幕文件。硬件、录音语言和模型选择都会影响结果。"
-          ],
-          "sources": [
-            {
-              "title": "Buzz：离线转写与输出格式",
-              "url": "https://chidiwilliams.github.io/buzz/docs"
-            },
-            {
-              "title": "Buzz：显存、模型选择与 CUDA 加速",
-              "url": "https://chidiwilliams.github.io/buzz/docs/faq"
+              "title": "Readest：Read Aloud（Edge TTS 与逐词高亮）官方文档",
+              "url": "https://readest.com/docs/read-aloud"
             }
           ]
         }

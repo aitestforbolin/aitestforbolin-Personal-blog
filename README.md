@@ -7,7 +7,7 @@
 ## 仓库链路地图（非盲盒索引）
 
 <!-- PIPELINE_MAP:START -->
-> 以下链路图与索引表由 [`data/pipeline-registry.json`](data/pipeline-registry.json) 自动生成（当前已登记 **11** 条业务链路、**18** 个 Workflow、**22** 个脚本、**4** 个 Skill）。
+> 以下链路图与索引表由 [`data/pipeline-registry.json`](data/pipeline-registry.json) 自动生成（当前已登记 **12** 条业务链路、**18** 个 Workflow、**22** 个脚本、**5** 个 Skill）。
 > 交互式可视化看板（带实时运行回执与文件反查）：[在线打开链路透视仪](https://aitestforbolin.github.io/aitestforbolin-Personal-blog/pipeline-map/) · 本地入口：[`pipeline-map/`](pipeline-map/)
 
 ```mermaid
@@ -32,6 +32,7 @@ flowchart LR
     P_x_author_search["X 作者按需检索 (1 yml / 1 脚本)"]
     P_platform_ops["平台回执、通知与链路地图 (2 yml / 4 脚本)"]
     P_roundtable_podcast["圆桌播客 (6 yml / 6 脚本)"]
+    P_new_findings["新发现（每日一题） (0 yml / 0 脚本)"]
   end
 
   subgraph Outputs["产出与触达"]
@@ -64,6 +65,8 @@ flowchart LR
   T_HYB --> P_roundtable_podcast
   P_roundtable_podcast --> O_BRANCH
   P_roundtable_podcast --> O_SITE
+  T_AGT --> P_new_findings
+  P_new_findings --> O_SITE
 ```
 
 ### 按业务链路速查（点击直达文件）
@@ -81,6 +84,7 @@ flowchart LR
 | **X 作者按需检索** | 手动 / 请求触发 | [`search-x-author.yml`](.github/workflows/search-x-author.yml) | — | [`search_x_author.py`](scripts/search_x_author.py) | [`x-author-search-request.json`](data/x-author-search-request.json)<br>[`x-author-search.json`](data/x-author-search.json) |
 | **平台回执、通知与链路地图** | GitHub Actions | [`sync-pipeline-map.yml`](.github/workflows/sync-pipeline-map.yml)<br>[`deploy-pages.yml`](.github/workflows/deploy-pages.yml) | — | [`execution_receipt.py`](scripts/execution_receipt.py)<br>[`send_gmail_notification.py`](scripts/send_gmail_notification.py)<br>[`build_pipeline_map.py`](scripts/build_pipeline_map.py)<br>[`deploy_pages.py`](scripts/deploy_pages.py) | [`pipeline-registry.json`](data/pipeline-registry.json)<br>[`pipeline-map/`](pipeline-map/) |
 | **圆桌播客** | 混合 (Agent + Actions) | [`build-roundtable-packet.yml`](.github/workflows/build-roundtable-packet.yml)<br>[`publish-roundtable-episode.yml`](.github/workflows/publish-roundtable-episode.yml)<br>[`check-roundtable-contracts.yml`](.github/workflows/check-roundtable-contracts.yml)<br>[`test-single-youtube.yml`](.github/workflows/test-single-youtube.yml)<br>[`diagnose-roundtable-youtube.yml`](.github/workflows/diagnose-roundtable-youtube.yml)<br>[`diagnose-roundtable-youtube-slices.yml`](.github/workflows/diagnose-roundtable-youtube-slices.yml) | [`roundtable-podcast-publisher`](.agents/skills/roundtable-podcast-publisher/SKILL.md) | [`build_roundtable_packet.py`](scripts/build_roundtable_packet.py)<br>[`roundtable_youtube.py`](scripts/roundtable_youtube.py)<br>[`roundtable_youtube_prompt.py`](scripts/roundtable_youtube_prompt.py)<br>[`publish_roundtable_episode.py`](scripts/publish_roundtable_episode.py)<br>[`diagnose_roundtable_youtube.py`](scripts/diagnose_roundtable_youtube.py)<br>[`diagnose_roundtable_youtube_slices.py`](scripts/diagnose_roundtable_youtube_slices.py) | [`sources.json`](data/roundtable/sources.json)<br>[`latest_input_packet.json`](data/roundtable/latest_input_packet.json)<br>等 8 个 JSON<br>分支 `roundtable-audio-cdn`<br>[`roundtable/`](roundtable/)<br>[`index.html`](index.html) |
+| **新发现（每日一题）** | 云端 Agent | — | [`new-findings-publisher`](.agents/skills/new-findings-publisher/SKILL.md) | — | [`new-findings.json`](data/new-findings.json)<br>[`new-findings/`](new-findings/)<br>[`index.html#new-findings`](index.html) |
 
 <details>
 <summary>展开反查：全部 22 个 <code>scripts/</code> 文件归属表</summary>

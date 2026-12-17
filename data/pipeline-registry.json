@@ -715,6 +715,58 @@
           ]
         }
       ]
+    },
+    {
+      "id": "new-findings",
+      "name": "新发现（每日一题）",
+      "category": "content",
+      "triggerMode": "agent",
+      "schedule": "每日北京时间 07:00 云端 Agent 定时触发",
+      "summary": "每日 07:00 读取私有知识库边缘线索，避开职业重力井与写代码门槛，联网核实后撰写一篇脱敏杂志风格短文并提交 data/new-findings.json，自动触发统一 Pages 部署。",
+      "workflows": [],
+      "skills": [
+        ".agents/skills/new-findings-publisher/SKILL.md"
+      ],
+      "scripts": [],
+      "dataFiles": [
+        "data/new-findings.json"
+      ],
+      "branches": [],
+      "pages": [
+        "new-findings/",
+        "index.html#new-findings"
+      ],
+      "statusSource": null,
+      "stages": [
+        {
+          "role": "agent",
+          "label": "Agent 自由探索与脱敏写作",
+          "detail": "按 new-findings-publisher Skill 轮换非职业/零代码维度，核实一手来源并撰写脱敏短文",
+          "files": [
+            ".agents/skills/new-findings-publisher/SKILL.md",
+            "new-findings/check.py",
+            "data/new-findings.json"
+          ]
+        },
+        {
+          "role": "publish",
+          "label": "校验与统一 Pages 发布",
+          "detail": "通过 check.py 查重与结构校验后推送 main，由 deploy-pages.yml 监听 data/new-findings.json 自动构建发布",
+          "files": [
+            "new-findings/check.py",
+            "data/new-findings.json"
+          ]
+        },
+        {
+          "role": "output",
+          "label": "首页文章卡片与往期阅读页",
+          "detail": "首页直接展示当期完整短文，new-findings/ 提供按日期标题浏览的全部往期归档",
+          "files": [
+            "new-findings/",
+            "index.html#new-findings"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,4 +1,4 @@
-"""Validate public editions and preserve previously published entries."""
+"""Validate public New Findings editions and preserve previously published entries."""
 import argparse
 import json
 import re
@@ -24,13 +24,32 @@ def nonempty(text):
 def source_key(url):
     parsed = urlsplit(url)
     require(parsed.scheme in {"http", "https"} and parsed.hostname, "原文链接须为 HTTP(S)")
-    query = [(k, v) for k, v in parse_qsl(parsed.query, keep_blank_values=True)
-             if not k.lower().startswith("utm_") and k.lower() not in {"gclid", "fbclid"}]
+    query = [
+        (k, v)
+        for k, v in parse_qsl(parsed.query, keep_blank_values=True)
+        if not k.lower().startswith("utm_") and k.lower() not in {"gclid", "fbclid"}
+    ]
     return parsed.hostname.removeprefix("www."), parsed.path.rstrip("/"), urlencode(sorted(query))
 
 
 def title_key(title):
     return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", title).casefold())
+
+
+def validate_sections(topic, sections):
+    require(isinstance(sections, list) and len(sections) > 0, f"{topic}：sections 须为非空列表")
+    for idx, sec in enumerate(sections, 1):
+        require(isinstance(sec, dict), f"{topic}：第 {idx} 节格式无效")
+        require(nonempty(sec.get("heading")), f"{topic}：第 {idx} 节缺少小标题")
+        paragraphs = sec.get("paragraphs")
+        require(
+            isinstance(paragraphs, list) and len(paragraphs) > 0 and all(map(nonempty, paragraphs)),
+            f"{topic}：第 {idx} 节须包含非空段落列表",
+        )
+
+
+def validate_str_list(topic, field, value):
+    require(isinstance(value, list) and all(map(nonempty, value)), f"{topic}：{field} 须为非空文本列表")
 
 
 def validate(editions):
@@ -49,7 +68,24 @@ def validate(editions):
             current.add(topic)
             require(all(nonempty(item.get(k)) for k in ("title", "summary", "category")), f"{topic}：缺标题、摘要或分类")
             require(item.get("evidence") in EVIDENCE, f"{topic}：缺少有效证据标签")
-            require(isinstance(item.get("details", []), list) and all(map(nonempty, item.get("details", []))), f"{topic}：详情须为文本列表")
+
+            has_sections = "sections" in item and item["sections"] is not None
+            has_details = "details" in item and item["details"] is not None
+            require(has_sections or has_details, f"{topic}：须提供 sections 或 details 正文")
+            if has_sections:
+                validate_sections(topic, item["sections"])
+            if has_details:
+                validate_str_list(topic, "details", item["details"])
+            if "caveats" in item and item["caveats"] is not None:
+                validate_str_list(topic, "caveats", item["caveats"])
+            if "next_step" in item and item["next_step"] is not None:
+                validate_str_list(topic, "next_step", item["next_step"])
+            if "reading_minutes" in item and item["reading_minutes"] is not None:
+                require(
+                    isinstance(item["reading_minutes"], int) and 1 <= item["reading_minutes"] <= 30,
+                    f"{topic}：reading_minutes 须为 1–30 的整数",
+                )
+
             require(isinstance(item["sources"], list) and item["sources"], f"{topic}：至少提供一个原文")
             sources = set()
             for source in item["sources"]:
@@ -57,10 +93,15 @@ def validate(editions):
                 sources.add(source_key(source["url"]))
 
             if topic in last_topic:
-                require(last_topic[topic] != id_ and item.get("update_of") == last_topic[topic]
-                        and nonempty(item.get("what_changed")), f"{topic}：已刊。续报须指向最近一期并说明实质变化")
+                require(
+                    last_topic[topic] != id_
+                    and item.get("update_of") == last_topic[topic]
+                    and nonempty(item.get("what_changed")),
+                    f"{topic}：已刊。续报须指向最近一期并说明实质变化",
+                )
             else:
                 require(not item.get("update_of") and not item.get("what_changed"), f"{topic}：续报找不到原条目")
+
             title = title_key(item["title"])
             require(title and by_title.get(title, topic) == topic, f"{topic}：换用条目键后仍与已刊标题重复")
             shared = set().union(*(by_source.get(s, set()) for s in sources)) - {topic}
@@ -84,8 +125,10 @@ def main():
         editions = read(args.candidate)
         if args.previous:
             previous = read(args.previous)
-            require(len(editions) == len(previous) + 1 and editions[1:] == previous,
-                    "每次只在文件开头新增一期。过去各期必须原样保留")
+            require(
+                len(editions) == len(previous) + 1 and editions[1:] == previous,
+                "每次只在文件开头新增一期。过去各期必须原样保留",
+            )
         validate(editions)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         parser.exit(1, f"检查未通过：{error}\n")
