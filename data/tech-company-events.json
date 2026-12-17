@@ -2,8 +2,8 @@
   "schema_version": 1,
   "timezone": "Asia/Shanghai",
   "horizon_days": 35,
-  "checked_at": "2026-12-16T17:37:56+08:00",
-  "updated_at": "2026-12-16T17:37:56+08:00",
+  "checked_at": "2026-12-17T09:56:22+08:00",
+  "updated_at": "2026-12-17T09:56:22+08:00",
   "companies": [
     {
       "id": "microsoft",
@@ -189,6 +189,33 @@
         "window_end": null
       },
       "updated_at": "2026-11-24T13:35:26+08:00"
+    },
+    {
+      "event_id": "tsmc-earnings-2027-q1",
+      "company_id": "tsmc",
+      "event_category": "earnings",
+      "event_name": "TSMC 2027 Q1财报",
+      "reported_period": "2027 Q1",
+      "importance": "core",
+      "status": "scheduled",
+      "confirmation": "inferred",
+      "date_type": "exact",
+      "date_bjt": "2027-01-21",
+      "time_bjt": null,
+      "market_timing": "time_tbd",
+      "original_time": "2027-01-21 time-not-supplied America/New_York",
+      "original_timezone": "America/New_York",
+      "eps_estimate": "$5.17",
+      "revenue_estimate": null,
+      "source_label": "Nasdaq Earnings Calendar",
+      "source_url": "https://api.nasdaq.com/api/calendar/earnings?date=2027-01-21",
+      "source_published_at": null,
+      "company": "TSMC",
+      "ticker": "TSM",
+      "company_group": "semiconductor_manufacturing",
+      "company_group_zh": "半导体制造",
+      "date_changed": false,
+      "updated_at": "2026-12-17T09:56:22+08:00"
     }
   ]
 }
