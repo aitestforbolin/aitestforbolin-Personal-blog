@@ -17,16 +17,24 @@ from roundtable_youtube_prompt import OPINION_PROMPT, PROMPT_VERSION
 SHANGHAI = ZoneInfo('Asia/Shanghai')
 MIN_VIDEO_SECONDS = 900
 MODEL = 'gemini-4-hydrogen'
-FIELDS = ('outline', 'evidence', 'timestamps')
+FIELDS = ('items',)
+ITEM_FIELDS = ('ts', 'weight', 'domain', 'facts_and_details', 'creator_take')
 SCHEMA = {
-    'type': 'object',
-    'additionalProperties': False,
+    'type': 'object', 'additionalProperties': False,
     'properties': {
         'extractStatus': {'type': 'string', 'enum': ['ok', 'failed']},
         'extractError': {'type': 'string'},
-        **{k: {'type': 'array', 'items': {'type': 'string'}} for k in FIELDS},
-    },
-    'required': ['extractStatus', 'extractError', *FIELDS],
+        'items': {'type': 'array', 'items': {
+            'type': 'object', 'additionalProperties': False,
+            'properties': {
+                'ts': {'type': 'string'},
+                'weight': {'type': 'string', 'enum': ['deep', 'brief', 'flash']},
+                'domain': {'type': 'string', 'enum': ['china_policy_econ', 'tw_hk_geopolitics', 'tech_global', 'society_qa']},
+                'facts_and_details': {'type': 'string'},
+                'creator_take': {'type': 'string'},
+            }, 'required': list(ITEM_FIELDS),
+        }},
+    }, 'required': ['extractStatus', 'extractError', 'items'],
 }
 
 
@@ -81,44 +89,29 @@ def plan_segments(duration):
     return [(0, duration)] if duration <= 9000 else [(0, duration // 2), (duration // 2, duration)]
 
 
-# 3. 输出校验与时间戳容错：结构错误仍阻断；时间格式先规范，缺失或越界仅标记待核对，保留原文且不补造定位。
-UNTIMED = '【时间戳待核对】'
-
-
+# 3. 输出校验与时间戳容错：结构错误仍阻断；时间格式先规范，缺失或越界留空定位，保留正文且不补造时间。
 def normalize_timestamps(value, start, end):
-    if not isinstance(value, dict) or value.get('extractStatus') != 'ok':
+    if not isinstance(value, dict) or not isinstance(value.get('items'), list):
         return value, []
-    normalized, warnings = dict(value), []
-    for field in FIELDS:
-        if not isinstance(value.get(field), list):
+    normalized = dict(value)
+    normalized['items'] = []
+    warnings = []
+    for i, row in enumerate(value['items']):
+        if not isinstance(row, dict):
+            normalized['items'].append(row)
             continue
-        lines = []
-        for index, line in enumerate(value[field]):
-            if not isinstance(line, str) or not line.strip():
-                lines.append(line)  # 结构错误交给 validation_errors，不掩盖空白或非文本。
-                continue
-            match = re.fullmatch(
-                r'\s*[\[【(（]?\s*(\d{1,3})[:：](\d{2})(?:[:：](\d{2}))?'
-                r'\s*[\]】)）]?\s*(?:[-–—]\s*)?(\S.*?)\s*', line,
-            )
-            seconds = None
-            if match:
-                first, second, third = match.group(1, 2, 3)
-                if int(second) < 60 and (third is None or int(third) < 60):
-                    seconds = int(first) * (3600 if third is not None else 60) + int(second) * (60 if third is not None else 1) + int(third or 0)
-            if seconds is not None and start <= seconds <= end:
-                timestamp = f'{seconds // 60:02d}:{seconds % 60:02d}'
-                cleaned = f'{timestamp} - {match[4]}' if field == 'timestamps' else f'[{timestamp}] {match[4]}'
-                if cleaned != line:
-                    warnings.append(f'{field}[{index}] timestamp format normalized')
-                lines.append(cleaned)
-            else:
-                reason = 'timestamp missing or malformed' if seconds is None else f'timestamp outside range {start}..{end}'
-                warnings.append(f'{field}[{index}] {reason}; text retained without verified timing')
-                lines.append(line if line.startswith(UNTIMED) else f'{UNTIMED} {line}')
-        normalized[field] = lines
-    if normalized.get('timestamps') == []:
-        warnings.append('timestamps empty; content retained without navigation timestamps')
+        row = dict(row)
+        raw = row.get('ts', '')
+        parts = re.fullmatch(r'\s*[\[【(（]?\s*(\d{1,3})[:：](\d{2})(?:[:：](\d{2}))?\s*[\]】)）]?\s*', str(raw))
+        sec = None
+        if parts and int(parts[2]) < 60 and (parts[3] is None or int(parts[3]) < 60):
+            sec = int(parts[1]) * (3600 if parts[3] else 60) + int(parts[2]) * (60 if parts[3] else 1) + int(parts[3] or 0)
+        if sec is not None and start <= sec <= end:
+            row['ts'] = f'{sec // 60:02d}:{sec % 60:02d}'
+        else:
+            row['ts'] = ''  # 保留内容，不伪造导航时间，也不向正文插入标签。
+            warnings.append(f'items[{i}] invalid timestamp; navigation omitted')
+        normalized['items'].append(row)
     return normalized, warnings
 
 
@@ -129,25 +122,49 @@ def validation_errors(value, start, end):
     if set(value) != set(SCHEMA['required']):
         errors.append('response fields do not match extraction contract')
     status = value.get('extractStatus')
-    if status not in ('ok', 'failed'):
-        errors.append('invalid extractStatus; partial is no longer accepted')
-    if not isinstance(value.get('extractError'), str):
-        errors.append('extractError must be a string')
-    if status == 'ok' and (value.get('extractError') or not value.get('outline')):
-        errors.append('ok requires outline and empty extractError')
-    if status == 'failed' and not value.get('extractError'):
-        errors.append('failed requires extractError')
-    for field in FIELDS:
-        lines = value.get(field)
-        if not isinstance(lines, list):
-            errors.append(f'{field} must be an array')
+    if status not in ('ok', 'failed') or not isinstance(value.get('extractError'), str):
+        errors.append('invalid status or error')
+    rows = value.get('items')
+    if not isinstance(rows, list):
+        return errors + ['items must be an array']
+    if status == 'ok' and (not rows or value.get('extractError')):
+        errors.append('ok requires items and empty extractError')
+    if status == 'failed' and (rows or not value.get('extractError')):
+        errors.append('failed requires error and empty items')
+    for i, row in enumerate(rows):
+        if not isinstance(row, dict) or set(row) != set(ITEM_FIELDS):
+            errors.append(f'items[{i}] invalid fields')
             continue
-        if status == 'failed' and lines:
-            errors.append(f'failed response contains {field}')
-        for index, line in enumerate(lines):
-            if not isinstance(line, str) or not line.strip():
-                errors.append(f'{field}[{index}] must be a nonempty string')
+        if not all(isinstance(row[k], str) for k in ITEM_FIELDS):
+            errors.append(f'items[{i}] fields must be strings')
+        if row['weight'] not in ('deep', 'brief', 'flash') or row['domain'] not in SCHEMA['properties']['items']['items']['properties']['domain']['enum']:
+            errors.append(f'items[{i}] invalid weight/domain')
+        if not str(row['facts_and_details']).strip():
+            errors.append(f'items[{i}] missing facts_and_details')
     return errors
+
+
+def extraction_telemetry(calls, cache_hit=False):
+    # Token 累计所有实际尝试，包括返回了用量的失败或媒体回退；缓存另标本次零调用。
+    successful = [c for c in calls if c.get('extraction', {}).get('extractStatus') == 'ok']
+    final = successful[-1] if successful else (calls[-1] if calls else {})
+    def count(key):
+        return sum((c.get('usageMetadata') or {}).get(key) or c.get(key) or 0 for c in calls)
+    tokens = {label: count(key) for label, key in (
+        ('prompt', 'prompt_token_count'), ('output', 'candidates_token_count'),
+        ('thoughts', 'thoughts_token_count'), ('total', 'total_token_count'))}
+    return {
+        'modeUsed': {'audio_only': 'audio', 'low_fps': 'video'}.get(final.get('mode_used'), final.get('mode_used')),
+        'serviceTier': final.get('service_tier'), 'requestedTier': 'flex',
+        'retryCount': max(0, len(calls) - len(successful)), 'cacheHit': cache_hit,
+        'tokens': tokens, 'currentRunTokens': {k: 0 if cache_hit else v for k, v in tokens.items()},
+        'currentRunApiCalls': 0 if cache_hit else len(calls),
+        'unknownUsageCalls': sum(not c.get('usageReported') for c in calls),
+        'thinkingLevel': final.get('thinkingLevel'),
+        'calls': [{k: c.get(k) for k in ('start', 'end', 'requested_mode', 'mode_used',
+                  'requested_service_tier', 'service_tier', 'thinkingLevel', 'retry', 'httpStatus',
+                  'usageMetadata', 'usageReported', 'fallbackReason', 'errorType')} for c in calls],
+    }
 
 
 def validate(value, start, end):
@@ -212,6 +229,7 @@ class YoutubeExtractor:
             'apiCalls': 0,
             'promptTokens': 0,
             'outputTokens': 0,
+            'thoughtsTokens': 0,
             'total_token_count': 0,
             'manualRetryVideos': 0,
             'retryApiCalls': 0,
@@ -257,7 +275,7 @@ class YoutubeExtractor:
 
     # 5. Gemini 底层单次调用：以 600 秒超时调用 gemini-4-hydrogen，配置 Flex/Standard 层级、LOW 思考深度及字幕/音频/低帧率元数据。
     @staticmethod
-    def _generate(url, start, end, key, *, mode, tier, clipped):
+    def _generate(url, start, end, key, *, mode, tier, clipped, thinking_level="LOW"):
         from google import genai
         from google.genai import types
 
@@ -269,7 +287,7 @@ class YoutubeExtractor:
             candidate_count=1,
             automatic_continuation=False,
             service_tier=tier,
-            thinking_config=types.ThinkingConfig(thinking_level='LOW'),
+            thinking_config=types.ThinkingConfig(thinking_level=thinking_level),
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
             media_resolution='MEDIA_RESOLUTION_LOW' if mode == 'low_fps' else None,
         )
@@ -342,6 +360,7 @@ class YoutubeExtractor:
                 'service_tier': None,
                 'total_token_count': None,
                 'retry': retry,
+                'thinkingLevel': 'LOW',
             }
             usage = self.today_usage()
             usage['requestsIssued'] += 1
@@ -353,15 +372,15 @@ class YoutubeExtractor:
             # 在发出 HTTP 前持久化每日占位和请求计数，失败也不能重置额度。
             self.persist()
             try:
-                value, tokens, debug = self.generate(item['url'], start, end, self.key, mode=mode, tier=tier, clipped=clipped)
+                value, tokens, debug = self.generate(item['url'], start, end, self.key, mode=mode, tier=tier, clipped=clipped, thinking_level="LOW")
                 record.update(debug, usageMetadata=tokens, usageReported=True)
                 actual_tier = tokens.get('service_tier')
                 record['service_tier'] = getattr(actual_tier, 'value', actual_tier) or tier
                 record['service_tier_source'] = 'response' if actual_tier else 'request (response omitted tier)'
-                for source, target in (('prompt_token_count', 'promptTokens'), ('candidates_token_count', 'outputTokens'), ('total_token_count', 'total_token_count')):
+                for source, target in (('prompt_token_count', 'promptTokens'), ('candidates_token_count', 'outputTokens'), ('thoughts_token_count', 'thoughtsTokens'), ('total_token_count', 'total_token_count')):
                     count = tokens.get(source) or 0
                     record[source] = count
-                    self.stats[target] += count
+                    self.stats[target] = self.stats.get(target, 0) + count
                     usage[target] = usage.get(target, 0) + count
                 if mode != 'low_fps' and (tokens.get('prompt_token_count') or 0) < 1000:
                     record['fallbackReason'] = mode + '_prompt_tokens_below_1000'
@@ -457,7 +476,7 @@ class YoutubeExtractor:
             self.persist()
         if version_matches and cached.get('extractStatus') == 'ok' and cached.get('durationSeconds') == duration and validate({k: cached.get(k) for k in SCHEMA['required']}, 0, duration):
             self.stats['cacheHits'] += 1
-            return {k: cached[k] for k in SCHEMA['required']} | {'cacheHit': True, 'durationSeconds': duration, **{k: cached.get(k) for k in ('service_tier', 'mode_used', 'total_token_count', 'timestampWarnings', 'recoveredFromTimestampError')}}
+            return {k: cached[k] for k in SCHEMA['required']} | {'cacheHit': True, 'extractionTelemetry': extraction_telemetry(cached.get('calls', []), True), 'durationSeconds': duration, **{k: cached.get(k) for k in ('service_tier', 'mode_used', 'total_token_count', 'timestampWarnings', 'recoveredFromTimestampError')}}
         video_id = parse_qs(urlsplit(item['url']).query)['v'][0]
         retry_selected = self.retry_failed and (not self.retry_video_ids or video_id in self.retry_video_ids)
         usage = self.today_usage()
@@ -504,5 +523,6 @@ class YoutubeExtractor:
         entry['total_token_count'] = sum(r.get('total_token_count') or 0 for r in entry['calls'])
         self.last_end = self.clock()
         self.persist()
-        return result | {'cacheHit': False, 'durationSeconds': duration, **{k: entry[k] for k in ('service_tier', 'mode_used', 'total_token_count', 'timestampWarnings')}}
+        return result | {'cacheHit': False, 'extractionTelemetry': extraction_telemetry(entry['calls']), 'durationSeconds': duration, **{k: entry[k] for k in ('service_tier', 'mode_used', 'total_token_count', 'timestampWarnings')}}
+
 

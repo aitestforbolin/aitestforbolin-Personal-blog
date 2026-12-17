@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# 用途：将圆桌播客脚本合成为三人音频并上传 GitHub Releases，同时更新节目归档、去重记录和 RSS。
-"""Synthesize 3-person Roundtable Podcast MP3 (Yunxi + Xiaoxiao + Yunjian), upload to GitHub Releases,
+# 用途：将每日内参脚本合成为双人音频并上传 GitHub Releases，同时更新节目归档、去重记录和 RSS。
+"""Synthesize channel brief MP3 (Yunxi + Xiaoxiao; legacy Yunjian supported), upload to GitHub Releases,
 update episode archive, anti-duplication ledger, and Podcast RSS 2.0 `roundtable/feed.xml`.
 
 Zero monthly cost ($0):
@@ -24,6 +24,8 @@ import subprocess
 import tempfile
 from zoneinfo import ZoneInfo
 
+from roundtable_youtube import extraction_telemetry
+
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES_PATH = ROOT / "data" / "roundtable" / "sources.json"
@@ -31,6 +33,7 @@ REQUEST_PATH = ROOT / "data" / "roundtable" / "publish_request.json"
 INDEX_PATH = ROOT / "data" / "roundtable.json"
 ARCHIVE_DIR = ROOT / "data" / "roundtable" / "episodes"
 LEDGER_PATH = ROOT / "data" / "roundtable" / "seen_ledger.json"
+PACKET_PATH = ROOT / "data" / "roundtable" / "latest_input_packet.json"
 FEED_PATH = ROOT / "roundtable" / "feed.xml"
 
 
@@ -82,6 +85,92 @@ def validate_publish_request(req: dict, cast_cfg: dict) -> list[str]:
         if idx > 0 and spk == turns[idx - 1].get("speaker"):
             errors.append(f"turn[{idx}] consecutive speaker '{spk}' (same as turn[{idx - 1}])")
     return errors
+
+
+# v3 素材绑定与覆盖清单校验：写稿只提交内容引用，技术用量由程序联表。
+def validate_v3_request(req, packet):
+    errors = []
+    if packet.get('schemaVersion') != 3 or packet.get('sourceMode') != 'youtube_only':
+        return ['v3 requires a fresh youtube_only schemaVersion=3 packet']
+    if packet.get('episodeId') != req.get('episodeId') or packet.get('date') != req.get('date'):
+        errors.append('publish request does not match input packet')
+    if packet.get('skipGeneration') or not packet.get('videos'):
+        errors.append('no new usable videos; skip generation')
+    turns = req.get('dialogue', [])
+    chars = sum(len(t.get('text', '').strip()) for t in turns)
+    if not 2800 <= chars <= 15000:
+        errors.append('v3 char count must be 2800..15000 (9200 is a soft limit)')
+    if any(t.get('speaker') not in ('A', 'B') for t in turns):
+        errors.append('v3 only uses speakers A/B')
+    if any(len(t.get('text', '').strip()) > 240 for t in turns):
+        errors.append('v3 turn exceeds 240 chars')
+    videos = {v['fingerprint']: v for v in packet.get('videos', [])}
+    used = req.get('usedFingerprints') or []
+    if not used or len(used) != len(set(used)) or set(used) - videos.keys():
+        errors.append('usedFingerprints must uniquely reference usable input videos')
+    expected = {f"{fp}:{i}" for fp, v in videos.items() for i, _ in enumerate(v.get('items', []))}
+    groups = req.get('coverageGroups')
+    if not isinstance(groups, list) or not groups:
+        return errors + ['coverageGroups required for merged-topic coverage audit']
+    seen, covered, eligible = set(), 0, 0
+    for group in groups:
+        refs = group.get('itemRefs', [])
+        if not refs or any(r not in expected or r in seen for r in refs) or len(set(refs)) != len(refs):
+            errors.append('coverageGroups contains missing/duplicate/unknown item refs')
+        seen.update(refs)
+        state = group.get('status')
+        if state not in ('covered', 'omitted', 'no_new_information'):
+            errors.append('invalid coverage status')
+        if state != 'covered' and not group.get('reason', '').strip():
+            errors.append('omitted topics require a reason')
+        if state == 'no_new_information':
+            continue
+        eligible += 1
+        if state == 'covered':
+            covered += 1
+            if any(r.split(':')[0] not in used for r in refs):
+                errors.append('covered topic refers to an unused video')
+            indices = group.get('turnIndices', [])
+            if not indices or any(type(i) is not int or not 0 <= i < len(turns) for i in indices):
+                errors.append('covered topic requires valid zero-based turnIndices')
+    if seen != expected:
+        errors.append('coverageGroups must account for every input item')
+    if not eligible or covered / eligible < 0.85:
+        errors.append('merged-topic coverage below 85%')
+    return errors
+
+
+def build_extraction_audit(packet, req, audio_seconds):
+    # 仅信任采集包；忽略发布请求中的同名审计字段。
+    if packet.get('schemaVersion') != 3:
+        return None
+    chosen = set(req.get('usedFingerprints') or [])
+    rows = []
+    for v in packet.get('videos', []):
+        if chosen and v.get('fingerprint') not in chosen:
+            continue
+        telemetry = v.get('extractionTelemetry')
+        if not isinstance(telemetry, dict):
+            raise ValueError('input video is missing extractionTelemetry')
+        rows.append({
+            'fingerprint': v['fingerprint'], 'channelName': v.get('sourceName', ''),
+            'title': v.get('title', ''), 'url': v.get('url', ''),
+            'durationSeconds': v.get('durationSeconds', 0), **telemetry,
+        })
+    seconds = sum(v['durationSeconds'] for v in rows)
+    return {
+        'sourceMode': 'youtube_only', 'totalVideoSeconds': seconds,
+        'compressionRatio': round(seconds / audio_seconds, 2) if audio_seconds else None,
+        'totals': {
+            'videoCount': len(rows),
+            **{label: sum(v.get('tokens', {}).get(key, 0) for v in rows)
+               for label, key in (('promptTokens', 'prompt'), ('outputTokens', 'output'),
+                                 ('thoughtsTokens', 'thoughts'), ('totalTokens', 'total'))},
+            'retryApiCalls': sum(v.get('retryCount', 0) for v in rows),
+            'currentRunTotalTokens': sum(v.get('currentRunTokens', {}).get('total', 0) for v in rows),
+            'unknownUsageCalls': sum(v.get('unknownUsageCalls', 0) for v in rows),
+        }, 'videos': rows,
+    }
 
 
 # 并发合成各段对白，计算时间轴并拼接成整期 MP3。
@@ -326,10 +415,13 @@ def update_dedup_ledger(req: dict, now_iso: str) -> None:
     # 读取已使用的素材指纹，防止重复写入去重记录。
     existing_fps = {it.get("fingerprint") for it in ledger.get("seenItems", [])}
 
+    packet = load_json(PACKET_PATH, {})
+    video_ids = {v.get("fingerprint"): v.get("videoId") for v in packet.get("videos", [])}
     for fp in req.get("usedFingerprints") or []:
         if fp and fp not in existing_fps:
             ledger.setdefault("seenItems", []).append({
                 "fingerprint": fp,
+                "videoId": video_ids.get(fp),
                 "episodeId": req["episodeId"],
                 "seenAt": now_iso,
             })
@@ -363,7 +455,14 @@ def main() -> int:
     podcast_cfg = cfg.get("podcast") or {}
 
     req = load_json(args.request, {})
+    packet = load_json(PACKET_PATH, {})
     errs = validate_publish_request(req, cast_cfg)
+    # v3 声明或新素材包任一出现，都必须走完整新契约，避免遗漏版本绕过校验。
+    is_v3 = req.get("editorialVersion") == "3.0" or packet.get("schemaVersion") == 3
+    if is_v3:
+        errs.extend(validate_v3_request(req, packet))
+        if not errs:
+            build_extraction_audit(packet, req, 1)  # TTS 前确认技术审计可联表
     if errs:
         raise SystemExit("Invalid publish_request: " + "; ".join(errs))
 
@@ -401,7 +500,7 @@ def main() -> int:
         "episodeId": ep_id,
         "date": req.get("date") or ep_id[:10],
         "slot": req["slot"],
-        "slotLabel": "早间档 07:00" if req["slot"] == "morning" else ("晚间档 17:00" if req["slot"] == "evening" else ("每日圆桌" if req["slot"] == "daily" else "试播特辑")),
+        "slotLabel": "早间档 07:00" if req["slot"] == "morning" else ("晚间档 17:00" if req["slot"] == "evening" else ("每日内参" if req["slot"] == "daily" else "试播特辑")),
         "title": req["title"].strip(),
         "summary": (req.get("summary") or "").strip(),
         "publishedAt": now_iso,
@@ -416,6 +515,11 @@ def main() -> int:
         "cast": {k: {"name": v["name"], "role": v["role"], "voice": v["voice"]} for k, v in cast_cfg.items()},
         "dialogue": timed_dialogue,
     }
+
+    if is_v3:
+        episode_full["extractionAudit"] = build_extraction_audit(packet, req, total_sec)
+        episode_full["coverageGroups"] = req["coverageGroups"]
+        episode_full["editorialVersion"] = "3.0"
 
     # 按节目编号保存完整详情，供页面加载逐字稿和章节。
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
@@ -472,3 +576,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

@@ -1,35 +1,41 @@
 {
   "schemaVersion": 1,
   "podcast": {
-    "title": "三人圆桌 · 高密度时政与政经对谈",
-    "subtitle": "Bolin Brief 独立音频专栏｜工作日一更，16:00采集、目标17:00发布",
+    "title": "每日频道脱水内参",
+    "subtitle": "工作日一更｜16:00采集、16:30 GPT写稿",
     "siteUrl": "https://aitestforbolin.github.io/aitestforbolin-Personal-blog/roundtable/",
     "feedUrl": "https://aitestforbolin.github.io/aitestforbolin-Personal-blog/roundtable/feed.xml",
     "releaseTag": "roundtable-audio",
     "releaseDownloadBase": "https://github.com/aitestforbolin/aitestforbolin-Personal-blog/releases/download/roundtable-audio",
     "targetDurationMinutes": 30,
     "targetCharRange": [
-      8500,
-      9800
+      2800,
+      9200
     ],
-    "dedupRetentionDays": 10
+    "dedupRetentionDays": 3,
+    "hardMaxChars": 15000,
+    "softMaxChars": 9200,
+    "activeSpeakers": [
+      "A",
+      "B"
+    ]
   },
   "cast": {
     "A": {
       "name": "阿泽",
-      "role": "主控 · 财经与事实翻译官",
+      "role": "新闻与案例",
       "voice": "zh-CN-YunxiNeural",
       "rate": "+3%",
       "pitch": "-2Hz",
-      "persona": "融合王剑与端传媒视角：负责抛出一手硬数据、政策原文和产业链账本，严禁用书面黑话，必须把所有金融和政策术语当场翻译成普通人听得懂的大白话。"
+      "persona": "忠实讲清频道新闻事实、数字与案例细节。"
     },
     "B": {
       "name": "林深",
-      "role": "深度 · 社会心态与制度追问",
+      "role": "推理与观点",
       "voice": "zh-CN-XiaoxiaoNeural",
       "rate": "+2%",
       "pitch": "+0Hz",
-      "persona": "融合不明白播客与世界苦茶视角：专门追问普通人的真实处境、民间暗流情绪与底层制度约束，爱用反问帮听众把复杂逻辑嚼碎。"
+      "persona": "顺向接力，展开频道推理链与核心判断，补充其他频道拼图。"
     },
     "C": {
       "name": "老陈",
@@ -60,66 +66,5 @@
       "selectionPolicy": "completed_live_replays_only"
     }
   ],
-  "upstreamRssFeeds": [
-    {
-      "id": "bbc_world",
-      "name": "BBC World News",
-      "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
-      "category": "global_geopolitics"
-    },
-    {
-      "id": "bbc_business",
-      "name": "BBC Business",
-      "url": "https://feeds.bbci.co.uk/news/business/rss.xml",
-      "category": "global_economy"
-    },
-    {
-      "id": "nytimes_world",
-      "name": "NYT World",
-      "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
-      "category": "global_geopolitics"
-    },
-    {
-      "id": "nytimes_business",
-      "name": "NYT Economy & Tech",
-      "url": "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml",
-      "category": "us_market_tech"
-    },
-    {
-      "id": "cnbc_world",
-      "name": "CNBC World Economy",
-      "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362",
-      "category": "global_economy"
-    },
-    {
-      "id": "aljazeera_all",
-      "name": "Al Jazeera Global",
-      "url": "https://www.aljazeera.com/xml/rss/all.xml",
-      "category": "middle_east_global"
-    },
-    {
-      "id": "bbc_chinese",
-      "name": "BBC 中文",
-      "url": "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml",
-      "category": "chinese_world"
-    },
-    {
-      "id": "dw_chinese",
-      "name": "DW 德国之声中文",
-      "url": "https://rss.dw.com/xml/rss-chi-all",
-      "category": "europe_china"
-    },
-    {
-      "id": "voa_chinese",
-      "name": "VOA 中文",
-      "url": "https://www.voachinese.com/api/epiqq",
-      "category": "us_china"
-    },
-    {
-      "id": "nikkei_asia",
-      "name": "Nikkei Asia",
-      "url": "https://asia.nikkei.com/rss/feed/nar",
-      "category": "asia_supply_chain"
-    }
-  ]
+  "sourceMode": "youtube_only"
 }

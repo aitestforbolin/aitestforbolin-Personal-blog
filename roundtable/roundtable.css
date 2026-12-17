@@ -315,3 +315,22 @@
     padding: 16px;
   }
 }
+
+
+/* 输入审计：窄屏自动换行，隐藏旧节目面板。 */
+.rt-audit { margin: 1.5rem 0; padding: 1.1rem; border: 1px solid #d6dfdc; border-radius: 16px; background: #f7faf8; }
+.rt-audit[hidden] { display: none; }
+.rt-audit summary { cursor: pointer; font-weight: 700; }
+.rt-audit-summary { line-height: 1.8; font-variant-numeric: tabular-nums; }
+.rt-audit-videos { display: grid; gap: .8rem; }
+.rt-audit-video { min-width: 0; padding: 1rem; background: #fff; border: 1px solid #e1e7e3; border-radius: 12px; }
+.rt-audit-title { font-weight: 650; color: #244c46; overflow-wrap: anywhere; }
+.rt-audit-meta { margin: .35rem 0 .6rem; color: #586761; font-size: .85rem; }
+.rt-audit-badges { display: flex; flex-wrap: wrap; gap: .4rem; }
+.rt-audit-badge { padding: .2rem .5rem; border-radius: 6px; background: #edf1ef; font-size: .8rem; }
+.rt-audit-badge.is-flex { background: #e0f3e6; color: #21633a; }
+.rt-audit .is-warning { color: #995000; font-weight: 650; }
+.rt-audit-badge.is-warning { background: #fff0d7; }
+.rt-audit-tokens { margin: .65rem 0 0; line-height: 1.9; font-size: .85rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.rt-cast-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 600px) { .rt-cast-grid { grid-template-columns: 1fr; } .rt-audit { padding: .8rem; } }

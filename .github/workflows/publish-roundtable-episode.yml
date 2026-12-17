@@ -1,4 +1,4 @@
-# 用途：根据圆桌播客发布请求合成三人语音，上传音频并更新节目归档和 RSS。
+# 用途：根据圆桌播客发布请求合成双人语音，上传音频并更新节目归档和 RSS。
 name: Publish Roundtable Episode
 # 配置此工作流接受的触发方式和输入参数。
 on:
@@ -36,7 +36,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           python -m pip install --quiet edge-tts
       # 运行节目合成与发布脚本，将节目索引、归档、去重记录和 RSS 提交到 main。
-      - name: Synthesize 3-voice MP3, upload to GitHub Releases, and update RSS & archive
+      - name: Synthesize 2-voice MP3, upload to GitHub Releases, and update RSS & archive
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -61,3 +61,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/deploy_pages.py
+

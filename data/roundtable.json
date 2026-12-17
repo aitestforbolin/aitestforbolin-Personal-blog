@@ -2,34 +2,49 @@
   "schemaVersion": 1,
   "updatedAt": "2026-12-16T16:40:13+08:00",
   "podcast": {
-    "title": "三人圆桌 · 高密度时政与政经对谈",
-    "subtitle": "Bolin Brief 独立音频专栏｜工作日一更，16:00采集、目标17:00发布",
+    "title": "每日频道脱水内参",
+    "subtitle": "工作日一更｜16:00采集、16:30 GPT写稿",
     "siteUrl": "https://aitestforbolin.github.io/aitestforbolin-Personal-blog/roundtable/",
     "feedUrl": "https://aitestforbolin.github.io/aitestforbolin-Personal-blog/roundtable/feed.xml",
     "releaseTag": "roundtable-audio",
     "releaseDownloadBase": "https://github.com/aitestforbolin/aitestforbolin-Personal-blog/releases/download/roundtable-audio",
     "targetDurationMinutes": 30,
     "targetCharRange": [
-      8500,
-      9800
+      2800,
+      9200
     ],
-    "dedupRetentionDays": 10
+    "dedupRetentionDays": 3,
+    "hardMaxChars": 15000,
+    "softMaxChars": 9200,
+    "activeSpeakers": [
+      "A",
+      "B"
+    ]
   },
   "cast": {
     "A": {
       "name": "阿泽",
-      "role": "主控 · 财经与事实翻译官",
-      "voice": "zh-CN-YunxiNeural"
+      "role": "新闻与案例",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "-2Hz",
+      "persona": "忠实讲清频道新闻事实、数字与案例细节。"
     },
     "B": {
       "name": "林深",
-      "role": "深度 · 社会心态与制度追问",
-      "voice": "zh-CN-XiaoxiaoNeural"
+      "role": "推理与观点",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+2%",
+      "pitch": "+0Hz",
+      "persona": "顺向接力，展开频道推理链与核心判断，补充其他频道拼图。"
     },
     "C": {
       "name": "老陈",
       "role": "毒舌 · 常识拆台与历史冷幽默",
-      "voice": "zh-CN-YunjianNeural"
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "+4%",
+      "pitch": "-3Hz",
+      "persona": "融合五岳散人、文昭与三个水枪手视角：老江湖，嘴毒心明，擅长用官场潜规则、商业人性和历史旧账拆穿宏大叙事，制造圆桌交锋火药味。"
     }
   },
   "latestEpisodeId": "2026-12-16-daily",

@@ -1,7 +1,7 @@
 (() => {
   const SPEAKER_LABELS = {
-    A: "阿泽 · 主控翻译官",
-    B: "林深 · 社会与制度",
+    A: "阿泽 · 新闻与案例",
+    B: "林深 · 推理与观点",
     C: "老陈 · 毒舌老江湖",
   };
 
@@ -34,6 +34,56 @@
     return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
   }
 
+  function renderExtractionAudit(audit, duration) {
+    const panel = document.getElementById("extractionAudit");
+    const list = document.getElementById("auditVideos");
+    list.replaceChildren();
+    panel.hidden = !audit || !Array.isArray(audit.videos) || !audit.videos.length;
+    if (panel.hidden) return;
+    const num = value => Number.isFinite(value) ? value.toLocaleString("en-US") : "—";
+    const totals = audit.totals || {};
+    const ratio = Number.isFinite(audit.compressionRatio) ? `${audit.compressionRatio.toFixed(1)}x` : "—";
+    document.getElementById("auditSummary").textContent =
+      `${(audit.totalVideoSeconds / 3600).toFixed(2)}h → ${Math.round(duration / 60)}m · ${ratio} ｜ 总 Token ${num(totals.totalTokens)} ｜ 重试 ${num(totals.retryApiCalls)}次` +
+      (totals.currentRunTotalTokens !== totals.totalTokens ? ` ｜ 本次 Token ${num(totals.currentRunTotalTokens)}` : "") +
+      (totals.unknownUsageCalls ? ` ｜ ${num(totals.unknownUsageCalls)}次调用未返回用量` : "");
+    const text = (parent, tag, value, cls) => {
+      const el = document.createElement(tag);
+      el.textContent = value;
+      if (cls) el.className = cls;
+      parent.appendChild(el);
+      return el;
+    };
+    for (const v of audit.videos) {
+      const card = document.createElement("article");
+      card.className = "rt-audit-video";
+      const link = text(card, "a", v.title || "原视频", "rt-audit-title");
+      try {
+        const url = new URL(v.url);
+        if (url.protocol === "https:") link.href = url.href;
+      } catch {}
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      text(card, "p", `${v.channelName || ""} · ${fmtTime(v.durationSeconds)}`, "rt-audit-meta");
+      const badges = text(card, "div", "", "rt-audit-badges");
+      const mode = {transcript: "字幕 (transcript)", audio: "音频 (audio)", video: "视频 (video)"}[v.modeUsed] || "方式未报告";
+      text(badges, "span", mode, `rt-audit-badge${["audio", "video"].includes(v.modeUsed) ? " is-warning" : ""}`);
+      if (v.cacheHit) text(badges, "span", "缓存 · 本次零调用", "rt-audit-badge");
+      const tier = String(v.serviceTier || "").toLowerCase();
+      const downgrade = v.requestedTier === "flex" && tier === "standard";
+      text(badges, "span", downgrade ? `Flex → Standard · 重试${v.retryCount}次` :
+        `${tier === "flex" ? "Flex" : tier === "standard" ? "Standard" : "层级未报告"}${v.retryCount ? ` · 重试${v.retryCount}次` : ""}`,
+        `rt-audit-badge ${tier === "flex" ? "is-flex" : "is-warning"}`);
+      const tokens = v.tokens || {};
+      const row = text(card, "p", "", "rt-audit-tokens");
+      text(row, "span", `总计 ${num(tokens.total)} ｜ 输入 ${num(tokens.prompt)} · `);
+      text(row, "span", `输出 ${num(tokens.output)}`, tokens.output < 800 ? "is-warning" : "");
+      text(row, "span", " · ");
+      text(row, "span", `思考 ${num(tokens.thoughts)}`, tokens.thoughts > 5000 ? "is-warning" : "");
+      list.appendChild(card);
+    }
+  }
+
   function jumpTo(seconds) {
     audio.currentTime = seconds;
     audio.play().catch(() => {});
@@ -54,6 +104,8 @@
     const res = await fetch(`${detailUrl}?t=${Date.now()}`);
     if (!res.ok) throw new Error(`Failed to load episode detail: ${res.status}`);
     const detail = await res.json();
+
+    renderExtractionAudit(detail.extractionAudit, detail.durationSeconds || epMeta.durationSeconds || 0);
 
     // Render chapters
     chapterList.innerHTML = "";
@@ -211,3 +263,4 @@
 
   init();
 })();
+

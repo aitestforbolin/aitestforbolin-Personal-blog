@@ -1,0 +1,35 @@
+// Offline DOM checks for audit rendering and switching back to legacy episodes.
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+class Element {
+  constructor(tag='div') { this.tag=tag; this.children=[]; this.textContent=''; this.hidden=false; }
+  appendChild(el) { this.children.push(el); }
+  replaceChildren() { this.children=[]; }
+  get text() { return this.textContent + this.children.map(c=>c.text).join(''); }
+  all() { return [this,...this.children.flatMap(c=>c.all())]; }
+}
+const nodes=Object.fromEntries(['extractionAudit','auditVideos','auditSummary'].map(id=>[id,new Element()]));
+const document={getElementById:id=>nodes[id],createElement:tag=>new Element(tag)};
+const source=fs.readFileSync(new URL('../roundtable/roundtable.js',import.meta.url),'utf8');
+const fn=source.slice(source.indexOf('  function renderExtractionAudit'),source.indexOf('  function jumpTo'));
+const ctx=vm.createContext({document,URL,fmtTime:s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`});
+vm.runInContext(fn,ctx);
+const audit={totalVideoSeconds:13464,compressionRatio:8.4,totals:{totalTokens:78641,retryApiCalls:4,
+ currentRunTotalTokens:3321,unknownUsageCalls:2},videos:[{title:'<script>alert(1)</script>',channelName:'王剑每日观察',
+ url:'https://www.youtube.com/watch?v=eb_vZP4KruI',durationSeconds:4362,modeUsed:'audio',
+ serviceTier:'standard',requestedTier:'flex',retryCount:2,cacheHit:true,
+ tokens:{total:37306,prompt:14988,output:700,thoughts:21237}}]};
+ctx.renderExtractionAudit(audit,1600);
+assert.equal(nodes.extractionAudit.hidden,false);
+assert.equal(nodes.auditVideos.children.length,1);
+assert.match(nodes.auditVideos.text,/Flex → Standard · 重试2次/);
+assert.match(nodes.auditVideos.text,/缓存 · 本次零调用/);
+assert.match(nodes.auditSummary.text,/2次调用未返回用量/);
+const warnings=nodes.auditVideos.all().filter(e=>e.className?.includes('is-warning'));
+assert.equal(warnings.length,4); // media, tier, output, thoughts
+assert.equal(nodes.auditVideos.all().filter(e=>e.tag==='script').length,0);
+ctx.renderExtractionAudit(undefined,1600);
+assert.equal(nodes.extractionAudit.hidden,true);
+assert.equal(nodes.auditVideos.children.length,0);
+console.log('FRONTEND_OK: fallback badges, token alerts, cache, unreported usage, safe title, legacy hide');

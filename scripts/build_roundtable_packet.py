@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 用途：工作日采集过去 24 小时 YouTube 已完结直播观点与 RSS 新闻正文，输出精简素材包。
+# 用途：工作日采集过去 24 小时中文 YouTube 已完结直播，输出全时间轴素材包，输出精简素材包。
 from __future__ import annotations
 
 # 1. 依赖与路径配置：引入标准库与提炼模块，锁定上海时区和四份数据文件路径。
@@ -37,7 +37,7 @@ YT = "{http://www.youtube.com/xml/schemas/2015}"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; BolinRoundtable/2.0)"}
 
 
-# 2. 基础工具与 10 天台账：读 JSON、算去重指纹、校验 24 小时时间窗、清理过期台账与安全抓网页。
+# 2. 基础工具与 永久视频台账与三天话题窗口：读 JSON、算去重指纹、校验 24 小时时间窗、清理过期台账与安全抓网页。
 def load_json(path: Path, default):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -65,12 +65,12 @@ def parse_time(value: str):
         return None
 
 
-def prune_ledger(ledger: dict, now: datetime, days: int = 10) -> dict:
+def prune_ledger(ledger: dict, now: datetime, days: int = 3) -> dict:
     cutoff = now - timedelta(days=days)
     seen, seen_fps = [], set()
     for row in ledger.get("seenItems", []):
         fp = row.get("fingerprint")
-        if fp not in seen_fps and (stamp(row.get("seenAt")) or cutoff - timedelta(seconds=1)) >= cutoff:
+        if fp and fp not in seen_fps:
             seen.append(row)
             seen_fps.add(fp)
     topics, keys = [], set()
@@ -82,7 +82,8 @@ def prune_ledger(ledger: dict, now: datetime, days: int = 10) -> dict:
     return {
         "schemaVersion": 1,
         "updatedAt": now.isoformat(timespec="seconds"),
-        "retentionDays": days,
+        "topicRetentionDays": days,
+        "videoRetentionDays": "permanent",
         "seenItems": seen,
         "coveredTopics": topics,
     }
@@ -101,49 +102,18 @@ def fetch_bytes(url: str, timeout: int = 9, limit: int = 5_000_000) -> bytes:
 
 def dedupe(items: list[dict], ledger: dict) -> list[dict]:
     seen = {x.get("fingerprint") for x in ledger.get("seenItems", [])}
+    seen_ids = {x.get("videoId") for x in ledger.get("seenItems", []) if x.get("videoId")}
     out = []
     for item in items:
-        if item["fingerprint"] not in seen:
+        if item["fingerprint"] not in seen and item.get("videoId") not in seen_ids:
             out.append(item)
             seen.add(item["fingerprint"])
+            if item.get("videoId"):
+                seen_ids.add(item["videoId"])
     return out
 
 
-# 3. 订阅源并发采集与 RSS 正文直摘：6 线程拉取 24 小时内的新条目，并抽取 RSS 原文前 1500 字。
-def parse_rss(xml_bytes: bytes, meta: dict, now: datetime) -> list[dict]:
-    root = ET.fromstring(xml_bytes)
-    nodes = root.findall(".//item")
-    is_atom = not nodes
-    if is_atom:
-        nodes = root.findall(f".//{ATOM}entry")
-    items, start = [], now - timedelta(hours=24)
-    for node in nodes:
-        if is_atom:
-            title = strip_tags(node.findtext(f"{ATOM}title") or "")
-            links = node.findall(f"{ATOM}link")
-            link = next((x.get("href", "") for x in links if x.get("rel", "alternate") == "alternate"), "")
-            pub = parse_time(node.findtext(f"{ATOM}published") or node.findtext(f"{ATOM}updated") or "")
-            summary = strip_tags(node.findtext(f"{ATOM}summary") or node.findtext(f"{ATOM}content") or "")
-        else:
-            title = strip_tags(node.findtext("title") or "")
-            link = (node.findtext("link") or "").strip()
-            pub = parse_time(node.findtext("pubDate") or "")
-            summary = strip_tags(node.findtext("description") or "")
-        if title and link and pub and start <= pub <= now:
-            items.append({
-                "fingerprint": item_fingerprint(link, title),
-                "sourceId": meta["id"],
-                "sourceName": meta["name"],
-                "sourceType": "upstream_rss",
-                "category": meta.get("category", "general"),
-                "title": title,
-                "url": link,
-                "publishedAt": pub.isoformat(),
-                "summary": summary[:420],
-            })
-    return items
-
-
+# 3. 并发读取 YouTube 频道订阅列表，仅用于发现视频。
 def parse_youtube(xml_bytes: bytes, meta: dict, now: datetime) -> list[dict]:
     items, start = [], now - timedelta(hours=24)
     for entry in ET.fromstring(xml_bytes).findall(f"{ATOM}entry"):
@@ -153,11 +123,11 @@ def parse_youtube(xml_bytes: bytes, meta: dict, now: datetime) -> list[dict]:
         if re.fullmatch(r"[A-Za-z0-9_-]{11}", vid) and title and pub and start <= pub <= now:
             url = f"https://www.youtube.com/watch?v={vid}"
             items.append({
+                "videoId": vid,
                 "fingerprint": item_fingerprint(url, title),
                 "sourceId": meta["id"],
                 "sourceName": meta["name"],
                 "sourceType": "seed_youtube",
-                "sourceRole": "opinion_only",
                 "lens": meta.get("lens", ""),
                 "title": title,
                 "url": url,
@@ -177,26 +147,6 @@ def collect_feeds(sources: list[dict], parser, now: datetime, url_key: str):
     with ThreadPoolExecutor(max_workers=6) as pool:
         results = list(pool.map(one, sources))
     return [row for rows, _ in results for row in rows], [err for _, err in results if err]
-
-
-def enrich_rss(item: dict) -> dict:
-    item["contentExcerpt"] = ""
-    try:
-        import trafilatura
-        body = trafilatura.extract(
-            fetch_bytes(item["url"]),
-            url=item["url"],
-            fast=True,
-            favor_precision=True,
-            include_comments=False,
-            include_tables=False,
-            output_format="txt",
-        )
-        if body:
-            item["contentExcerpt"] = body.strip()[:1500]
-    except Exception:
-        pass
-    return item
 
 
 # 4. YouTube 已完结直播过滤：单次批量查询官方 API，只留已结束的直播长视频，直播中或无元数据则延后不拉黑。
@@ -254,7 +204,7 @@ def filter_youtube(items: list[dict], api_key: str) -> list[dict]:
     return kept
 
 
-# 5. 主流程与素材包落盘：串联采集、直播过滤、正文直摘与 Gemini 提炼，保存素材包并更新台账。
+# 5. 提炼、动态计算参考篇幅并保存逐视频审计；无新视频跳过生成。
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--max-yt-gemini", type=int, default=6)
@@ -264,15 +214,9 @@ def main() -> int:
     cfg = load_json(SOURCES_PATH, {})
     ledger = prune_ledger(load_json(LEDGER_PATH, {}), now)
 
-    rss, rss_errors = collect_feeds(cfg["upstreamRssFeeds"], parse_rss, now, "url")
     yt, yt_errors = collect_feeds(cfg.get("seedYoutubeChannels", []), parse_youtube, now, "feedUrl")
 
     yt_eligible = filter_youtube(dedupe(yt, ledger), os.getenv("YOUTUBE_API_KEY", ""))
-    rss_fresh = dedupe(rss, ledger)
-
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        list(pool.map(enrich_rss, rss_fresh))
-
     extractor = YoutubeExtractor(
         CACHE_PATH,
         datetime.now(SHANGHAI),
@@ -284,7 +228,11 @@ def main() -> int:
         item.update(extractor.extract(item))
     extractor.persist()
 
-    candidates = yt_eligible + rss_fresh  # YouTube 第一信息源置顶，RSS 辅助排后
+    candidates = yt_eligible
+    videos = [v for v in candidates if v.get("extractStatus") == "ok"]
+    total_seconds = sum(v.get("durationSeconds", 0) for v in videos)
+    target_chars = min(9200, max(2800, round(total_seconds / 3600 * 2400))) if videos else 0
+    target_range = [max(2800, round(target_chars * 0.95)), min(9200, round(target_chars * 1.1))] if videos else [0, 0]
     yt_statuses = {s: sum(x.get("extractStatus") == s for x in yt_eligible) for s in ("ok", "failed", "skipped")}
     reasons = ([extractor.stop_reason] if extractor.stop_reason else []) + [
         f"{x['sourceName']}: {x.get('extractError') or '提炼未完成'}"
@@ -292,24 +240,25 @@ def main() -> int:
         if x.get("extractStatus") != "ok"
     ]
     # 订阅源失败或素材为空同样代表采集不完整，不能因没有视频而误报完整。
-    reasons.extend(f"RSS 抓取失败：{error}" for error in rss_errors)
     reasons.extend(f"YouTube 抓取失败：{error}" for error in yt_errors)
-    if not candidates:
-        reasons.append("未采集到可用素材")
     incomplete_reason = "; ".join(dict.fromkeys(reasons))
 
     packet = {
-        "schemaVersion": 2,
+        "schemaVersion": 3,
+        "sourceMode": "youtube_only",
         "episodeId": f"{now:%Y-%m-%d}-daily",
         "date": f"{now:%Y-%m-%d}",
         "slot": "daily",
         "generatedAt": now.isoformat(timespec="seconds"),
-        "targetDurationMinutes": 30,
-        "targetCharRange": cfg.get("podcast", {}).get("targetCharRange", [8500, 9800]),
+        "totalVideoSeconds": total_seconds,
+        "skipGeneration": not videos,
+        "targetDurationMinutes": round(target_chars / 285, 1),
+        "hardMaxChars": 15000,
+        "softMaxChars": 9200,
+        "targetCharRange": target_range,
         "recentlyCoveredTopicsDoNotRepeat": ledger["coveredTopics"],
         "stats": {
             "freshCandidateCount": len(candidates),
-            "rssErrors": rss_errors,
             "youtubeErrors": yt_errors,
             "youtubeExtraction": extractor.stats,
             "youtubeDailyBudget": extractor.usage_summary(),
@@ -317,6 +266,7 @@ def main() -> int:
             "collectionIncomplete": bool(incomplete_reason),
             "incompleteReason": incomplete_reason,
         },
+        "videos": videos,
         "candidates": candidates,
     }
     save_json(PACKET_PATH, packet)
@@ -327,3 +277,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
