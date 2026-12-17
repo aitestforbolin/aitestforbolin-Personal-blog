@@ -44,6 +44,7 @@
     list: document.getElementById("pm-pipeline-list"),
     detail: document.getElementById("pm-detail-pane"),
     refreshBtn: document.getElementById("pm-refresh-btn"),
+    lensBtn: document.getElementById("pm-lens-btn"),
     lastRefresh: document.getElementById("pm-last-refresh"),
   };
 
@@ -406,7 +407,70 @@
     }
   }
 
+  let lensResetTimer = null;
+
+  function buildLensPrompt() {
+    const pipelines = state.registry?.pipelines || [];
+    const current = pipelines.find((p) => p.id === state.selectedId);
+    if (current) {
+      const files = (current.scripts && current.scripts.length > 0)
+        ? current.scripts
+        : Array.from(
+            new Set(
+              (current.stages || []).flatMap((s) => s.files || [])
+            )
+          );
+      const fileHint = files.length > 0 ? `（相关文件：${files.slice(0, 5).join("、")}）` : "";
+      return `请使用 code-business-lens（代码业务透视仪）透视「${current.name}」这条链路的业务逻辑、可调旋钮与潜在隐患${fileHint}。`;
+    }
+    return "请使用 code-business-lens（代码业务透视仪）帮我分析这段代码/文件的业务逻辑、可调旋钮与潜在隐患：";
+  }
+
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    if (!ok) {
+      throw new Error("copy failed");
+    }
+  }
+
+  async function handleLensCopy() {
+    if (!els.lensBtn) return;
+    const promptText = buildLensPrompt();
+    try {
+      await copyTextToClipboard(promptText);
+      els.lensBtn.classList.add("is-copied");
+      els.lensBtn.textContent = "✓ 已复制透视口令";
+    } catch {
+      window.prompt("请手动复制以下透视口令：", promptText);
+      return;
+    }
+    if (lensResetTimer) clearTimeout(lensResetTimer);
+    lensResetTimer = setTimeout(() => {
+      if (!els.lensBtn) return;
+      els.lensBtn.classList.remove("is-copied");
+      els.lensBtn.textContent = "代码业务透视仪";
+    }, 2000);
+  }
+
   function bindEvents() {
+    if (els.lensBtn) {
+      els.lensBtn.addEventListener("click", () => {
+        handleLensCopy();
+      });
+    }
+
     if (els.refreshBtn) {
       els.refreshBtn.addEventListener("click", () => {
         refreshAll(true);

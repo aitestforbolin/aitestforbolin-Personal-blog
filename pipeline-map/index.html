@@ -8,7 +8,7 @@
       name="description"
       content="Bolin Brief 仓库全链路可视化地图：按业务查看 Workflow、Skill、Python 脚本、数据文件与实时运行状态。"
     />
-    <link rel="stylesheet" href="pipeline-map.css?v=20261208-3" />
+    <link rel="stylesheet" href="pipeline-map.css?v=20261217-1" />
   </head>
   <body>
     <header class="pm-header">
@@ -22,6 +22,9 @@
         </a>
         <nav class="pm-nav" aria-label="快捷入口">
           <span class="pm-last-refresh" id="pm-last-refresh"></span>
+          <button type="button" class="pm-lens-btn" id="pm-lens-btn" title="点击复制 code-business-lens 透视口令，发给 AI 即可把代码翻译成业务链路与可调旋钮">
+            代码业务透视仪
+          </button>
           <button type="button" class="pm-refresh-btn" id="pm-refresh-btn" title="立刻绕过缓存重新拉取所有链路最新状态与时间">
             ↻ 刷新状态
           </button>
@@ -115,6 +118,6 @@
       </section>
     </main>
 
-    <script src="pipeline-map.js?v=20261208-3"></script>
+    <script src="pipeline-map.js?v=20261217-1"></script>
   </body>
 </html>
