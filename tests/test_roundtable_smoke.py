@@ -187,4 +187,30 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(pub.validate_publish_request(old,{s:{} for s in 'ABC'}),[])
 
 
+class ReplayTests(unittest.TestCase):
+    def test_replay_is_explicit_and_does_not_replace_latest(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            latest = root / 'latest.json'
+            latest.write_text('{"schemaVersion":2,"date":"2026-12-16"}')
+            path = root / 'data/roundtable/replays/2026-12-16-input.json'
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps({'schemaVersion':3,'sourceSchemaVersion':2,'inputOrigin':'legacy_input_replay'}))
+            with patch.multiple(pub, ROOT=root, PACKET_PATH=latest):
+                self.assertEqual(pub.load_request_packet({})['schemaVersion'],2)
+                req={'editorialVersion':'3.0','date':'2026-12-16','inputPacketPath':'data/roundtable/replays/2026-12-16-input.json'}
+                self.assertEqual(pub.load_request_packet(req)['inputOrigin'],'legacy_input_replay')
+                self.assertEqual(json.loads(latest.read_text())['schemaVersion'],2)
+                req['inputPacketPath']='../../other.json'
+                with self.assertRaises(ValueError): pub.load_request_packet(req)
+
+    def test_legacy_audit_carries_provenance_and_zero_new_usage(self):
+        pack,req=PublishTests().fixture()
+        pack.update(inputOrigin='legacy_input_replay',sourceSchemaVersion=2,contentLimitations=['old extraction gaps'])
+        audit=pub.build_extraction_audit(pack,req,600)
+        self.assertEqual(audit['sourceSchemaVersion'],2)
+        self.assertEqual(audit['inputOrigin'],'legacy_input_replay')
+        self.assertEqual(audit['totals']['currentRunTotalTokens'],0)
+
+
 if __name__=='__main__': unittest.main()

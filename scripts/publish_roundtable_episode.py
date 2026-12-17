@@ -87,6 +87,23 @@ def validate_publish_request(req: dict, cast_cfg: dict) -> list[str]:
     return errors
 
 
+# 指定旧输入重写时读取独立快照，不覆盖或重抓 latest_input_packet。
+def load_request_packet(req):
+    replay_path = req.get('inputPacketPath')
+    if not replay_path:
+        return load_json(PACKET_PATH, {})
+    expected = f"data/roundtable/replays/{req.get('date')}-input.json"
+    if replay_path != expected or req.get('editorialVersion') != '3.0':
+        raise ValueError('invalid replay input path')
+    path = (ROOT / replay_path).resolve()
+    if not path.is_relative_to((ROOT / 'data/roundtable/replays').resolve()):
+        raise ValueError('replay path outside allowed directory')
+    packet = load_json(path, {})
+    if packet.get('inputOrigin') != 'legacy_input_replay' or packet.get('sourceSchemaVersion') != 2:
+        raise ValueError('replay requires explicit legacy provenance')
+    return packet
+
+
 # v3 素材绑定与覆盖清单校验：写稿只提交内容引用，技术用量由程序联表。
 def validate_v3_request(req, packet):
     errors = []
@@ -160,6 +177,9 @@ def build_extraction_audit(packet, req, audio_seconds):
     seconds = sum(v['durationSeconds'] for v in rows)
     return {
         'sourceMode': 'youtube_only', 'totalVideoSeconds': seconds,
+        'inputOrigin': packet.get('inputOrigin', 'native_v3'),
+        'sourceSchemaVersion': packet.get('sourceSchemaVersion', 3),
+        'contentLimitations': packet.get('contentLimitations', []),
         'compressionRatio': round(seconds / audio_seconds, 2) if audio_seconds else None,
         'totals': {
             'videoCount': len(rows),
@@ -415,7 +435,7 @@ def update_dedup_ledger(req: dict, now_iso: str) -> None:
     # 读取已使用的素材指纹，防止重复写入去重记录。
     existing_fps = {it.get("fingerprint") for it in ledger.get("seenItems", [])}
 
-    packet = load_json(PACKET_PATH, {})
+    packet = load_request_packet(req)
     video_ids = {v.get("fingerprint"): v.get("videoId") for v in packet.get("videos", [])}
     for fp in req.get("usedFingerprints") or []:
         if fp and fp not in existing_fps:
@@ -427,6 +447,7 @@ def update_dedup_ledger(req: dict, now_iso: str) -> None:
             })
             existing_fps.add(fp)
 
+    ledger["coveredTopics"] = [t for t in ledger.get("coveredTopics", []) if t.get("episodeId") != req["episodeId"]]
     for topic in req.get("coveredTopics") or []:
         if topic:
             ledger.setdefault("coveredTopics", []).append({
@@ -455,7 +476,7 @@ def main() -> int:
     podcast_cfg = cfg.get("podcast") or {}
 
     req = load_json(args.request, {})
-    packet = load_json(PACKET_PATH, {})
+    packet = load_request_packet(req)
     errs = validate_publish_request(req, cast_cfg)
     # v3 声明或新素材包任一出现，都必须走完整新契约，避免遗漏版本绕过校验。
     is_v3 = req.get("editorialVersion") == "3.0" or packet.get("schemaVersion") == 3

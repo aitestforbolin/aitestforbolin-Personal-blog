@@ -47,6 +47,9 @@
       `${(audit.totalVideoSeconds / 3600).toFixed(2)}h → ${Math.round(duration / 60)}m · ${ratio} ｜ 总 Token ${num(totals.totalTokens)} ｜ 重试 ${num(totals.retryApiCalls)}次` +
       (totals.currentRunTotalTokens !== totals.totalTokens ? ` ｜ 本次 Token ${num(totals.currentRunTotalTokens)}` : "") +
       (totals.unknownUsageCalls ? ` ｜ ${num(totals.unknownUsageCalls)}次调用未返回用量` : "");
+    if (audit.inputOrigin === "legacy_input_replay") {
+      document.getElementById("auditSummary").textContent += " ｜ 旧版输入重写，未重新抽取；覆盖率仅针对现存条目";
+    }
     const text = (parent, tag, value, cls) => {
       const el = document.createElement(tag);
       el.textContent = value;
