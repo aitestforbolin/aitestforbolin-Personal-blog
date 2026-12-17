@@ -123,9 +123,7 @@
   border: 1px solid var(--line, rgba(15, 23, 42, 0.14));
   border-radius: 18px;
   padding: 22px 24px;
-  position: sticky;
-  top: 10px;
-  z-index: 15;
+  position: relative;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 
@@ -318,7 +316,7 @@
 
 
 /* 输入审计：窄屏自动换行，隐藏旧节目面板。 */
-.rt-audit { margin: 1.5rem 0; padding: 1.1rem; border: 1px solid #d6dfdc; border-radius: 16px; background: #f7faf8; }
+.rt-audit { margin: 1.25rem 0 0; padding: 1.1rem; border: 1px solid #d6dfdc; border-radius: 16px; background: #f7faf8; }
 .rt-audit[hidden] { display: none; }
 .rt-audit summary { cursor: pointer; font-weight: 700; }
 .rt-audit-summary { line-height: 1.8; font-variant-numeric: tabular-nums; }
