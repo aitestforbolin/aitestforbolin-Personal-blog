@@ -25,7 +25,7 @@ import subprocess
 import tempfile
 from zoneinfo import ZoneInfo
 
-from roundtable_youtube import extraction_telemetry, canonical_url
+from roundtable_youtube import extraction_telemetry, canonical_url, MODEL
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 ROOT = Path(__file__).resolve().parents[1]
@@ -199,6 +199,43 @@ def build_topic_navigation(video, coverage_groups):
     return sorted(result, key=lambda row: row['seconds'])
 
 
+# 官方标价快照；港币按固定参考汇率估算，不读取账户账单或扣减赠金。
+EXTRACTION_PRICING = {
+    'model': 'gemini-4-hydrogen',
+    'asOf': '2026-12-17',
+    'source': 'https://aistudio.google.com/docs/pricing#gemini-4-hydrogen',
+    'usdToHkd': 7.8,
+    'usdPerMillionTokens': {
+        'standard': {'input': 1.5, 'cachedInput': 0.075, 'output': 7.5},
+        'flex': {'input': 0.75, 'cachedInput': 0.0375, 'output': 3.75},
+    },
+}
+
+
+def estimate_extraction_cost(telemetry):
+    """逐调用按实际层级计价，思考Token计入输出；缺失用量不补造。"""
+    usd, priced, unpriced = 0.0, 0, 0
+    for call in telemetry.get('calls', []):
+        usage = call.get('usageMetadata')
+        tier = str(call.get('service_tier') or call.get('requested_service_tier') or '').lower()
+        rates = EXTRACTION_PRICING['usdPerMillionTokens'].get(tier)
+        if MODEL != EXTRACTION_PRICING['model'] or not isinstance(usage, dict) or not rates or usage.get('prompt_token_count') is None:
+            unpriced += 1
+            continue
+        prompt = usage['prompt_token_count']
+        cached = min(prompt, usage.get('cached_content_token_count') or 0)
+        output = (usage.get('candidates_token_count') or 0) + (usage.get('thoughts_token_count') or 0)
+        usd += ((prompt - cached) * rates['input'] + cached * rates['cachedInput'] + output * rates['output']) / 1_000_000
+        priced += 1
+    hkd = round(usd * EXTRACTION_PRICING['usdToHkd'], 6) if priced else None
+    return {
+        'estimatedHkd': hkd, 'estimatedUsd': round(usd, 8) if priced else None,
+        'currentRunEstimatedHkd': 0.0 if telemetry.get('cacheHit') else hkd,
+        'pricedCalls': priced, 'unpricedCalls': unpriced,
+        'basis': 'reported_usage_only_before_credits',
+    }
+
+
 def build_extraction_audit(packet, req, audio_seconds):
     # 仅信任采集包；忽略发布请求中的同名审计字段。
     if packet.get('schemaVersion') != 3:
@@ -216,6 +253,7 @@ def build_extraction_audit(packet, req, audio_seconds):
             'title': v.get('title', ''), 'url': v.get('url', ''),
             'durationSeconds': v.get('durationSeconds', 0), **telemetry,
             'topicNavigation': build_topic_navigation(v, req.get('coverageGroups', [])),
+            'costEstimate': estimate_extraction_cost(telemetry),
         })
     seconds = sum(v['durationSeconds'] for v in rows)
     return {
@@ -223,9 +261,13 @@ def build_extraction_audit(packet, req, audio_seconds):
         'inputOrigin': packet.get('inputOrigin', 'native_v3'),
         'sourceSchemaVersion': packet.get('sourceSchemaVersion', 3),
         'contentLimitations': packet.get('contentLimitations', []),
+        'costPricing': EXTRACTION_PRICING,
         'compressionRatio': round(seconds / audio_seconds, 2) if audio_seconds else None,
         'totals': {
             'videoCount': len(rows),
+            'estimatedHkd': round(sum(v['costEstimate']['estimatedHkd'] or 0 for v in rows), 6) if any(v['costEstimate']['estimatedHkd'] is not None for v in rows) else None,
+            'currentRunEstimatedHkd': round(sum(v['costEstimate']['currentRunEstimatedHkd'] or 0 for v in rows), 6) if any(v['costEstimate']['currentRunEstimatedHkd'] is not None for v in rows) else None,
+            'unpricedCalls': sum(v['costEstimate']['unpricedCalls'] for v in rows),
             **{label: sum(v.get('tokens', {}).get(key, 0) for v in rows)
                for label, key in (('promptTokens', 'prompt'), ('outputTokens', 'output'),
                                  ('thoughtsTokens', 'thoughts'), ('totalTokens', 'total'))},

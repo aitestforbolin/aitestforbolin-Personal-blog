@@ -583,7 +583,10 @@
       "totalTokens": 78641,
       "retryApiCalls": 4,
       "currentRunTotalTokens": 0,
-      "unknownUsageCalls": 4
+      "unknownUsageCalls": 4,
+      "estimatedHkd": 2.157241,
+      "currentRunEstimatedHkd": 0,
+      "unpricedCalls": 4
     },
     "videos": [
       {
@@ -748,7 +751,15 @@
             "topic": "解释民企垫资做政府项目是因为政府垄断了绝大部分市场资源",
             "url": "https://www.youtube.com/watch?v=eb_vZP4KruI&t=4274s"
           }
-        ]
+        ],
+        "costEstimate": {
+          "estimatedHkd": 1.480963,
+          "estimatedUsd": 0.189867,
+          "currentRunEstimatedHkd": 0.0,
+          "pricedCalls": 1,
+          "unpricedCalls": 2,
+          "basis": "reported_usage_only_before_credits"
+        }
       },
       {
         "fingerprint": "dfddb663994ea5b0",
@@ -900,7 +911,15 @@
             "topic": "评论习近平禁止过圣诞节等洋节旨在将中国拉回文革",
             "url": "https://www.youtube.com/watch?v=ZaA8r1P0JXU&t=4520s"
           }
-        ]
+        ],
+        "costEstimate": {
+          "estimatedHkd": 0.161665,
+          "estimatedUsd": 0.02072625,
+          "currentRunEstimatedHkd": 0.0,
+          "pricedCalls": 1,
+          "unpricedCalls": 0,
+          "basis": "reported_usage_only_before_credits"
+        }
       },
       {
         "fingerprint": "cd2f03a6d8697433",
@@ -1142,9 +1161,35 @@
             "topic": "节目结尾回应观众批评并告别",
             "url": "https://www.youtube.com/watch?v=xtCGidxoeZQ&t=4470s"
           }
-        ]
+        ],
+        "costEstimate": {
+          "estimatedHkd": 0.514613,
+          "estimatedUsd": 0.065976,
+          "currentRunEstimatedHkd": 0.0,
+          "pricedCalls": 1,
+          "unpricedCalls": 2,
+          "basis": "reported_usage_only_before_credits"
+        }
       }
-    ]
+    ],
+    "costPricing": {
+      "model": "gemini-4-hydrogen",
+      "asOf": "2026-12-17",
+      "source": "https://aistudio.google.com/docs/pricing#gemini-4-hydrogen",
+      "usdToHkd": 7.8,
+      "usdPerMillionTokens": {
+        "standard": {
+          "input": 1.5,
+          "cachedInput": 0.075,
+          "output": 7.5
+        },
+        "flex": {
+          "input": 0.75,
+          "cachedInput": 0.0375,
+          "output": 3.75
+        }
+      }
+    }
   },
   "coverageGroups": [
     {

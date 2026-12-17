@@ -238,4 +238,29 @@ class TopicNavigationTests(unittest.TestCase):
         rows = pub.build_topic_navigation(v, [])
         self.assertEqual([(r['ts'],r['topic']) for r in rows],[('27:32','百元命案'),('53:24','养老责任')])
 
+
+class CostEstimateTests(unittest.TestCase):
+    def test_mixed_tiers_thinking_and_local_cache(self):
+        telemetry={'cacheHit': True, 'calls': [
+            {'service_tier':'flex','usageMetadata':{'prompt_token_count':1000,'candidates_token_count':100,'thoughts_token_count':200}},
+            {'service_tier':'standard','usageMetadata':{'prompt_token_count':2000,'candidates_token_count':200,'thoughts_token_count':300}},
+            {'httpStatus':503},
+        ]}
+        cost=pub.estimate_extraction_cost(telemetry)
+        self.assertAlmostEqual(cost['estimatedUsd'],0.008625)
+        self.assertAlmostEqual(cost['estimatedHkd'],0.067275)
+        self.assertEqual(cost['currentRunEstimatedHkd'],0)
+        self.assertEqual(cost['unpricedCalls'],1)
+
+    def test_provider_cache_discount_and_unknown_prices(self):
+        cost=pub.estimate_extraction_cost({'calls':[{'service_tier':'flex','usageMetadata':{
+            'prompt_token_count':1000,'cached_content_token_count':500,
+            'candidates_token_count':100,'thoughts_token_count':0}}]})
+        self.assertAlmostEqual(cost['estimatedUsd'],0.00076875)
+        missing=pub.estimate_extraction_cost({'calls':[{'service_tier':'unknown','usageMetadata':{'prompt_token_count':1000}}]})
+        self.assertIsNone(missing['estimatedHkd'])
+        self.assertEqual(missing['unpricedCalls'],1)
+        with patch.object(pub,'MODEL','future-model'):
+            self.assertIsNone(pub.estimate_extraction_cost({'calls':[{'service_tier':'flex','usageMetadata':{'prompt_token_count':1000}}]})['estimatedHkd'])
+
 if __name__=='__main__': unittest.main()

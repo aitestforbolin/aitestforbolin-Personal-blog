@@ -41,12 +41,17 @@
     panel.hidden = !audit || !Array.isArray(audit.videos) || !audit.videos.length;
     if (panel.hidden) return;
     const num = value => Number.isFinite(value) ? value.toLocaleString("en-US") : "—";
+    const money = value => Number.isFinite(value) ? `约 HK$${value.toFixed(2)}` : "费用待估";
     const totals = audit.totals || {};
     const ratio = Number.isFinite(audit.compressionRatio) ? `${audit.compressionRatio.toFixed(1)}x` : "—";
     document.getElementById("auditSummary").textContent =
-      `${(audit.totalVideoSeconds / 3600).toFixed(2)}h → ${Math.round(duration / 60)}m · ${ratio} ｜ 总 Token ${num(totals.totalTokens)} ｜ 重试 ${num(totals.retryApiCalls)}次` +
+      `${(audit.totalVideoSeconds / 3600).toFixed(2)}h → ${Math.round(duration / 60)}m · ${ratio} ｜ 总 Token ${num(totals.totalTokens)}${Number.isFinite(totals.estimatedHkd) ? ` · ${money(totals.estimatedHkd)}` : ""} ｜ 重试 ${num(totals.retryApiCalls)}次` +
       (totals.currentRunTotalTokens !== totals.totalTokens ? ` ｜ 本次 Token ${num(totals.currentRunTotalTokens)}` : "") +
       (totals.unknownUsageCalls ? ` ｜ ${num(totals.unknownUsageCalls)}次调用未返回用量` : "");
+    if (audit.costPricing && Number.isFinite(totals.estimatedHkd)) {
+      document.getElementById("auditSummary").textContent +=
+        ` ｜ 本次新增 ${money(totals.currentRunEstimatedHkd)}`;
+    }
     if (audit.inputOrigin === "legacy_input_replay") {
       document.getElementById("auditSummary").textContent += " ｜ 旧版输入重写，未重新抽取；覆盖率仅针对现存条目";
     }
@@ -83,6 +88,11 @@
       text(row, "span", `输出 ${num(tokens.output)}`, tokens.output < 800 ? "is-warning" : "");
       text(row, "span", " · ");
       text(row, "span", `思考 ${num(tokens.thoughts)}`, tokens.thoughts > 5000 ? "is-warning" : "");
+      if (v.costEstimate) {
+        const cost = text(row, "span", ` ｜ ${money(v.costEstimate.estimatedHkd)}`, "rt-audit-cost");
+        cost.title = "抽取标价估算，输入按实际层级计价，输出含思考Token；未扣赠金，未返回用量的调用未计入";
+        if (v.cacheHit) text(row, "span", " · 本次新增 HK$0.00");
+      }
       if (Array.isArray(v.topicNavigation) && v.topicNavigation.length) {
         const nav = text(card, "div", "", "rt-audit-timeline");
         text(nav, "p", "原片议题定位 · 点击时间跳转 YouTube", "rt-audit-nav-title");
@@ -105,6 +115,15 @@
         }
       }
       list.appendChild(card);
+    }
+    if (audit.costPricing && Number.isFinite(totals.estimatedHkd)) {
+      const note = text(list, "p",
+        `标价估算（含思考 Token），按 US$1 ≈ HK${audit.costPricing.usdToHkd} 换算，未扣赠金；${totals.unpricedCalls || 0}次调用缺少用量或价格，未计入。`,
+        "rt-audit-meta");
+      const source = text(note, "a", " 定价来源");
+      source.href = "https://aistudio.google.com/docs/pricing#gemini-4-hydrogen";
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
     }
   }
 
