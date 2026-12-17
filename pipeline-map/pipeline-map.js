@@ -413,14 +413,25 @@
     const pipelines = state.registry?.pipelines || [];
     const current = pipelines.find((p) => p.id === state.selectedId);
     if (current) {
-      const files = (current.scripts && current.scripts.length > 0)
-        ? current.scripts
-        : Array.from(
-            new Set(
-              (current.stages || []).flatMap((s) => s.files || [])
-            )
-          );
-      const fileHint = files.length > 0 ? `（相关文件：${files.slice(0, 5).join("、")}）` : "";
+      const workflows = Array.from(new Set(current.workflows || []));
+      const skills = Array.from(new Set(current.skills || []));
+      const scripts = Array.from(new Set(current.scripts || []));
+      const groups = [];
+      if (workflows.length > 0) groups.push(`Workflow：${workflows.join("、")}`);
+      if (skills.length > 0) groups.push(`Skill：${skills.join("、")}`);
+      if (scripts.length > 0) groups.push(`脚本：${scripts.join("、")}`);
+
+      let fileHint = "";
+      if (groups.length > 0) {
+        fileHint = `（${groups.join("；")}）`;
+      } else {
+        const stageFiles = Array.from(
+          new Set((current.stages || []).flatMap((s) => s.files || []))
+        );
+        if (stageFiles.length > 0) {
+          fileHint = `（相关文件：${stageFiles.join("、")}）`;
+        }
+      }
       return `请使用 code-business-lens（代码业务透视仪）透视「${current.name}」这条链路的业务逻辑、可调旋钮与潜在隐患${fileHint}。`;
     }
     return "请使用 code-business-lens（代码业务透视仪）帮我分析这段代码/文件的业务逻辑、可调旋钮与潜在隐患：";
