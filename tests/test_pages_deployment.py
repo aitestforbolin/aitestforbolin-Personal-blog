@@ -101,7 +101,8 @@ class WorkflowContractTests(unittest.TestCase):
 
     def test_each_content_publisher_has_one_dispatch_after_its_final_push(self):
         for filename in ("publish-x-manual.yml", "publish-x-intelligence.yml", "publish-world-notes.yml",
-                         "publish-roundtable-episode.yml", "publish-polymarket-radar.yml", "update-btc-etf-flow.yml", "update-tech-company-events.yml"):
+                         "publish-roundtable-episode.yml", "publish-polymarket-radar.yml", "publish-new-findings.yml",
+                         "update-btc-etf-flow.yml", "update-tech-company-events.yml"):
             with self.subTest(workflow=filename):
                 text = (ROOT / ".github/workflows" / filename).read_text()
                 self.assertEqual(text.count("python scripts/deploy_pages.py"), 1)

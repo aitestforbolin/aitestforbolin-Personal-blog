@@ -9,7 +9,7 @@
   1. 避开求职、赚钱等高频焦虑重力井，轮换探索语言与阅读、运动与身体、思维与棋艺、创作与表达、日常工具、存量权益、研究信源与生活认知等维度；
   2. 严禁推荐需要写代码或折腾运维的方案，只选非程序员 10–15 分钟内低门槛可试的内容；
   3. 严格公开脱敏：公开发布的正文不泄露任何私人笔记、个人信息或私密账号细节；
-  4. 每次提交前必须通过 `python3 new-findings/check.py data/new-findings.json --previous /tmp/nf-previous.json --sync-archive` 校验并同步归档；推送 `data/new-findings.json` 与 `data/new-findings/` 到 `main` 后由统一 `.github/workflows/deploy-pages.yml` 自动建站发布。
+  4. 每次提交前须通过 `python3 new-findings/check.py data/new-findings.json --previous /tmp/nf-previous.json --sync-archive` 校验并同步归档；云端 Agent 将结果推送至专用中继分支 `nf-publish`，由 `.github/workflows/publish-new-findings.yml` 在最新 `main` 上二次校验合入，并调用 `scripts/deploy_pages.py` 触发统一 `.github/workflows/deploy-pages.yml` 自动建站发布。
 
 ## 数据结构
 

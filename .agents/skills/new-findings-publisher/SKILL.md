@@ -26,9 +26,9 @@ Run daily at **07:00 `Asia/Shanghai`** to publish **one** readable, magazine-sty
 
 ### Step 1: Sync Blog Repo & Inspect Archive History
 
-1. In `/home/antigravity/aitestforbolin/aitestforbolin-Personal-blog`, run:
+1. In `/home/antigravity/aitestforbolin/aitestforbolin-Personal-blog`, reset a clean working branch from latest `origin/main`:
    ```bash
-   git fetch origin && git pull --rebase origin main
+   git fetch origin main && git checkout -B nf-publish origin/main
    ```
 2. Compute today's `Asia/Shanghai` date (`YYYY-MM-DD`).
 3. Copy `data/new-findings.json` to `/tmp/nf-previous.json` and inspect `editions`:
@@ -114,7 +114,7 @@ Write **exactly 1 item** inside a new edition prepended to the start of `edition
 - **Zero private leaks** (re-read every sentence to confirm no personal details, account names, or "your KB" phrasing remain).
 - Natural Chinese prose: short clauses, clear logical flow, no robotic bullet dumps inside `paragraphs`.
 
-### Step 5: Validate, Sync Archive, Push & Verify Live Deployment
+### Step 5: Validate, Push to `nf-publish` Relay Branch & Verify Live Deployment
 
 1. Run the validator with `--sync-archive` against the saved snapshot:
    ```bash
@@ -122,12 +122,17 @@ Write **exactly 1 item** inside a new edition prepended to the start of `edition
    ```
    This validates schema/dedup/history preservation and automatically writes `data/new-findings/index.json` plus `data/new-findings/archive/YYYY-MM-DD-01.json`. Fix any issue before proceeding.
 2. Clean up `/tmp/nf-kb/` and verify `git status` shows **only** `data/new-findings.json`, `data/new-findings/index.json`, and `data/new-findings/archive/YYYY-MM-DD-01.json` modified/added.
-3. Commit and push to `main`:
+3. Commit and force-push to the dedicated relay branch `nf-publish` (never push directly to `main`, so unattended runs work under default sandbox permissions without HTTP 403):
    ```bash
    git add data/new-findings.json data/new-findings/index.json data/new-findings/archive/
    git commit -m "Publish New Findings YYYY-MM-DD: <short-slug>"
-   git push origin main
+   git push -f origin HEAD:nf-publish
    ```
-   (Pushing `data/new-findings.json` automatically triggers `.github/workflows/deploy-pages.yml`, deploying both the latest homepage essay and the updated archive files.)
-4. Verify the Pages deployment workflow triggered by this commit succeeds via `gh run list --workflow deploy-pages.yml --limit 3` (wait briefly if still in progress).
-5. Return a concise run summary with today's title, category, commit SHA, archive file path, and Pages status. Do **not** send outbound emails.
+   Pushing to `nf-publish` automatically triggers `.github/workflows/publish-new-findings.yml`, which validates the candidate on trusted `main`, syncs archives, commits to `main` via `github-actions[bot]`, and calls `scripts/deploy_pages.py` to wait for `.github/workflows/deploy-pages.yml` to finish.
+4. Verify the relay workflow and Pages deployment succeed via:
+   ```bash
+   gh run list --workflow publish-new-findings.yml --limit 3
+   gh run list --workflow deploy-pages.yml --limit 3
+   ```
+   Wait briefly (or inspect run status) until `Publish New Findings` completes with `success`.
+5. Return a concise run summary with today's title, category, `nf-publish` / `main` commit SHA, archive file path, and Actions/Pages status. Do **not** send outbound emails.
