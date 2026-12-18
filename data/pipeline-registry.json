@@ -720,20 +720,26 @@
       "id": "new-findings",
       "name": "新发现（每日一题）",
       "category": "content",
-      "triggerMode": "agent",
-      "schedule": "每日北京时间 07:00 云端 Agent 定时触发",
-      "summary": "每日 07:00 读取私有知识库边缘线索，避开职业重力井与写代码门槛，联网核实后撰写一篇脱敏杂志风格短文并提交 data/new-findings.json，自动触发统一 Pages 部署。",
-      "workflows": [],
+      "triggerMode": "hybrid",
+      "schedule": "每日北京时间 07:00 云端 Agent 推送 nf-publish → Actions 校验合入 main 并部署",
+      "summary": "每日 07:00 读取私有知识库边缘线索，避开职业重力井与写代码门槛，联网核实后撰写脱敏短文并推送至 nf-publish 中继分支；Actions 在最新 main 上校验、同步归档提交并调用统一 Pages 部署。",
+      "workflows": [
+        ".github/workflows/publish-new-findings.yml"
+      ],
       "skills": [
         ".agents/skills/new-findings-publisher/SKILL.md"
       ],
-      "scripts": [],
+      "scripts": [
+        "scripts/publish_new_findings.py"
+      ],
       "dataFiles": [
         "data/new-findings.json",
         "data/new-findings/index.json",
         "data/new-findings/archive/"
       ],
-      "branches": [],
+      "branches": [
+        "nf-publish"
+      ],
       "pages": [
         "new-findings/",
         "index.html#new-findings"
@@ -742,20 +748,24 @@
       "stages": [
         {
           "role": "agent",
-          "label": "Agent 自由探索与脱敏写作",
-          "detail": "按 new-findings-publisher Skill 轮换非职业/零代码维度，核实一手来源并撰写脱敏短文",
+          "label": "Agent 自由探索与脱敏投稿",
+          "detail": "按 new-findings-publisher Skill 轮换非职业/零代码维度，核实一手来源、本地跑 check.py 并推送到 nf-publish 分支",
           "files": [
             ".agents/skills/new-findings-publisher/SKILL.md",
             "new-findings/check.py",
             "data/new-findings.json"
-          ]
+          ],
+          "branch": "nf-publish"
         },
         {
           "role": "publish",
-          "label": "校验、同步归档与统一 Pages 发布",
-          "detail": "执行 check.py --sync-archive 校验查重并同步生成独立归档 JSON 与 index.json，推送 main 自动触发 deploy-pages.yml",
+          "label": "Actions 校验合入与统一 Pages 发布",
+          "detail": "publish-new-findings.yml 监听 nf-publish，在最新 main 上运行 publish_new_findings.py 校验查重、同步归档提交至 main，并调用 deploy_pages.py 等待上线",
           "files": [
+            ".github/workflows/publish-new-findings.yml",
+            "scripts/publish_new_findings.py",
             "new-findings/check.py",
+            "scripts/deploy_pages.py",
             "data/new-findings.json",
             "data/new-findings/index.json",
             "data/new-findings/archive/"

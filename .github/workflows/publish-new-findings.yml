@@ -1,0 +1,99 @@
+# 用途：响应 nf-publish 分支投稿，按最新 main 校验《新发现》并提交归档，再调用统一 Pages 部署。
+name: Publish New Findings
+
+# 配置此工作流接受的触发方式和输入参数。
+on:
+  push:
+    branches: [nf-publish]
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: 候选数据所在分支或提交（默认 nf-publish）
+        type: string
+        required: false
+        default: nf-publish
+      force_deploy:
+        description: 即使数据无变化也强制触发一次统一 Pages 部署
+        type: boolean
+        default: false
+
+# 声明任务执行所需的仓库与部署权限。
+permissions:
+  contents: write
+  actions: write
+
+# 按业务分组控制并发，避免任务同时写入同一份数据。
+concurrency:
+  group: new-findings-publication
+  cancel-in-progress: false
+  queue: max
+
+# 定义任务的运行环境、超时和执行步骤。
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      # 始终检出受信任的最新 main，仅从投稿分支提取纯数据文件。
+      - name: Check out latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # 固定本次触发提交中的候选数据，避免排队期间被后续投稿覆盖。
+      - name: Pin candidate data from source ref
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          TRIGGER_SHA: ${{ github.sha }}
+          SOURCE_REF: ${{ inputs.source_ref || 'nf-publish' }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "push" ]; then
+            git fetch origin nf-publish
+            git cat-file -e "${TRIGGER_SHA}^{commit}" 2>/dev/null || git fetch origin "$TRIGGER_SHA"
+            TARGET_REF="$TRIGGER_SHA"
+          else
+            git fetch origin "$SOURCE_REF"
+            TARGET_REF="FETCH_HEAD"
+          fi
+          git show "$TARGET_REF:data/new-findings.json" > /tmp/nf-candidate.json
+
+      # 在最新 main 上校验候选数据并同步归档，遇到并发推送时自动重试。
+      - name: Validate and publish against latest main
+        id: publish
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python scripts/publish_new_findings.py /tmp/nf-candidate.json
+            git add -- data/new-findings.json data/new-findings/index.json data/new-findings/archive/
+            if git diff --cached --quiet; then
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            EDITION_ID=$(python -c "import json; print(json.load(open('data/new-findings.json', encoding='utf-8'))['editions'][0]['id'])")
+            SLUG=$(python -c "import json; print(json.load(open('data/new-findings.json', encoding='utf-8'))['editions'][0]['items'][0]['id'])")
+            git commit -m "Publish New Findings ${EDITION_ID}: ${SLUG}"
+            if git push origin HEAD:main; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+
+      # 成品提交后调用一次统一 Pages 部署，并等待本次请求对应的运行成功。
+      - name: Deploy New Findings through unified Pages
+        if: steps.publish.outputs.changed == 'true' || inputs.force_deploy == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/deploy_pages.py
