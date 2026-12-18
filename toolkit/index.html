@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>个人本地工具箱 | Bolin Brief</title>
+    <meta
+      name="description"
+      content="Bolin Brief 个人本地开源工具箱：按场景查看电脑可用的免费大牌引擎，一键复制桌面 AI 派单口令，同时保留离线人工兜底步骤与个人流程笔记。"
+    />
+    <link rel="stylesheet" href="toolkit.css?v=20261218-1" />
+  </head>
+  <body>
+    <header class="tk-header">
+      <div class="tk-header-inner">
+        <a class="tk-brand" href="../">
+          <span class="tk-brand-mark" aria-hidden="true">B</span>
+          <span>
+            <strong>Bolin Brief</strong>
+            <small>Local Toolkit · 个人本地武器墙</small>
+          </span>
+        </a>
+        <nav class="tk-nav" aria-label="快捷入口">
+          <button
+            type="button"
+            class="tk-export-btn"
+            id="tk-export-notes-btn"
+            title="把你在各工具里记录的实战流程步骤导出为 Markdown 备份"
+          >
+            导出我的流程笔记
+          </button>
+          <a href="../pipeline-map/">链路透视</a>
+          <a href="../">返回首页</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="tk-main">
+      <section class="tk-hero">
+        <div class="tk-hero-copy">
+          <p class="tk-eyebrow">Local Open-Source Engines · 免会员 · 隐私不出门</p>
+          <h1>个人本地工具箱</h1>
+          <p class="tk-subtitle">
+            不用背命令，也不用懂代码——先看这面图标墙，记住你电脑里能调用哪些免费大牌工具。平时点一下<strong>「复制 AI 口令」</strong>让桌面 AI 替你执行；点开卡片也留好了<strong>离线人工兜底步骤</strong>与<strong>个人流程笔记</strong>，即使没有 AI 也能照着做。
+          </p>
+        </div>
+        <div class="tk-summary-pill" aria-label="工具箱概览">
+          <div>
+            <span class="tk-summary-num" id="tk-total-count">-</span>
+            <span class="tk-summary-label">精选大牌工具</span>
+          </div>
+          <div class="tk-summary-divider" aria-hidden="true"></div>
+          <div>
+            <span class="tk-summary-num" id="tk-notes-count">0</span>
+            <span class="tk-summary-label">已记流程笔记</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="tk-guardrails" id="tk-guardrails" aria-label="本地使用安全三护栏"></section>
+
+      <section class="tk-controls" aria-label="筛选与搜索">
+        <div class="tk-search-row">
+          <label class="tk-search-wrap" for="tk-search">
+            <svg class="tk-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+            </svg>
+            <input
+              type="search"
+              id="tk-search"
+              class="tk-search"
+              placeholder="按场景搜：比如 压缩视频、转文字、合 PDF、防删帖、抓原图、传文件..."
+              autocomplete="off"
+            />
+          </label>
+          <div class="tk-risk-filters" id="tk-risk-filters" role="group" aria-label="按安全等级筛选">
+            <button type="button" class="tk-risk-chip is-active" data-risk="all">全部安全级</button>
+            <button type="button" class="tk-risk-chip" data-risk="local"><span class="tk-dot is-local"></span>纯本地</button>
+            <button type="button" class="tk-risk-chip" data-risk="public"><span class="tk-dot is-public"></span>公开免登</button>
+            <button type="button" class="tk-risk-chip" data-risk="isolated"><span class="tk-dot is-isolated"></span>小号隔离</button>
+          </div>
+        </div>
+
+        <div class="tk-cat-tabs" id="tk-cat-tabs" role="tablist" aria-label="按用途分类"></div>
+      </section>
+
+      <section class="tk-grid-wrap" aria-label="工具图标墙">
+        <div class="tk-grid-meta">
+          <span id="tk-visible-label">正在加载工具箱…</span>
+          <span class="tk-grid-tip">点击任意卡片可展开离线人工手册与个人笔记</span>
+        </div>
+        <div class="tk-grid" id="tk-grid"></div>
+      </section>
+    </main>
+
+    <div class="tk-modal-backdrop" id="tk-modal-backdrop" hidden>
+      <div
+        class="tk-modal"
+        id="tk-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tk-modal-title"
+      >
+        <div class="tk-modal-head">
+          <div class="tk-modal-title-group">
+            <div class="tk-modal-icon" id="tk-modal-icon" aria-hidden="true"></div>
+            <div>
+              <div class="tk-modal-title-row">
+                <h2 id="tk-modal-title"></h2>
+                <span class="tk-risk-badge" id="tk-modal-risk"></span>
+              </div>
+              <p class="tk-modal-tagline" id="tk-modal-tagline"></p>
+            </div>
+          </div>
+          <button type="button" class="tk-close-btn" id="tk-modal-close" aria-label="关闭窗口">
+            ✕
+          </button>
+        </div>
+
+        <div class="tk-modal-body" id="tk-modal-body"></div>
+      </div>
+    </div>
+
+    <div class="tk-toast" id="tk-toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="toolkit-data.js?v=20261218-1"></script>
+    <script src="toolkit.js?v=20261218-1"></script>
+  </body>
+</html>
