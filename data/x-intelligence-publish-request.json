@@ -1,86 +1,42 @@
 {
-  "requestId": "manual-49944390491",
-  "overview": "今天的主线是 Gemini 桌面端与实时语音模型更新、AI 隐私风险讨论，以及上市公司比特币钱包迁移与潜在卖压。整理出 7 项可参与或需处理的事项，涵盖 GEN 空投查询、PNUT 补领、智能体平台迁移及 AI 工具体验。",
+  "requestId": "manual-50195276328",
+  "overview": "今天的主线是以太坊抗量子与隐私升级、Conflux 故障复盘，以及加密财库和矿工在熊市中的现金流压力。AI 讨论集中在 Gemini Agent 默认入口、模型协作与工程任务延后；整理出 3 项可查询、待领取或体验的事项，昨日已过时的 Alpha 空投通知未列入。",
   "homeHighlights": [
-    "GEN 已有空投查询入口，素材未给 TGE 确切时间与领取截止日期。",
-    "PNUT 常规迁移窗口已于 12 月 17 日 01:00 结束，素材称另有扣减 10% 的 90 天补领期。",
-    "Gemini Windows 新增浮窗、窗口共享与本地文件夹连接，Mac 新增文档编辑和分地区电脑操作。",
-    "Google 发布 Gemini Live Duplex 1 和 Gemini Live 1，扩展边看、边听、边说能力。",
-    "深潮将 Strategy 大额 BTC 转账解读为托管安全迁移；Metaplanet 转入 Coinbase 尚不能确认出售。"
+    "GEN 素材仍附空投查询入口，未给出领取截止时间。",
+    "Vitalik 称以太坊有至少三路 PQAI 工作推进，并看好未来六个月隐私功能进展。",
+    "Conflux 称工作量证明复用导致出块积压，v3.2.0 紧急硬分叉后已恢复。",
+    "Gemini 团队称已提供把 Agent 设为默认的选项。",
+    "BlockBeats 统计上市加密财库高度集中，Strategy 占持仓市值约一半。"
   ],
   "actionItems": [
     {
-      "title": "百度智能体平台下线前迁移",
-      "type": "其他",
-      "project": "文心一言智能体平台",
-      "detail": "AB Kuai.Dong 称平台将于今年年底下线，仅留 15 天整理迁移，并转向数字人平台；受影响使用者可检查自己的内容，素材未给精确关闭时刻。",
-      "deadline": null,
-      "sourceUrls": [
-        "https://x.com/_FORAB/status/2133176791342944275"
-      ]
-    },
-    {
-      "title": "GEN 空投资格查询",
+      "title": "GEN 空投查询",
       "type": "空投",
       "project": "GenLayer",
-      "detail": "0xSleepinRain 分享 GEN 空投查询入口，并称 TGE 临近；引用的 GenLayer 官方帖子介绍 GEN 并附项目门户，素材未列完整资格条件或确切时间。",
+      "detail": "0xSleepinRain 的引用帖保留 GEN 空投查询入口，可检查自身资格；本批素材未给完整资格细则、领取时间或截止日期。",
       "deadline": null,
       "sourceUrls": [
-        "https://x.com/0xSleepinRain/status/2133056945338929431",
-        "https://x.com/GenLayer/status/2132807954478817672"
+        "https://x.com/0xSleepinRain/status/2133056945338929431"
       ]
     },
     {
-      "title": "PNUT 迁移逾期补领",
-      "type": "其他",
-      "project": "PNUT",
-      "detail": "PANews 称 Solana 至 Robinhood Chain 的 1:1 迁移常规窗口已于 12 月 17 日 01:00（北京时间）关闭，另有 90 天补领期且扣减 10% 额度；Robinhood 与 OKX 支持迁移。",
+      "title": "币安 VIP 新年礼品待领取",
+      "type": "活动",
+      "project": "币安 VIP",
+      "detail": "币安称维持相应 VIP 等级的用户已解锁 2027 专属礼品，将于 12 月 30 日前在“我的 VIP”开放领取；该日期是开放时间上界，素材未披露领取截止时间。",
       "deadline": null,
       "sourceUrls": [
-        "https://x.com/PANewsCN/status/2133036371434762405"
+        "https://x.com/binancezh/status/2133495204393206229"
       ]
     },
     {
-      "title": "Gemini Windows 桌面功能体验",
-      "type": "其他",
-      "project": "Gemini",
-      "detail": "官方称 Alt+G 浮窗与窗口共享面向全球、含 Workspace 推出；文件夹连接限 18 岁以上个人账号，暂不含欧洲经济区、英国、瑞士和尼日利亚。",
-      "deadline": null,
-      "sourceUrls": [
-        "https://x.com/GeminiApp/status/2133248076739661946",
-        "https://x.com/joshwoodward/status/2133241072449110220"
-      ]
-    },
-    {
-      "title": "Gemini Mac 桌面更新体验",
-      "type": "其他",
-      "project": "Gemini",
-      "detail": "Josh Woodward 称全球新增 Docs/Sheets 实时编辑与文件并排预览；免费电脑操作限美、印、日、韩，Apple Mail 等本机连接器限美国。",
-      "deadline": null,
-      "sourceUrls": [
-        "https://x.com/joshwoodward/status/2133241778568577363"
-      ]
-    },
-    {
-      "title": "Hermes 接入 Kling 4.5",
-      "type": "其他",
-      "project": "Hermes Agent / Nous Portal",
-      "detail": "Teknium 称 Nous Portal 订阅用户可将 Hermes 切至 main 更新通道使用 Kling 4.5，或等下一稳定版本；brucexu.eth 分享其生成一段视频约花 0.8 美元。",
-      "deadline": null,
-      "sourceUrls": [
-        "https://x.com/Teknium/status/2132939600171814996",
-        "https://x.com/brucexu_eth/status/2133355210231980398",
-        "https://x.com/hermescn_org/status/2133005056710771030"
-      ]
-    },
-    {
-      "title": "Gemini Agent 免费体验",
+      "title": "Gemini Agent 设为默认体验",
       "type": "其他",
       "project": "Gemini Agent",
-      "detail": "Gemini 官方称，美国、加拿大、澳大利亚与韩国的符合资格用户可免费使用新 Agent，跨 Google 应用识别重要事项并执行任务；素材未列完整资格细则。",
+      "detail": "Josh Woodward 称已交付将 Gemini Agent 设为默认的选项；已获 Agent 访问资格的用户可检查，素材未说明完整操作路径及覆盖地区。",
       "deadline": null,
       "sourceUrls": [
-        "https://x.com/GeminiApp/status/2133306860241571960"
+        "https://x.com/joshwoodward/status/2133435077417943283"
       ]
     }
   ],
@@ -90,64 +46,65 @@
       "name": "币圈 / Web3",
       "items": [
         {
-          "title": "GEN 公布代币并出现空投查询",
-          "summary": "GenLayer 介绍 GEN 代币；0xSleepinRain 分享空投查询并称 TGE 将至，素材未提供准确发行日程。",
+          "title": "以太坊推进 PQAI 与隐私功能",
+          "summary": "Vitalik 称共识层、执行层、密码学等至少三路独立工作跨团队推进，有信心较快实现抗量子及 AI 安全；他把功能跃迁比作“以太坊 3.0”，并看好六个月隐私进展。",
           "sourceUrls": [
-            "https://x.com/0xSleepinRain/status/2133056945338929431",
-            "https://x.com/GenLayer/status/2132807954478817672"
+            "https://x.com/VitalikButerin/status/2133499513226539240",
+            "https://x.com/PANewsCN/status/2133519429103149130"
           ]
         },
         {
-          "title": "PNUT 换链与交易所下架引发争议",
-          "summary": "PANews 称 PNUT 迁往 Robinhood Chain 并拟与 SPCX 配对，币安及多家平台下架相关交易；常规迁移窗口已经结束，社区质疑换链后的筹码安排。",
+          "title": "Conflux 披露出块异常与修复",
+          "summary": "PANews 转述调查称，nonce 位数校验差异使 PoW 被重复使用，导致积压；v3.2.0 将 nonce 限为 64 位，网络已恢复，PoS 最终确认交易保留，团队称无用户资产损失。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2133124537558712370",
-            "https://x.com/PANewsCN/status/2133036371434762405",
-            "https://x.com/BlockBeatsAsia/status/2133100312995180724"
+            "https://x.com/PANewsCN/status/2133483379387465915",
+            "https://x.com/Conflux_CN/status/2133462832591306890"
           ]
         },
         {
-          "title": "以太坊 Glamsterdam 拟扩展 Gas 上限",
-          "summary": "Vitalik 称升级可支持约三倍 Gas 上限，为更大、更贵的后量子签名预留空间；PANews 转述开发者称 Hoodi 测试完成、主网目标为 2027 年 1 月。",
+          "title": "加密审计团队向 AI 安全与机构业务迁移",
+          "summary": "BlockBeats 称 Cognition 收购 Zellic 及 V12，标普此前收购 OpenZeppelin；文章对比智能合约审计团队转向 AI 代码安全和机构资产上链的路径。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2133010148893548996",
-            "https://x.com/VitalikButerin/status/2132980134206656588"
+            "https://x.com/BlockBeatsAsia/status/2133521338329682297"
           ]
         },
         {
-          "title": "IBIT 分叉选择权引发资本影响讨论",
-          "summary": "BlockBeats 援引 IBIT 年报称，贝莱德可自主决定基金认可哪条分叉链，并据其资金、托管和矿企持股布局讨论资本对 BTC 分叉定价的影响。",
+          "title": "Hyperliquid 盈利榜出现更多股票敞口",
+          "summary": "BlockBeats 称近 30 天盈利前百地址累计盈利约 5.42 亿美元，其当前持仓约 41% 为股票和指数；TradingBeats 数据亦显示榜单在 ETH、BTC、HYPE 上空头地址较多。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2133117428548907461"
+            "https://x.com/BlockBeatsAsia/status/2133500375659688401",
+            "https://x.com/TradingBeatsX/status/2133499641283100846"
           ]
         },
         {
-          "title": "币安 MON 充值延迟获用户反馈",
-          "summary": "spark888 称充值 35 万枚 MON 长时间未到账，换地址测试仍异常，而 BNB 正常；另有用户 MON 秒到账，故其尚不能确定是全平台故障。",
+          "title": "Coinbase 与 Gate 扩展实体卡牌业务",
+          "summary": "媒体称 Coinbase Collect 支持用 USDC 购买评级卡包，Gate 与 Catchback 合作支持 USDT 收藏卡交易；回购时限与折价机制各异，抽卡消费占链上卡牌交易多数。",
           "sourceUrls": [
-            "https://x.com/spark888/status/2133103014672302149",
-            "https://x.com/spark888/status/2133051134462070829"
+            "https://x.com/BlockBeatsAsia/status/2133510162187235659",
+            "https://x.com/BlockBeatsAsia/status/2133395327738872183",
+            "https://x.com/PANewsCN/status/2133497812033896923"
           ]
         },
         {
-          "title": "Variational 注册空投邮件被指钓鱼",
-          "summary": "0xStudy 称收到冒充 Variational 注册空投的邮件，并检查后判断为钓鱼网站；素材未披露邮箱来源或项目方回应。",
+          "title": "币安新增五种 TradFi 永续标的",
+          "summary": "币安宣布上线台积电、京东、Roblox、飞塔与标普 500 ETF IVV 永续合约，支持全天候交易及最高 20 倍杠杆。",
           "sourceUrls": [
-            "https://x.com/0xStudy/status/2133222879789793282"
+            "https://x.com/binancezh/status/2133450953496170646"
           ]
         },
         {
-          "title": "新币年度统计凸显收益分布偏斜",
-          "summary": "PANews 统计六家交易所上新的 102 枚代币，91 枚跌破首日收盘价、中位跌幅 75.3%；剔除极端赢家 BTW 后，其等额买入组合亏损 55%。",
+          "title": "GEN 讨论延伸至交易与做市猜测",
+          "summary": "0xSleepinRain 称 GEN 在 Bithumb 现货上线后相对平稳，并猜测项目方主动控筹及后续上合约；这些属于其个人推测，引用帖仍附空投查询。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2133029446689157494"
+            "https://x.com/0xSleepinRain/status/2133450755520725325",
+            "https://x.com/0xSleepinRain/status/2133056945338929431"
           ]
         },
         {
-          "title": "机构对 2027 年加密市场预期分化",
-          "summary": "BlockBeats 汇总称，21Shares 预期 BTC 创新高，Bitfinex 预计先盘整、2028 年前难创新高，CoinShares 强调通胀变量；资产上链展望相对乐观。",
+          "title": "早期比特币私钥恢复方式获讨论",
+          "summary": "PANews 转述 Vitalik 在播客中称，中本聪早期输出早于确定性钱包，私钥独立随机生成，可能无法像现代钱包一样用助记词恢复。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2133044444526191034"
+            "https://x.com/PANewsCN/status/2133439042171932869"
           ]
         }
       ]
@@ -157,93 +114,76 @@
       "name": "AI / 科技",
       "items": [
         {
-          "title": "Gemini 桌面端扩展系统操作与文件能力",
-          "summary": "Windows 新增 Alt+G 浮窗、窗口共享及分地区文件夹连接；Mac 全球新增 Docs/Sheets 编辑和文件预览，电脑操作及 Apple 应用连接器仍按国家推出。",
+          "title": "Gemini Agent 增加默认入口选项",
+          "summary": "Josh Woodward 称收到用户希望设 Agent 为默认的请求后，不到一天即交付；Gemini 另转推用户将其作为其他模型额度耗尽后的补充工具的反馈。",
           "sourceUrls": [
-            "https://x.com/GeminiApp/status/2133248076739661946",
-            "https://x.com/joshwoodward/status/2133241072449110220",
-            "https://x.com/joshwoodward/status/2133241778568577363"
+            "https://x.com/joshwoodward/status/2133435077417943283",
+            "https://x.com/_arsoncode/status/2133463734282813549"
           ]
         },
         {
-          "title": "Gemini Live 推出全双工语音模型",
-          "summary": "Google 推出 Live Duplex 1 与 Live 1；Pichai 称前者可同时看、听、说，后者改善自然度与多语任务完成率，并将进入 Gemini App，在通话后继续任务。",
+          "title": "Astra 主动交互与执行被用户分工",
+          "summary": "brucexu.eth 称已把 Hermes 主动交互部分换回 Opus，认为 Astra 更适合按明确要求执行，再由其他模型调用、督促和校验；这是个人使用体验。",
           "sourceUrls": [
-            "https://x.com/GoogleAI/status/2133292186582315093",
-            "https://x.com/sundarpichai/status/2133291624889458987"
+            "https://x.com/brucexu_eth/status/2133376731730125154"
           ]
         },
         {
-          "title": "Gemini Agent 公布免费地区范围",
-          "summary": "官方称新 Agent 面向美、加、澳、韩符合资格用户免费开放；Max Weinbach 分享 Google 登录能简化账号接入的体验，官方转推不算独立验证。",
+          "title": "Boris Cherny 提出技术信用概念",
+          "summary": "Cherny 称团队开始把部分功能推迟一两个月，留给更强模型完成，以把工程时间用于眼前产品交付；他称之为与技术债相反的 Tech Credit，也承认可能体现惰性。",
           "sourceUrls": [
-            "https://x.com/GeminiApp/status/2133306860241571960",
-            "https://x.com/mweinbach/status/2133307013937479754"
+            "https://x.com/bcherny/status/2133385146942529738",
+            "https://x.com/PANewsCN/status/2133466727791104343"
           ]
         },
         {
-          "title": "Antigravity 披露科研多智能体实践",
-          "summary": "官方称研究人员用 Gemini 与 Antigravity 并行处理蛋白质、模拟引擎、酶设计等任务，9 个高引用模拟引擎获提速，63 个 PR 合并，最高提速 54%。",
+          "title": "a16z 展望 AI 向物理世界扩展",
+          "summary": "BlockBeats 汇总 a16z 预测，聚焦硬件设计、制造业降本、AI 科学家、生物计算及网络安全；另一篇提及招聘修改记录、Agent 协作与融资自动化，均为预测。",
           "sourceUrls": [
-            "https://x.com/antigravity/status/2133353958206845109"
+            "https://x.com/BlockBeatsAsia/status/2133543987793272870",
+            "https://x.com/BlockBeatsAsia/status/2133455214912913414"
           ]
         },
         {
-          "title": "Hermes 接入 Kling 4.5",
-          "summary": "Teknium 称 Kling 4.5 已可通过 main 通道尝试、下一版本将发布；brucexu.eth 分享视频生成体验与约 0.8 美元的单次费用。",
+          "title": "OpenAI 发布首份公共利益影响报告",
+          "summary": "OpenAI 宣布首次发布 Public Benefit Impact Report，按前沿推进、利益分配、人类控制及负责任增长四项目标说明进展，并计划每年发布。",
           "sourceUrls": [
-            "https://x.com/brucexu_eth/status/2133355210231980398",
-            "https://x.com/Teknium/status/2132939600171814996",
-            "https://x.com/hermescn_org/status/2133005056710771030"
+            "https://x.com/OpenAI/status/2133672576673026071"
           ]
         },
         {
-          "title": "Astra 隐私推断案例引发防御争论",
-          "summary": "PANews 与 AB 转述碎纸、像素打码和手势猜密码的演示；Vitalik 认为防御依赖广泛采用，而攻击可随意部署，因此加速顶尖 AI 并不天然维护自由。",
+          "title": "Astra 被分享用于游戏音效生成",
+          "summary": "AB 称丁磊转发的一封员工邮件描述，用 GPT-6.3 Astra 在限定现有素材库范围内自动生成游戏音效；素材未给独立测试或完整工作流。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2133046837506720044",
-            "https://x.com/_FORAB/status/2133160175536374106",
-            "https://x.com/TechFlowPost/status/2133013203634270457",
-            "https://x.com/PANewsCN/status/2133113142427496952",
-            "https://x.com/VitalikButerin/status/2133098391324459202"
+            "https://x.com/_FORAB/status/2133504644018258380"
           ]
         },
         {
-          "title": "a16z Frontier 发布 2027 年预测",
-          "summary": "深潮整理其 25 项预测，涵盖 Agent 劳动力市场与授权、算力预算回报、形式化验证、密码敏捷性、生物计算及软件以外的创作，均属前瞻判断。",
+          "title": "GPT-6.3 Astra 被报道重返 Arena 榜首",
+          "summary": "PANews 称 Astra 于 12 月 15 日以 1549 分登顶 Arena，并认为近几个月榜首更替加快；这些数值来自媒体帖文，素材未含榜单快照。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2133262956062453810",
-            "https://x.com/a16zfrontier/status/2133251457847628164"
+            "https://x.com/PANewsCN/status/2133408939899502775"
           ]
         },
         {
-          "title": "百度智能体平台被指年底下线",
-          "summary": "AB 称文心一言智能体平台将于年底关闭、仅留 15 天迁移整理，后续转入数字人平台；素材未附公告正文。",
+          "title": "Apple 账号切区被指加入九十天限制",
+          "summary": "AB 称海外账号切大陆须验证 +86 手机号并冻结切区九十天，2027 年 1 月 21 日起大陆切海外也有同类限制；素材未附公告正文。",
           "sourceUrls": [
-            "https://x.com/_FORAB/status/2133176791342944275"
+            "https://x.com/_FORAB/status/2133553867837276338"
           ]
         },
         {
-          "title": "Hermes 个人 CRM 与 Astra 剪辑获反馈",
-          "summary": "brucexu.eth 称用 Hermes、Pinky 同步自己的微信记录构建 CRM；另称 Astra 约十分钟剪好四分钟视频，仍有局部切词问题，均为个人实践。",
+          "title": "TikTok 被报道遭欧盟成瘾性处罚",
+          "summary": "AB 称欧盟就 TikTok 成瘾性及身心影响通知 19.1 亿欧元罚款，并要求三个月内缴款、2027 年 5 月底前提交整改方案；素材未提供决定正文。",
           "sourceUrls": [
-            "https://x.com/brucexu_eth/status/2133095714884637024",
-            "https://x.com/brucexu_eth/status/2133108754061361379"
+            "https://x.com/_FORAB/status/2133549805310009678"
           ]
         },
         {
-          "title": "模型拒绝请求引发数据主权讨论",
-          "summary": "brucexu.eth 抱怨模型拒绝处理其自述的个人微信数据及链上套利脚本，计划尝试其他模型；素材仅呈现使用者反馈，未说明具体拒绝机制。",
+          "title": "LXDAO 报告 Zoom 年付账号被封",
+          "summary": "brucexu.eth 称社区 Zoom 因服务条款被封、申诉驳回且未解释具体证据或退款安排，已取消其他订阅并计划研究自建会议；素材未附 Zoom 回应。",
           "sourceUrls": [
-            "https://x.com/brucexu_eth/status/2133312301042401662",
-            "https://x.com/brucexu_eth/status/2133323508793135254"
-          ]
-        },
-        {
-          "title": "AI 会员额度转售形成灰色市场",
-          "summary": "BlockBeats 描述个人包月额度被集中转卖为按量接口的模式，指出封号、订单不足与暂停收号问题，并用结算分布说明宣传收益未必普遍兑现。",
-          "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2133153916065817038"
+            "https://x.com/brucexu_eth/status/2133373418146058690"
           ]
         }
       ]
@@ -253,64 +193,55 @@
       "name": "宏观 / 美股",
       "items": [
         {
-          "title": "Strategy 大额 BTC 转账被解读为安全迁移",
-          "summary": "Lookonchain 监测到约 26967 枚 BTC 转移；深潮称 14 个旧地址清空至无历史新地址、截至核查未继续转出，并据 Coinbase 托管迁移公告推断其为安全迁移。",
+          "title": "上市加密财库高度集中且普遍浮亏",
+          "summary": "BlockBeats 统计 233 家持币公司，Strategy 占持仓市值 51.6%，前十家占 80.2%；其前五十家中可查成本的 29 家有 23 家浮亏，并讨论回购、潜在出售及质押收入。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2133253056993325396",
-            "https://x.com/lookonchain/status/2133181230552387630"
+            "https://x.com/BlockBeatsAsia/status/2133476038646628520"
           ]
         },
         {
-          "title": "Metaplanet 转入托管未确认出售",
-          "summary": "Kairos 称累计净转入约 21900 枚 BTC，占参考持仓约 52%；部分 Coinbase 转出地址尚不能归属于 Metaplanet，公司未公告出售，并强调钱包或托管转移本身不等于出售。",
+          "title": "SharpLink 以质押收益对比 BTC 财库",
+          "summary": "BlockBeats 转述 CEO Joseph Chalom 认为 ETH 原生质押收入可降低杠杆融资依赖；他称公司仍持约 15 亿美元未抵押 ETH，无被迫出售压力，并预计财库行业洗牌。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2133001495440404667",
-            "https://x.com/Kairos_Res/status/2132917266723275212",
-            "https://x.com/BlockBeatsAsia/status/2133135041676939656"
+            "https://x.com/BlockBeatsAsia/status/2133434514932421014"
           ]
         },
         {
-          "title": "英伟达账期与应收款引发市场质疑",
-          "summary": "AB 转述 FT、Semafor 报道，英伟达对部分客户延长账期、应收款升至约 810 亿美元，部分芯片因机房未通电闲置；其同时指出尚无监管违法指控。",
+          "title": "比特币矿工面临成本与减半压力",
+          "summary": "BlockBeats 按电价 0.05 美元估算 S21 接近电费盈亏线；Ki Young Ju 以当前难度推演减半后成本及盈利目标，18.6 万美元属于条件化情景，非保证价格。",
           "sourceUrls": [
-            "https://x.com/_FORAB/status/2133028938398273586"
+            "https://x.com/BlockBeatsAsia/status/2133374875842884086",
+            "https://x.com/ki_young_ju/status/2133333077111816573",
+            "https://x.com/PANewsCN/status/2133367838798979568"
           ]
         },
         {
-          "title": "AI 替代预期波及罗技股价",
-          "summary": "深潮称 Skydive 发布后罗技跌 3.75%，美国银行分析师将其联系到键鼠需求担忧；帖子类比年内法律、网络安全与传统软件股因 AI 功能受到的冲击。",
+          "title": "Uber 的 Robotaxi 风险存在相反判断",
+          "summary": "nbblock 认为无人车队固定成本更高、可能更依赖 Uber 流量，低价格或扩大出行需求，并认为市场可能低估 Eats；这些是其投资论点。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2133067848629071941"
+            "https://x.com/nbblock/status/2133390369526255924"
           ]
         },
         {
-          "title": "景顺关注 AI 投入能否转为企业盈利",
-          "summary": "BlockBeats 转述 Paul Jackson 认为，AI 交易降温对股市风险或大于货币政策，2027 年需观察企业盈利改善证据；他还认为更高安全支出可能利好网络安全行业。",
+          "title": "美光财报前涨势引发交易者担忧",
+          "summary": "nbblock 回顾七月与九月底美光财报超预期后 SOXX 回落，担忧本次重演；帖文未提供本次财报结果，历史类比不能当作结果。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2133063318810300569"
+            "https://x.com/nbblock/status/2133537831708655883",
+            "https://x.com/nbblock/status/2133719357352194245"
           ]
         },
         {
-          "title": "华尔街 2027 年标普目标普遍看涨",
-          "summary": "BlockBeats 汇总 16 个研究团队称，年末目标区间为 7800 至 9000 点，均高于当前点位；资管机构对科技集中度、价值股及美股配置仍有分歧。",
+          "title": "Tom Lee 看好银行采用带来补涨",
+          "summary": "深潮转述 Tom Lee 认为银行把加密技术用于结算，基本面改善可能带来币价补涨；报道同时注明他担任持有大量 ETH 的 BitMine 董事长。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2133007954110464327"
+            "https://x.com/TechFlowPost/status/2133382169934561675"
           ]
         },
         {
-          "title": "Strategy 回购 STRC 支出高于购币",
-          "summary": "BlockBeats 再讨论 Strategy 上周以增发普通股所得回购 3.07 亿美元 STRC，同时花 2380 万美元买 BTC，认为资本运作正转向维护优先股融资体系。",
+          "title": "追觅苏州公司被指股权冻结",
+          "summary": "AB 称追觅大本营苏州公司出现十二条股权冻结，合计约 6.1 亿元，并质疑其地方产业融资模式；素材未附司法明细或公司回应。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2133024311829217695",
-            "https://x.com/BlockBeatsAsia/status/2132815438073720884"
-          ]
-        },
-        {
-          "title": "马斯克预计中国光伏发电将超过煤电",
-          "summary": "AB 转述马斯克近期多次讨论中国光伏，并称其企业在建设相关产能；马斯克原帖预测按当前增速，中国太阳能发电将在三四年内超过煤电，属于预测。",
-          "sourceUrls": [
-            "https://x.com/_FORAB/status/2133038101635489971",
-            "https://x.com/elonmusk/status/2132945397379375451"
+            "https://x.com/_FORAB/status/2133514954770895050"
           ]
         }
       ]
