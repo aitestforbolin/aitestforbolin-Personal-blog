@@ -53,7 +53,15 @@ body {
 .header-brand-group {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.header-ops-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
 }
 
 .brand {
@@ -63,7 +71,8 @@ body {
   color: var(--ink);
 }
 
-.header-ops-link {
+.header-ops-link,
+.header-tool-link {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -88,9 +97,21 @@ body {
   background: #15803d;
 }
 
-.header-ops-link:hover {
+.header-tool-icon {
+  width: 12px;
+  height: 12px;
+  color: var(--accent);
+  transition: color 150ms ease;
+}
+
+.header-ops-link:hover,
+.header-tool-link:hover {
   border-color: var(--ink);
   background: var(--ink);
+  color: var(--paper);
+}
+
+.header-tool-link:hover .header-tool-icon {
   color: var(--paper);
 }
 
