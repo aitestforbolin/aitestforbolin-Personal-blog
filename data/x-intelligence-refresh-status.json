@@ -1,32 +1,32 @@
 {
   "schemaVersion": 2,
   "automation": "x-intelligence",
-  "runId": "x-intelligence:manual-49944390491",
-  "requestId": "manual-49944390491",
-  "result": "success",
+  "runId": "x-intelligence:manual-50195276328",
+  "requestId": "manual-50195276328",
+  "result": "in_progress",
   "lineage": {
     "triggerType": "workflow_dispatch",
-    "triggerSha": "a9b8cd5a820cb670e2bdb38c482274e52e48b41e",
-    "githubRunId": 49944390491,
+    "triggerSha": "404ae444d3b7d565534715f425461cd5a78c46cb",
+    "githubRunId": 50195276328,
     "githubRunAttempt": 1
   },
   "timestamps": {
     "scheduledAt": null,
-    "startedAt": "2026-12-17T00:46:01.883846+00:00",
-    "sourceCheckedAt": "2026-12-17T00:47:20.125687+00:00",
-    "sourceUpdatedAt": "2026-12-17T00:37:59+00:00",
-    "completedAt": "2026-12-17T09:16:07.836902+08:00",
-    "publishedAt": "2026-12-17T09:16:07.836902+08:00"
+    "startedAt": "2026-12-18T00:46:08.784142+00:00",
+    "sourceCheckedAt": "2026-12-18T00:47:28.111483+00:00",
+    "sourceUpdatedAt": "2026-12-18T00:42:41+00:00",
+    "completedAt": "2026-12-18T00:47:28.111551+00:00",
+    "publishedAt": null
   },
   "legacyRequestedAt": null,
   "stages": {
     "collection": {
       "status": "success",
-      "completedAt": "2026-12-17T00:47:20.125750+00:00",
+      "completedAt": "2026-12-18T00:47:28.111551+00:00",
       "details": {
         "listsRequested": 1,
         "listsCompleted": 1,
-        "postCount": 62,
+        "postCount": 54,
         "providersUsed": [
           "twitterapi_io"
         ],
@@ -51,21 +51,23 @@
             "estimatedCostUsd": 0.0
           },
           "twitterapi_io": {
-            "billedTweets": 73,
+            "billedTweets": 68,
             "pages": 1,
-            "estimatedCostUsd": 0.01095
+            "estimatedCostUsd": 0.0102
           }
         },
-        "estimatedCostUsd": 0.01095
+        "estimatedCostUsd": 0.0102
       }
     },
     "validation": {
       "status": "success",
-      "completedAt": "2026-12-17T00:47:20.125750+00:00"
+      "completedAt": "2026-12-18T00:47:28.111551+00:00"
     },
     "publication": {
-      "status": "success",
-      "publishedAt": "2026-12-17T09:16:07.836902+08:00"
+      "status": "not_run"
+    },
+    "notification": {
+      "status": "not_run"
     }
   }
 }
