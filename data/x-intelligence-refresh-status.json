@@ -3,7 +3,7 @@
   "automation": "x-intelligence",
   "runId": "x-intelligence:manual-50195276328",
   "requestId": "manual-50195276328",
-  "result": "in_progress",
+  "result": "success",
   "lineage": {
     "triggerType": "workflow_dispatch",
     "triggerSha": "404ae444d3b7d565534715f425461cd5a78c46cb",
@@ -15,8 +15,8 @@
     "startedAt": "2026-12-18T00:46:08.784142+00:00",
     "sourceCheckedAt": "2026-12-18T00:47:28.111483+00:00",
     "sourceUpdatedAt": "2026-12-18T00:42:41+00:00",
-    "completedAt": "2026-12-18T00:47:28.111551+00:00",
-    "publishedAt": null
+    "completedAt": "2026-12-18T09:15:10.123105+08:00",
+    "publishedAt": "2026-12-18T09:15:10.123105+08:00"
   },
   "legacyRequestedAt": null,
   "stages": {
@@ -64,10 +64,8 @@
       "completedAt": "2026-12-18T00:47:28.111551+00:00"
     },
     "publication": {
-      "status": "not_run"
-    },
-    "notification": {
-      "status": "not_run"
+      "status": "success",
+      "publishedAt": "2026-12-18T09:15:10.123105+08:00"
     }
   }
 }
