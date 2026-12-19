@@ -1,6 +1,63 @@
 {
   "editions": [
     {
+      "id": "2026-12-20-01",
+      "date": "2026-12-20",
+      "items": [
+        {
+          "id": "lichess-defensive-puzzles-hope-chess",
+          "category": "思维与棋艺",
+          "reading_minutes": 3,
+          "title": "连刷战术题仍爱送子？试试 Lichess 冷门防守题",
+          "summary": "不少国际象棋爱好者每天刷随机连胜题，实战却照样白送棋子。Lichess 超过 653 万道公开题库里，防守招法不到 6%，绝境守和题甚至默认绝不会出现。与其盲刷进攻爽感，不如换三个常被忽略的免费入口专补盲区。",
+          "evidence": "官方确认",
+          "sections": [
+            {
+              "heading": "随机连胜题的隐形偏科：你几乎只练了“进攻”",
+              "paragraphs": [
+                "拿碎片时间刷战术题，本意是锻炼棋盘直觉。但截至 2026 年 12 月核实，Lichess 公开题库总计 6,533,893 道，其中防守招法（Defensive move）只有 388,838 道，占比不到 6%；悬子（Hanging piece）仅 257,503 道，约 3.9%；最容易让人漏算的过渡手（Intermezzo）更只占 1.2%（80,442 道）。此外，专门练绝境守和或扳平局面的 43,033 道 Equality 题，官方明确说明只会在手动点选时出现，平时刷随机连胜根本碰不到。",
+                "长期只刷默认题库，大脑会形成一种错觉：局面上总藏着一手能赢子的妙招。可真正输掉实战的，往往不是没算出进攻，而是没想到对手的反击。资深教练 Dan Heisman 把这种常见失误称作“希望棋”（Hope Chess），并在个人词典里特意纠偏：它不是指设个陷阱盼对手看不见，而是自己落子前，压根没检查对方下一手有没有将军、吃子或直接威胁，就指望事后能应付。"
+              ]
+            },
+            {
+              "heading": "不用付费装新软件：三个免费入口补齐防守反射",
+              "paragraphs": [
+                "想扭转这个习惯，不用买昂贵课程。打开 Lichess 的 Puzzle Themes 页面，跳过最顶上的随机混练，直接点进 Defensive move、Hanging piece 和 Intermezzo 做专项练习，偶尔穿插几题 Equality 练在劣势下稳住局面。同页菜单里还藏着常被忽视的 Puzzle Dashboard，登录后会自动标出你最薄弱的题型，并收拢做错的题供二次重练。",
+                "把题库接回真实棋局也很省事：只要注册一个免费 Lichess 账号，就能把任意平台的单局 PGN 粘贴进 Import game（lichess.org/paste），勾选电脑分析后点开 Learn from your mistakes。系统会隐去引擎答案，让你在自己犯错的步数亲手重找更好着法。官网标注免费账号与赞助者功能完全相同、无广告，每天还含 40 局 Stockfish 19 深度云端分析及无限次本地分析板。"
+              ]
+            }
+          ],
+          "caveats": [
+            "带主题标签的专项题会提前剧透“这步要防守或找过渡手”，Lichess 官方博客也提示此类题的评分增减更少；别拿专项题分数当真实棋力，平时仍需保留随机混练来模拟实战不确定性。",
+            "通过 lichess.org/paste 导入的 PGN 默认公开可见，介意棋局暴露可改用私有 Study；另外它一次仅能导入一局，也不附带自然语言教练讲解，只提供客观引擎变化线。"
+          ],
+          "next_step": [
+            "在手机或电脑浏览器打开 Lichess 的 Puzzle Themes 页面，顺手收藏 Defensive move 和 Hanging piece 两个入口。",
+            "花 10 分钟各做 5 到 8 题，落子前先问自己一句：我走完这步，对手最凶的将军、吃子或威胁是什么？",
+            "周末挑最近输掉的一两局导出 PGN 粘贴进 Import game（免费账号即可请求分析），用 Learn from your mistakes 重走错着；两周后看实战里顺手送子的次数有没有下降，再决定是否留下。"
+          ],
+          "sources": [
+            {
+              "title": "Lichess：Puzzle Themes 分类题库与实时题量",
+              "url": "https://lichess.org/training/themes"
+            },
+            {
+              "title": "Lichess 官方博客：新题库机制与 Equality 主题说明",
+              "url": "https://lichess.org/blog/X-S6gRUAAGjNX4ki/new-puzzles-are-here"
+            },
+            {
+              "title": "Lichess：免费账号功能清单与 Stockfish 19 分析额度",
+              "url": "https://lichess.org/features"
+            },
+            {
+              "title": "Dan Heisman：Hope Chess 与强迫手（CCT）定义",
+              "url": "https://www.danheisman.com/definitions.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-19-01",
       "date": "2026-12-19",
       "items": [
