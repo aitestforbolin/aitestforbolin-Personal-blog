@@ -1,22 +1,22 @@
 {
   "schemaVersion": 2,
   "status": "success",
-  "reportDate": "2026-12-19",
-  "generatedAt": "2026-12-19T09:18:33.158078+08:00",
-  "sourceGeneratedAt": "2026-12-19T00:46:09.214246+00:00",
-  "sourcePostCount": 64,
+  "reportDate": "2026-12-20",
+  "generatedAt": "2026-12-20T09:14:52.667673+08:00",
+  "sourceGeneratedAt": "2026-12-20T00:46:07.711965+00:00",
+  "sourcePostCount": 48,
   "sourceListCount": 1,
   "executionLineage": {
-    "runId": "x-intelligence:manual-50420454966",
-    "requestId": "manual-50420454966",
-    "triggerSha": "f3adaa2201f1ee61bdd73761cf0587a42daad961",
-    "githubRunId": 50420454966,
+    "runId": "x-intelligence:manual-50561118824",
+    "requestId": "manual-50561118824",
+    "triggerSha": "ef65e86fd5f8e6ebae91ab0dfc676bc872204164",
+    "githubRunId": 50561118824,
     "scheduledAt": null,
-    "startedAt": "2026-12-19T00:46:09.213700+00:00",
-    "sourceCheckedAt": "2026-12-19T00:47:28.269345+00:00",
-    "sourceUpdatedAt": "2026-12-19T00:15:00+00:00",
-    "completedAt": "2026-12-19T00:47:28.269432+00:00",
-    "publishedAt": "2026-12-19T09:18:33.158078+08:00"
+    "startedAt": "2026-12-20T00:46:07.711467+00:00",
+    "sourceCheckedAt": "2026-12-20T00:46:10.302900+00:00",
+    "sourceUpdatedAt": "2026-12-19T23:58:32+00:00",
+    "completedAt": "2026-12-20T00:46:10.302957+00:00",
+    "publishedAt": "2026-12-20T09:14:52.667673+08:00"
   },
   "executionStatus": {
     "collection": "success",
@@ -25,85 +25,47 @@
       "status": "success"
     }
   },
-  "overview": "今天的主线是 Gemini Helium 发布、Skydive 扩展至 Windows 并开放限时试用，以及交易所向智能体金融和股权代币化转型。整理出 7 项可参与或需处理事项，涵盖工具体验、科研资助、理财活动、创作者社群与 Cyber 资产申领提醒。",
+  "overview": "今日主线是 Claude 收紧预训练研究用途、EVAA 安全事件与 AI 基础设施融资压力。整理 3 项可处理或体验事项：Keplr 资产恢复资料提交、Antigravity 自定义主题及 Gemini Helium。",
   "homeHighlights": [
-    "ChatGPT 称 Plus 与 Business Standard 可在 Windows、Mac 每周免费体验 Skydive 最多一小时，至 1 月 2 日。",
-    "Gemini Helium 开始全球推出，Google 称其默认设置以更少输出 Token 达到 Hydrogen 的最高智力分数。",
-    "Anthropic 提供最高 1 亿美元，资助科学家实验验证 Claude 的生物学猜想。",
-    "币安钱包将于 2027 年 1 月 22 日停止支持 Cyber，官方提醒尽快申领资产。",
-    "币安公布后量子路线图，并强调用户无需转移资产或进行操作。"
+    "Keplr 受影响用户可提交本人控制的收款地址，资产返还并无保证。",
+    "Anthropic 宣布下一代 Opus 将限制 LLM 预训练研究用途，引发业内讨论。",
+    "EVAA 披露安全事件，已在调查期间暂时冻结协议。",
+    "Antigravity 推出 /theme，可用提示词或图片生成并分享主题。",
+    "Gemini 宣布 Helium 正向全球网页、移动端和桌面端用户推出。"
   ],
   "actionItems": [
     {
-      "title": "OKX 闪赚 BTC、OKB、RLUSD",
-      "type": "质押理财",
-      "project": "OKX",
-      "detail": "0xStudy 于 12 月 18 日称新一期闪赚还剩五天，持有 BTC、OKB、RLUSD 的用户可查看；素材未列收益率、额度和确切截止时刻。",
+      "title": "Keplr 提交资产恢复资料",
+      "type": "其他",
+      "project": "Keplr / Web3Auth",
+      "detail": "受影响用户可通过资产恢复查询页面，以原钱包绑定的 Google 或 Apple 账号登录，查询进度并提交本人控制的收款地址。返还预计 2027 年 1 月初启动但无保证，Akash、THORChain 等网络流程独立。",
       "deadline": null,
       "sourceUrls": [
-        "https://x.com/0xStudy/status/2133863165834432546"
+        "https://x.com/Web3Auth/status/2133965837849825424",
+        "https://x.com/PANewsCN/status/2134090063630004667"
       ]
     },
     {
-      "title": "Plus 限时体验 Skydive",
+      "title": "Antigravity 体验自定义主题",
       "type": "其他",
-      "project": "ChatGPT",
-      "detail": "ChatGPT 官方称 Plus 与 Business Standard 用户可在 Windows、Mac 每周免费使用最多一小时，含使用额度，活动持续至 1 月 2 日；素材未说明完整地区条件。",
-      "deadline": "2027-01-02",
-      "sourceUrls": [
-        "https://x.com/ChatGPT/status/2134029835479499198"
-      ]
-    },
-    {
-      "title": "Cyber 停止支持前申领资产",
-      "type": "其他",
-      "project": "币安钱包 / Cyber",
-      "detail": "币安钱包称将于 2027 年 1 月 22 日停止支持 Cyber 区块链，提醒用户尽快申领资产；素材未列出具体处理步骤或当天截止时刻。",
-      "deadline": "2027-01-22",
-      "sourceUrls": [
-        "https://x.com/binancezh/status/2133892638789312932"
-      ]
-    },
-    {
-      "title": "Claude Conjectures 科研资助申请",
-      "type": "活动",
-      "project": "Anthropic",
-      "detail": "Anthropic 公布最高 1 亿美元实验验证资助；PANews 称入选项目可获 12 万美元现金及 10 万美元 Claude 算力，成果归科学家，素材未列申请截止日。",
+      "project": "Antigravity",
+      "detail": "使用 /theme 输入提示词、情绪板或截图，生成可分享的明暗主题、语法高亮及 Home、Chat 动态壁纸，并可一键应用。素材未注明截止时间。",
       "deadline": null,
       "sourceUrls": [
-        "https://x.com/AnthropicAI/status/2133613460378243115",
-        "https://x.com/PANewsCN/status/2133727759788826638"
+        "https://x.com/antigravity/status/2134374159211741691",
+        "https://x.com/tigerjpeg/status/2134371054684623180",
+        "https://x.com/thejasonarchive/status/2134371309023052012"
       ]
     },
     {
-      "title": "Gemini Helium 模型体验",
+      "title": "Gemini 体验 Helium",
       "type": "其他",
       "project": "Gemini",
-      "detail": "Google 称 Helium 开始面向全球推出，覆盖 Gemini App、Antigravity、API 与 AI Studio 等；搜索 AI Mode 的相关接入面向 Google AI Pro 和 Ultra 订阅用户。",
+      "detail": "官方称 Helium 正向全球网页、移动端和桌面端用户推出，可通过 Auto 使用；AI Plus、Pro、Ultra 用户也可从模型菜单选择。素材未注明截止时间。",
       "deadline": null,
       "sourceUrls": [
-        "https://x.com/Google/status/2133965782585377042",
-        "https://x.com/sundarpichai/status/2133963942745776573"
-      ]
-    },
-    {
-      "title": "Gemini 语音速度调整",
-      "type": "其他",
-      "project": "Gemini",
-      "detail": "Josh Woodward 称 Android、iOS 可在 Settings > Voice 将语速设为 0.75–2 倍，设置适用于 Gemini Live 与朗读。",
-      "deadline": null,
-      "sourceUrls": [
-        "https://x.com/joshwoodward/status/2133975780048937262"
-      ]
-    },
-    {
-      "title": "奇点之前 AI 创作者社群申请",
-      "type": "活动",
-      "project": "奇点之前",
-      "detail": "Mulight 称群免费，通常要求 X 蓝V、粉丝超 500、有 AI 原创作品且愿持续交流；转发原帖后私信自我介绍、主页及作品，特殊技能或项目经验者也欢迎申请。",
-      "deadline": null,
-      "sourceUrls": [
-        "https://x.com/Mulight/status/2133766216787566968"
+        "https://x.com/GeminiApp/status/2134104112803488137",
+        "https://x.com/GeminiApp/status/2134103938714804496"
       ]
     }
   ],
@@ -113,78 +75,68 @@
       "name": "币圈 / Web3",
       "items": [
         {
-          "title": "币安发布后量子安全路线图",
-          "summary": "币安称 2027 年 1 月底前升级关键连接与密钥管理、三月底前在符合条件冷钱包操作中启用一次性地址，并投入至少千万美元支持迁移；官方强调用户无需转移资产。",
+          "title": "EVAA 披露安全事件",
+          "summary": "据 PANews 引述 EVAA，事件涉及 796,299 USDT 和 494,071 TON；协议已作为预防措施暂时冻结，团队正与安全专家调查。",
           "sourceUrls": [
-            "https://x.com/binancezh/status/2133815842186158383"
+            "https://x.com/PANewsCN/status/2134241940032074028",
+            "https://x.com/evaaprotocol/status/2134218826736689529"
           ]
         },
         {
-          "title": "Coinbase 转向智能体金融账户",
-          "summary": "Armstrong 称目标是为人、机构和 Agent 构建 AI 金融账户；深潮转述接入 AI 不另收费、交易仍正常收费，并梳理多家交易所扩展 AI 与传统资产的路径。",
+          "title": "Keplr 更新资产恢复安排",
+          "summary": "Web3Auth 更新 Keplr 恢复计划，开放收款地址提交；PANews 称预计 2027 年 1 月初开始潜在返还，但提交资料不保证追回资产。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2133731977262199001",
-            "https://x.com/brian_armstrong/status/2133670137190645882",
-            "https://x.com/PANewsCN/status/2133868950731530469"
+            "https://x.com/PANewsCN/status/2134090063630004667",
+            "https://x.com/Web3Auth/status/2133965837849825424"
           ]
         },
         {
-          "title": "Kraken xPO 拟支持私募股权代币融资",
-          "summary": "BlockBeats 称 Payward 推出 xPO，首批三家企业拟于 2027 年 1 月融资超十亿美元；代币面向合资格投资者，持有者不直接拥有股权或投票权，上市前不能赎回底层股票。",
+          "title": "DWF 讨论 Meme 需求衰退",
+          "summary": "PANews 引述 DWF 称，2026 年尚无新 Meme 代币达到十亿美元市值；Solana 每月新增约百万代币，79% 的 pump.fun 代币在发行日后无交易。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2133749696913199322"
+            "https://x.com/PANewsCN/status/2134249986246287546"
           ]
         },
         {
-          "title": "Bitget 获迪拜 VARA 牌照",
-          "summary": "Bitget 宣布取得迪拜 VASP 牌照，并设当地办公室与团队；AB 称当地合规与管理人员配置将扩大。",
+          "title": "Elysium 捆绑发行遭质疑",
+          "summary": "0xSleepinRain 批评 Elysium 的捆绑发行方式，并引用 Equator 的代币分配讨论。素材呈现的是账号对发行结构的负面评价。",
           "sourceUrls": [
-            "https://x.com/bitget/status/2133842461990801637",
-            "https://x.com/_FORAB/status/2133856827628798453"
+            "https://x.com/0xSleepinRain/status/2134271963283779670"
           ]
         },
         {
-          "title": "Aave 十二月收入被报创新高",
-          "summary": "PANews 转述 The Defiant 称，截至 12 月 17 日 Aave DAO 本月收入约 1756 万美元，约八成来自清算；12 月 5 日当周清算额近 7.5 亿美元。",
+          "title": "xten 回购进展引发讨论",
+          "summary": "0xSleepinRain 称 xten 每日回购量不得超过执行平台日均成交量的 25%，并按当时价格估算团队还能回购约 18% 的流通份额。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2133744435590762837"
+            "https://x.com/0xSleepinRain/status/2134149728057356600"
           ]
         },
         {
-          "title": "Equator 介绍仓位抵押借贷与代币分配",
-          "summary": "0xSleepinRain 称 Equator 集成 Hyperliquid，拟用未平仓仓位抵押借贷且依赖 Elysium 预编译；EQTR 总量十亿、六成公平发射、两成空投，素材未给参与入口或时间。",
+          "title": "Orbit 被盗资金再度移动",
+          "summary": "PANews 引述 Ember 称，Orbit 攻击者将 500 万 DAI 换成约 3,216 ETH，相关地址仍持有 ETH 与 DAI；属于链上追踪账号的观察。",
           "sourceUrls": [
-            "https://x.com/0xSleepinRain/status/2133782446466617712"
+            "https://x.com/PANewsCN/status/2134120741847388311"
           ]
         },
         {
-          "title": "LiquidV 宣布锁定两成供应量",
-          "summary": "LiquidV 原帖称已公开锁定其全部分配份额，占供应量 20%，首次解锁在第三个月、按九个月线性解锁；0xSleepinRain 对此前开盘分配表示不满。",
+          "title": "PIEVERSE 大额提币用途未明",
+          "summary": "PANews 引述 Ai 姨追踪，两个新地址从 KuCoin 累计提出约 142.1 万 PIEVERSE、价值约 570.5 万美元；归属未明，也可能是新建热钱包。",
           "sourceUrls": [
-            "https://x.com/liquidvxyz/status/2133648975198826735",
-            "https://x.com/0xSleepinRain/status/2133782152345248040"
+            "https://x.com/PANewsCN/status/2134109241367781828"
           ]
         },
         {
-          "title": "CZ 否认近期出售二十亿美元 USD1",
-          "summary": "CZ 称其收到的 USD1 很早已换为其他资产，否认这是近期新闻，强调仍支持主流稳定币与代币化资产；PANews 转述其反对相关叙事包装。",
+          "title": "美国代币化货币基金规模增长",
+          "summary": "PANews 引述记者 Eleanor Terrett 称，SEC 数据显示 11 月代币化货币基金规模超过 30 亿美元，增长 20.4%，9 只基金净流入约 5.1 亿美元。",
           "sourceUrls": [
-            "https://x.com/cz_binance/status/2133727424198394032",
-            "https://x.com/PANewsCN/status/2133729292886680057"
+            "https://x.com/PANewsCN/status/2134090272124666123"
           ]
         },
         {
-          "title": "Pantera 围绕货币、市场与机器布局",
-          "summary": "深潮转述 Pantera 年末投资者信，称其认为市场接近恐慌顶点但仍可能下跌，继续看好稳定币结算、资产上链与 AI Agent 经济的交汇。",
+          "title": "Binance 被报道遭招聘诱饵攻击",
+          "summary": "AB 转述彭博报道，攻击者借虚假创业公司招聘接触 Binance 员工，并污染内部 AI 工具更新、窃取凭据；报道所述损失已获补偿。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2133966416584012264"
-          ]
-        },
-        {
-          "title": "韩国 Meme 操纵案二审维持原判",
-          "summary": "PANews 引用 Digital Asset 称，韩国 KOL EtherFather 因 CATFI 拉盘出货案获刑四年，二审驳回上诉；报道指其伪装第三方推广并集中抛售供应量。",
-          "sourceUrls": [
-            "https://x.com/PANewsCN/status/2133841430191944048"
+            "https://x.com/_FORAB/status/2134120469418942620"
           ]
         }
       ]
@@ -194,87 +146,72 @@
       "name": "AI / 科技",
       "items": [
         {
-          "title": "Gemini Helium 全球推出",
-          "summary": "Google 称 Helium 默认思考设置可用少逾 40% 输出 Token 达到 Hydrogen 最高智力分数，内部 xhigh 编程轮次最快提速两倍；其亦成为新 Gemini Agent 默认模型。",
+          "title": "Anthropic 收紧预训练研究用途",
+          "summary": "Sam McCandlish 宣布下一代 Opus 限制 LLM 预训练研究用途，日常编程等不受限；公司还将延后自身预训练并安排外部评估。Musk 等批评该限制。",
           "sourceUrls": [
-            "https://x.com/Google/status/2133965782585377042",
-            "https://x.com/GoogleAI/status/2133964671229026316",
-            "https://x.com/sundarpichai/status/2133963942745776573"
+            "https://x.com/Sam_McCandlish/status/2134118897267728668",
+            "https://x.com/brucexu_eth/status/2134438262609727577",
+            "https://x.com/_FORAB/status/2134194682066247690",
+            "https://x.com/elonmusk/status/2134151355094782252"
           ]
         },
         {
-          "title": "Skydive 登陆 Windows 并向 Plus 试用",
-          "summary": "ChatGPT 官方称 Windows 桌面端加入 Skydive，Plus 与 Business Standard 在 Windows、Mac 获每周最多一小时限时免费体验，持续至 1 月 2 日。",
+          "title": "Antigravity 上线自定义主题",
+          "summary": "Antigravity 发布 /theme，可从提示词、情绪板或截图生成可分享的明暗主题、语法高亮和动态壁纸；引用帖展示了不同风格。",
           "sourceUrls": [
-            "https://x.com/ChatGPT/status/2134029835479499198",
-            "https://x.com/0xStudy/status/2134080018829717571"
+            "https://x.com/antigravity/status/2134374159211741691",
+            "https://x.com/tigerjpeg/status/2134371054684623180",
+            "https://x.com/thejasonarchive/status/2134371309023052012"
           ]
         },
         {
-          "title": "Gemini Live 与朗读支持语速调整",
-          "summary": "Josh Woodward 宣布 Android、iOS 语音设置新增 0.75–2 倍速，覆盖 Live 对话与朗读，用户可按听力与阅读习惯调整。",
+          "title": "Gemini 全球开放 Helium",
+          "summary": "Gemini 宣布 Helium 正向全球网页、移动端和桌面端推出，并展示整理宠物病历、比较保险和经用户许可预填表单的演示，最后交由用户完成。",
           "sourceUrls": [
-            "https://x.com/joshwoodward/status/2133975780048937262"
+            "https://x.com/GeminiApp/status/2134104112803488137",
+            "https://x.com/GeminiApp/status/2134103938714804496"
           ]
         },
         {
-          "title": "Anthropic 资助生物学猜想验证",
-          "summary": "Anthropic 称与 Claude 生成数万项候选发现，现公开首批数百项并提供最高一亿美元验证资助；PANews 举鲨鱼嗅觉受体等猜想，仍需实验检验。",
+          "title": "Rattle 展示编译与优化工具",
+          "summary": "AB 引述 Deedy 介绍 Anthropic 的 Rattle 研究预览，展示 x86 验证、压缩库和渲染器等演示，并称编辑到二进制约 100 毫秒、比 Rust 快十倍。",
           "sourceUrls": [
-            "https://x.com/AnthropicAI/status/2133613460378243115",
-            "https://x.com/PANewsCN/status/2133727759788826638"
+            "https://x.com/_FORAB/status/2134114047893426223"
           ]
         },
         {
-          "title": "OpenAI 与 Etched 优化新芯片内核",
-          "summary": "OpenAI 称模型在训练数据外的 Etched 定制架构上从零构建 Kimi-K3 MLA 内核，28 小时达到估算性能上限的 97%，用以展示新硬件软件开发加速。",
+          "title": "Grok 配额与数据共享授权",
+          "summary": "0xStudy 称 Grok Bot 在额度用尽后提出开启数据共享以获得一次额度重置，随后可在设置中修改授权；素材反映单个用户的体验。",
           "sourceUrls": [
-            "https://x.com/OpenAI/status/2134053666172940345"
+            "https://x.com/0xStudy/status/2134250556793483625"
           ]
         },
         {
-          "title": "OpenAI 研究 AI 辅助科研的人类理解",
-          "summary": "官方公布内部使用及访谈的早期结果，研究 Agent 如何影响设计决策、人员能否理解 Codex 会话及系统，计划改进人类监督与理解的衡量方法。",
+          "title": "a16z 讨论 AI 家庭付费渗透",
+          "summary": "TechFlow 引述 a16z 数据称，美国约 6% 家庭为 AI 付费，每百户支出 178 美元、较 1 月增长 67%；帖中中美用户比例的统计口径不同。",
           "sourceUrls": [
-            "https://x.com/OpenAI/status/2134016302587035725"
+            "https://x.com/TechFlowPost/status/2134119769070862556"
           ]
         },
         {
-          "title": "ChatGPT 与 Codex 共享额度遭投诉",
-          "summary": "PANews 称 Plus、Pro、Business 的 ChatGPT、Work、Codex 并入共享 Token 池，论坛用户投诉消耗加快与限额不透明；素材未附官方政策全文或个体账单。",
+          "title": "Elad Gil 谈 AI 的时间错位",
+          "summary": "BlockBeats 转述 Elad Gil 的看法：多数人仍在体验一两年前的 AI，少数处于前沿；他据此讨论资本、Token 与劳动力的关系，比例属于个人估计。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2133765198280589333"
+            "https://x.com/BlockBeatsAsia/status/2134197044235600381"
           ]
         },
         {
-          "title": "Grok 4.8 与 4.9 发布计划获预告",
-          "summary": "马斯克称 1.7T 版正强化学习，计划下周以 Grok 4.8 发布；1.8T 拟训练完成后再强化学习，约三四周后发布 4.9，均为其时间预期。",
+          "title": "微信马赛克变化受到关注",
+          "summary": "AB 转述爱范儿称，微信图片马赛克可能采用随机化像素处理，且疑似先在 iOS 出现、Android 陆续覆盖；素材未提供官方确认。",
           "sourceUrls": [
-            "https://x.com/elonmusk/status/2133743338071212488",
-            "https://x.com/PANewsCN/status/2133761532832166345"
+            "https://x.com/_FORAB/status/2134134712021230074"
           ]
         },
         {
-          "title": "Seedance 定价引发第三方合作商争议",
-          "summary": "AB 转述巨日禄 CEO 指控，火山引擎洽谈大额年度采购时折扣有限，同集团消费产品却推出低于原价两折的补充包，挤压中间工具商；素材未附字节回应。",
+          "title": "OpenAI 报告使用与社会影响",
+          "summary": "BlockBeats 转述 OpenAI 报告称，周活用户达 12 亿、约九成为免费用户，覆盖 150 种语言；报告也列举医疗、研究及能源和用水指标。",
           "sourceUrls": [
-            "https://x.com/_FORAB/status/2133879639210865132"
-          ]
-        },
-        {
-          "title": "谷歌布林算力分配权获媒体讨论",
-          "summary": "AB 转述 FT 称布林掌控 AI 算力分配并推动高强度工作，将资源集中到 Gemini、自我改进与云业务；文章同时呈现内部对人才流失和文化变化的批评。",
-          "sourceUrls": [
-            "https://x.com/_FORAB/status/2133769124136550439",
-            "https://x.com/FT/status/2133431717855736096"
-          ]
-        },
-        {
-          "title": "AI 应用关停与知识分配引发讨论",
-          "summary": "PANews 盘点产品关停、转型和收购，认为可持续工作流与商业模式更关键；BlockBeats 另以安娜档案馆及模型训练用书讨论知识获取权与分配。",
-          "sourceUrls": [
-            "https://x.com/PANewsCN/status/2133771557936001348",
-            "https://x.com/BlockBeatsAsia/status/2133819561698808014"
+            "https://x.com/BlockBeatsAsia/status/2134098893990437252"
           ]
         }
       ]
@@ -284,48 +221,38 @@
       "name": "宏观 / 美股",
       "items": [
         {
-          "title": "Culper 质疑英伟达供应商融资",
-          "summary": "Culper 自称仍做空 NVDA，指其可能向客户放贷采购 GPU；AB 转述其把亚马逊供应商融资额度与采购计划联系起来，该出资方判断属于做空机构指控。",
+          "title": "Blue Owl 谈数据中心融资成本",
+          "summary": "BlockBeats 转述 Blue Owl 联席 CEO Marc Lipschultz 的采访：数据中心可依靠长期租约融资；资金成本上升会减少可建设项目数量。",
           "sourceUrls": [
-            "https://x.com/CulperResearch/status/2133929357689147527",
-            "https://x.com/_FORAB/status/2133938114938773981"
+            "https://x.com/BlockBeatsAsia/status/2134249891635544352"
           ]
         },
         {
-          "title": "美光回购规模引发估值讨论",
-          "summary": "nbblock 称美光 12 月 9–17 日七个交易日回购约 190 亿美元，占同期成交量约 7%，另有约 520 亿美元可用于回购；其由此推测管理层认为股价偏低。",
+          "title": "Strategy 等财库现金压力受关注",
+          "summary": "BlockBeats 转述 Bankless 估算，Strategy 约 45 亿美元现金可支撑至 2028 年 3 月，Strive 约 4.25 亿美元可支撑 18 个月；未来卖币属推测。",
           "sourceUrls": [
-            "https://x.com/nbblock/status/2133787524720194015"
+            "https://x.com/BlockBeatsAsia/status/2134144191911362917"
           ]
         },
         {
-          "title": "AI 与加密资产表现分化不等于资金迁移",
-          "summary": "TradingBeats 对比市值、回报和 ETF 流向，称二十个月中十个月两类基金同时净流入；其明确表示现有数据无法证明多少资金从币圈流向 AI。",
+          "title": "Anthropic 股份解禁受关注",
+          "summary": "nbblock 称 Anthropic 将于 2027 年 1 月 5 日最多解禁约 3.03 亿股；其估算实际可能卖出约 1.62 亿股、占流通量 11.7%，属于个人推算。",
           "sourceUrls": [
-            "https://x.com/TradingBeatsX/status/2133873947712352453",
-            "https://x.com/BlockBeatsAsia/status/2133898825328705812"
+            "https://x.com/nbblock/status/2134163380474667393"
           ]
         },
         {
-          "title": "全球资产年度表现分化显著",
-          "summary": "BlockBeats 统计截至 12 月 16 日的 35 项资产，17 涨18 跌，原油领涨、加密包揽倒数三位；其强调半导体、韩股和白银也出现年内大涨后深度回撤。",
+          "title": "纳斯达克圣诞行情统计被讨论",
+          "summary": "nbblock 回顾纳斯达克圣诞窗口历史，称 1971 年以来 55 次中 40 次上涨，但近五次均下跌；帖子提醒历史季节性近年表现转弱。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2133774258144768059"
+            "https://x.com/nbblock/status/2134165268360511692"
           ]
         },
         {
-          "title": "Strategy CEO 预期安全升级取得进展",
-          "summary": "BlockBeats 转述 Phong Le 坚持 BTC 四年周期，预计 2027 年 1 月底开发者或形成方案共识、一季度末或有升级进展；这属其预期，本周是否继续购币未透露。",
+          "title": "特朗普对华芯片销售言论受关注",
+          "summary": "AB 转述特朗普有关对华芯片销售的表态。素材未附政策文件，不能据此确认出口规则已经改变。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2133796904098312648"
-          ]
-        },
-        {
-          "title": "欧盟科技罚款频率被指上升",
-          "summary": "AB 以 TikTok 19.1 亿欧元处罚及谷歌、苹果、Meta 近年罚单讨论欧洲监管成本上升；本批素材没有附监管决定原文。",
-          "sourceUrls": [
-            "https://x.com/_FORAB/status/2133884094480331202",
-            "https://x.com/_FORAB/status/2133549805310009678"
+            "https://x.com/_FORAB/status/2134094651703566645"
           ]
         }
       ]
