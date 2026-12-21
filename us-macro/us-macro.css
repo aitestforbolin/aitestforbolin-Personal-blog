@@ -1070,6 +1070,35 @@
   fill: #315f52;
   font-weight: 600;
 }
+.us-macro-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(49, 95, 82, 0.11);
+  color: var(--macro-cooling);
+  font-size: 0.68rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+.us-macro-dimension-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(49, 95, 82, 0.45);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+.us-macro-bridge-note {
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
 
 
 

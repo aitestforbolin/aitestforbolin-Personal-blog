@@ -37,12 +37,13 @@ const reading = (snapshot, id, field = "mom") => snapshot.groups.flatMap(g => g.
 
 test("configuration has two groups, twelve metrics and sixteen actual readings", () => {
   validateConfig(config);
-  assert.deepEqual(config.groups.map(g => g.id), ["inflation", "employment"]);
+  assert.deepEqual(config.groups.map(g => g.id), ["employment", "inflation"]);
   assert.equal(config.groups.flatMap(g => g.metrics).length, 12);
   assert.equal(config.groups.flatMap(g => g.metrics.flatMap(m => m.readings)).length, 16);
-  assert.equal(formatValue(165, config.groups[1].metrics[0].readings[0]), "+16.5 万人");
-  assert.equal(formatValue(-0.01, config.groups[0].metrics[0].readings[0]), "0.0%");
-  assert.equal(formatValue(220000, config.groups[1].metrics.find(m => m.id === "initial-claims").readings[0]), "22.0 万人");
+  const byId = id => config.groups.flatMap(g => g.metrics).find(m => m.id === id);
+  assert.equal(formatValue(165, byId("nfp").readings[0]), "+16.5 万人");
+  assert.equal(formatValue(-0.01, byId("headline-pce").readings[0]), "0.0%");
+  assert.equal(formatValue(220000, byId("initial-claims").readings[0]), "22.0 万人");
 });
 
 test("collects monthly change, annual change, weekly claims, JOLTS V/U ratio and employment levels with correct units", async t => {

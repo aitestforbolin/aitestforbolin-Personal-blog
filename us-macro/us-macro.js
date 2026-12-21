@@ -105,7 +105,7 @@
     const readings = metric.readings || [];
     const period = metricPeriod(metric);
     const periodLabel = period ? periodText(period, metric.frequency) : historical ? "历史数据" : readings.some(reading => reading.actual != null) ? "" : "等待同步";
-    const dimTag = shortDimension(metric.dimension);
+    const dimTag = metric.tag || shortDimension(metric.dimension);
     let nfpAvgHtml = "";
     if (metric.id === "nfp" && readings[0]) {
       const { avg3, avg12 } = computeNfpAverages(readings[0]);
@@ -135,7 +135,8 @@
       return `<div class="us-macro-chart-empty">暂无近月序列 · 更新 Worker 后自动展示近 ${range} 个月图表，或点击右上角前往 FRED 查看。</div>`;
     }
     const isClaims = metric.id === "initial-claims";
-    const width = isClaims ? 720 : 440, height = isClaims ? 200 : 178, left = 52, right = 14, top = 16, bottom = 28;
+    const isWideSingle = isClaims || metric.id === "earnings";
+    const width = isWideSingle ? 720 : 440, height = isWideSingle ? 196 : 178, left = 52, right = 14, top = 16, bottom = 28;
     const plotW = width - left - right, plotH = height - top - bottom;
     const isBar = reading.units === "pch" || reading.units === "chg";
     const showFedTarget = groupId === "inflation" && reading.units === "pc1";
@@ -329,6 +330,7 @@
           <span class="us-macro-norm-chip is-normal">3.0%–3.5% 舒适均衡区</span>
           <span class="us-macro-norm-chip is-hot">&gt; 3.5% 偏热区</span>
         </div>
+        <span class="us-macro-bridge-note">滞后指标 · 用于验证就业韧性，并观察用工成本与消费能力向下方通胀板块的传导 ↓</span>
       </div>`;
     } else if (metric.id === "initial-claims") {
       benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
@@ -340,11 +342,12 @@
       </div>`;
     }
 
-    const wideClass = metric.id === "initial-claims" ? " is-wide" : "";
+    const wideClass = metric.id === "initial-claims" || metric.id === "earnings" ? " is-wide" : "";
+    const stepBadge = metric.step ? `<span class="us-macro-step-badge">${escapeHtml(metric.step)}</span>` : "";
     return `<article class="us-macro-chart-card${wideClass}" id="metric-${escapeHtml(metric.id)}" data-metric-id="${escapeHtml(metric.id)}">
       <div class="us-macro-chart-top">
         <dl class="us-macro-chart-head">
-          <dt><span>${escapeHtml(metric.title)}</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
+          <dt>${stepBadge}<span>${escapeHtml(metric.title)}</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
           <dd><span class="us-macro-readings">${readingsHtml(metric, period)}</span></dd>
         </dl>
         <a class="us-macro-fred-link" href="${escapeHtml(fredUrl)}" target="_blank" rel="noopener noreferrer">FRED 原表 ↗</a>
@@ -450,7 +453,7 @@
     return `<article class="us-macro-chart-card is-wide" id="metric-unemployment" data-metric-id="unemployment">
       <div class="us-macro-chart-top">
         <dl class="us-macro-chart-head">
-          <dt><span>失业率 × 劳动参与率</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
+          <dt><span class="us-macro-step-badge">04</span><span>失业率 × 劳动参与率</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
           <dd><span class="us-macro-readings">
             <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-left"></i>失业率（左轴）</small><strong>${escapeHtml(uReading?.actual ?? "—")}</strong></span>
             <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-right"></i>劳动参与率（右轴）</small><strong>${escapeHtml(pReading?.actual ?? "—")}</strong></span>

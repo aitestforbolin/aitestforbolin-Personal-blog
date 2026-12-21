@@ -9,7 +9,7 @@
       content="自动同步美国通胀与就业12项核心指标与近24个月交互图表。"
     />
     <link rel="stylesheet" href="../styles.css?v=20260819-us-macro-1" />
-    <link rel="stylesheet" href="us-macro.css?v=20261221-fred-claims7" />
+    <link rel="stylesheet" href="us-macro.css?v=20261221-fred-flow8" />
   </head>
   <body>
     <header class="site-header">
@@ -34,7 +34,7 @@
           <p class="eyebrow">US Macro Core Dashboard</p>
           <h1>美国宏观核心数据</h1>
           <p class="us-macro-intro">
-            通胀 6 项 + 就业 6 项（需求、供给、价格、失速警报四维度），展示 FRED 实际值与近月交互走势。
+            按「就业 01→05 研判动线」切入，经平均时薪自然衔接下方通胀板块，全部展示 FRED 实际值与近月交互走势。
           </p>
           <p class="us-macro-period-note">日期为数据所属统计期，非公布日期；初请失业金为周度数据。</p>
         </div>
@@ -51,7 +51,7 @@
       <footer class="us-macro-method">
         <strong>阅读方法</strong>
         <p>
-          数据源为 FRED，北京时间周一至周五23:32自动同步。通胀涵盖 PCE、核心 PCE（环比/同比）及 CPI、核心 CPI、PPI、核心 PPI（环比）；就业按「需求（非农新增、JOLTS 职位空缺与空缺/失业比）→ 供给（失业率 × 劳动参与率同图对照）→ 价格（平均时薪同比/环比）→ 失速警报（每周初请失业金）」四个维度展开。
+          数据源为 FRED，北京时间周一至周五23:32自动同步。先沿就业 5 步动线阅读：01 每周初请失业金（排雷裁员）→ 02 非农新增（3M/12M 均值对照常态）→ 03 JOLTS 职位空缺与空缺/失业比（招聘需求）→ 04 失业率 × 劳动参与率（供给校验）→ 05 平均时薪同比（滞后验证并衔接通胀）；再顺势查看下方 PCE、核心 PCE、CPI、核心 CPI、PPI、核心 PPI。
         </p>
         <p data-us-macro-quality></p>
       </footer>
@@ -60,7 +60,7 @@
     <footer class="site-footer">
       <p>© 2026 Bolin Brief · Independent notes from Asia / Shanghai.</p>
     </footer>
-    <script src="us-macro.js?v=20261221-fred-claims7"></script>
+    <script src="us-macro.js?v=20261221-fred-flow8"></script>
   </body>
 </html>
 

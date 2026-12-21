@@ -48,10 +48,11 @@ test("detail page uses the same scope and only reads existing history when the W
   assert.match(app.grid.innerHTML, /\+16.5 万人/);
   assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 11);
   assert.match(app.grid.innerHTML, /失业率 × 劳动参与率/);
-  assert.match(app.grid.innerHTML, /1\. 需求（量）/);
-  assert.match(app.grid.innerHTML, /2\. 供给（盘子）/);
-  assert.match(app.grid.innerHTML, /3\. 价格（价）/);
-  assert.match(app.grid.innerHTML, /4\. 失速警报（底线）/);
+  assert.match(app.grid.innerHTML, /01 先查底线/);
+  assert.match(app.grid.innerHTML, /02–03 需求与增量/);
+  assert.match(app.grid.innerHTML, /04 供给校验/);
+  assert.match(app.grid.innerHTML, /05 滞后验证/);
+  assert.ok(app.grid.innerHTML.indexOf('id="macro-employment"') < app.grid.innerHTML.indexOf('id="macro-inflation"'));
   assert.match(app.quality.textContent, /历史实际值/);
   assert.ok(app.calls.includes("../data/us-macro-config.json"));
   assert.doesNotMatch(app.grid.innerHTML, /公布|预期|前值|劳动力总人数|实际裁员数|平均每周工时/);
