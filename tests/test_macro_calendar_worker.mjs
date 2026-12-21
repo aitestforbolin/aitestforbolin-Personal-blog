@@ -73,7 +73,7 @@ test("edge cache reuses one normalized key across query strings, paths and HEAD"
     assert.equal(requests.length, 1);
     assert.equal(requests[0].url, "https://nfs.faireconomy.media/ff_calendar_thisweek.json");
     assert.ok(requests[0].options.headers["User-Agent"]);
-    assert.ok(entries.has("https://calendar.example/macro-calendar"));
+    assert.ok(entries.has("https://calendar.example/macro-calendar-v2"));
     const options = await worker.fetch(new Request("https://calendar.example/", { method: "OPTIONS" }));
     assert.equal(options.status, 204);
     assert.equal(options.headers.get("Access-Control-Allow-Origin"), "*");

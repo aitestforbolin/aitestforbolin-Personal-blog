@@ -3,6 +3,7 @@
 const UPSTREAM = "https://nfs.faireconomy.media/ff_calendar_thisweek.json";
 const SOURCE_URL = "https://www.forexfactory.com/calendar";
 const CACHE_SECONDS = 21600;
+const CACHE_VERSION = "v2";
 // 按指标系列配置中文标题、分类及各明细指标的名称。
 const SERIES = {
   "CPI": [
@@ -265,7 +266,7 @@ export default {
     }
     // One key per Worker host, regardless of path/query; cache-busting cannot bypass the edge cache.
     // 同一 Worker 主机共用缓存键，查询参数无法绕过边缘缓存。
-    const cacheKey = new Request(new URL("/macro-calendar", request.url).origin + "/macro-calendar");
+    const cacheKey = new Request(new URL(`/macro-calendar-${CACHE_VERSION}`, request.url).origin + `/macro-calendar-${CACHE_VERSION}`);
     const cache = caches.default;
     let response = await cache.match(cacheKey);
     // 缓存未命中时请求上游，转换成功后保存六小时边缘缓存。
