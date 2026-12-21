@@ -313,6 +313,129 @@
     </article>`;
   }
 
+  function buildDualAxisChartSvg(unempReading, partReading, range) {
+    const leftPts = slicePoints(unempReading, "monthly", range);
+    const rightPts = slicePoints(partReading, "monthly", range);
+    const leftMap = new Map(leftPts.map(p => [p.period, p]));
+    const rightMap = new Map(rightPts.map(p => [p.period, p]));
+    const periods = [...new Set([...leftPts.map(p => p.period), ...rightPts.map(p => p.period)])].sort().slice(-range);
+    if (periods.length < 2) {
+      return `<div class="us-macro-chart-empty">暂无近月序列 · 更新 Worker 后自动展示近 ${range} 个月同图对照，或点击右上角前往 FRED 查看。</div>`;
+    }
+    const width = 720, height = 212, left = 48, right = 48, top = 18, bottom = 28;
+    const plotW = width - left - right, plotH = height - top - bottom;
+    const scaleY = pts => {
+      const vals = pts.map(p => p.value);
+      let minVal = Math.min(...vals), maxVal = Math.max(...vals);
+      if (maxVal - minVal < 0.0001) { maxVal += 0.5; minVal -= 0.5; }
+      const pad = (maxVal - minVal) * 0.16;
+      maxVal += pad; minVal -= pad;
+      return { minVal, maxVal, yFor: v => top + ((maxVal - v) / (maxVal - minVal)) * plotH };
+    };
+    const leftScale = scaleY(leftPts.length ? leftPts : [{ value: 4 }]);
+    const rightScale = scaleY(rightPts.length ? rightPts : [{ value: 62 }]);
+    const xFor = idx => left + (periods.length === 1 ? plotW / 2 : (idx / (periods.length - 1)) * plotW);
+
+    const leftTicks = [leftScale.maxVal, (leftScale.maxVal + leftScale.minVal) / 2, leftScale.minVal];
+    const rightTicks = [rightScale.maxVal, (rightScale.maxVal + rightScale.minVal) / 2, rightScale.minVal];
+    const gridSvg = leftTicks.map((tick, idx) => {
+      const y = leftScale.yFor(tick).toFixed(1);
+      const rTick = rightTicks[idx];
+      return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="us-macro-grid-line" />
+        <text x="${left - 7}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" class="us-macro-axis-label is-dual-left">${escapeHtml(formatTick(tick, unempReading))}</text>
+        <text x="${width - right + 7}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="start" class="us-macro-axis-label is-dual-right">${escapeHtml(formatTick(rTick, partReading))}</text>`;
+    }).join("");
+
+    const makeSeries = (map, scale, cls) => {
+      const coords = [];
+      let dots = "";
+      periods.forEach((period, idx) => {
+        const pt = map.get(period);
+        if (!pt) return;
+        const x = xFor(idx), y = scale.yFor(pt.value);
+        coords.push([x, y]);
+        const isLast = idx === periods.length - 1;
+        dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 4 : 2.8}" class="us-macro-dot ${cls}${isLast ? " is-active" : ""}" data-chart-item="${idx}" />`;
+      });
+      const path = coords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+      return `${path ? `<path d="${path}" class="us-macro-line ${cls}" />` : ""}${dots}`;
+    };
+    const leftSeriesSvg = makeSeries(leftMap, leftScale, "is-inflation");
+    const rightSeriesSvg = makeSeries(rightMap, rightScale, "is-employment");
+
+    const labelIndices = new Set([0, periods.length - 1]);
+    if (periods.length >= 5) labelIndices.add(Math.floor((periods.length - 1) / 2));
+    if (periods.length >= 10) {
+      labelIndices.add(Math.floor((periods.length - 1) / 3));
+      labelIndices.add(Math.floor(((periods.length - 1) * 2) / 3));
+    }
+    const xLabelsSvg = [...labelIndices].sort((a, b) => a - b).map(idx => {
+      const x = xFor(idx);
+      const anchor = idx === 0 ? "start" : idx === periods.length - 1 ? "end" : "middle";
+      return `<text x="${x.toFixed(1)}" y="${height - 8}" text-anchor="${anchor}" class="us-macro-axis-label">${escapeHtml(shortPeriod(periods[idx], "monthly"))}</text>`;
+    }).join("");
+
+    const hitsSvg = periods.map((period, idx) => {
+      const center = xFor(idx);
+      const hitW = plotW / Math.max(1, periods.length - 1);
+      const hitX = Math.max(left, center - hitW / 2);
+      const clippedW = Math.min(width - right - hitX, hitW);
+      const u = leftMap.get(period)?.actual ?? "—";
+      const p = rightMap.get(period)?.actual ?? "—";
+      const readout = `${periodText(period, "monthly")} · 失业率 ${u} · 参与率 ${p}`;
+      return `<rect x="${hitX.toFixed(1)}" y="${top}" width="${Math.max(4, clippedW).toFixed(1)}" height="${plotH}" class="us-macro-hit" tabindex="0" role="img" aria-label="${escapeHtml(readout)}" data-point-index="${idx}" data-readout="${escapeHtml(readout)}" />`;
+    }).join("");
+
+    return `<svg class="us-macro-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="false">
+      ${gridSvg}${rightSeriesSvg}${leftSeriesSvg}${xLabelsSvg}${hitsSvg}
+    </svg>`;
+  }
+
+  function detailSupplyCombinedHtml(unemp, part, historical) {
+    const uReading = unemp.readings?.[0];
+    const pReading = part.readings?.[0];
+    const period = uReading?.period || pReading?.period || null;
+    const periodLabel = period ? periodText(period, "monthly") : historical ? "历史数据" : "等待同步";
+    const defaultReadout = `${periodLabel} · 失业率 ${uReading?.actual ?? "—"} · 参与率 ${pReading?.actual ?? "—"}`;
+    const uUrl = unemp.sourceUrl || `https://fred.stlouisfed.org/series/${unemp.seriesId}`;
+    const pUrl = part.sourceUrl || `https://fred.stlouisfed.org/series/${part.seriesId}`;
+
+    return `<article class="us-macro-chart-card is-wide" id="metric-unemployment" data-metric-id="unemployment">
+      <div class="us-macro-chart-top">
+        <dl class="us-macro-chart-head">
+          <dt><span>失业率 × 劳动参与率</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
+          <dd><span class="us-macro-readings">
+            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-left"></i>失业率（左轴）</small><strong>${escapeHtml(uReading?.actual ?? "—")}</strong></span>
+            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-right"></i>劳动参与率（右轴）</small><strong>${escapeHtml(pReading?.actual ?? "—")}</strong></span>
+          </span></dd>
+        </dl>
+        <div class="us-macro-fred-links">
+          <a class="us-macro-fred-link" href="${escapeHtml(uUrl)}" target="_blank" rel="noopener noreferrer">UNRATE ↗</a>
+          <a class="us-macro-fred-link" href="${escapeHtml(pUrl)}" target="_blank" rel="noopener noreferrer">CIVPART ↗</a>
+        </div>
+      </div>
+      <div class="us-macro-nfp-panel">
+        <div class="us-macro-nfp-norms">
+          <span>双线方向对照</span>
+          <span class="us-macro-norm-chip is-normal">失业率↘ 参与率↗ 真强</span>
+          <span class="us-macro-norm-chip is-cold">失业率↘ 参与率↘ 有水分</span>
+          <span class="us-macro-norm-chip is-cold">失业率↗ 参与率↗ 有缓冲</span>
+          <span class="us-macro-norm-chip is-hot">失业率↗ 参与率↘ 真弱</span>
+        </div>
+      </div>
+      <div class="us-macro-chart-bar">
+        <div class="us-macro-dual-legend">
+          <span><i class="us-macro-legend-dot is-left"></i>失业率（左轴）</span>
+          <span><i class="us-macro-legend-dot is-right"></i>劳动参与率（右轴）</span>
+        </div>
+        <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>
+      </div>
+      <div class="us-macro-chart-wrap" data-chart-wrap>
+        ${uReading && pReading ? buildDualAxisChartSvg(uReading, pReading, selectedRange) : ""}
+      </div>
+    </article>`;
+  }
+
   function detailGroupBodyHtml(group, historical) {
     const hasDimensions = group.metrics.some(metric => metric.dimension);
     if (!hasDimensions) {
@@ -325,10 +448,17 @@
       if (!bucket) { bucket = { label, metrics: [] }; buckets.push(bucket); }
       bucket.metrics.push(metric);
     }
-    return buckets.map(bucket => `<div class="us-macro-dimension">
-      <h3 class="us-macro-dimension-title">${escapeHtml(bucket.label)}</h3>
-      <div class="us-macro-detail-grid">${bucket.metrics.map(metric => detailMetricHtml(metric, group.id, historical)).join("")}</div>
-    </div>`).join("");
+    return buckets.map(bucket => {
+      const unemp = bucket.metrics.find(m => m.id === "unemployment");
+      const part = bucket.metrics.find(m => m.id === "participation");
+      const cardsHtml = unemp && part
+        ? detailSupplyCombinedHtml(unemp, part, historical) + bucket.metrics.filter(m => m.id !== "unemployment" && m.id !== "participation").map(metric => detailMetricHtml(metric, group.id, historical)).join("")
+        : bucket.metrics.map(metric => detailMetricHtml(metric, group.id, historical)).join("");
+      return `<div class="us-macro-dimension">
+        <h3 class="us-macro-dimension-title">${escapeHtml(bucket.label)}</h3>
+        <div class="us-macro-detail-grid">${cardsHtml}</div>
+      </div>`;
+    }).join("");
   }
 
   function normalizeGroups(data) {
@@ -421,10 +551,12 @@
       const card = hit.closest("[data-metric-id]");
       const readout = card?.querySelector("[data-chart-readout]");
       const idx = Number(hit.getAttribute("data-point-index"));
+      const customReadout = hit.getAttribute("data-readout");
       const period = hit.getAttribute("data-period");
       const actual = hit.getAttribute("data-actual");
       const frequency = hit.getAttribute("data-frequency");
-      if (readout && period && actual) readout.textContent = `${periodText(period, frequency)} · ${actual}`;
+      if (readout && customReadout) readout.textContent = customReadout;
+      else if (readout && period && actual) readout.textContent = `${periodText(period, frequency)} · ${actual}`;
       highlightPoint(card, idx);
     };
     pageRoot.addEventListener("pointerover", onInspect);
@@ -436,13 +568,15 @@
       const readout = card?.querySelector("[data-chart-readout]");
       if (readout) readout.textContent = readout.getAttribute("data-default-readout") || "—";
       const items = card?.querySelectorAll?.("[data-chart-item]") || [];
-      if (items.length) highlightPoint(card, items.length - 1);
+      const maxIndex = [...items].reduce((max, node) => Math.max(max, Number(node.getAttribute("data-chart-item"))), -1);
+      if (maxIndex >= 0) highlightPoint(card, maxIndex);
     });
   }
 
   function scrollToHashOnce() {
     if (hashScrolled || typeof window === "undefined" || !window.location?.hash) return;
-    const targetId = window.location.hash.slice(1);
+    let targetId = window.location.hash.slice(1);
+    if (targetId === "metric-participation") targetId = "metric-unemployment";
     if (!targetId.startsWith("metric-")) return;
     const el = document.getElementById?.(targetId);
     if (!el) return;

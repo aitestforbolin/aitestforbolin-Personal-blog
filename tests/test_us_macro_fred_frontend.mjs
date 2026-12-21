@@ -23,15 +23,16 @@ function mount({ page = false, fail = false, status = "healthy" } = {}) {
   return { grid, updated, quality, listeners, intervals, calls, controls, document };
 }
 
-test("home shows two groups, fifteen metrics, eighteen actual values and both PCE rates", async () => {
+test("home shows two groups, fourteen metrics, seventeen actual values and both PCE rates", async () => {
   const app = mount();
   await new Promise(setImmediate);
   assert.equal((app.grid.innerHTML.match(/<article /g) || []).length, 2);
-  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 15);
-  assert.equal((app.grid.innerHTML.match(/<strong>/g) || []).length, 18);
+  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 14);
+  assert.equal((app.grid.innerHTML.match(/<strong>/g) || []).length, 17);
   assert.match(app.grid.innerHTML, /核心 PCE Price Index/);
   assert.match(app.grid.innerHTML, /职位空缺数（JOLTS）/);
   assert.match(app.grid.innerHTML, /每周初请失业金/);
+  assert.doesNotMatch(app.grid.innerHTML, /劳动力总人数/);
   assert.match(app.grid.innerHTML, /同比/);
   assert.match(app.grid.innerHTML, /2026年10月/);
   assert.match(app.grid.innerHTML, /\+16.5 万人/);
@@ -44,14 +45,15 @@ test("detail page uses the same scope and only reads existing history when the W
   await new Promise(setImmediate);
   assert.match(app.updated.textContent, /历史数据 · 自动更新待接通/);
   assert.match(app.grid.innerHTML, /\+16.5 万人/);
-  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 15);
+  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 13);
+  assert.match(app.grid.innerHTML, /失业率 × 劳动参与率/);
   assert.match(app.grid.innerHTML, /1\. 需求（量）/);
   assert.match(app.grid.innerHTML, /2\. 供给（盘子）/);
   assert.match(app.grid.innerHTML, /3\. 价格（价）/);
   assert.match(app.grid.innerHTML, /4\. 失速警报（底线）/);
   assert.match(app.quality.textContent, /历史实际值/);
   assert.ok(app.calls.includes("../data/us-macro-config.json"));
-  assert.doesNotMatch(app.grid.innerHTML, /公布|预期|前值/);
+  assert.doesNotMatch(app.grid.innerHTML, /公布|预期|前值|劳动力总人数/);
 });
 
 test("after a live fetch, temporary failure retains FRED values and marks a delay", async () => {
@@ -71,7 +73,7 @@ test("after a live fetch, temporary failure retains FRED values and marks a dela
   assert.equal(app.calls.length, count);
 });
 
-test("home links each metric to detail anchor and detail page renders 15 interactive SVG charts with FRED links", async () => {
+test("home links each metric to detail anchor and detail page renders 13 interactive SVG charts including combined supply dual-axis chart", async () => {
   const home = mount();
   await new Promise(setImmediate);
   assert.match(home.grid.innerHTML, /href="us-macro\/#metric-core-cpi"/);
@@ -98,7 +100,10 @@ test("home links each metric to detail anchor and detail page renders 15 interac
     return { ok: true, json: async () => liveWithHistory };
   } });
   await new Promise(setImmediate);
-  assert.equal((grid.innerHTML.match(/<svg class="us-macro-svg"/g) || []).length, 15);
+  assert.equal((grid.innerHTML.match(/<svg class="us-macro-svg"/g) || []).length, 13);
+  assert.match(grid.innerHTML, /is-dual-left/);
+  assert.match(grid.innerHTML, /is-dual-right/);
+  assert.match(grid.innerHTML, /双线方向对照/);
   assert.match(grid.innerHTML, /data-macro-range="6"/);
   assert.match(grid.innerHTML, /data-macro-range="12"/);
   assert.match(grid.innerHTML, /data-macro-range="24"/);

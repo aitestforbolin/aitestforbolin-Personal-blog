@@ -1031,6 +1031,57 @@
 .us-macro-ref-label.is-cold {
   fill: #3b6b8c;
 }
+.us-macro-chart-card.is-wide {
+  grid-column: 1 / -1;
+}
+.us-macro-fred-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.us-macro-dual-legend {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.us-macro-legend-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.us-macro-legend-dot.is-left {
+  background: #8a4f3d;
+}
+.us-macro-legend-dot.is-right {
+  background: #315f52;
+}
+.us-macro-axis-label.is-dual-left {
+  fill: #8a4f3d;
+  font-weight: 600;
+}
+.us-macro-axis-label.is-dual-right {
+  fill: #315f52;
+  font-weight: 600;
+}
+#macro-employment .us-macro-home-row:nth-last-child(-n+2) {
+  border-bottom: 0;
+}
+#macro-employment .us-macro-home-row:nth-child(6) {
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 960px) {
+  #macro-employment .us-macro-home-row:nth-child(6) {
+    border-bottom: 1px solid var(--line);
+  }
+}
+
 
 
 
