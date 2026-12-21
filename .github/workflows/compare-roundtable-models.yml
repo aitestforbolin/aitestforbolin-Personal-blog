@@ -1,0 +1,39 @@
+# 用途：仅在隔离测试分支比较 12/18 两条完整视频；不提交数据、不部署、不改生产。
+name: Compare Roundtable Helium Hydrogen
+on:
+  push:
+    branches: ['test/roundtable-helium-hydrogen-20261221']
+    paths:
+      - '.github/workflows/compare-roundtable-models.yml'
+      - 'scripts/diagnose_roundtable_model_comparison.py'
+permissions:
+  contents: read
+concurrency:
+  group: roundtable-model-comparison-20261221
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install same SDK as production
+        run: python -m pip install --quiet -r scripts/roundtable_packet_requirements.txt
+      - name: Compare two complete videos with fixed LOW STATIC Standard
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BENCH_OUTPUT: ${{ runner.temp }}/roundtable-model-comparison
+        run: python scripts/diagnose_roundtable_model_comparison.py
+      - name: Preserve isolated results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roundtable-model-comparison-${{ github.run_id }}
+          path: ${{ runner.temp }}/roundtable-model-comparison/
+          if-no-files-found: error
+          retention-days: 14
