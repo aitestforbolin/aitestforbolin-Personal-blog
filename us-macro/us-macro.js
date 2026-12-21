@@ -134,7 +134,8 @@
     if (points.length < 2) {
       return `<div class="us-macro-chart-empty">暂无近月序列 · 更新 Worker 后自动展示近 ${range} 个月图表，或点击右上角前往 FRED 查看。</div>`;
     }
-    const width = 440, height = 178, left = 52, right = 14, top = 16, bottom = 28;
+    const isClaims = metric.id === "initial-claims";
+    const width = isClaims ? 720 : 440, height = isClaims ? 200 : 178, left = 52, right = 14, top = 16, bottom = 28;
     const plotW = width - left - right, plotH = height - top - bottom;
     const isBar = reading.units === "pch" || reading.units === "chg";
     const showFedTarget = groupId === "inflation" && reading.units === "pc1";
@@ -150,6 +151,7 @@
     if (isEarningsYoy) values.push(3.0, 3.5);
     if (isJoltsLevel) values.push(720, 1220);
     if (isJoltsRatio) values.push(1.2, 2.0);
+    if (isClaims) values.push(20, 24, 25, 30);
     let minVal = Math.min(...values), maxVal = Math.max(...values);
     if (maxVal - minVal < 0.0001) { maxVal += 1; minVal -= 1; }
     const pad = (maxVal - minVal) * 0.14;
@@ -217,6 +219,16 @@
         <text x="${width - right}" y="${(normY - 4).toFixed(1)}" text-anchor="end" class="us-macro-avg-label">${normLabel}</text>`;
     })() : "";
 
+    const claimsBandsSvg = isClaims ? (() => {
+      const normTop = yFor(24), normBot = yFor(20);
+      const warnTop = yFor(30), warnBot = yFor(25);
+      return `<rect x="${left}" y="${warnTop.toFixed(1)}" width="${plotW}" height="${Math.max(1, warnBot - warnTop).toFixed(1)}" class="us-macro-band-hot" />
+        <line x1="${left}" y1="${warnBot.toFixed(1)}" x2="${width - right}" y2="${warnBot.toFixed(1)}" class="us-macro-ref-line is-warm" />
+        <text x="${width - right - 2}" y="${(warnTop + (warnBot - warnTop) / 2 + 3).toFixed(1)}" text-anchor="end" class="us-macro-band-label is-hot">警戒 25-30万</text>
+        <rect x="${left}" y="${normTop.toFixed(1)}" width="${plotW}" height="${Math.max(1, normBot - normTop).toFixed(1)}" class="us-macro-band-normal" />
+        <text x="${width - right - 2}" y="${(normTop + (normBot - normTop) / 2 + 3).toFixed(1)}" text-anchor="end" class="us-macro-band-label is-normal">正常 20-24万</text>`;
+    })() : "";
+
     let seriesSvg = "";
     if (isBar) {
       const zeroY = yFor(0);
@@ -265,7 +277,7 @@
     }).join("");
 
     return `<svg class="us-macro-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="false">
-      ${gridSvg}${nfpBandsSvg}${earningsZonesSvg}${joltsRefSvg}${fedTargetSvg}${seriesSvg}${xLabelsSvg}${hitsSvg}
+      ${gridSvg}${nfpBandsSvg}${earningsZonesSvg}${joltsRefSvg}${claimsBandsSvg}${fedTargetSvg}${seriesSvg}${xLabelsSvg}${hitsSvg}
     </svg>`;
   }
 
@@ -318,9 +330,18 @@
           <span class="us-macro-norm-chip is-hot">&gt; 3.5% 偏热区</span>
         </div>
       </div>`;
+    } else if (metric.id === "initial-claims") {
+      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
+        <div class="us-macro-nfp-norms">
+          <span>警报尺子</span>
+          <span class="us-macro-norm-chip is-normal">正常安全区 20–24 万人</span>
+          <span class="us-macro-norm-chip is-hot">警戒区间 连续冲破 25–30 万人</span>
+        </div>
+      </div>`;
     }
 
-    return `<article class="us-macro-chart-card" id="metric-${escapeHtml(metric.id)}" data-metric-id="${escapeHtml(metric.id)}">
+    const wideClass = metric.id === "initial-claims" ? " is-wide" : "";
+    return `<article class="us-macro-chart-card${wideClass}" id="metric-${escapeHtml(metric.id)}" data-metric-id="${escapeHtml(metric.id)}">
       <div class="us-macro-chart-top">
         <dl class="us-macro-chart-head">
           <dt><span>${escapeHtml(metric.title)}</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
