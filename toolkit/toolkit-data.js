@@ -1,5 +1,5 @@
 window.BOLIN_TOOLKIT_DATA = {
-  updatedAt: "2026-12-18",
+  updatedAt: "2026-12-21",
   safetyRules: [
     {
       id: "workspace",
@@ -16,8 +16,8 @@ window.BOLIN_TOOLKIT_DATA = {
     {
       id: "burner",
       icon: "browser",
-      title: "登录类走 AI 小号浏览器",
-      desc: "单独装一个不常用浏览器并只登 AI 小号，需要 Cookie 时统一只从该浏览器读取。"
+      title: "登录类走 Chrome 小号配置",
+      desc: "在 Chrome 新建独立账号配置（Profile）专门登录 AI 小号，需要 Cookie 时统一只从该配置读取，绝不碰主力账号。"
     }
   ],
   categories: [
@@ -42,10 +42,10 @@ window.BOLIN_TOOLKIT_DATA = {
       hint: "抓取公开网页/订阅源，不需要登录个人账号，不涉及主力账号安全。"
     },
     isolated: {
-      label: "AI 小号浏览器隔离",
+      label: "Chrome 小号配置隔离",
       short: "小号隔离",
       tone: "isolated",
-      hint: "公开内容可免登；遇到需要登录/高清画质/防风控时，仅通过独立「AI 小号浏览器」使用。"
+      hint: "公开内容可免登；遇到需要登录/高清画质/防风控时，仅通过 Chrome 独立小号配置（Profile）使用。"
     }
   },
   tools: [
@@ -60,8 +60,8 @@ window.BOLIN_TOOLKIT_DATA = {
       replaces: "收费视频下载器、广告满天飞的在线解析网站",
       keywords: "下载 视频 B站 YouTube 字幕 播客 音频 mp3 mp4",
       officialUrl: "https://github.com/yt-dlp/yt-dlp",
-      riskNote: "普通公开视频免登即可下载；遇到需登录才给看的高画质或机器人校验，加上 --cookies-from-browser 并只指向你的 AI 小号浏览器（如 Firefox）。",
-      aiPrompt: "请帮我用 yt-dlp 下载这个链接的【视频 / 纯音频 / 中英文字幕】：___。请把输出保存到桌面「加工区」文件夹里；如果需要登录态，请默认从我专门的 AI 小号浏览器（例如 firefox）读取 cookies，不要碰我日常主力浏览器。",
+      riskNote: "普通公开视频免登即可下载；遇到需登录才给看的高画质或机器人校验，加上 --cookies-from-browser 并明确指向你的 Chrome 独立小号 Profile（如 chrome:Profile 2）。",
+      aiPrompt: "请帮我用 yt-dlp 下载这个链接的【视频 / 纯音频 / 中英文字幕】：___。请把输出保存到桌面「加工区」文件夹里；如果需要登录态，请只从我专门的 Chrome 独立小号配置（Profile）读取 cookies，绝不要碰我的 Chrome 日常主力账号。",
       install: [
         { label: "Mac (Homebrew)", cmd: "brew install yt-dlp" },
         { label: "Windows (winget)", cmd: "winget install yt-dlp.yt-dlp" },
@@ -70,12 +70,12 @@ window.BOLIN_TOOLKIT_DATA = {
       manualSteps: [
         "在桌面打开「加工区」文件夹，并在该目录打开终端。",
         "复制视频网页链接，粘贴到下面对应的现成命令里替换链接。",
-        "如果提示需要登录或画质受限，先在「AI 小号浏览器」里打开一次该网站，再用带 cookies 的命令。"
+        "如果提示需要登录或画质受限，先在 Chrome 独立小号配置（Profile）里打开一次该网站，再用带指定 Profile cookies 的命令。"
       ],
       commands: [
         { label: "直接下载视频（最常用）", cmd: 'yt-dlp "这里粘贴视频链接"' },
         { label: "只下载音频并转为 MP3", cmd: 'yt-dlp -x --audio-format mp3 "这里粘贴视频链接"' },
-        { label: "借用 AI 小号浏览器（Firefox）下载", cmd: 'yt-dlp --cookies-from-browser firefox "这里粘贴视频链接"' }
+        { label: "借用 Chrome 独立小号配置下载（按实际 Profile 名替换）", cmd: 'yt-dlp --cookies-from-browser "chrome:Profile 2" "这里粘贴视频链接"' }
       ]
     },
     {
@@ -144,8 +144,8 @@ window.BOLIN_TOOLKIT_DATA = {
       replaces: "一张张右键另存为、收费批量抓图插件",
       keywords: "批量下载 图片 原图 图集 漫画 Instagram X Pixiv Reddit",
       officialUrl: "https://github.com/mikf/gallery-dl",
-      riskNote: "公开图集可免登；遇到需要登录的站点时，务必只从 AI 小号浏览器导出或读取 Cookie，且不要高频刷全站。",
-      aiPrompt: "请帮我用 gallery-dl 批量下载这个页面的高清原图：___，保存到桌面「加工区」的新建子文件夹里。如果需要登录态，请只从我的 AI 小号浏览器读取 cookies。",
+      riskNote: "公开图集可免登；遇到需要登录的站点时，务必只从 Chrome 独立小号配置（Profile）读取 Cookie，且不要高频刷全站。",
+      aiPrompt: "请帮我用 gallery-dl 批量下载这个页面的高清原图：___，保存到桌面「加工区」的新建子文件夹里。如果需要登录态，请只从我的 Chrome 独立小号配置（Profile）读取 cookies，不要碰主力账号。",
       install: [
         { label: "Mac (Homebrew)", cmd: "brew install gallery-dl" },
         { label: "Python (pip)", cmd: "pip install -U gallery-dl" }
@@ -157,7 +157,7 @@ window.BOLIN_TOOLKIT_DATA = {
       ],
       commands: [
         { label: "下载公开图集原图", cmd: 'gallery-dl "这里粘贴图集链接"' },
-        { label: "借助 AI 小号浏览器（Firefox）下载", cmd: 'gallery-dl --cookies-from-browser firefox "这里粘贴链接"' }
+        { label: "借助 Chrome 独立小号配置下载（按实际 Profile 名替换）", cmd: 'gallery-dl --cookies-from-browser "chrome:Profile 2" "这里粘贴链接"' }
       ]
     },
     {
@@ -211,6 +211,33 @@ window.BOLIN_TOOLKIT_DATA = {
       ],
       commands: [
         { label: "纯图形界面操作（无命令行）", cmd: "打开 Upscayl App → 选图 → 选模型 → 点放大" }
+      ]
+    },
+    {
+      id: "birefnet",
+      name: "BiRefNet",
+      category: "image",
+      risk: "local",
+      icon: "cutout",
+      accent: "#3d6b8a",
+      tagline: "高精度本地 AI 抠图引擎：批量生成干净白底 JPG 与透明底 PNG 母版",
+      replaces: "按张收费的在线抠图网站、手动一点点抠发丝/衣物边缘",
+      keywords: "抠图 去背景 白底图 透明底 PNG JPG 服装 商品图 rembg BiRefNet",
+      officialUrl: "https://github.com/ZhengPeng7/BiRefNet",
+      riskNote: "纯本地推理运行，个人照片与衣物/商品素材完全不上传任何云端网站。",
+      aiPrompt: "请帮我用本地 BiRefNet（或 rembg 搭配 birefnet-general 模型）批量处理桌面「加工区」里的图片，分别输出透明底 PNG 和纯白底 JPG 到新建的 output 子文件夹里，不要覆盖原图。",
+      install: [
+        { label: "Python (通过 rembg 调用 BiRefNet)", cmd: 'pip install "rembg[cpu,cli]"' },
+        { label: "官方模型仓库（进阶/GPU）", cmd: "https://github.com/ZhengPeng7/BiRefNet" }
+      ],
+      manualSteps: [
+        "把需要抠图的照片【复制】到桌面「加工区」里的 input 子文件夹。",
+        "首次运行会自动下载 birefnet-general 模型权重到本地缓存。",
+        "在「加工区」打开终端运行下方命令，即可批量拿到边缘干净的透明底 PNG（如需白底 JPG 可再交给 AI 批量铺白底导出）。"
+      ],
+      commands: [
+        { label: "单张高精度抠图（输出透明底 PNG）", cmd: "rembg i -m birefnet-general input.jpg output.png" },
+        { label: "整夹批量高精度抠图", cmd: "rembg p -m birefnet-general ./input ./output" }
       ]
     },
     {
@@ -331,13 +358,13 @@ window.BOLIN_TOOLKIT_DATA = {
       replaces: "截图截十张拼长图、收藏夹里过半年全变 404 失效链接",
       keywords: "网页保存 离线归档 防删帖 404 HTML 收藏 浏览器插件",
       officialUrl: "https://github.com/gildas-lormeau/SingleFile",
-      riskNote: "开源浏览器扩展，无后端上报。需要登录才能看的文章，装在你的 AI 小号浏览器里点一下即存。",
+      riskNote: "开源浏览器扩展，无后端上报。需要登录才能看的文章，装在你的 Chrome 独立小号配置（Profile）里点一下即存。",
       aiPrompt: "我已经用 SingleFile 把网页存成离线 HTML 放在桌面「加工区」里了，文件名是 ___，请帮我提取里面的正文核心观点并整理成 Markdown 笔记。",
       install: [
         { label: "浏览器官方商店安装", cmd: "在 Chrome / Edge / Firefox 官方扩展商店搜索 “SingleFile” 安装" }
       ],
       manualSteps: [
-        "把 SingleFile 插件装到浏览器右上角工具栏（建议小号浏览器也装一个）。",
+        "把 SingleFile 插件装到浏览器右上角工具栏（建议 Chrome 独立小号配置也装一个）。",
         "看到想永久留存的好文章，等页面图片加载完，点一下 SingleFile 图标。",
         "浏览器会自动下载一个独立的 .html 文件，断网双击也能原样打开阅读。"
       ],
@@ -382,8 +409,8 @@ window.BOLIN_TOOLKIT_DATA = {
       replaces: "人工一页页复制粘贴几百条网页数据、收费可视化爬虫软件",
       keywords: "自动化 浏览器 爬虫 抓取 翻页 导出 收藏夹 榜单 表格",
       officialUrl: "https://playwright.dev/",
-      riskNote: "强隔离工具！凡涉及登录态页面，只允许运行在独立「AI 小号浏览器」环境中，控制抓取频率。",
-      aiPrompt: "请帮我写一段轻量 Playwright 脚本，在桌面「加工区」运行：访问 ___ 页面，把里面的【标题 / 链接 / 日期】整理成 CSV 表格保存下来。如涉及登录态，请严格使用独立隔离的小号浏览器配置文件，并加上温和的翻页间隔。",
+      riskNote: "强隔离工具！凡涉及登录态页面，只允许运行在 Chrome 独立小号配置（Profile）或独立隔离目录中，控制抓取频率。",
+      aiPrompt: "请帮我写一段轻量 Playwright 脚本，在桌面「加工区」运行：访问 ___ 页面，把里面的【标题 / 链接 / 日期】整理成 CSV 表格保存下来。如涉及登录态，请严格使用 Chrome 独立小号配置文件（绝不碰日常主力账号），并加上温和的翻页间隔。",
       install: [
         { label: "Node.js 环境", cmd: "npm init -y && npm i -D playwright && npx playwright install chromium" },
         { label: "Python 环境", cmd: "pip install playwright && playwright install chromium" }
