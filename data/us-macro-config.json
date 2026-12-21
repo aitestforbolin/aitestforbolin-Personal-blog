@@ -44,7 +44,8 @@
           { "id": "change", "label": "当月新增", "units": "chg", "unit": "万人", "scale": 0.1, "precision": 1, "signed": true }
         ] },
         { "id": "jolts", "title": "职位空缺数（JOLTS）", "seriesId": "JTSJOL", "dimension": "1. 需求（量）", "readings": [
-          { "id": "level", "label": "当月", "units": "lin", "unit": "万人", "scale": 0.1, "precision": 1, "signed": false }
+          { "id": "level", "label": "当月空缺", "units": "lin", "unit": "万人", "scale": 0.1, "precision": 1, "signed": false },
+          { "id": "vu-ratio", "label": "空缺/失业比", "units": "lin", "unit": "个", "divideBy": "UNEMPLOY", "precision": 2, "signed": false }
         ] },
         { "id": "unemployment", "title": "失业率", "seriesId": "UNRATE", "dimension": "2. 供给（盘子）", "readings": [
           { "id": "level", "label": "当月", "units": "lin", "unit": "%", "precision": 1, "signed": false }

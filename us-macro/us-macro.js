@@ -35,6 +35,7 @@
     if (reading.unit === "万人") return `${text}万`;
     if (reading.unit === "亿人") return `${text}亿`;
     if (reading.unit === "小时") return `${text}h`;
+    if (reading.unit === "个") return `${text}个`;
     return text;
   }
   function shortDimension(label) {
@@ -139,12 +140,16 @@
     const showFedTarget = groupId === "inflation" && reading.units === "pc1";
     const isNfp = metric.id === "nfp";
     const isEarningsYoy = metric.id === "earnings" && reading.id === "yoy";
+    const isJoltsLevel = metric.id === "jolts" && reading.id === "level";
+    const isJoltsRatio = metric.id === "jolts" && reading.id === "vu-ratio";
     const nfpAvgs = isNfp ? computeNfpAverages(reading) : null;
     const values = points.map(point => point.value);
     if (isBar) values.push(0);
     if (showFedTarget) values.push(2);
     if (isNfp) values.push(15, 20, 25, 30);
     if (isEarningsYoy) values.push(3.0, 3.5);
+    if (isJoltsLevel) values.push(720, 1220);
+    if (isJoltsRatio) values.push(1.2, 2.0);
     let minVal = Math.min(...values), maxVal = Math.max(...values);
     if (maxVal - minVal < 0.0001) { maxVal += 1; minVal -= 1; }
     const pad = (maxVal - minVal) * 0.14;
@@ -199,6 +204,19 @@
         <text x="${width - right}" y="${(coldY + 11).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-cold">3.0% 偏冷</text>`;
     })() : "";
 
+    const joltsRefSvg = (isJoltsLevel || isJoltsRatio) ? (() => {
+      const peakVal = isJoltsRatio ? 2.0 : 1220;
+      const normVal = isJoltsRatio ? 1.2 : 720;
+      const peakLabel = isJoltsRatio ? "2022巅峰 ~2.0个" : "2022巅峰 ~1,220万";
+      const normLabel = isJoltsRatio ? "2019常态 ~1.2个" : "2019常态 ~720万";
+      const peakY = yFor(peakVal);
+      const normY = yFor(normVal);
+      return `<line x1="${left}" y1="${peakY.toFixed(1)}" x2="${width - right}" y2="${peakY.toFixed(1)}" class="us-macro-ref-line is-warm" />
+        <text x="${width - right}" y="${(peakY - 4).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-warm">${peakLabel}</text>
+        <line x1="${left}" y1="${normY.toFixed(1)}" x2="${width - right}" y2="${normY.toFixed(1)}" class="us-macro-avg-line" />
+        <text x="${width - right}" y="${(normY - 4).toFixed(1)}" text-anchor="end" class="us-macro-avg-label">${normLabel}</text>`;
+    })() : "";
+
     let seriesSvg = "";
     if (isBar) {
       const zeroY = yFor(0);
@@ -247,7 +265,7 @@
     }).join("");
 
     return `<svg class="us-macro-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="false">
-      ${gridSvg}${nfpBandsSvg}${earningsZonesSvg}${fedTargetSvg}${seriesSvg}${xLabelsSvg}${hitsSvg}
+      ${gridSvg}${nfpBandsSvg}${earningsZonesSvg}${joltsRefSvg}${fedTargetSvg}${seriesSvg}${xLabelsSvg}${hitsSvg}
     </svg>`;
   }
 
@@ -281,6 +299,14 @@
           <span>历史常态参考</span>
           <span class="us-macro-norm-chip is-normal">正常增速 15–20 万人/月</span>
           <span class="us-macro-norm-chip is-hot">过热增速 25–30 万人/月</span>
+        </div>
+      </div>`;
+    } else if (metric.id === "jolts") {
+      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
+        <div class="us-macro-nfp-norms">
+          <span>历史参照</span>
+          <span class="us-macro-norm-chip is-normal">2019常态 约720万 (~1.2个)</span>
+          <span class="us-macro-norm-chip is-hot">2022年3月巅峰 约1,220万 (~2.0个)</span>
         </div>
       </div>`;
     } else if (metric.id === "earnings" && activeReading?.id === "yoy") {

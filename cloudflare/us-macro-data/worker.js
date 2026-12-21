@@ -1,11 +1,11 @@
 // 用途：北京时间周一至周五23:32按配置同步 FRED 实际值，写入 KV 供网页读取。
 const CONFIG_URL = "https://raw.githubusercontent.com/aitestforbolin/aitestforbolin-Personal-blog/main/data/us-macro-config.json";
 const SNAPSHOT_KEY = "us-macro:latest:v1";
-const SNAPSHOT_VERSION = 2;
+const SNAPSHOT_VERSION = 3;
 const HISTORY_LIMIT = 24;
 const HISTORY_LIMIT_WEEKLY = 104;
 const VALID_UNITS = new Set(["lin", "chg", "ch1", "pch", "pc1", "pca", "cch", "cca", "log"]);
-const VALID_DISPLAY_UNITS = new Set(["%", "万人", "亿人", "小时"]);
+const VALID_DISPLAY_UNITS = new Set(["%", "万人", "亿人", "小时", "个"]);
 const RETRY_DELAYS = [0, 1500, 4000];
 
 // 仅输出受控错误代码，避免把带 API Key 的上游 URL 写入响应和日志。
@@ -45,9 +45,9 @@ export function validateConfig(config) {
       ids.add(metric.id);
       const readings = new Set();
       for (const reading of metric.readings) {
-        if (!reading.id || readings.has(reading.id) || !reading.label || !VALID_UNITS.has(reading.units) || !Number.isInteger(reading.precision) || reading.precision < 0 || reading.precision > 4 || !Number.isFinite(reading.scale ?? 1) || !(reading.scale ?? 1) || !VALID_DISPLAY_UNITS.has(reading.unit)) throw new SourceError("invalid_reading");
+        if (!reading.id || readings.has(reading.id) || !reading.label || !VALID_UNITS.has(reading.units) || !Number.isInteger(reading.precision) || reading.precision < 0 || reading.precision > 4 || !Number.isFinite(reading.scale ?? 1) || !(reading.scale ?? 1) || !VALID_DISPLAY_UNITS.has(reading.unit) || (reading.divideBy && !/^[A-Za-z0-9_]+$/.test(reading.divideBy))) throw new SourceError("invalid_reading");
         readings.add(reading.id);
-        count += 1;
+        count += reading.divideBy ? 2 : 1;
       }
     }
   }
@@ -77,23 +77,39 @@ function findPrevious(snapshot, metricId, reading) {
     const metric = group.metrics?.find(item => item.id === metricId);
     const old = metric?.readings?.find(item => item.id === reading.id);
     // 口径变化时不能把另一条序列或另一种转换的值作为当前配置的缓存。
-    if (metric?.seriesId && old && metric.seriesId === reading.seriesId && old.units === reading.units && (old.scale ?? 1) === (reading.scale ?? 1)) return old;
+    if (metric?.seriesId && old && metric.seriesId === reading.seriesId && old.units === reading.units && (old.scale ?? 1) === (reading.scale ?? 1) && (old.divideBy || null) === (reading.divideBy || null)) return old;
   }
   return null;
+}
+
+async function fetchValidObservations(seriesId, units, limit, apiKey) {
+  const url = new URL("https://api.stlouisfed.org/fred/series/observations");
+  url.search = new URLSearchParams({ series_id: seriesId, api_key: apiKey, file_type: "json", sort_order: "desc", limit: String(limit), units });
+  const payload = await getJson(url.toString());
+  // FRED 用 '.' 表示缺失，必须跳过，不能转换成 0。
+  return (payload.observations || [])
+    .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && typeof item.value === "string" && item.value.trim() && Number.isFinite(Number(item.value)));
 }
 
 async function collectReading(metric, reading, previous, checkedAt, apiKey) {
   const definition = { ...reading, seriesId: metric.seriesId };
   const old = findPrevious(previous, metric.id, definition);
   const historyLimit = metric.frequency === "weekly" ? HISTORY_LIMIT_WEEKLY : HISTORY_LIMIT;
-  const url = new URL("https://api.stlouisfed.org/fred/series/observations");
-  url.search = new URLSearchParams({ series_id: metric.seriesId, api_key: apiKey, file_type: "json", sort_order: "desc", limit: String(historyLimit + 4), units: reading.units });
   try {
-    const payload = await getJson(url.toString());
-    // FRED 用 '.' 表示缺失，必须跳过，不能转换成 0。
-    const valid = (payload.observations || [])
-      .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && typeof item.value === "string" && item.value.trim() && Number.isFinite(Number(item.value)))
-      .slice(0, historyLimit);
+    let valid;
+    if (reading.divideBy) {
+      const [numList, denList] = await Promise.all([
+        fetchValidObservations(metric.seriesId, reading.units, historyLimit + 4, apiKey),
+        fetchValidObservations(reading.divideBy, "lin", historyLimit + 6, apiKey),
+      ]);
+      const denMap = new Map(denList.map(item => [item.date, Number(item.value)]));
+      valid = numList
+        .filter(item => denMap.has(item.date) && denMap.get(item.date) > 0)
+        .map(item => ({ date: item.date, value: String(Number(item.value) / denMap.get(item.date)) }))
+        .slice(0, historyLimit);
+    } else {
+      valid = (await fetchValidObservations(metric.seriesId, reading.units, historyLimit + 4, apiKey)).slice(0, historyLimit);
+    }
     const observation = valid[0];
     if (!observation) throw new SourceError("no_valid_observation");
     if (old?.period && observation.date < old.period) throw new SourceError("older_observation");
