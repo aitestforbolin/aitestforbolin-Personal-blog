@@ -1004,6 +1004,34 @@
   font-size: 9px;
   font-weight: 600;
 }
+.us-macro-norm-chip.is-cold {
+  background: rgba(59, 107, 140, 0.12);
+  color: #3b6b8c;
+}
+.us-macro-band-comfort {
+  fill: rgba(49, 95, 82, 0.065);
+}
+.us-macro-ref-line {
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+.us-macro-ref-line.is-warm {
+  stroke: rgba(176, 74, 56, 0.72);
+}
+.us-macro-ref-line.is-cold {
+  stroke: rgba(59, 107, 140, 0.75);
+}
+.us-macro-ref-label {
+  font-size: 9px;
+  font-weight: 600;
+}
+.us-macro-ref-label.is-warm {
+  fill: #9b4232;
+}
+.us-macro-ref-label.is-cold {
+  fill: #3b6b8c;
+}
+
 
 
 

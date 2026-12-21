@@ -138,11 +138,13 @@
     const isBar = reading.units === "pch" || reading.units === "chg";
     const showFedTarget = groupId === "inflation" && reading.units === "pc1";
     const isNfp = metric.id === "nfp";
+    const isEarningsYoy = metric.id === "earnings" && reading.id === "yoy";
     const nfpAvgs = isNfp ? computeNfpAverages(reading) : null;
     const values = points.map(point => point.value);
     if (isBar) values.push(0);
     if (showFedTarget) values.push(2);
     if (isNfp) values.push(15, 20, 25, 30);
+    if (isEarningsYoy) values.push(3.0, 3.5);
     let minVal = Math.min(...values), maxVal = Math.max(...values);
     if (maxVal - minVal < 0.0001) { maxVal += 1; minVal -= 1; }
     const pad = (maxVal - minVal) * 0.14;
@@ -185,6 +187,16 @@
         <rect x="${left}" y="${normTop.toFixed(1)}" width="${plotW}" height="${Math.max(1, normBot - normTop).toFixed(1)}" class="us-macro-band-normal" />
         <text x="${width - right - 2}" y="${(normTop + (normBot - normTop) / 2 + 3).toFixed(1)}" text-anchor="end" class="us-macro-band-label is-normal">正常 15-20万</text>
         ${avg12Svg}`;
+    })() : "";
+
+    const earningsZonesSvg = isEarningsYoy ? (() => {
+      const warmY = yFor(3.5);
+      const coldY = yFor(3.0);
+      return `<rect x="${left}" y="${warmY.toFixed(1)}" width="${plotW}" height="${Math.max(1, coldY - warmY).toFixed(1)}" class="us-macro-band-comfort" />
+        <line x1="${left}" y1="${warmY.toFixed(1)}" x2="${width - right}" y2="${warmY.toFixed(1)}" class="us-macro-ref-line is-warm" />
+        <text x="${width - right}" y="${(warmY - 4).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-warm">3.5% 偏热</text>
+        <line x1="${left}" y1="${coldY.toFixed(1)}" x2="${width - right}" y2="${coldY.toFixed(1)}" class="us-macro-ref-line is-cold" />
+        <text x="${width - right}" y="${(coldY + 11).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-cold">3.0% 偏冷</text>`;
     })() : "";
 
     let seriesSvg = "";
@@ -235,7 +247,7 @@
     }).join("");
 
     return `<svg class="us-macro-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="false">
-      ${gridSvg}${nfpBandsSvg}${fedTargetSvg}${seriesSvg}${xLabelsSvg}${hitsSvg}
+      ${gridSvg}${nfpBandsSvg}${earningsZonesSvg}${fedTargetSvg}${seriesSvg}${xLabelsSvg}${hitsSvg}
     </svg>`;
   }
 
@@ -243,8 +255,9 @@
     const readings = metric.readings || [];
     const period = metricPeriod(metric);
     const periodLabel = period ? periodText(period, metric.frequency) : historical ? "历史数据" : readings.some(reading => reading.actual != null) ? "" : "等待同步";
+    const defaultReadingId = metric.id === "earnings" && readings.some(r => r.id === "yoy") ? "yoy" : readings[0]?.id;
     const activeId = activeReadingByMetric[metric.id] && readings.some(r => r.id === activeReadingByMetric[metric.id])
-      ? activeReadingByMetric[metric.id] : readings[0]?.id;
+      ? activeReadingByMetric[metric.id] : defaultReadingId;
     const activeReading = readings.find(r => r.id === activeId) || readings[0];
     const points = activeReading ? slicePoints(activeReading, metric.frequency, selectedRange) : [];
     const latestPoint = points[points.length - 1];
@@ -256,10 +269,10 @@
       ).join("")}</div>`
       : `<span class="us-macro-chart-unit">${escapeHtml(activeReading?.label || "")}</span>`;
 
-    let nfpBenchmarkHtml = "";
+    let benchmarkPanelHtml = "";
     if (metric.id === "nfp" && activeReading) {
       const { avg3, avg12 } = computeNfpAverages(activeReading);
-      nfpBenchmarkHtml = `<div class="us-macro-nfp-panel">
+      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
         <div class="us-macro-nfp-avgs">
           <span class="us-macro-nfp-stat"><small>近3个月均值</small><b>${escapeHtml(avg3 ? avg3.text : "—")}</b></span>
           <span class="us-macro-nfp-stat"><small>过去12个月均值</small><b>${escapeHtml(avg12 ? avg12.text : "—")}</b></span>
@@ -268,6 +281,15 @@
           <span>历史常态参考</span>
           <span class="us-macro-norm-chip is-normal">正常增速 15–20 万人/月</span>
           <span class="us-macro-norm-chip is-hot">过热增速 25–30 万人/月</span>
+        </div>
+      </div>`;
+    } else if (metric.id === "earnings" && activeReading?.id === "yoy") {
+      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
+        <div class="us-macro-nfp-norms">
+          <span>同比参考区间</span>
+          <span class="us-macro-norm-chip is-cold">&lt; 3.0% 偏冷区</span>
+          <span class="us-macro-norm-chip is-normal">3.0%–3.5% 舒适均衡区</span>
+          <span class="us-macro-norm-chip is-hot">&gt; 3.5% 偏热区</span>
         </div>
       </div>`;
     }
@@ -280,7 +302,7 @@
         </dl>
         <a class="us-macro-fred-link" href="${escapeHtml(fredUrl)}" target="_blank" rel="noopener noreferrer">FRED 原表 ↗</a>
       </div>
-      ${nfpBenchmarkHtml}
+      ${benchmarkPanelHtml}
       <div class="us-macro-chart-bar">
         ${tabsHtml}
         <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>

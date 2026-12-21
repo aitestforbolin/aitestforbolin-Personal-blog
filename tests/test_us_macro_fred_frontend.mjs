@@ -147,4 +147,37 @@ test("nfp dynamically computes 3-month and 12-month averages and shows historica
   }
 });
 
+test("earnings defaults to YoY chart with 3.0% cold and 3.5% warm dashed reference lines", async () => {
+  const grid = { innerHTML: "" }, updated = { textContent: "" }, quality = { textContent: "" };
+  const root = { querySelector(selector) { return selector === "[data-us-macro-updated]" ? updated : selector === "[data-us-macro-quality]" ? quality : grid; } };
+  const document = { hidden: false, querySelector(selector) { return selector === "[data-us-macro-page]" ? root : null; }, addEventListener() {} };
+  const wageHistory = [
+    { period: "2026-08-01", value: 3.1, actual: "+3.1%" },
+    { period: "2026-09-01", value: 3.3, actual: "+3.3%" },
+    { period: "2026-10-01", value: 3.6, actual: "+3.6%" },
+  ];
+  const live = {
+    schemaVersion: 3, status: "healthy", lastSuccessAt: "2026-12-15T08:17:00Z",
+    groups: config.groups.map(group => ({ ...group, metrics: group.metrics.map(metric => ({
+      ...metric, sourceUrl: `https://fred.stlouisfed.org/series/${metric.seriesId}`,
+      readings: metric.readings.map(reading => ({
+        ...reading, actual: reading.id === "yoy" ? "+3.6%" : "+0.3%", period: "2026-10-01", status: "ok",
+        history: metric.id === "earnings" ? wageHistory : [],
+      })),
+    })) })),
+  };
+  vm.runInNewContext(source, { document, Intl, Date, AbortSignal, setInterval() {}, async fetch(url) {
+    if (url.endsWith("us-macro-config.json")) return { ok: true, json: async () => config };
+    return { ok: true, json: async () => live };
+  } });
+  await new Promise(setImmediate);
+  assert.match(grid.innerHTML, /class="us-macro-tab is-active" data-macro-reading="yoy" data-metric-id="earnings"/);
+  assert.match(grid.innerHTML, /us-macro-ref-line is-warm/);
+  assert.match(grid.innerHTML, /us-macro-ref-line is-cold/);
+  assert.match(grid.innerHTML, /3\.5% 偏热/);
+  assert.match(grid.innerHTML, /3\.0% 偏冷/);
+  assert.match(grid.innerHTML, /3\.0%–3\.5% 舒适均衡区/);
+});
+
+
 
