@@ -159,3 +159,26 @@ test("next planned synchronization skips Saturday and Sunday in Shanghai", () =>
   assert.equal(nextSyncAt("2026-12-15T15:31:00Z", config.schedule), "2026-12-15T15:32:00.000Z");
   assert.equal(config.schedule.cron, "32 15 * * 2-6");
 });
+
+test("collects chronological history and auto-backfills legacy snapshots once", async t => {
+  const { env, values, calls } = setup(t);
+  const first = await refresh(env);
+  const cpi = reading(first, "cpi");
+  assert.equal(Array.isArray(cpi.history), true);
+  assert.equal(cpi.history.length, 1);
+  assert.deepEqual(cpi.history[0], { period: "2026-10-01", value: 0.3, actual: "+0.3%" });
+  assert.equal(calls.find(url => url.searchParams.get("series_id") === "CPIAUCSL").searchParams.get("limit"), "28");
+
+  // Simulate a legacy KV snapshot without history arrays: first GET backfills once, second GET reads KV only.
+  const legacy = JSON.parse(values.get(key));
+  for (const g of legacy.groups) for (const m of g.metrics) for (const r of m.readings) delete r.history;
+  values.set(key, JSON.stringify(legacy));
+  const before = calls.length;
+  const backfilled = await (await worker.fetch(new Request("https://macro.example/"), env)).json();
+  assert.ok(calls.length > before);
+  assert.equal(reading(backfilled, "cpi").history.length, 1);
+  const afterBackfill = calls.length;
+  await worker.fetch(new Request("https://macro.example/"), env);
+  assert.equal(calls.length, afterBackfill);
+});
+

@@ -1,6 +1,7 @@
 // 用途：北京时间周一至周五23:32按配置同步 FRED 实际值，写入 KV 供网页读取。
 const CONFIG_URL = "https://raw.githubusercontent.com/aitestforbolin/aitestforbolin-Personal-blog/main/data/us-macro-config.json";
 const SNAPSHOT_KEY = "us-macro:latest:v1";
+const HISTORY_LIMIT = 24;
 const VALID_UNITS = new Set(["lin", "chg", "ch1", "pch", "pc1", "pca", "cch", "cca", "log"]);
 const RETRY_DELAYS = [0, 1500, 4000];
 
@@ -82,19 +83,28 @@ async function collectReading(metric, reading, previous, checkedAt, apiKey) {
   const definition = { ...reading, seriesId: metric.seriesId };
   const old = findPrevious(previous, metric.id, definition);
   const url = new URL("https://api.stlouisfed.org/fred/series/observations");
-  url.search = new URLSearchParams({ series_id: metric.seriesId, api_key: apiKey, file_type: "json", sort_order: "desc", limit: "3", units: reading.units });
+  url.search = new URLSearchParams({ series_id: metric.seriesId, api_key: apiKey, file_type: "json", sort_order: "desc", limit: String(HISTORY_LIMIT + 4), units: reading.units });
   try {
     const payload = await getJson(url.toString());
     // FRED 用 '.' 表示缺失，必须跳过，不能转换成 0。
-    const observation = payload.observations?.find(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && typeof item.value === "string" && item.value.trim() && Number.isFinite(Number(item.value)));
+    const valid = (payload.observations || [])
+      .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && typeof item.value === "string" && item.value.trim() && Number.isFinite(Number(item.value)))
+      .slice(0, HISTORY_LIMIT);
+    const observation = valid[0];
     if (!observation) throw new SourceError("no_valid_observation");
     if (old?.period && observation.date < old.period) throw new SourceError("older_observation");
+    const scale = reading.scale ?? 1;
     const value = Number(observation.value);
-    return { ...reading, actual: formatValue(value, reading), value: value * (reading.scale ?? 1), period: observation.date, syncedAt: checkedAt, status: "ok", error: null };
+    const history = valid.slice().reverse().map(item => {
+      const raw = Number(item.value);
+      return { period: item.date, value: Number((raw * scale).toFixed(reading.precision + 2)), actual: formatValue(raw, reading) };
+    });
+    return { ...reading, actual: formatValue(value, reading), value: value * scale, period: observation.date, syncedAt: checkedAt, status: "ok", error: null, history };
   } catch (error) {
     return { ...reading, actual: old?.value != null ? formatValue(old.value / (old.scale ?? 1), reading) : null,
       value: old?.value ?? null, period: old?.period ?? null, syncedAt: old?.syncedAt ?? null,
-      status: old?.actual != null ? "stale" : "unavailable", error: error instanceof SourceError ? error.message : "collection_failed" };
+      status: old?.actual != null ? "stale" : "unavailable", error: error instanceof SourceError ? error.message : "collection_failed",
+      history: Array.isArray(old?.history) ? old.history : [] };
   }
 }
 
@@ -157,8 +167,9 @@ export default {
     try {
       if (!env.MACRO_KV || !env.FRED_API_KEY) return respond({ schemaVersion: 3, status: "awaiting_configuration", message: "宏观自动更新尚未配置完成。" }, 503, request.method === "HEAD");
       let snapshot = await env.MACRO_KV.get(SNAPSHOT_KEY, "json");
-      // 初次配置好 Key 后，访问一次正式地址即可初始化；以后只读 KV。
-      if (!snapshot && request.method === "GET") snapshot = await refresh(env);
+      // 初次配置好 Key 或升级后尚无历史序列时，访问一次正式地址即可自动补齐；以后只读 KV。
+      const missingHistory = snapshot?.groups?.some(group => group.metrics?.some(metric => metric.readings?.some(reading => reading.actual != null && !Array.isArray(reading.history))));
+      if ((!snapshot || missingHistory) && request.method === "GET") snapshot = await refresh(env);
       if (!snapshot) return respond({ schemaVersion: 3, status: "awaiting_first_sync" }, 503, request.method === "HEAD");
       if (Date.now() > Date.parse(snapshot.nextSyncAt) + 3600000) snapshot = { ...snapshot, status: "stale", error: "sync_overdue" };
       return respond(snapshot, snapshot.status === "unavailable" ? 503 : 200, request.method === "HEAD");

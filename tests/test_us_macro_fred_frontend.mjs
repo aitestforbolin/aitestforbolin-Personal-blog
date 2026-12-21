@@ -64,3 +64,39 @@ test("after a live fetch, temporary failure retains FRED values and marks a dela
   app.listeners.visibilitychange();
   assert.equal(app.calls.length, count);
 });
+
+test("home links each metric to detail anchor and detail page renders interactive SVG charts with FRED links", async () => {
+  const home = mount();
+  await new Promise(setImmediate);
+  assert.match(home.grid.innerHTML, /href="us-macro\/#metric-core-cpi"/);
+  assert.match(home.grid.innerHTML, /href="us-macro\/#metric-nfp"/);
+
+  const grid = { innerHTML: "" }, updated = { textContent: "" }, quality = { textContent: "" };
+  const root = { querySelector(selector) { return selector === "[data-us-macro-updated]" ? updated : selector === "[data-us-macro-quality]" ? quality : grid; } };
+  const document = { hidden: false, querySelector(selector) { return selector === "[data-us-macro-page]" ? root : null; }, addEventListener() {} };
+  const sampleHistory = [
+    { period: "2026-07-01", value: 0.2, actual: "+0.2%" },
+    { period: "2026-08-01", value: -0.1, actual: "-0.1%" },
+    { period: "2026-09-01", value: 0.3, actual: "+0.3%" },
+    { period: "2026-10-01", value: 0.4, actual: "+0.4%" },
+  ];
+  const liveWithHistory = {
+    schemaVersion: 3, status: "healthy", lastSuccessAt: "2026-12-15T08:17:00Z",
+    groups: config.groups.map(group => ({ ...group, metrics: group.metrics.map(metric => ({
+      ...metric, sourceUrl: `https://fred.stlouisfed.org/series/${metric.seriesId}`,
+      readings: metric.readings.map(reading => ({ ...reading, actual: "+0.4%", period: "2026-10-01", status: "ok", history: sampleHistory })),
+    })) })),
+  };
+  vm.runInNewContext(source, { document, Intl, Date, AbortSignal, setInterval() {}, async fetch(url) {
+    if (url.endsWith("us-macro-config.json")) return { ok: true, json: async () => config };
+    return { ok: true, json: async () => liveWithHistory };
+  } });
+  await new Promise(setImmediate);
+  assert.equal((grid.innerHTML.match(/<svg class="us-macro-svg"/g) || []).length, 9);
+  assert.match(grid.innerHTML, /data-macro-range="6"/);
+  assert.match(grid.innerHTML, /data-macro-range="12"/);
+  assert.match(grid.innerHTML, /data-macro-range="24"/);
+  assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/CPIAUCSL/);
+  assert.match(grid.innerHTML, /data-macro-reading="yoy"/);
+});
+

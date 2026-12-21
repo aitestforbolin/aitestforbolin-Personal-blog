@@ -1,11 +1,13 @@
-// 用途：首页与明细页按同一份配置展示 FRED 实际值，失败时保留缓存并标明状态。
+// 用途：首页与明细页按同一份配置展示 FRED 实际值与近月交互图，失败时保留缓存并标明状态。
 (function () {
   "use strict";
   const homeRoot = document.querySelector("[data-us-macro-home]");
   const pageRoot = document.querySelector("[data-us-macro-page]");
   if (!homeRoot && !pageRoot) return;
   const prefix = pageRoot ? "../" : "";
-  let config, currentData, loading = false;
+  const RANGES = [6, 12, 24];
+  let config, currentData, loading = false, selectedRange = 12, hashScrolled = false;
+  const activeReadingByMetric = Object.create(null);
 
   function escapeHtml(value) {
     return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -15,9 +17,19 @@
     const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(value || "");
     return match ? `${match[1]}年${Number(match[2])}月` : value || "所属月份待核实";
   }
+  function shortMonth(value) {
+    const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(value || "");
+    return match ? `${match[1].slice(2)}/${match[2]}` : value || "";
+  }
   function syncTime(value) {
     if (!value || !Number.isFinite(Date.parse(value))) return "尚无成功同步";
     return new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(value));
+  }
+  function formatTick(value, reading) {
+    let rounded = Number(value.toFixed(reading.precision ?? 1));
+    if (Object.is(rounded, -0)) rounded = 0;
+    const text = rounded.toFixed(reading.precision ?? 1);
+    return reading.unit === "%" ? `${text}%` : `${text}万`;
   }
   async function getJson(url) {
     const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(60000) });
@@ -40,45 +52,200 @@
             const match = /^([+-]?[\d,.]+)k$/i.exec(String(actual));
             actual = match ? `${Number(match[1].replaceAll(",", "")) > 0 ? "+" : ""}${(Number(match[1].replaceAll(",", "")) / 10).toFixed(1)} 万人` : null;
           }
-          return { ...reading, actual, period: old?.period || null, status: "historical" };
+          return { ...reading, actual, period: old?.period || null, status: "historical", history: [] };
         }) };
       }) })) };
   }
 
-  function metricHtml(metric, historical) {
-    const readings = metric.readings || [];
-    const sharedPeriod = new Set(readings.map(reading => reading.period).filter(Boolean));
-    const period = sharedPeriod.size === 1 ? [...sharedPeriod][0] : null;
-    const values = readings.map(reading => {
+  function readingsHtml(metric, period) {
+    return (metric.readings || []).map(reading => {
       const stale = reading.status === "stale";
       return `<span class="us-macro-reading"><small>${escapeHtml(reading.label)}</small>
         <strong>${reading.actual === null || reading.actual === undefined ? "—" : escapeHtml(reading.actual)}</strong>
         ${!period && reading.period ? `<small>${escapeHtml(periodText(reading.period))}</small>` : ""}
         ${stale ? '<small class="us-macro-stale">上次值</small>' : ""}</span>`;
     }).join("");
-    return `<div class="us-macro-home-row">
-      <dt><span>${escapeHtml(metric.title)}</span><small class="us-macro-home-period">${escapeHtml(period ? periodText(period) : historical ? "历史数据" : readings.some(reading => reading.actual != null) ? "" : "等待同步")}</small></dt>
-      <dd><span class="us-macro-readings">${values}</span></dd>
-    </div>`;
+  }
+
+  function metricPeriod(metric) {
+    const sharedPeriod = new Set((metric.readings || []).map(reading => reading.period).filter(Boolean));
+    return sharedPeriod.size === 1 ? [...sharedPeriod][0] : null;
+  }
+
+  function homeMetricHtml(metric, historical) {
+    const readings = metric.readings || [];
+    const period = metricPeriod(metric);
+    const periodLabel = period ? periodText(period) : historical ? "历史数据" : readings.some(reading => reading.actual != null) ? "" : "等待同步";
+    return `<a class="us-macro-home-row us-macro-home-row-link" href="us-macro/#metric-${escapeHtml(metric.id)}">
+      <dt><span>${escapeHtml(metric.title)}</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
+      <dd><span class="us-macro-readings">${readingsHtml(metric, period)}</span></dd>
+    </a>`;
+  }
+
+  function buildChartSvg(reading, groupId, range) {
+    const points = (Array.isArray(reading.history) ? reading.history : []).filter(item => item && typeof item.value === "number" && Number.isFinite(item.value)).slice(-range);
+    if (points.length < 2) {
+      return `<div class="us-macro-chart-empty">暂无近月序列 · 更新 Worker 后自动展示近 ${range} 个月图表，或点击右上角前往 FRED 查看。</div>`;
+    }
+    const width = 440, height = 178, left = 48, right = 14, top = 16, bottom = 28;
+    const plotW = width - left - right, plotH = height - top - bottom;
+    const isBar = reading.units === "pch" || reading.units === "chg";
+    const showFedTarget = reading.units === "pc1";
+    const values = points.map(point => point.value);
+    if (isBar) values.push(0);
+    if (showFedTarget) values.push(2);
+    let minVal = Math.min(...values), maxVal = Math.max(...values);
+    if (maxVal - minVal < 0.0001) { maxVal += 1; minVal -= 1; }
+    const pad = (maxVal - minVal) * 0.14;
+    if (isBar) {
+      maxVal = maxVal > 0 ? maxVal + pad : Math.max(0, maxVal);
+      minVal = minVal < 0 ? minVal - pad : Math.min(0, minVal);
+    } else {
+      maxVal += pad;
+      minVal -= pad;
+    }
+    const yFor = val => top + ((maxVal - val) / (maxVal - minVal)) * plotH;
+    const step = plotW / points.length;
+    const xFor = idx => isBar ? left + step * idx + step / 2 : left + (points.length === 1 ? plotW / 2 : (idx / (points.length - 1)) * plotW);
+    const toneClass = groupId === "employment" ? "is-employment" : "is-inflation";
+    const ticks = [maxVal, isBar && minVal < 0 && maxVal > 0 ? 0 : (maxVal + minVal) / 2, minVal];
+
+    const gridSvg = ticks.map(tick => {
+      const y = yFor(tick).toFixed(1);
+      const isZero = isBar && Math.abs(tick) < 1e-6;
+      return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="us-macro-grid-line${isZero ? " is-zero" : ""}" />
+        <text x="${left - 7}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" class="us-macro-axis-label">${escapeHtml(formatTick(tick, reading))}</text>`;
+    }).join("");
+
+    const fedTargetSvg = showFedTarget ? (() => {
+      const y = yFor(2).toFixed(1);
+      return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="us-macro-target-line" />
+        <text x="${width - right}" y="${(Number(y) - 4).toFixed(1)}" text-anchor="end" class="us-macro-target-label">2% 目标</text>`;
+    })() : "";
+
+    let seriesSvg = "";
+    if (isBar) {
+      const zeroY = yFor(0);
+      const barW = Math.max(6, Math.min(24, step * 0.62));
+      seriesSvg = points.map((point, idx) => {
+        const y = yFor(point.value);
+        const barY = Math.min(y, zeroY);
+        const barH = Math.max(2, Math.abs(y - zeroY));
+        const x = (xFor(idx) - barW / 2).toFixed(1);
+        const isLast = idx === points.length - 1;
+        const negClass = point.value < 0 ? " is-negative" : "";
+        return `<rect x="${x}" y="${barY.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="3" class="us-macro-bar ${toneClass}${negClass}${isLast ? " is-active" : ""}" data-chart-item="${idx}" />`;
+      }).join("");
+    } else {
+      const coords = points.map((point, idx) => [xFor(idx), yFor(point.value)]);
+      const linePath = coords.map(([x, y], idx) => `${idx === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+      const areaPath = `${linePath} L${coords[coords.length - 1][0].toFixed(1)},${(top + plotH).toFixed(1)} L${coords[0][0].toFixed(1)},${(top + plotH).toFixed(1)} Z`;
+      const dots = coords.map(([x, y], idx) => {
+        const isLast = idx === points.length - 1;
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 4 : 2.8}" class="us-macro-dot ${toneClass}${isLast ? " is-active" : ""}" data-chart-item="${idx}" />`;
+      }).join("");
+      seriesSvg = `<path d="${areaPath}" class="us-macro-area ${toneClass}" />
+        <path d="${linePath}" class="us-macro-line ${toneClass}" />${dots}`;
+    }
+
+    const labelIndices = new Set([0, points.length - 1]);
+    if (points.length >= 5) labelIndices.add(Math.floor((points.length - 1) / 2));
+    if (points.length >= 10) {
+      labelIndices.add(Math.floor((points.length - 1) / 3));
+      labelIndices.add(Math.floor(((points.length - 1) * 2) / 3));
+    }
+    const xLabelsSvg = [...labelIndices].sort((a, b) => a - b).map(idx => {
+      const x = xFor(idx);
+      const anchor = idx === 0 ? "start" : idx === points.length - 1 ? "end" : "middle";
+      return `<text x="${x.toFixed(1)}" y="${height - 8}" text-anchor="${anchor}" class="us-macro-axis-label">${escapeHtml(shortMonth(points[idx].period))}</text>`;
+    }).join("");
+
+    const hitsSvg = points.map((point, idx) => {
+      const center = xFor(idx);
+      const hitW = isBar ? step : plotW / Math.max(1, points.length - 1);
+      const hitX = Math.max(left, center - hitW / 2);
+      const clippedW = Math.min(width - right - hitX, hitW);
+      return `<rect x="${hitX.toFixed(1)}" y="${top}" width="${Math.max(4, clippedW).toFixed(1)}" height="${plotH}" class="us-macro-hit" tabindex="0" role="img" aria-label="${escapeHtml(`${periodText(point.period)} ${point.actual}`)}" data-point-index="${idx}" data-period="${escapeHtml(point.period)}" data-actual="${escapeHtml(point.actual)}" />`;
+    }).join("");
+
+    return `<svg class="us-macro-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="false">
+      ${gridSvg}${fedTargetSvg}${seriesSvg}${xLabelsSvg}${hitsSvg}
+    </svg>`;
+  }
+
+  function detailMetricHtml(metric, groupId, historical) {
+    const readings = metric.readings || [];
+    const period = metricPeriod(metric);
+    const periodLabel = period ? periodText(period) : historical ? "历史数据" : readings.some(reading => reading.actual != null) ? "" : "等待同步";
+    const activeId = activeReadingByMetric[metric.id] && readings.some(r => r.id === activeReadingByMetric[metric.id])
+      ? activeReadingByMetric[metric.id] : readings[0]?.id;
+    const activeReading = readings.find(r => r.id === activeId) || readings[0];
+    const points = (Array.isArray(activeReading?.history) ? activeReading.history : []).slice(-selectedRange);
+    const latestPoint = points[points.length - 1];
+    const defaultReadout = latestPoint ? `${periodText(latestPoint.period)} · ${latestPoint.actual}` : (activeReading?.actual ? `${periodText(activeReading.period)} · ${activeReading.actual}` : "—");
+    const fredUrl = metric.sourceUrl || `https://fred.stlouisfed.org/series/${metric.seriesId}`;
+    const tabsHtml = readings.length > 1
+      ? `<div class="us-macro-reading-tabs" role="tablist">${readings.map(reading =>
+        `<button type="button" class="us-macro-tab${reading.id === activeId ? " is-active" : ""}" data-macro-reading="${escapeHtml(reading.id)}" data-metric-id="${escapeHtml(metric.id)}">${escapeHtml(reading.label)}</button>`
+      ).join("")}</div>`
+      : `<span class="us-macro-chart-unit">${escapeHtml(activeReading?.label || "")}</span>`;
+
+    return `<article class="us-macro-chart-card" id="metric-${escapeHtml(metric.id)}" data-metric-id="${escapeHtml(metric.id)}">
+      <div class="us-macro-chart-top">
+        <dl class="us-macro-chart-head">
+          <dt><span>${escapeHtml(metric.title)}</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
+          <dd><span class="us-macro-readings">${readingsHtml(metric, period)}</span></dd>
+        </dl>
+        <a class="us-macro-fred-link" href="${escapeHtml(fredUrl)}" target="_blank" rel="noopener noreferrer">FRED 原表 ↗</a>
+      </div>
+      <div class="us-macro-chart-bar">
+        ${tabsHtml}
+        <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>
+      </div>
+      <div class="us-macro-chart-wrap" data-chart-wrap>
+        ${activeReading ? buildChartSvg(activeReading, groupId, selectedRange) : ""}
+      </div>
+    </article>`;
+  }
+
+  function normalizeGroups(data) {
+    return config.groups.map(definition => {
+      const received = data.groups?.find(group => group.id === definition.id);
+      return { ...definition, metrics: definition.metrics.map(metric => {
+        const found = received?.metrics?.find(item => item.id === metric.id);
+        return { ...metric, sourceUrl: found?.sourceUrl || `https://fred.stlouisfed.org/series/${metric.seriesId}`,
+          readings: metric.readings.map(reading => {
+            const value = found?.readings?.find(item => item.id === reading.id);
+            return { ...reading, actual: value?.actual ?? null, period: value?.period ?? null,
+              status: value?.status || "unavailable", history: Array.isArray(value?.history) ? value.history : [] };
+          }) };
+      }) };
+    });
   }
 
   function render(data) {
     const historical = data.status === "historical";
-    const groups = config.groups.map(definition => {
-      const received = data.groups?.find(group => group.id === definition.id);
-      return { ...definition, metrics: definition.metrics.map(metric => {
-        const found = received?.metrics?.find(item => item.id === metric.id);
-        return { ...metric, readings: metric.readings.map(reading => {
-          const value = found?.readings?.find(item => item.id === reading.id);
-          return { ...reading, actual: value?.actual ?? null, period: value?.period ?? null, status: value?.status || "unavailable" };
-        }) };
-      }) };
-    });
-    const html = groups.map(group => `<article class="us-macro-home-card" id="macro-${escapeHtml(group.id)}">
-      <header class="us-macro-home-card-head"><h3>${escapeHtml(group.title)}</h3></header>
-      <dl>${group.metrics.map(metric => metricHtml(metric, historical)).join("")}</dl></article>`).join("");
+    const groups = normalizeGroups(data);
     const root = homeRoot || pageRoot;
-    root.querySelector(homeRoot ? "[data-us-macro-home-grid]" : "[data-us-macro-groups]").innerHTML = html;
+    if (homeRoot) {
+      const html = groups.map(group => `<article class="us-macro-home-card" id="macro-${escapeHtml(group.id)}">
+        <header class="us-macro-home-card-head"><h3>${escapeHtml(group.title)}</h3></header>
+        <dl>${group.metrics.map(metric => homeMetricHtml(metric, historical)).join("")}</dl></article>`).join("");
+      root.querySelector("[data-us-macro-home-grid]").innerHTML = html;
+    } else {
+      const rangeToolbar = `<div class="us-macro-toolbar">
+        <span class="us-macro-toolbar-label">图表周期</span>
+        <div class="us-macro-range-group" role="group" aria-label="图表时间范围">${RANGES.map(months =>
+          `<button type="button" class="us-macro-range-btn${selectedRange === months ? " is-active" : ""}" data-macro-range="${months}">近${months}个月</button>`
+        ).join("")}</div>
+      </div>`;
+      const sectionsHtml = groups.map(group => `<section class="us-macro-detail-group" id="macro-${escapeHtml(group.id)}">
+        <header class="us-macro-detail-group-head"><h2>${escapeHtml(group.title)}</h2></header>
+        <div class="us-macro-detail-grid">${group.metrics.map(metric => detailMetricHtml(metric, group.id, historical)).join("")}</div>
+      </section>`).join("");
+      root.querySelector("[data-us-macro-groups]").innerHTML = rangeToolbar + sectionsHtml;
+      scrollToHashOnce();
+    }
     let message;
     if (historical) message = "历史数据 · 自动更新待接通";
     else {
@@ -90,7 +257,70 @@
     root.querySelector("[data-us-macro-updated]").textContent = message;
     if (pageRoot) pageRoot.querySelector("[data-us-macro-quality]").textContent = historical
       ? "当前为迁移前保存的历史实际值；接通后自动替换为 FRED 最新可用值。"
-      : "各项数据所属月份分别标注；数值跟随 FRED 最新修订。";
+      : "各项数据所属月份分别标注；数值与近月走势跟随 FRED 最新修订。";
+  }
+
+  function highlightPoint(card, index) {
+    if (!card || typeof card.querySelectorAll !== "function") return;
+    const items = card.querySelectorAll("[data-chart-item]");
+    items.forEach(node => node.classList.toggle("is-active", Number(node.getAttribute("data-chart-item")) === index));
+  }
+
+  function bindDetailInteractions() {
+    if (!pageRoot || typeof pageRoot.addEventListener !== "function") return;
+    pageRoot.addEventListener("click", event => {
+      const rangeBtn = event.target?.closest?.("[data-macro-range]");
+      if (rangeBtn) {
+        const nextRange = Number(rangeBtn.getAttribute("data-macro-range"));
+        if (RANGES.includes(nextRange) && nextRange !== selectedRange) {
+          selectedRange = nextRange;
+          if (currentData) render(currentData);
+        }
+        return;
+      }
+      const tabBtn = event.target?.closest?.("[data-macro-reading]");
+      if (tabBtn) {
+        const metricId = tabBtn.getAttribute("data-metric-id");
+        const readingId = tabBtn.getAttribute("data-macro-reading");
+        if (metricId && readingId) {
+          activeReadingByMetric[metricId] = readingId;
+          if (currentData) render(currentData);
+        }
+      }
+    });
+    const onInspect = event => {
+      const hit = event.target?.closest?.("[data-point-index]");
+      if (!hit) return;
+      const card = hit.closest("[data-metric-id]");
+      const readout = card?.querySelector("[data-chart-readout]");
+      const idx = Number(hit.getAttribute("data-point-index"));
+      const period = hit.getAttribute("data-period");
+      const actual = hit.getAttribute("data-actual");
+      if (readout && period && actual) readout.textContent = `${periodText(period)} · ${actual}`;
+      highlightPoint(card, idx);
+    };
+    pageRoot.addEventListener("pointerover", onInspect);
+    pageRoot.addEventListener("focusin", onInspect);
+    pageRoot.addEventListener("pointerout", event => {
+      const wrap = event.target?.closest?.("[data-chart-wrap]");
+      if (!wrap || (event.relatedTarget && wrap.contains(event.relatedTarget))) return;
+      const card = wrap.closest("[data-metric-id]");
+      const readout = card?.querySelector("[data-chart-readout]");
+      if (readout) readout.textContent = readout.getAttribute("data-default-readout") || "—";
+      const items = card?.querySelectorAll?.("[data-chart-item]") || [];
+      if (items.length) highlightPoint(card, items.length - 1);
+    });
+  }
+
+  function scrollToHashOnce() {
+    if (hashScrolled || typeof window === "undefined" || !window.location?.hash) return;
+    const targetId = window.location.hash.slice(1);
+    if (!targetId.startsWith("metric-")) return;
+    const el = document.getElementById?.(targetId);
+    if (!el) return;
+    hashScrolled = true;
+    el.classList?.add("is-targeted");
+    el.scrollIntoView?.({ behavior: "smooth", block: "center" });
   }
 
   async function refresh() {
@@ -115,9 +345,9 @@
     } finally { loading = false; }
   }
 
+  bindDetailInteractions();
   refresh();
   // 浏览器只读取已保存的结果；定时采集由 Worker Cron 独立完成。
   setInterval(() => { if (!document.hidden) refresh(); }, 30 * 60 * 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 })();
-
