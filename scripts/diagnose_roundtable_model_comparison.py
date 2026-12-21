@@ -46,7 +46,7 @@ for index,v in enumerate(VIDEOS):
     for model in order:
         duration=v["durationSeconds"]
         scope=f"\n范围 00:00 至 {duration//60:02d}:{duration%60:02d}，时间戳必须是原视频绝对时间；覆盖开头、中段和结尾。"
-        part=types.Part(file_data=types.FileData(file_uri=canonical_url(v["url"])),
+        part=types.Part(file_data=types.FileData(file_uri=canonical_url(v["url"]),mime_type="video/mp4"),
                         video_metadata=types.VideoMetadata(content_layers=["TRANSCRIPT"]),
                         media_processing="STATIC")
         rec={"videoId":v["videoId"],"title":v["title"],"url":v["url"],"durationSeconds":duration,
