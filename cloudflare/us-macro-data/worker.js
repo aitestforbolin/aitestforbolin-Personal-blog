@@ -1,8 +1,11 @@
 // 用途：北京时间周一至周五23:32按配置同步 FRED 实际值，写入 KV 供网页读取。
 const CONFIG_URL = "https://raw.githubusercontent.com/aitestforbolin/aitestforbolin-Personal-blog/main/data/us-macro-config.json";
 const SNAPSHOT_KEY = "us-macro:latest:v1";
+const SNAPSHOT_VERSION = 2;
 const HISTORY_LIMIT = 24;
+const HISTORY_LIMIT_WEEKLY = 104;
 const VALID_UNITS = new Set(["lin", "chg", "ch1", "pch", "pc1", "pca", "cch", "cca", "log"]);
+const VALID_DISPLAY_UNITS = new Set(["%", "万人", "亿人", "小时"]);
 const RETRY_DELAYS = [0, 1500, 4000];
 
 // 仅输出受控错误代码，避免把带 API Key 的上游 URL 写入响应和日志。
@@ -42,14 +45,14 @@ export function validateConfig(config) {
       ids.add(metric.id);
       const readings = new Set();
       for (const reading of metric.readings) {
-        if (!reading.id || readings.has(reading.id) || !reading.label || !VALID_UNITS.has(reading.units) || !Number.isInteger(reading.precision) || reading.precision < 0 || reading.precision > 4 || !Number.isFinite(reading.scale ?? 1) || !(reading.scale ?? 1) || !["%", "万人"].includes(reading.unit)) throw new SourceError("invalid_reading");
+        if (!reading.id || readings.has(reading.id) || !reading.label || !VALID_UNITS.has(reading.units) || !Number.isInteger(reading.precision) || reading.precision < 0 || reading.precision > 4 || !Number.isFinite(reading.scale ?? 1) || !(reading.scale ?? 1) || !VALID_DISPLAY_UNITS.has(reading.unit)) throw new SourceError("invalid_reading");
         readings.add(reading.id);
         count += 1;
       }
     }
   }
   // 免费计划每次执行最多 50 个子请求，为配置、KV 和有限重试预留余量。
-  if (count > 14) throw new SourceError("too_many_readings");
+  if (count > 24) throw new SourceError("too_many_readings");
   return config;
 }
 
@@ -66,7 +69,7 @@ export function nextSyncAt(checkedAt, schedule) {
 export function formatValue(value, reading) {
   let rounded = Number((value * (reading.scale ?? 1)).toFixed(reading.precision));
   if (Object.is(rounded, -0)) rounded = 0;
-  return `${reading.signed && rounded > 0 ? "+" : ""}${rounded.toFixed(reading.precision)}${reading.unit === "%" ? "%" : " 万人"}`;
+  return `${reading.signed && rounded > 0 ? "+" : ""}${rounded.toFixed(reading.precision)}${reading.unit === "%" ? "%" : ` ${reading.unit}`}`;
 }
 
 function findPrevious(snapshot, metricId, reading) {
@@ -82,14 +85,15 @@ function findPrevious(snapshot, metricId, reading) {
 async function collectReading(metric, reading, previous, checkedAt, apiKey) {
   const definition = { ...reading, seriesId: metric.seriesId };
   const old = findPrevious(previous, metric.id, definition);
+  const historyLimit = metric.frequency === "weekly" ? HISTORY_LIMIT_WEEKLY : HISTORY_LIMIT;
   const url = new URL("https://api.stlouisfed.org/fred/series/observations");
-  url.search = new URLSearchParams({ series_id: metric.seriesId, api_key: apiKey, file_type: "json", sort_order: "desc", limit: String(HISTORY_LIMIT + 4), units: reading.units });
+  url.search = new URLSearchParams({ series_id: metric.seriesId, api_key: apiKey, file_type: "json", sort_order: "desc", limit: String(historyLimit + 4), units: reading.units });
   try {
     const payload = await getJson(url.toString());
     // FRED 用 '.' 表示缺失，必须跳过，不能转换成 0。
     const valid = (payload.observations || [])
       .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && typeof item.value === "string" && item.value.trim() && Number.isFinite(Number(item.value)))
-      .slice(0, HISTORY_LIMIT);
+      .slice(0, historyLimit);
     const observation = valid[0];
     if (!observation) throw new SourceError("no_valid_observation");
     if (old?.period && observation.date < old.period) throw new SourceError("older_observation");
@@ -124,12 +128,13 @@ export async function refresh(env) {
     let offset = 0;
     const groups = config.groups.map(group => ({ id: group.id, title: group.title, metrics: group.metrics.map(metric => ({
       id: metric.id, title: metric.title, seriesId: metric.seriesId,
+      frequency: metric.frequency || "monthly", dimension: metric.dimension || null,
       source: "FRED", sourceUrl: `https://fred.stlouisfed.org/series/${metric.seriesId}`,
       readings: metric.readings.map(() => results[offset++]),
     })) }));
     const successful = results.filter(item => item.status === "ok").length;
     const available = results.filter(item => item.actual !== null).length;
-    const snapshot = { schemaVersion: 3, source: "FRED", schedule: config.schedule, checkedAt,
+    const snapshot = { schemaVersion: 3, snapshotVersion: SNAPSHOT_VERSION, source: "FRED", schedule: config.schedule, checkedAt,
       nextSyncAt: nextSyncAt(checkedAt, config.schedule),
       lastSuccessAt: successful ? checkedAt : previous?.lastSuccessAt ?? null,
       lastCompleteSuccessAt: successful === results.length ? checkedAt : previous?.lastCompleteSuccessAt ?? null,
@@ -167,9 +172,10 @@ export default {
     try {
       if (!env.MACRO_KV || !env.FRED_API_KEY) return respond({ schemaVersion: 3, status: "awaiting_configuration", message: "宏观自动更新尚未配置完成。" }, 503, request.method === "HEAD");
       let snapshot = await env.MACRO_KV.get(SNAPSHOT_KEY, "json");
-      // 初次配置好 Key 或升级后尚无历史序列时，访问一次正式地址即可自动补齐；以后只读 KV。
+      // 初次配置好 Key 或指标清单升级后，访问一次正式地址即可自动补齐；以后只读 KV。
       const missingHistory = snapshot?.groups?.some(group => group.metrics?.some(metric => metric.readings?.some(reading => reading.actual != null && !Array.isArray(reading.history))));
-      if ((!snapshot || missingHistory) && request.method === "GET") snapshot = await refresh(env);
+      const needsUpgrade = !snapshot || snapshot.snapshotVersion !== SNAPSHOT_VERSION || missingHistory;
+      if (needsUpgrade && request.method === "GET") snapshot = await refresh(env);
       if (!snapshot) return respond({ schemaVersion: 3, status: "awaiting_first_sync" }, 503, request.method === "HEAD");
       if (Date.now() > Date.parse(snapshot.nextSyncAt) + 3600000) snapshot = { ...snapshot, status: "stale", error: "sync_overdue" };
       return respond(snapshot, snapshot.status === "unavailable" ? 503 : 200, request.method === "HEAD");

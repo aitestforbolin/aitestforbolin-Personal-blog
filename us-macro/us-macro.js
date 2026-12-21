@@ -1,4 +1,4 @@
-// 用途：首页与明细页按同一份配置展示 FRED 实际值与近月交互图，失败时保留缓存并标明状态。
+// 用途：首页与明细页按同一份配置展示 FRED 实际值与近月/近周交互图，失败时保留缓存并标明状态。
 (function () {
   "use strict";
   const homeRoot = document.querySelector("[data-us-macro-home]");
@@ -13,13 +13,15 @@
     return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
   }
-  function periodText(value) {
-    const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(value || "");
-    return match ? `${match[1]}年${Number(match[2])}月` : value || "所属月份待核实";
+  function periodText(value, frequency) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+    if (!match) return value || "所属期待核实";
+    return frequency === "weekly" ? `${match[1]}年${Number(match[2])}月${Number(match[3])}日` : `${match[1]}年${Number(match[2])}月`;
   }
-  function shortMonth(value) {
-    const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(value || "");
-    return match ? `${match[1].slice(2)}/${match[2]}` : value || "";
+  function shortPeriod(value, frequency) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+    if (!match) return value || "";
+    return frequency === "weekly" ? `${match[1].slice(2)}/${match[2]}/${match[3]}` : `${match[1].slice(2)}/${match[2]}`;
   }
   function syncTime(value) {
     if (!value || !Number.isFinite(Date.parse(value))) return "尚无成功同步";
@@ -29,7 +31,15 @@
     let rounded = Number(value.toFixed(reading.precision ?? 1));
     if (Object.is(rounded, -0)) rounded = 0;
     const text = rounded.toFixed(reading.precision ?? 1);
-    return reading.unit === "%" ? `${text}%` : `${text}万`;
+    if (reading.unit === "%") return `${text}%`;
+    if (reading.unit === "万人") return `${text}万`;
+    if (reading.unit === "亿人") return `${text}亿`;
+    if (reading.unit === "小时") return `${text}h`;
+    return text;
+  }
+  function shortDimension(label) {
+    const match = /^\d+\.\s*([^\s（(]+)/.exec(label || "");
+    return match ? match[1] : "";
   }
   async function getJson(url) {
     const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(60000) });
@@ -38,7 +48,7 @@
     return body;
   }
 
-  // 迁移期间只映射所选九项历史实际值，不把旧预期、前值或公布日当作新数据。
+  // 迁移期间只映射已有历史实际值，不把旧预期、前值或公布日当作新数据。
   function historicalData(data) {
     const oldCards = (data.groups || []).flatMap(group => group.cards || []);
     if (data.headlinePce) oldCards.push(data.headlinePce);
@@ -62,7 +72,7 @@
       const stale = reading.status === "stale";
       return `<span class="us-macro-reading"><small>${escapeHtml(reading.label)}</small>
         <strong>${reading.actual === null || reading.actual === undefined ? "—" : escapeHtml(reading.actual)}</strong>
-        ${!period && reading.period ? `<small>${escapeHtml(periodText(reading.period))}</small>` : ""}
+        ${!period && reading.period ? `<small>${escapeHtml(periodText(reading.period, metric.frequency))}</small>` : ""}
         ${stale ? '<small class="us-macro-stale">上次值</small>' : ""}</span>`;
     }).join("");
   }
@@ -75,22 +85,30 @@
   function homeMetricHtml(metric, historical) {
     const readings = metric.readings || [];
     const period = metricPeriod(metric);
-    const periodLabel = period ? periodText(period) : historical ? "历史数据" : readings.some(reading => reading.actual != null) ? "" : "等待同步";
+    const periodLabel = period ? periodText(period, metric.frequency) : historical ? "历史数据" : readings.some(reading => reading.actual != null) ? "" : "等待同步";
+    const dimTag = shortDimension(metric.dimension);
     return `<a class="us-macro-home-row us-macro-home-row-link" href="us-macro/#metric-${escapeHtml(metric.id)}">
-      <dt><span>${escapeHtml(metric.title)}</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
+      <dt><span class="us-macro-home-name">${escapeHtml(metric.title)}${dimTag ? `<em class="us-macro-dim-tag">${escapeHtml(dimTag)}</em>` : ""}</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
       <dd><span class="us-macro-readings">${readingsHtml(metric, period)}</span></dd>
     </a>`;
   }
 
-  function buildChartSvg(reading, groupId, range) {
-    const points = (Array.isArray(reading.history) ? reading.history : []).filter(item => item && typeof item.value === "number" && Number.isFinite(item.value)).slice(-range);
+  function slicePoints(reading, frequency, range) {
+    const limit = frequency === "weekly" ? Math.round(range * 4.35) : range;
+    return (Array.isArray(reading.history) ? reading.history : [])
+      .filter(item => item && typeof item.value === "number" && Number.isFinite(item.value))
+      .slice(-limit);
+  }
+
+  function buildChartSvg(reading, metric, groupId, range) {
+    const points = slicePoints(reading, metric.frequency, range);
     if (points.length < 2) {
       return `<div class="us-macro-chart-empty">暂无近月序列 · 更新 Worker 后自动展示近 ${range} 个月图表，或点击右上角前往 FRED 查看。</div>`;
     }
-    const width = 440, height = 178, left = 48, right = 14, top = 16, bottom = 28;
+    const width = 440, height = 178, left = 52, right = 14, top = 16, bottom = 28;
     const plotW = width - left - right, plotH = height - top - bottom;
     const isBar = reading.units === "pch" || reading.units === "chg";
-    const showFedTarget = reading.units === "pc1";
+    const showFedTarget = groupId === "inflation" && reading.units === "pc1";
     const values = points.map(point => point.value);
     if (isBar) values.push(0);
     if (showFedTarget) values.push(2);
@@ -140,9 +158,11 @@
       const coords = points.map((point, idx) => [xFor(idx), yFor(point.value)]);
       const linePath = coords.map(([x, y], idx) => `${idx === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
       const areaPath = `${linePath} L${coords[coords.length - 1][0].toFixed(1)},${(top + plotH).toFixed(1)} L${coords[0][0].toFixed(1)},${(top + plotH).toFixed(1)} Z`;
+      const dense = points.length > 30;
       const dots = coords.map(([x, y], idx) => {
         const isLast = idx === points.length - 1;
-        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 4 : 2.8}" class="us-macro-dot ${toneClass}${isLast ? " is-active" : ""}" data-chart-item="${idx}" />`;
+        const r = isLast ? 4 : dense ? 0 : 2.8;
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" class="us-macro-dot ${toneClass}${dense ? " is-dense" : ""}${isLast ? " is-active" : ""}" data-chart-item="${idx}" />`;
       }).join("");
       seriesSvg = `<path d="${areaPath}" class="us-macro-area ${toneClass}" />
         <path d="${linePath}" class="us-macro-line ${toneClass}" />${dots}`;
@@ -157,7 +177,7 @@
     const xLabelsSvg = [...labelIndices].sort((a, b) => a - b).map(idx => {
       const x = xFor(idx);
       const anchor = idx === 0 ? "start" : idx === points.length - 1 ? "end" : "middle";
-      return `<text x="${x.toFixed(1)}" y="${height - 8}" text-anchor="${anchor}" class="us-macro-axis-label">${escapeHtml(shortMonth(points[idx].period))}</text>`;
+      return `<text x="${x.toFixed(1)}" y="${height - 8}" text-anchor="${anchor}" class="us-macro-axis-label">${escapeHtml(shortPeriod(points[idx].period, metric.frequency))}</text>`;
     }).join("");
 
     const hitsSvg = points.map((point, idx) => {
@@ -165,7 +185,7 @@
       const hitW = isBar ? step : plotW / Math.max(1, points.length - 1);
       const hitX = Math.max(left, center - hitW / 2);
       const clippedW = Math.min(width - right - hitX, hitW);
-      return `<rect x="${hitX.toFixed(1)}" y="${top}" width="${Math.max(4, clippedW).toFixed(1)}" height="${plotH}" class="us-macro-hit" tabindex="0" role="img" aria-label="${escapeHtml(`${periodText(point.period)} ${point.actual}`)}" data-point-index="${idx}" data-period="${escapeHtml(point.period)}" data-actual="${escapeHtml(point.actual)}" />`;
+      return `<rect x="${hitX.toFixed(1)}" y="${top}" width="${Math.max(3, clippedW).toFixed(1)}" height="${plotH}" class="us-macro-hit" tabindex="0" role="img" aria-label="${escapeHtml(`${periodText(point.period, metric.frequency)} ${point.actual}`)}" data-point-index="${idx}" data-period="${escapeHtml(point.period)}" data-actual="${escapeHtml(point.actual)}" data-frequency="${escapeHtml(metric.frequency || "monthly")}" />`;
     }).join("");
 
     return `<svg class="us-macro-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="false">
@@ -176,13 +196,13 @@
   function detailMetricHtml(metric, groupId, historical) {
     const readings = metric.readings || [];
     const period = metricPeriod(metric);
-    const periodLabel = period ? periodText(period) : historical ? "历史数据" : readings.some(reading => reading.actual != null) ? "" : "等待同步";
+    const periodLabel = period ? periodText(period, metric.frequency) : historical ? "历史数据" : readings.some(reading => reading.actual != null) ? "" : "等待同步";
     const activeId = activeReadingByMetric[metric.id] && readings.some(r => r.id === activeReadingByMetric[metric.id])
       ? activeReadingByMetric[metric.id] : readings[0]?.id;
     const activeReading = readings.find(r => r.id === activeId) || readings[0];
-    const points = (Array.isArray(activeReading?.history) ? activeReading.history : []).slice(-selectedRange);
+    const points = activeReading ? slicePoints(activeReading, metric.frequency, selectedRange) : [];
     const latestPoint = points[points.length - 1];
-    const defaultReadout = latestPoint ? `${periodText(latestPoint.period)} · ${latestPoint.actual}` : (activeReading?.actual ? `${periodText(activeReading.period)} · ${activeReading.actual}` : "—");
+    const defaultReadout = latestPoint ? `${periodText(latestPoint.period, metric.frequency)} · ${latestPoint.actual}` : (activeReading?.actual ? `${periodText(activeReading.period, metric.frequency)} · ${activeReading.actual}` : "—");
     const fredUrl = metric.sourceUrl || `https://fred.stlouisfed.org/series/${metric.seriesId}`;
     const tabsHtml = readings.length > 1
       ? `<div class="us-macro-reading-tabs" role="tablist">${readings.map(reading =>
@@ -203,9 +223,27 @@
         <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>
       </div>
       <div class="us-macro-chart-wrap" data-chart-wrap>
-        ${activeReading ? buildChartSvg(activeReading, groupId, selectedRange) : ""}
+        ${activeReading ? buildChartSvg(activeReading, metric, groupId, selectedRange) : ""}
       </div>
     </article>`;
+  }
+
+  function detailGroupBodyHtml(group, historical) {
+    const hasDimensions = group.metrics.some(metric => metric.dimension);
+    if (!hasDimensions) {
+      return `<div class="us-macro-detail-grid">${group.metrics.map(metric => detailMetricHtml(metric, group.id, historical)).join("")}</div>`;
+    }
+    const buckets = [];
+    for (const metric of group.metrics) {
+      const label = metric.dimension || "其他";
+      let bucket = buckets.find(item => item.label === label);
+      if (!bucket) { bucket = { label, metrics: [] }; buckets.push(bucket); }
+      bucket.metrics.push(metric);
+    }
+    return buckets.map(bucket => `<div class="us-macro-dimension">
+      <h3 class="us-macro-dimension-title">${escapeHtml(bucket.label)}</h3>
+      <div class="us-macro-detail-grid">${bucket.metrics.map(metric => detailMetricHtml(metric, group.id, historical)).join("")}</div>
+    </div>`).join("");
   }
 
   function normalizeGroups(data) {
@@ -241,7 +279,7 @@
       </div>`;
       const sectionsHtml = groups.map(group => `<section class="us-macro-detail-group" id="macro-${escapeHtml(group.id)}">
         <header class="us-macro-detail-group-head"><h2>${escapeHtml(group.title)}</h2></header>
-        <div class="us-macro-detail-grid">${group.metrics.map(metric => detailMetricHtml(metric, group.id, historical)).join("")}</div>
+        ${detailGroupBodyHtml(group, historical)}
       </section>`).join("");
       root.querySelector("[data-us-macro-groups]").innerHTML = rangeToolbar + sectionsHtml;
       scrollToHashOnce();
@@ -257,13 +295,17 @@
     root.querySelector("[data-us-macro-updated]").textContent = message;
     if (pageRoot) pageRoot.querySelector("[data-us-macro-quality]").textContent = historical
       ? "当前为迁移前保存的历史实际值；接通后自动替换为 FRED 最新可用值。"
-      : "各项数据所属月份分别标注；数值与近月走势跟随 FRED 最新修订。";
+      : "各项数据所属统计期分别标注（初请失业金为周度）；数值与近月走势跟随 FRED 最新修订。";
   }
 
   function highlightPoint(card, index) {
     if (!card || typeof card.querySelectorAll !== "function") return;
     const items = card.querySelectorAll("[data-chart-item]");
-    items.forEach(node => node.classList.toggle("is-active", Number(node.getAttribute("data-chart-item")) === index));
+    items.forEach(node => {
+      const active = Number(node.getAttribute("data-chart-item")) === index;
+      node.classList.toggle("is-active", active);
+      if (node.classList.contains("is-dense")) node.setAttribute("r", active ? "4" : "0");
+    });
   }
 
   function bindDetailInteractions() {
@@ -296,7 +338,8 @@
       const idx = Number(hit.getAttribute("data-point-index"));
       const period = hit.getAttribute("data-period");
       const actual = hit.getAttribute("data-actual");
-      if (readout && period && actual) readout.textContent = `${periodText(period)} · ${actual}`;
+      const frequency = hit.getAttribute("data-frequency");
+      if (readout && period && actual) readout.textContent = `${periodText(period, frequency)} · ${actual}`;
       highlightPoint(card, idx);
     };
     pageRoot.addEventListener("pointerover", onInspect);

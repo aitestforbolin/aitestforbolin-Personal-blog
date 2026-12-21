@@ -829,3 +829,89 @@
   }
 }
 
+/* 扩容至 15 项指标：首页通胀 3x2 + 就业 3x3，明细页按就业 4 维度分组 */
+.us-macro-home-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.us-macro-home-card dl,
+#macro-employment dl {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#macro-inflation .us-macro-home-row:nth-child(odd),
+#macro-inflation .us-macro-home-row:nth-last-child(-n+2),
+#macro-employment .us-macro-home-row:last-child {
+  border-right: 0;
+  border-bottom: 1px solid var(--line);
+}
+.us-macro-home-card .us-macro-home-row:not(:nth-child(3n)) {
+  border-right: 1px solid var(--line);
+}
+.us-macro-home-card .us-macro-home-row:nth-last-child(-n+3) {
+  border-bottom: 0;
+}
+.us-macro-home-name {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.us-macro-dim-tag {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(49, 95, 82, 0.09);
+  color: var(--macro-cooling);
+  font-size: 0.62rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.us-macro-dimension {
+  margin-bottom: 26px;
+}
+.us-macro-dimension:last-child {
+  margin-bottom: 0;
+}
+.us-macro-dimension-title {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+@media (max-width: 960px) {
+  .us-macro-home-card dl,
+  #macro-employment dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .us-macro-home-card .us-macro-home-row,
+  #macro-employment .us-macro-home-row {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .us-macro-home-card .us-macro-home-row:nth-child(odd),
+  #macro-employment .us-macro-home-row:nth-child(odd) {
+    border-right: 1px solid var(--line);
+  }
+  .us-macro-home-card .us-macro-home-row:last-child,
+  #macro-inflation .us-macro-home-row:nth-last-child(2) {
+    border-bottom: 0;
+  }
+}
+@media (max-width: 600px) {
+  .us-macro-home-card dl,
+  #macro-employment dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .us-macro-home-card .us-macro-home-row,
+  #macro-employment .us-macro-home-row {
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--line) !important;
+  }
+  .us-macro-home-card .us-macro-home-row:last-child,
+  #macro-employment .us-macro-home-row:last-child {
+    border-bottom: 0 !important;
+  }
+}
+
+

@@ -23,13 +23,15 @@ function mount({ page = false, fail = false, status = "healthy" } = {}) {
   return { grid, updated, quality, listeners, intervals, calls, controls, document };
 }
 
-test("home shows two groups, nine metrics, eleven actual values and both PCE rates", async () => {
+test("home shows two groups, fifteen metrics, eighteen actual values and both PCE rates", async () => {
   const app = mount();
   await new Promise(setImmediate);
   assert.equal((app.grid.innerHTML.match(/<article /g) || []).length, 2);
-  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 9);
-  assert.equal((app.grid.innerHTML.match(/<strong>/g) || []).length, 11);
+  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 15);
+  assert.equal((app.grid.innerHTML.match(/<strong>/g) || []).length, 18);
   assert.match(app.grid.innerHTML, /核心 PCE Price Index/);
+  assert.match(app.grid.innerHTML, /职位空缺数（JOLTS）/);
+  assert.match(app.grid.innerHTML, /每周初请失业金/);
   assert.match(app.grid.innerHTML, /同比/);
   assert.match(app.grid.innerHTML, /2026年10月/);
   assert.match(app.grid.innerHTML, /\+16.5 万人/);
@@ -42,7 +44,11 @@ test("detail page uses the same scope and only reads existing history when the W
   await new Promise(setImmediate);
   assert.match(app.updated.textContent, /历史数据 · 自动更新待接通/);
   assert.match(app.grid.innerHTML, /\+16.5 万人/);
-  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 9);
+  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 15);
+  assert.match(app.grid.innerHTML, /1\. 需求（量）/);
+  assert.match(app.grid.innerHTML, /2\. 供给（盘子）/);
+  assert.match(app.grid.innerHTML, /3\. 价格（价）/);
+  assert.match(app.grid.innerHTML, /4\. 失速警报（底线）/);
   assert.match(app.quality.textContent, /历史实际值/);
   assert.ok(app.calls.includes("../data/us-macro-config.json"));
   assert.doesNotMatch(app.grid.innerHTML, /公布|预期|前值/);
@@ -65,11 +71,11 @@ test("after a live fetch, temporary failure retains FRED values and marks a dela
   assert.equal(app.calls.length, count);
 });
 
-test("home links each metric to detail anchor and detail page renders interactive SVG charts with FRED links", async () => {
+test("home links each metric to detail anchor and detail page renders 15 interactive SVG charts with FRED links", async () => {
   const home = mount();
   await new Promise(setImmediate);
   assert.match(home.grid.innerHTML, /href="us-macro\/#metric-core-cpi"/);
-  assert.match(home.grid.innerHTML, /href="us-macro\/#metric-nfp"/);
+  assert.match(home.grid.innerHTML, /href="us-macro\/#metric-initial-claims"/);
 
   const grid = { innerHTML: "" }, updated = { textContent: "" }, quality = { textContent: "" };
   const root = { querySelector(selector) { return selector === "[data-us-macro-updated]" ? updated : selector === "[data-us-macro-quality]" ? quality : grid; } };
@@ -78,13 +84,13 @@ test("home links each metric to detail anchor and detail page renders interactiv
     { period: "2026-07-01", value: 0.2, actual: "+0.2%" },
     { period: "2026-08-01", value: -0.1, actual: "-0.1%" },
     { period: "2026-09-01", value: 0.3, actual: "+0.3%" },
-    { period: "2026-10-01", value: 0.4, actual: "+0.4%" },
+    { period: "2026-10-17", value: 0.4, actual: "+0.4%" },
   ];
   const liveWithHistory = {
     schemaVersion: 3, status: "healthy", lastSuccessAt: "2026-12-15T08:17:00Z",
     groups: config.groups.map(group => ({ ...group, metrics: group.metrics.map(metric => ({
       ...metric, sourceUrl: `https://fred.stlouisfed.org/series/${metric.seriesId}`,
-      readings: metric.readings.map(reading => ({ ...reading, actual: "+0.4%", period: "2026-10-01", status: "ok", history: sampleHistory })),
+      readings: metric.readings.map(reading => ({ ...reading, actual: "+0.4%", period: "2026-10-17", status: "ok", history: sampleHistory })),
     })) })),
   };
   vm.runInNewContext(source, { document, Intl, Date, AbortSignal, setInterval() {}, async fetch(url) {
@@ -92,11 +98,13 @@ test("home links each metric to detail anchor and detail page renders interactiv
     return { ok: true, json: async () => liveWithHistory };
   } });
   await new Promise(setImmediate);
-  assert.equal((grid.innerHTML.match(/<svg class="us-macro-svg"/g) || []).length, 9);
+  assert.equal((grid.innerHTML.match(/<svg class="us-macro-svg"/g) || []).length, 15);
   assert.match(grid.innerHTML, /data-macro-range="6"/);
   assert.match(grid.innerHTML, /data-macro-range="12"/);
   assert.match(grid.innerHTML, /data-macro-range="24"/);
-  assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/CPIAUCSL/);
+  assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/JTSJOL/);
+  assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/ICSA/);
+  assert.match(grid.innerHTML, /2026年10月17日/);
   assert.match(grid.innerHTML, /data-macro-reading="yoy"/);
 });
 

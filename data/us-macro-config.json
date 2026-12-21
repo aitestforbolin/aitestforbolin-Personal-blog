@@ -40,14 +40,33 @@
       "id": "employment",
       "title": "就业",
       "metrics": [
-        { "id": "nfp", "title": "非农新增", "seriesId": "PAYEMS", "readings": [
+        { "id": "nfp", "title": "非农新增", "seriesId": "PAYEMS", "dimension": "1. 需求（量）", "readings": [
           { "id": "change", "label": "当月新增", "units": "chg", "unit": "万人", "scale": 0.1, "precision": 1, "signed": true }
         ] },
-        { "id": "unemployment", "title": "失业率", "seriesId": "UNRATE", "readings": [
+        { "id": "jolts", "title": "职位空缺数（JOLTS）", "seriesId": "JTSJOL", "dimension": "1. 需求（量）", "readings": [
+          { "id": "level", "label": "当月", "units": "lin", "unit": "万人", "scale": 0.1, "precision": 1, "signed": false }
+        ] },
+        { "id": "unemployment", "title": "失业率", "seriesId": "UNRATE", "dimension": "2. 供给（盘子）", "readings": [
           { "id": "level", "label": "当月", "units": "lin", "unit": "%", "precision": 1, "signed": false }
         ] },
-        { "id": "earnings", "title": "平均时薪", "seriesId": "CES0500000003", "readings": [
-          { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true }
+        { "id": "participation", "title": "劳动参与率", "seriesId": "CIVPART", "dimension": "2. 供给（盘子）", "readings": [
+          { "id": "level", "label": "当月", "units": "lin", "unit": "%", "precision": 1, "signed": false }
+        ] },
+        { "id": "labor-force", "title": "劳动力总人数", "seriesId": "CLF16OV", "dimension": "2. 供给（盘子）", "readings": [
+          { "id": "level", "label": "当月", "units": "lin", "unit": "亿人", "scale": 0.00001, "precision": 3, "signed": false }
+        ] },
+        { "id": "earnings", "title": "平均时薪", "seriesId": "CES0500000003", "dimension": "3. 价格（价）", "readings": [
+          { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true },
+          { "id": "yoy", "label": "同比", "units": "pc1", "unit": "%", "precision": 1, "signed": true }
+        ] },
+        { "id": "initial-claims", "title": "每周初请失业金", "seriesId": "ICSA", "frequency": "weekly", "dimension": "4. 失速警报（底线）", "readings": [
+          { "id": "level", "label": "当周", "units": "lin", "unit": "万人", "scale": 0.0001, "precision": 1, "signed": false }
+        ] },
+        { "id": "layoffs", "title": "实际裁员数", "seriesId": "JTSLDL", "dimension": "4. 失速警报（底线）", "readings": [
+          { "id": "level", "label": "当月", "units": "lin", "unit": "万人", "scale": 0.1, "precision": 1, "signed": false }
+        ] },
+        { "id": "weekly-hours", "title": "平均每周工时", "seriesId": "AWHAETP", "dimension": "4. 失速警报（底线）", "readings": [
+          { "id": "level", "label": "当月", "units": "lin", "unit": "小时", "precision": 1, "signed": false }
         ] }
       ]
     }
