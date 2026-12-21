@@ -23,18 +23,18 @@ function mount({ page = false, fail = false, status = "healthy" } = {}) {
   return { grid, updated, quality, listeners, intervals, calls, controls, document };
 }
 
-test("home shows two groups, fourteen metrics, twenty-two actual values and both PCE rates", async () => {
+test("home shows two groups, six flagship metrics and eight actual values", async () => {
   const app = mount();
   await new Promise(setImmediate);
   assert.equal((app.grid.innerHTML.match(/<article /g) || []).length, 2);
-  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 14);
-  assert.equal((app.grid.innerHTML.match(/<strong>/g) || []).length, 22);
+  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 6);
+  assert.equal((app.grid.innerHTML.match(/<strong>/g) || []).length, 8);
   assert.match(app.grid.innerHTML, /核心 PCE/);
+  assert.match(app.grid.innerHTML, /核心 CPI/);
   assert.match(app.grid.innerHTML, /实际消费 \(Real PCE\)/);
-  assert.match(app.grid.innerHTML, /实际可支配收入 \(Real DPI\)/);
-  assert.match(app.grid.innerHTML, /职位空缺数（JOLTS）/);
-  assert.match(app.grid.innerHTML, /空缺\/失业比/);
   assert.match(app.grid.innerHTML, /每周初请失业金/);
+  assert.match(app.grid.innerHTML, /非农新增/);
+  assert.match(app.grid.innerHTML, /失业率/);
   assert.doesNotMatch(app.grid.innerHTML, /劳动力总人数|实际裁员数|平均每周工时/);
   assert.match(app.grid.innerHTML, /同比/);
   assert.match(app.grid.innerHTML, /2026年10月/);

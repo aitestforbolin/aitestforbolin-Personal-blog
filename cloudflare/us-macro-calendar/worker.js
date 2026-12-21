@@ -28,13 +28,16 @@ const SERIES = {
     }
   ],
   "PCE": [
-    "美国PCE / 核心PCE",
+    "美国PCE / 个人消费与收入",
     "inflation",
     4,
     {
       "Core PCE Price Index m/m": "核心PCE环比",
       "Core PCE Price Index y/y": "核心PCE同比",
-      "Personal Spending m/m": "实际PCE环比"
+      "PCE Price Index m/m": "总体PCE环比",
+      "PCE Price Index y/y": "总体PCE同比",
+      "Personal Spending m/m": "个人消费支出(PCE)环比",
+      "Personal Income m/m": "个人收入(DPI)环比"
     }
   ],
   "NFP": [
@@ -42,8 +45,9 @@ const SERIES = {
     "jobs",
     5,
     {
-      "Non-Farm Employment Change": "非农",
+      "Non-Farm Employment Change": "非农新增",
       "Unemployment Rate": "失业率",
+      "Labor Force Participation Rate": "劳动参与率",
       "Average Hourly Earnings m/m": "时薪环比",
       "Average Hourly Earnings y/y": "时薪同比"
     }
@@ -111,7 +115,7 @@ const SERIES = {
     }
   ],
   "Jobless Claims": [
-    "美国初请失业金人数",
+    "美国每周初请失业金",
     "jobs",
     3,
     {
@@ -163,6 +167,8 @@ const SERIES = {
 };
 // 映射事件影响等级，并建立原标题到指标系列的索引。
 const FF_IMPACT = { High: ["high", 5], Medium: ["medium", 3] };
+// 宏观看板持续跟踪的核心系列：即使 Forex Factory 某周标为 Low，也一律放行展示。
+const DASHBOARD_SERIES = new Set(["CPI", "PPI", "PCE", "NFP", "JOLTS", "Jobless Claims"]);
 const TITLE_MAP = new Map(Object.entries(SERIES).flatMap(([series, [, , , titles]]) =>
   Object.entries(titles).map(([title, label]) => [title, { series, label }])
 ));
@@ -192,23 +198,25 @@ async function stableId(date, time, title) {
   return "us-" + Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("").slice(0, 12);
 }
 
-// 筛选美元中高影响事件，将同系列指标合并为统一日历条目。
+// 筛选美元中高影响事件 + 宏观看板全部关注指标，将同系列指标合并为统一日历条目。
 export async function buildPayload(rows, now = new Date()) {
   if (!Array.isArray(rows)) throw new Error("Calendar must be an array");
   const grouped = new Map();
   for (const row of rows) {
-    if (!row || row.country !== "USD" || !Object.hasOwn(FF_IMPACT, row.impact)) continue;
+    if (!row || row.country !== "USD") continue;
     const title = String(row.title || "").trim();
+    const mapping = TITLE_MAP.get(title);
+    const isDashboardMetric = Boolean(mapping && DASHBOARD_SERIES.has(mapping.series));
+    if (!Object.hasOwn(FF_IMPACT, row.impact) && !isDashboardMetric) continue;
     // Require an explicit offset so conversion never depends on the runtime's local timezone.
     if (!title || typeof row.date !== "string" || !/(Z|[+-]\d{2}:\d{2})$/.test(row.date)) throw new Error("Invalid USD event");
     const moment = new Date(row.date);
     if (Number.isNaN(moment.getTime())) throw new Error("Invalid event date");
     // 分别生成美东与北京时间，避免页面再次猜测时区。
     const et = localTime(moment, "America/New_York"), cn = localTime(moment, "Asia/Shanghai");
-    const mapping = TITLE_MAP.get(title);
     const series = mapping?.series || `FF::${title}`;
     const [titleCn, category] = mapping ? SERIES[series] : [title, "macro"];
-    const [importance, stars] = FF_IMPACT[row.impact];
+    const [importance, stars] = FF_IMPACT[row.impact] || ["low", 2];
     const key = `${et.date}|${series}|${mapping ? "" : et.time}`;
     if (!grouped.has(key)) {
       grouped.set(key, {
@@ -238,7 +246,7 @@ export async function buildPayload(rows, now = new Date()) {
     a.scheduledAt.localeCompare(b.scheduledAt) || a.id.localeCompare(b.id));
   return { schemaVersion: 2, generatedAt: now.toISOString(), timezone: "Asia/Shanghai",
     status: "healthy", failedSources: [], health: { US: { status: "healthy", primarySource: "Forex Factory" } },
-    sourcePolicy: "Forex Factory weekly JSON: USD Medium/High events; schedule, Forecast and Previous only.", events };
+    sourcePolicy: "Forex Factory weekly JSON: USD Medium/High events plus all dashboard-tracked indicators; schedule, Forecast and Previous only.", events };
 }
 
 // 统一生成带跨域与缓存响应头的 JSON 返回值。

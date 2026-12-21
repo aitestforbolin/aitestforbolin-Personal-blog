@@ -6,14 +6,19 @@ const source = fs.readFileSync(new URL("../cloudflare/us-macro-calendar/worker.j
 const { default: worker, buildPayload } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
 const row = (overrides = {}) => ({ country: "USD", impact: "High", date: "2026-12-09T14:00:00-05:00", title: "Federal Funds Rate", forecast: "4.0%", previous: "4.25%", actual: "3.75%", ...overrides });
 
-test("USD High/Medium filtering, original SERIES grouping, deterministic IDs, and no Actual", async () => {
+test("USD High/Medium filtering, dashboard-tracked Low passthrough, SERIES grouping, deterministic IDs, and no Actual", async () => {
   const rows = [row(), row({ title: "FOMC Statement", forecast: "", previous: "" }),
-    row({ impact: "Medium", title: "Unknown USD Event" }), row({ country: "EUR" }), row({ impact: "Low" })];
+    row({ impact: "Medium", title: "Unknown USD Event" }), row({ country: "EUR" }),
+    row({ impact: "Low", title: "Crude Oil Inventories" }),
+    row({ impact: "Low", title: "Unemployment Claims", date: "2026-12-24T08:30:00-05:00", forecast: "225K", previous: "220K" }),
+    row({ impact: "High", title: "Core PCE Price Index m/m", date: "2026-12-23T08:30:00-05:00", forecast: "0.3%", previous: "0.3%" }),
+    row({ impact: "Low", title: "Personal Spending m/m", date: "2026-12-23T08:30:00-05:00", forecast: "0.2%", previous: "0.0%" }),
+    row({ impact: "Low", title: "Personal Income m/m", date: "2026-12-23T08:30:00-05:00", forecast: "0.4%", previous: "0.5%" })];
   const payload = await buildPayload(rows);
   assert.equal(payload.schemaVersion, 2);
   assert.equal(payload.status, "healthy");
   assert.equal(payload.timezone, "Asia/Shanghai");
-  assert.equal(payload.events.length, 2);
+  assert.equal(payload.events.length, 4);
   const fomc = payload.events.find(event => event.legacy.title === "FOMC");
   assert.equal(fomc.title, "FOMC 利率决议 / 经济预测");
   assert.equal(fomc.metrics.length, 2);
@@ -23,6 +28,13 @@ test("USD High/Medium filtering, original SERIES grouping, deterministic IDs, an
   assert.equal(fomc.metrics[1].forecast, null);
   assert.equal(fomc.scheduledAt, "2026-12-10T03:00:00+08:00");
   assert.equal(fomc.scheduledAtEt, "2026-12-09T14:00:00-05:00");
+  const pce = payload.events.find(event => event.legacy.title === "PCE");
+  assert.equal(pce.metrics.length, 3);
+  assert.ok(pce.metrics.some(m => m.label === "个人消费支出(PCE)环比"));
+  assert.ok(pce.metrics.some(m => m.label === "个人收入(DPI)环比"));
+  const claims = payload.events.find(event => event.legacy.title === "Jobless Claims");
+  assert.equal(claims.title, "美国每周初请失业金");
+  assert.equal(payload.events.some(event => event.title.includes("Crude Oil")), false);
   assert.equal(payload.events.find(event => event.legacy.title.startsWith("FF::")).stars, 3);
   assert.deepEqual(payload.events.map(event => event.id), (await buildPayload(rows)).events.map(event => event.id));
   assert.doesNotMatch(JSON.stringify(payload), /actual|Actual|fomcValidation|overdue/);

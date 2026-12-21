@@ -662,9 +662,12 @@
     const groups = normalizeGroups(data);
     const root = homeRoot || pageRoot;
     if (homeRoot) {
-      const html = groups.map(group => `<article class="us-macro-home-card" id="macro-${escapeHtml(group.id)}">
-        <header class="us-macro-home-card-head"><h3>${escapeHtml(group.title)}</h3></header>
-        <dl>${group.metrics.map(metric => homeMetricHtml(metric, historical)).join("")}</dl></article>`).join("");
+      const html = groups.map(group => {
+        const homeMetrics = group.metrics.some(metric => metric.home) ? group.metrics.filter(metric => metric.home) : group.metrics;
+        return `<article class="us-macro-home-card" id="macro-${escapeHtml(group.id)}">
+          <header class="us-macro-home-card-head"><h3>${escapeHtml(group.title)}</h3></header>
+          <dl>${homeMetrics.map(metric => homeMetricHtml(metric, historical)).join("")}</dl></article>`;
+      }).join("");
       root.querySelector("[data-us-macro-home-grid]").innerHTML = html;
     } else {
       const rangeToolbar = `<div class="us-macro-toolbar">

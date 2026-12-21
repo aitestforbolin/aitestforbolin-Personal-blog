@@ -305,7 +305,7 @@
       ? new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(state.generatedAt))
       : "刚刚";
     status.textContent = events.length
-      ? `Forex Factory 橙色 / 红色重点日历 · 更新于 ${updatedAt}（北京时间）；仅展示日程、预期与前值。`
+      ? `Forex Factory 重点日历（含宏观看板关注指标）· 更新于 ${updatedAt}（北京时间）；仅展示日程、预期与前值。`
       : `更新于 ${updatedAt}（北京时间）；当前展示窗口暂无重点事项。`;
     status.dataset.state = events.length ? "notice" : "empty";
   }
