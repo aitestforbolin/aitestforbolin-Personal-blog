@@ -35,25 +35,29 @@ function setup(t, options = {}) {
 }
 const reading = (snapshot, id, field = "mom") => snapshot.groups.flatMap(g => g.metrics).find(m => m.id === id).readings.find(r => r.id === field);
 
-test("configuration has two groups, twelve metrics and sixteen actual readings", () => {
+test("configuration has two groups, fourteen metrics and twenty-two actual readings", () => {
   validateConfig(config);
   assert.deepEqual(config.groups.map(g => g.id), ["employment", "inflation"]);
-  assert.equal(config.groups.flatMap(g => g.metrics).length, 12);
-  assert.equal(config.groups.flatMap(g => g.metrics.flatMap(m => m.readings)).length, 16);
+  assert.equal(config.groups.flatMap(g => g.metrics).length, 14);
+  assert.equal(config.groups.flatMap(g => g.metrics.flatMap(m => m.readings)).length, 22);
   const byId = id => config.groups.flatMap(g => g.metrics).find(m => m.id === id);
   assert.equal(formatValue(165, byId("nfp").readings[0]), "+16.5 万人");
   assert.equal(formatValue(-0.01, byId("headline-pce").readings[0]), "0.0%");
   assert.equal(formatValue(220000, byId("initial-claims").readings[0]), "22.0 万人");
 });
 
-test("collects monthly change, annual change, weekly claims, JOLTS V/U ratio and employment levels with correct units", async t => {
+test("collects monthly change, annual change, weekly claims, JOLTS V/U ratio, Real PCE and Real DPI with correct units", async t => {
   const { env, calls, values } = setup(t);
   const result = await refresh(env);
   assert.equal(result.status, "healthy");
-  assert.equal(result.successfulReadings, 16);
+  assert.equal(result.successfulReadings, 22);
   assert.equal(reading(result, "headline-pce").actual, "+0.3%");
   assert.equal(reading(result, "headline-pce", "yoy").actual, "+2.8%");
   assert.equal(reading(result, "core-pce", "yoy").actual, "+2.8%");
+  assert.equal(reading(result, "core-cpi", "yoy").actual, "+2.8%");
+  assert.equal(reading(result, "core-ppi", "yoy").actual, "+2.8%");
+  assert.equal(reading(result, "real-pce").actual, "+0.3%");
+  assert.equal(reading(result, "real-dpi").actual, "+0.3%");
   assert.equal(reading(result, "nfp", "change").actual, "+16.5 万人");
   assert.equal(reading(result, "jolts", "level").actual, "773.9 万人");
   assert.equal(reading(result, "jolts", "vu-ratio").actual, "1.09 个");
@@ -62,10 +66,12 @@ test("collects monthly change, annual change, weekly claims, JOLTS V/U ratio and
   assert.equal(reading(result, "earnings", "yoy").actual, "+2.8%");
   assert.equal(reading(result, "initial-claims", "level").actual, "22.0 万人");
   assert.equal(reading(result, "earnings").period, "2026-10-01");
-  assert.equal(calls.filter(url => url.hostname === "api.stlouisfed.org").length, 17);
+  assert.equal(calls.filter(url => url.hostname === "api.stlouisfed.org").length, 23);
   assert.equal(calls.find(url => url.searchParams.get("series_id") === "PAYEMS").searchParams.get("units"), "chg");
   assert.equal(calls.find(url => url.searchParams.get("series_id") === "UNRATE").searchParams.get("units"), "lin");
   assert.equal(calls.find(url => url.searchParams.get("series_id") === "ICSA").searchParams.get("limit"), "108");
+  assert.equal(calls.find(url => url.searchParams.get("series_id") === "PCEC96").searchParams.get("units"), "pch");
+  assert.equal(calls.find(url => url.searchParams.get("series_id") === "DSPIC96").searchParams.get("units"), "pch");
   assert.doesNotMatch(values.get(key), /test-private-key|realtime_start|forecast|previous/);
 });
 
@@ -83,7 +89,7 @@ test("single failed series retains its successful value and sync time while othe
   options.failSeries = "CPIAUCSL";
   const second = await refresh(env);
   assert.equal(second.status, "partial");
-  assert.equal(second.successfulReadings, 15);
+  assert.equal(second.successfulReadings, 20);
   assert.equal(reading(second, "cpi").actual, reading(first, "cpi").actual);
   assert.equal(reading(second, "cpi").syncedAt, reading(first, "cpi").syncedAt);
   assert.equal(reading(second, "cpi").status, "stale");
@@ -155,7 +161,7 @@ test("scheduled event collects with no browser visit; overdue invocations remain
   const { env, values, calls } = setup(t);
   await worker.scheduled({}, env, {});
   assert.ok(values.has(key));
-  assert.equal(calls.length, 18);
+  assert.equal(calls.length, 24);
   const snapshot = JSON.parse(values.get(key));
   snapshot.nextSyncAt = "2000-01-01T00:00:00Z";
   values.set(key, JSON.stringify(snapshot));
@@ -188,8 +194,8 @@ test("collects chronological history and auto-upgrades legacy snapshots once", a
   const before = calls.length;
   const upgraded = await (await worker.fetch(new Request("https://macro.example/"), env)).json();
   assert.ok(calls.length > before);
-  assert.equal(upgraded.snapshotVersion, 3);
-  assert.equal(upgraded.totalReadings, 16);
+  assert.equal(upgraded.snapshotVersion, 4);
+  assert.equal(upgraded.totalReadings, 22);
   const afterUpgrade = calls.length;
   await worker.fetch(new Request("https://macro.example/"), env);
   assert.equal(calls.length, afterUpgrade);

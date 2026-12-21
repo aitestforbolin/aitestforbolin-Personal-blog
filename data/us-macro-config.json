@@ -40,24 +40,34 @@
       "id": "inflation",
       "title": "通胀",
       "metrics": [
-        { "id": "headline-pce", "title": "PCE Price Index", "seriesId": "PCEPI", "readings": [
+        { "id": "core-pce", "title": "核心 PCE", "seriesId": "PCEPILFE", "step": "01", "tag": "01 锚点", "dimension": "01 最终锚点 · 美联储盯的「价」降温了吗？", "readings": [
           { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true },
           { "id": "yoy", "label": "同比", "units": "pc1", "unit": "%", "precision": 1, "signed": true }
         ] },
-        { "id": "core-pce", "title": "核心 PCE Price Index", "seriesId": "PCEPILFE", "readings": [
+        { "id": "headline-pce", "title": "总体 PCE", "seriesId": "PCEPI", "step": "02", "tag": "02 锚点", "dimension": "01 最终锚点 · 美联储盯的「价」降温了吗？", "readings": [
           { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true },
           { "id": "yoy", "label": "同比", "units": "pc1", "unit": "%", "precision": 1, "signed": true }
         ] },
-        { "id": "cpi", "title": "CPI", "seriesId": "CPIAUCSL", "readings": [
+        { "id": "core-cpi", "title": "核心 CPI", "seriesId": "CPILFESL", "step": "03", "tag": "03 先行", "dimension": "02 月中先行 · 下月底的核心 PCE 会往哪走？", "readings": [
+          { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true },
+          { "id": "yoy", "label": "同比", "units": "pc1", "unit": "%", "precision": 1, "signed": true }
+        ] },
+        { "id": "cpi", "title": "总体 CPI", "seriesId": "CPIAUCSL", "step": "03", "tag": "03 先行", "dimension": "02 月中先行 · 下月底的核心 PCE 会往哪走？", "readings": [
+          { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true },
+          { "id": "yoy", "label": "同比", "units": "pc1", "unit": "%", "precision": 1, "signed": true }
+        ] },
+        { "id": "core-ppi", "title": "核心 PPI", "seriesId": "PPIFES", "step": "04", "tag": "04 先行", "dimension": "02 月中先行 · 下月底的核心 PCE 会往哪走？", "readings": [
+          { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true },
+          { "id": "yoy", "label": "同比", "units": "pc1", "unit": "%", "precision": 1, "signed": true }
+        ] },
+        { "id": "ppi", "title": "总体 PPI", "seriesId": "PPIFIS", "step": "04", "tag": "04 先行", "dimension": "02 月中先行 · 下月底的核心 PCE 会往哪走？", "readings": [
+          { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true },
+          { "id": "yoy", "label": "同比", "units": "pc1", "unit": "%", "precision": 1, "signed": true }
+        ] },
+        { "id": "real-pce", "title": "实际消费 (Real PCE)", "seriesId": "PCEC96", "step": "05", "tag": "05 消费量", "dimension": "03 量价与收入校验 · 是真消费，还是只涨价不增量？", "readings": [
           { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true }
         ] },
-        { "id": "core-cpi", "title": "核心 CPI", "seriesId": "CPILFESL", "readings": [
-          { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true }
-        ] },
-        { "id": "ppi", "title": "PPI", "seriesId": "PPIFIS", "readings": [
-          { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true }
-        ] },
-        { "id": "core-ppi", "title": "核心 PPI", "seriesId": "PPIFES", "readings": [
+        { "id": "real-dpi", "title": "实际可支配收入 (Real DPI)", "seriesId": "DSPIC96", "step": "06", "tag": "06 真收入", "dimension": "03 量价与收入校验 · 是真消费，还是只涨价不增量？", "readings": [
           { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true }
         ] }
       ]

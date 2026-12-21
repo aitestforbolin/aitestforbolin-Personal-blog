@@ -101,6 +101,26 @@
     return { avg3: avg(3), avg12: avg(12) };
   }
 
+  function formatSignedPct(value) {
+    let rounded = Number(value.toFixed(1));
+    if (Object.is(rounded, -0)) rounded = 0;
+    return `${rounded > 0 ? "+" : ""}${rounded.toFixed(1)}%`;
+  }
+
+  // 用高精度单月变动率复利年化：((∏(1+r_i))^(12/m) - 1) × 100%，等价于原始指数复利年化。
+  function computeAnnualizedRate(momReading) {
+    const valid = (Array.isArray(momReading?.history) ? momReading.history : [])
+      .filter(item => item && typeof item.value === "number" && Number.isFinite(item.value));
+    const compound = months => {
+      if (valid.length < months) return null;
+      const slice = valid.slice(-months);
+      const ratio = slice.reduce((acc, item) => acc * (1 + item.value / 100), 1);
+      const ann = (Math.pow(ratio, 12 / months) - 1) * 100;
+      return { value: ann, text: formatSignedPct(ann) };
+    };
+    return { ann3: compound(3), ann6: compound(6) };
+  }
+
   function homeMetricHtml(metric, historical) {
     const readings = metric.readings || [];
     const period = metricPeriod(metric);
@@ -139,7 +159,9 @@
     const width = isWideSingle ? 720 : 440, height = isWideSingle ? 196 : 178, left = 52, right = 14, top = 16, bottom = 28;
     const plotW = width - left - right, plotH = height - top - bottom;
     const isBar = reading.units === "pch" || reading.units === "chg";
-    const showFedTarget = groupId === "inflation" && reading.units === "pc1";
+    const isPce = metric.id === "core-pce" || metric.id === "headline-pce";
+    const showFedTarget = isPce && reading.units === "pc1";
+    const showPceMomTarget = isPce && reading.units === "pch";
     const isNfp = metric.id === "nfp";
     const isEarningsYoy = metric.id === "earnings" && reading.id === "yoy";
     const isJoltsLevel = metric.id === "jolts" && reading.id === "level";
@@ -148,6 +170,7 @@
     const values = points.map(point => point.value);
     if (isBar) values.push(0);
     if (showFedTarget) values.push(2);
+    if (showPceMomTarget) values.push(0.17);
     if (isNfp) values.push(15, 20, 25, 30);
     if (isEarningsYoy) values.push(3.0, 3.5);
     if (isJoltsLevel) values.push(720, 1220);
@@ -180,6 +203,10 @@
       const y = yFor(2).toFixed(1);
       return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="us-macro-target-line" />
         <text x="${width - right}" y="${(Number(y) - 4).toFixed(1)}" text-anchor="end" class="us-macro-target-label">2% 目标</text>`;
+    })() : showPceMomTarget ? (() => {
+      const y = yFor(0.17).toFixed(1);
+      return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="us-macro-target-line" />
+        <text x="${width - right}" y="${(Number(y) - 4).toFixed(1)}" text-anchor="end" class="us-macro-target-label">0.17% (≈年化2%)</text>`;
     })() : "";
 
     const nfpBandsSvg = isNfp ? (() => {
@@ -286,7 +313,7 @@
     const readings = metric.readings || [];
     const period = metricPeriod(metric);
     const periodLabel = period ? periodText(period, metric.frequency) : historical ? "历史数据" : readings.some(reading => reading.actual != null) ? "" : "等待同步";
-    const defaultReadingId = metric.id === "earnings" && readings.some(r => r.id === "yoy") ? "yoy" : readings[0]?.id;
+    const defaultReadingId = readings.some(r => r.id === "yoy") ? "yoy" : readings[0]?.id;
     const activeId = activeReadingByMetric[metric.id] && readings.some(r => r.id === activeReadingByMetric[metric.id])
       ? activeReadingByMetric[metric.id] : defaultReadingId;
     const activeReading = readings.find(r => r.id === activeId) || readings[0];
@@ -339,6 +366,28 @@
           <span class="us-macro-norm-chip is-normal">正常安全区 20–24 万人</span>
           <span class="us-macro-norm-chip is-hot">警戒区间 连续冲破 25–30 万人</span>
         </div>
+      </div>`;
+    } else if (metric.id === "core-pce") {
+      const momReading = readings.find(r => r.id === "mom");
+      const { ann3, ann6 } = computeAnnualizedRate(momReading);
+      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
+        <div class="us-macro-nfp-avgs">
+          <span class="us-macro-nfp-stat"><small>近3个月复利年化</small><b>${escapeHtml(ann3 ? ann3.text : "—")}</b></span>
+          <span class="us-macro-nfp-stat"><small>近6个月复利年化</small><b>${escapeHtml(ann6 ? ann6.text : "—")}</b></span>
+        </div>
+        <span class="us-macro-bridge-note">剔除食品与能源，美联储实际紧盯的核心趋势（同比目标 2.0%，月率约 0.17%）。</span>
+      </div>`;
+    } else if (metric.id === "headline-pce") {
+      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
+        <span class="us-macro-bridge-note">含食品与能源，美联储法定 2.0% 物价稳定锚点；短期受油价与菜价扰动较大。</span>
+      </div>`;
+    } else if (metric.id === "real-pce") {
+      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
+        <span class="us-macro-bridge-note">消费的「量」· 剔除涨价后的真实消费支出环比，与上方 PCE「价」对照判断是否只涨价不增量。</span>
+      </div>`;
+    } else if (metric.id === "real-dpi") {
+      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
+        <span class="us-macro-bridge-note">到手「真收入」· 税后剔除通胀的可支配收入环比（留意一次性医保退费等非经常项）。</span>
       </div>`;
     }
 
@@ -486,6 +535,64 @@
     </article>`;
   }
 
+  function detailInflationPairHtml(coreMetric, headlineMetric, options, historical) {
+    const pairKey = coreMetric.id;
+    const seriesChoices = [
+      { key: "core:yoy", label: "核心同比", metric: coreMetric, reading: coreMetric.readings?.find(r => r.id === "yoy") },
+      { key: "core:mom", label: "核心环比", metric: coreMetric, reading: coreMetric.readings?.find(r => r.id === "mom") },
+      { key: "headline:yoy", label: "总体同比", metric: headlineMetric, reading: headlineMetric.readings?.find(r => r.id === "yoy") },
+      { key: "headline:mom", label: "总体环比", metric: headlineMetric, reading: headlineMetric.readings?.find(r => r.id === "mom") },
+    ].filter(item => item.reading);
+    const activeKey = activeReadingByMetric[pairKey] && seriesChoices.some(c => c.key === activeReadingByMetric[pairKey])
+      ? activeReadingByMetric[pairKey] : (seriesChoices[0]?.key || "core:yoy");
+    const active = seriesChoices.find(c => c.key === activeKey) || seriesChoices[0];
+    const coreYoy = coreMetric.readings?.find(r => r.id === "yoy");
+    const coreMom = coreMetric.readings?.find(r => r.id === "mom");
+    const headYoy = headlineMetric.readings?.find(r => r.id === "yoy");
+    const headMom = headlineMetric.readings?.find(r => r.id === "mom");
+    const period = coreYoy?.period || coreMom?.period || headYoy?.period || headMom?.period || null;
+    const periodLabel = period ? periodText(period, "monthly") : historical ? "历史数据" : "等待同步";
+    const points = active?.reading ? slicePoints(active.reading, "monthly", selectedRange) : [];
+    const latestPoint = points[points.length - 1];
+    const defaultReadout = latestPoint ? `${periodText(latestPoint.period, "monthly")} · ${latestPoint.actual}` : (active?.reading?.actual ? `${periodText(active.reading.period, "monthly")} · ${active.reading.actual}` : "—");
+    const tabsHtml = `<div class="us-macro-reading-tabs" role="tablist">${seriesChoices.map(choice =>
+      `<button type="button" class="us-macro-tab${choice.key === activeKey ? " is-active" : ""}" data-macro-reading="${escapeHtml(choice.key)}" data-metric-id="${escapeHtml(pairKey)}">${escapeHtml(choice.label)}</button>`
+    ).join("")}</div>`;
+    const coreUrl = coreMetric.sourceUrl || `https://fred.stlouisfed.org/series/${coreMetric.seriesId}`;
+    const headUrl = headlineMetric.sourceUrl || `https://fred.stlouisfed.org/series/${headlineMetric.seriesId}`;
+
+    return `<article class="us-macro-chart-card" id="metric-${escapeHtml(coreMetric.id)}" data-metric-id="${escapeHtml(coreMetric.id)}">
+      <div class="us-macro-chart-top">
+        <dl class="us-macro-chart-head">
+          <dt><span class="us-macro-step-badge">${escapeHtml(options.step)}</span><span>${escapeHtml(options.title)}</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
+          <dd><span class="us-macro-readings">
+            <span class="us-macro-reading"><small>核心同比</small><strong>${escapeHtml(coreYoy?.actual ?? "—")}</strong></span>
+            <span class="us-macro-reading"><small>核心环比</small><strong>${escapeHtml(coreMom?.actual ?? "—")}</strong></span>
+            <span class="us-macro-reading"><small>总体同比</small><strong>${escapeHtml(headYoy?.actual ?? "—")}</strong></span>
+            <span class="us-macro-reading"><small>总体环比</small><strong>${escapeHtml(headMom?.actual ?? "—")}</strong></span>
+          </span></dd>
+        </dl>
+        <div class="us-macro-fred-links">
+          <a class="us-macro-fred-link" href="${escapeHtml(coreUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(coreMetric.seriesId)} ↗</a>
+          <a class="us-macro-fred-link" href="${escapeHtml(headUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(headlineMetric.seriesId)} ↗</a>
+        </div>
+      </div>
+      <div class="us-macro-nfp-panel">
+        <div class="us-macro-nfp-norms">
+          <span class="us-macro-norm-chip is-hot">${escapeHtml(options.weightChip)}</span>
+        </div>
+        <span class="us-macro-bridge-note">${escapeHtml(options.note)}</span>
+      </div>
+      <div class="us-macro-chart-bar">
+        ${tabsHtml}
+        <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>
+      </div>
+      <div class="us-macro-chart-wrap" data-chart-wrap>
+        ${active?.reading ? buildChartSvg(active.reading, active.metric, "inflation", selectedRange) : ""}
+      </div>
+    </article>`;
+  }
+
   function detailGroupBodyHtml(group, historical) {
     const hasDimensions = group.metrics.some(metric => metric.dimension);
     if (!hasDimensions) {
@@ -499,14 +606,38 @@
       bucket.metrics.push(metric);
     }
     return buckets.map(bucket => {
+      const consumed = new Set();
+      const parts = [];
       const unemp = bucket.metrics.find(m => m.id === "unemployment");
       const part = bucket.metrics.find(m => m.id === "participation");
-      const cardsHtml = unemp && part
-        ? detailSupplyCombinedHtml(unemp, part, historical) + bucket.metrics.filter(m => m.id !== "unemployment" && m.id !== "participation").map(metric => detailMetricHtml(metric, group.id, historical)).join("")
-        : bucket.metrics.map(metric => detailMetricHtml(metric, group.id, historical)).join("");
+      if (unemp && part) {
+        parts.push(detailSupplyCombinedHtml(unemp, part, historical));
+        consumed.add("unemployment"); consumed.add("participation");
+      }
+      const coreCpi = bucket.metrics.find(m => m.id === "core-cpi");
+      const cpi = bucket.metrics.find(m => m.id === "cpi");
+      if (coreCpi && cpi) {
+        parts.push(detailInflationPairHtml(coreCpi, cpi, {
+          step: "03", title: "CPI（核心 / 总体）", weightChip: "占核心 PCE 约 65%",
+          note: "直通主力：核心商品、房租（权重减半）、在外就餐；忽略 CPI 中的医疗、保险与机票。",
+        }, historical));
+        consumed.add("core-cpi"); consumed.add("cpi");
+      }
+      const corePpi = bucket.metrics.find(m => m.id === "core-ppi");
+      const ppi = bucket.metrics.find(m => m.id === "ppi");
+      if (corePpi && ppi) {
+        parts.push(detailInflationPairHtml(corePpi, ppi, {
+          step: "04", title: "PPI（核心 / 总体）", weightChip: "占核心 PCE 约 15–18%",
+          note: "直奔报告底部 Table 2 盯 Group 51（医疗）；Group 41（保险）与 Group 30（机票）仅看极端异动。",
+        }, historical));
+        consumed.add("core-ppi"); consumed.add("ppi");
+      }
+      for (const metric of bucket.metrics) {
+        if (!consumed.has(metric.id)) parts.push(detailMetricHtml(metric, group.id, historical));
+      }
       return `<div class="us-macro-dimension">
         <h3 class="us-macro-dimension-title">${escapeHtml(bucket.label)}</h3>
-        <div class="us-macro-detail-grid">${cardsHtml}</div>
+        <div class="us-macro-detail-grid">${parts.join("")}</div>
       </div>`;
     }).join("");
   }
@@ -625,8 +756,13 @@
 
   function scrollToHashOnce() {
     if (hashScrolled || typeof window === "undefined" || !window.location?.hash) return;
-    let targetId = window.location.hash.slice(1);
-    if (targetId === "metric-participation") targetId = "metric-unemployment";
+    const hashMap = {
+      "metric-participation": "metric-unemployment",
+      "metric-cpi": "metric-core-cpi",
+      "metric-ppi": "metric-core-ppi",
+    };
+    const rawId = window.location.hash.slice(1);
+    const targetId = hashMap[rawId] || rawId;
     if (!targetId.startsWith("metric-")) return;
     const el = document.getElementById?.(targetId);
     if (!el) return;

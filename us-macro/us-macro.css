@@ -1098,6 +1098,48 @@
   font-size: 0.7rem;
   line-height: 1.5;
 }
+#macro-inflation .us-macro-step-badge,
+#macro-inflation .us-macro-dim-tag {
+  background: rgba(138, 79, 61, 0.11);
+  color: var(--accent-dark);
+}
+#macro-inflation .us-macro-dimension-title {
+  border-left-color: rgba(138, 79, 61, 0.45);
+}
+#macro-inflation dl {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#macro-inflation .us-macro-home-row {
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+#macro-inflation .us-macro-home-row:nth-child(4n) {
+  border-right: 0;
+}
+#macro-inflation .us-macro-home-row:nth-last-child(-n+4) {
+  border-bottom: 0;
+}
+@media (max-width: 960px) {
+  #macro-inflation dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #macro-inflation .us-macro-home-row {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  #macro-inflation .us-macro-home-row:nth-child(odd) {
+    border-right: 1px solid var(--line);
+  }
+  #macro-inflation .us-macro-home-row:nth-last-child(-n+2) {
+    border-bottom: 0;
+  }
+}
+@media (max-width: 600px) {
+  #macro-inflation dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 
 
 

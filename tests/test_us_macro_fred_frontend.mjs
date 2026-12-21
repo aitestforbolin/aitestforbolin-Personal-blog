@@ -23,13 +23,15 @@ function mount({ page = false, fail = false, status = "healthy" } = {}) {
   return { grid, updated, quality, listeners, intervals, calls, controls, document };
 }
 
-test("home shows two groups, twelve metrics, sixteen actual values and both PCE rates", async () => {
+test("home shows two groups, fourteen metrics, twenty-two actual values and both PCE rates", async () => {
   const app = mount();
   await new Promise(setImmediate);
   assert.equal((app.grid.innerHTML.match(/<article /g) || []).length, 2);
-  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 12);
-  assert.equal((app.grid.innerHTML.match(/<strong>/g) || []).length, 16);
-  assert.match(app.grid.innerHTML, /核心 PCE Price Index/);
+  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 14);
+  assert.equal((app.grid.innerHTML.match(/<strong>/g) || []).length, 22);
+  assert.match(app.grid.innerHTML, /核心 PCE/);
+  assert.match(app.grid.innerHTML, /实际消费 \(Real PCE\)/);
+  assert.match(app.grid.innerHTML, /实际可支配收入 \(Real DPI\)/);
   assert.match(app.grid.innerHTML, /职位空缺数（JOLTS）/);
   assert.match(app.grid.innerHTML, /空缺\/失业比/);
   assert.match(app.grid.innerHTML, /每周初请失业金/);
@@ -48,10 +50,15 @@ test("detail page uses the same scope and only reads existing history when the W
   assert.match(app.grid.innerHTML, /\+16.5 万人/);
   assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 11);
   assert.match(app.grid.innerHTML, /失业率 × 劳动参与率/);
+  assert.match(app.grid.innerHTML, /CPI（核心 \/ 总体）/);
+  assert.match(app.grid.innerHTML, /PPI（核心 \/ 总体）/);
   assert.match(app.grid.innerHTML, /01 先查底线/);
   assert.match(app.grid.innerHTML, /02–03 需求与增量/);
   assert.match(app.grid.innerHTML, /04 供给校验/);
   assert.match(app.grid.innerHTML, /05 滞后验证/);
+  assert.match(app.grid.innerHTML, /01 最终锚点/);
+  assert.match(app.grid.innerHTML, /02 月中先行/);
+  assert.match(app.grid.innerHTML, /03 量价与收入校验/);
   assert.ok(app.grid.innerHTML.indexOf('id="macro-employment"') < app.grid.innerHTML.indexOf('id="macro-inflation"'));
   assert.match(app.quality.textContent, /历史实际值/);
   assert.ok(app.calls.includes("../data/us-macro-config.json"));
@@ -75,26 +82,29 @@ test("after a live fetch, temporary failure retains FRED values and marks a dela
   assert.equal(app.calls.length, count);
 });
 
-test("home links each metric to detail anchor and detail page renders 11 interactive SVG charts including combined supply and claims zones", async () => {
+test("home links each metric to detail anchor and detail page renders 11 interactive SVG charts including combined supply, CPI/PPI pairs and claims zones", async () => {
   const home = mount();
   await new Promise(setImmediate);
   assert.match(home.grid.innerHTML, /href="us-macro\/#metric-core-cpi"/);
   assert.match(home.grid.innerHTML, /href="us-macro\/#metric-initial-claims"/);
+  assert.match(home.grid.innerHTML, /href="us-macro\/#metric-real-pce"/);
 
   const grid = { innerHTML: "" }, updated = { textContent: "" }, quality = { textContent: "" };
   const root = { querySelector(selector) { return selector === "[data-us-macro-updated]" ? updated : selector === "[data-us-macro-quality]" ? quality : grid; } };
   const document = { hidden: false, querySelector(selector) { return selector === "[data-us-macro-page]" ? root : null; }, addEventListener() {} };
   const sampleHistory = [
-    { period: "2026-07-01", value: 0.2, actual: "+0.2%" },
-    { period: "2026-08-01", value: -0.1, actual: "-0.1%" },
+    { period: "2026-05-01", value: 0.3, actual: "+0.3%" },
+    { period: "2026-06-01", value: 0.3, actual: "+0.3%" },
+    { period: "2026-07-01", value: 0.3, actual: "+0.3%" },
+    { period: "2026-08-01", value: 0.3, actual: "+0.3%" },
     { period: "2026-09-01", value: 0.3, actual: "+0.3%" },
-    { period: "2026-10-17", value: 0.4, actual: "+0.4%" },
+    { period: "2026-10-17", value: 0.3, actual: "+0.3%" },
   ];
   const liveWithHistory = {
     schemaVersion: 3, status: "healthy", lastSuccessAt: "2026-12-15T08:17:00Z",
     groups: config.groups.map(group => ({ ...group, metrics: group.metrics.map(metric => ({
       ...metric, sourceUrl: `https://fred.stlouisfed.org/series/${metric.seriesId}`,
-      readings: metric.readings.map(reading => ({ ...reading, actual: "+0.4%", period: "2026-10-17", status: "ok", history: sampleHistory })),
+      readings: metric.readings.map(reading => ({ ...reading, actual: "+0.3%", period: "2026-10-17", status: "ok", history: sampleHistory })),
     })) })),
   };
   vm.runInNewContext(source, { document, Intl, Date, AbortSignal, setInterval() {}, async fetch(url) {
@@ -110,12 +120,17 @@ test("home links each metric to detail anchor and detail page renders 11 interac
   assert.match(grid.innerHTML, /2022巅峰 ~1,220万/);
   assert.match(grid.innerHTML, /正常 20-24万/);
   assert.match(grid.innerHTML, /警戒 25-30万/);
+  assert.match(grid.innerHTML, /近3个月复利年化<\/small><b>\+3\.7%<\/b>/);
+  assert.match(grid.innerHTML, /近6个月复利年化<\/small><b>\+3\.7%<\/b>/);
+  assert.match(grid.innerHTML, /占核心 PCE 约 65%/);
+  assert.match(grid.innerHTML, /占核心 PCE 约 15–18%/);
   assert.match(grid.innerHTML, /data-macro-reading="vu-ratio"/);
+  assert.match(grid.innerHTML, /data-macro-reading="core:yoy"/);
   assert.match(grid.innerHTML, /data-macro-range="6"/);
   assert.match(grid.innerHTML, /data-macro-range="12"/);
   assert.match(grid.innerHTML, /data-macro-range="24"/);
-  assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/JTSJOL/);
-  assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/ICSA/);
+  assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/PCEC96/);
+  assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/DSPIC96/);
   assert.match(grid.innerHTML, /2026年10月17日/);
   assert.match(grid.innerHTML, /data-macro-reading="yoy"/);
 });

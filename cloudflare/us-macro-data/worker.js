@@ -1,7 +1,7 @@
 // 用途：北京时间周一至周五23:32按配置同步 FRED 实际值，写入 KV 供网页读取。
 const CONFIG_URL = "https://raw.githubusercontent.com/aitestforbolin/aitestforbolin-Personal-blog/main/data/us-macro-config.json";
 const SNAPSHOT_KEY = "us-macro:latest:v1";
-const SNAPSHOT_VERSION = 3;
+const SNAPSHOT_VERSION = 4;
 const HISTORY_LIMIT = 24;
 const HISTORY_LIMIT_WEEKLY = 104;
 const VALID_UNITS = new Set(["lin", "chg", "ch1", "pch", "pc1", "pca", "cch", "cca", "log"]);
@@ -52,7 +52,7 @@ export function validateConfig(config) {
     }
   }
   // 免费计划每次执行最多 50 个子请求，为配置、KV 和有限重试预留余量。
-  if (count > 24) throw new SourceError("too_many_readings");
+  if (count > 30) throw new SourceError("too_many_readings");
   return config;
 }
 
