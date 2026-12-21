@@ -932,6 +932,167 @@ textarea:focus-visible {
   box-shadow: 0 8px 24px rgba(24, 25, 22, 0.25);
 }
 
+/* Dual-tab mode switcher */
+.tk-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: var(--tk-surface);
+  border: 1px solid var(--tk-line);
+  box-shadow: var(--tk-shadow);
+}
+
+.tk-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--tk-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.tk-mode-btn:hover {
+  color: var(--tk-ink);
+  background: var(--tk-surface-soft);
+}
+
+.tk-mode-btn.is-active {
+  background: var(--tk-ink);
+  color: var(--tk-surface);
+}
+
+.tk-mode-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: rgba(24, 25, 22, 0.08);
+  color: inherit;
+}
+
+.tk-mode-btn.is-active .tk-mode-count {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--tk-surface);
+}
+
+/* Skill card accents */
+.tk-risk-badge.is-skill {
+  background: var(--tk-accent-soft);
+  color: var(--tk-accent-dark);
+  border-color: rgba(164, 79, 52, 0.22);
+}
+
+.tk-skill-when {
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--tk-surface-soft);
+  border: 1px solid var(--tk-line);
+  font-size: 0.81rem;
+  color: var(--tk-ink);
+  line-height: 1.5;
+}
+
+.tk-skill-when strong {
+  color: var(--tk-accent-dark);
+}
+
+.tk-skill-id {
+  font-family: var(--tk-mono);
+  font-size: 0.74rem;
+  color: var(--tk-muted);
+}
+
+/* Collapsible background auto-run skills */
+.tk-auto-skills-wrap {
+  margin-top: 28px;
+}
+
+.tk-auto-skills {
+  border-radius: var(--tk-radius);
+  border: 1px solid var(--tk-line);
+  background: var(--tk-surface);
+  overflow: hidden;
+}
+
+.tk-auto-skills summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--tk-muted);
+  list-style: none;
+}
+
+.tk-auto-skills summary::-webkit-details-marker {
+  display: none;
+}
+
+.tk-auto-skills summary:hover {
+  color: var(--tk-ink);
+  background: var(--tk-surface-soft);
+}
+
+.tk-auto-skills-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 18px 18px;
+  border-top: 1px solid var(--tk-line);
+  padding-top: 14px;
+}
+
+.tk-auto-skill-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--tk-surface-soft);
+  border: 1px solid var(--tk-line);
+}
+
+.tk-auto-skill-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.tk-auto-skill-head code {
+  font-weight: 700;
+  color: var(--tk-ink);
+}
+
+.tk-auto-skill-trigger {
+  font-size: 0.72rem;
+  color: var(--tk-muted);
+}
+
+.tk-auto-skill-item p {
+  margin: 0;
+  font-size: 0.79rem;
+  color: var(--tk-muted);
+  line-height: 1.48;
+}
+
 /* Responsive */
 @media (max-width: 980px) {
   .tk-grid {
@@ -939,6 +1100,10 @@ textarea:focus-visible {
   }
 
   .tk-guardrails {
+    grid-template-columns: 1fr;
+  }
+
+  .tk-auto-skills-list {
     grid-template-columns: 1fr;
   }
 }
@@ -952,6 +1117,18 @@ textarea:focus-visible {
 
   .tk-main {
     padding: 22px 16px 56px;
+  }
+
+  .tk-mode-switch {
+    display: flex;
+    width: 100%;
+  }
+
+  .tk-mode-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: 0.84rem;
   }
 
   .tk-grid {

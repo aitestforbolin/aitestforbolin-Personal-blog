@@ -452,5 +452,181 @@ window.BOLIN_TOOLKIT_DATA = {
         { label: "纯图形界面（无需敲命令）", cmd: "两台设备连同 Wi-Fi → 同时打开 LocalSend → 选文件点接收设备" }
       ]
     }
-  ]
+  ],
+  skillKit: {
+    guardrails: [
+      {
+        id: "scenario",
+        icon: "sparkles",
+        title: "按卡点找武器，不背 Skill 名",
+        desc: "遇到决策纠结、代码黑盒、周末复盘或自动发布 403 时，直接扫一眼这面墙就能想起该叫谁。"
+      },
+      {
+        id: "invoke",
+        icon: "bot",
+        title: "一键复制呼出口令",
+        desc: "主动 Skill 不会自己弹出；点「复制呼出口令」贴给 AI，立刻按既定规则启动执行。"
+      },
+      {
+        id: "split",
+        icon: "shield",
+        title: "主动与后台分离",
+        desc: "定时自动运行的 6 个栏目发布与静默捕获 Skill 收在底部折叠区，不挤占日常视线。"
+      }
+    ],
+    categories: [
+      { id: "all", label: "全部主动 Skill", short: "全部" },
+      { id: "decision", label: "决策与分析", short: "决策" },
+      { id: "engineering", label: "代码与工程", short: "工程" },
+      { id: "review", label: "复盘与知识库", short: "复盘" }
+    ],
+    manualSkills: [
+      {
+        id: "model-fusion",
+        name: "model-fusion",
+        title: "多模型并行审议（Fusion）",
+        category: "decision",
+        platform: "Antigravity · OpenRouter",
+        icon: "fusion",
+        accent: "#8f3d2e",
+        whenToUse: "面对重要决策、复杂分析、方案选型，或单一模型回答拿不准方向时",
+        tagline: "并行拉 3 家大模型（Anthropic + OpenAI + DeepSeek）独立作答，自动打印实际美元成本并输出批判性做减法裁判报告。",
+        keywords: "多模型 决策 分析 审议 裁判 对比 fusion OpenRouter Claude OpenAI DeepSeek 做减法",
+        invokePrompt: "请使用 model-fusion（standard 档）帮我审议以下问题，独立对比多模型视角并给出批判性做减法的裁判结论：\n\n___",
+        where: "账号级全局 Skill（Antigravity 任意对话直接呼出；依赖 OpenRouter API）",
+        tips: [
+          "日常决策/分析默认用 standard 档（实测单次约 $0.0025，性价比极高）。",
+          "高风险或影响深远的重大取舍再切 max 档，避免日常滥用高配。",
+          "提问前先把你的真实约束、底线与已有选项写清楚，裁判报告会犀利得多。"
+        ],
+        quickPrompts: [
+          {
+            label: "标准审议（日常高性价比）",
+            cmd: "请用 model-fusion（standard 档）帮我做批判性决策审议：___"
+          },
+          {
+            label: "高配深度审议（重大方向/架构取舍）",
+            cmd: "请用 model-fusion（max 档）深度审议以下重大取舍，重点指出我的盲区与该砍掉的选项：___"
+          }
+        ]
+      },
+      {
+        id: "code-business-lens",
+        name: "code-business-lens",
+        title: "代码业务透视仪",
+        category: "engineering",
+        platform: "Antigravity · 通用",
+        icon: "lens",
+        accent: "#2d6073",
+        whenToUse: "拿到脚本、开源项目或自动化代码，想在不写代码的前提下看懂业务逻辑、发现可调旋钮与隐患时",
+        tagline: "把代码逆向翻译成非程序员一眼看懂的「业务链路 + 可调旋钮 + 安全修改面板」，也可用于借鉴别人项目思路。",
+        keywords: "代码 透视 业务链路 旋钮 脚本 开源项目 非程序员 安全修改 pipeline-map",
+        invokePrompt: "请使用 code-business-lens 透视以下文件/项目，帮我拆解业务链路、可调旋钮、潜在隐患，并给出安全修改面板：\n\n___",
+        where: "账号级全局 Skill（站内 /pipeline-map/ 顶部也已集成一键带入链路文件按钮）",
+        tips: [
+          "修改任何自动化脚本前先透视一遍，看清哪些参数安全可调、哪些改动会牵连下游。",
+          "看到别人好用的开源项目时，也能直接丢给它拆解核心思路和迁移边界。"
+        ],
+        quickPrompts: [
+          {
+            label: "透视单个脚本或项目目录",
+            cmd: "请用 code-business-lens 帮我透视 ___，列出业务链路、可调旋钮和隐患。"
+          },
+          {
+            label: "借鉴外部开源项目思路",
+            cmd: "请用 code-business-lens 拆解这个开源项目的核心业务思路，告诉我哪些部分值得迁移到我自己的系统：___"
+          }
+        ]
+      },
+      {
+        id: "weekly-review",
+        name: "weekly-review",
+        title: "每周复盘与知识库闭环",
+        category: "review",
+        platform: "Antigravity · 跨平台",
+        icon: "review",
+        accent: "#3f6246",
+        whenToUse: "周末拉取一周 DAILY_BUFFER 写标准化周报、把可复用资产沉淀成认知框架、或给 AI 个人知识库做 Diff 更新时",
+        tagline: "四阶段防幻觉复盘闭环：确定性拉取 Gmail 事实底稿 → 模板周报 → 证据锚定沉淀 → AI 个人知识库 Diff 门禁。",
+        keywords: "周报 复盘 每周回顾 认知框架 知识库 Diff DAILY_BUFFER 沉淀",
+        invokePrompt: "请严格按 weekly-review Skill 执行阶段【1 本周回顾 / 2 证据锚定沉淀 / 3 AI 个人知识库增量更新】，目标周期或素材为：___",
+        where: "账号级全局 Skill（内置 scripts/fetch_daily_buffer.py 自动拉全主线程与 _Gemini 线程）",
+        tips: [
+          "每次只指定一个阶段，不越权跳步，不自动覆盖知识库。",
+          "阶段 2 沉淀时坚持以最终产物（仓库/实测记录）为锚，强制输出边界条件与人工抽查建议。",
+          "阶段 3 必须先看 Diff 提案并逐条确认，再生成替换文件。"
+        ],
+        quickPrompts: [
+          {
+            label: "阶段 1：拉取本周底稿并生成周报",
+            cmd: "请按 weekly-review 执行阶段 0+1，拉取 YYYY-MM-DD 至 YYYY-MM-DD 的 DAILY_BUFFER 生成标准周报。"
+          },
+          {
+            label: "阶段 2+3：上传周报后分流沉淀与出 Diff",
+            cmd: "请按 weekly-review 对照我上传的周报和现有 AI 个人知识库，分析哪些值得沉淀入认知框架、哪些需要更新知识库 Diff。"
+          }
+        ]
+      },
+      {
+        id: "github-relay-autopublish",
+        name: "github-relay-autopublish",
+        title: "免 403 中继自动发布范式",
+        category: "engineering",
+        platform: "Antigravity · GitHub Actions",
+        icon: "relay",
+        accent: "#6d4c8a",
+        whenToUse: "新建云端定时发布任务、修复自动化直推 main 遇 HTTP 403，或排查 bot 提交不触发 GitHub Pages 部署时",
+        tagline: "标准化「中继分支 + Actions 可信校验合入 + 幂等重试 + 显式触发 Pages 部署」工程模板，避免重复踩坑。",
+        keywords: "GitHub 403 自动发布 中继分支 Actions Pages 定时任务 无人值守 relay",
+        invokePrompt: "请按 github-relay-autopublish 规范，帮我设计/修复这个无人值守自动发布链路（避开直推 main 403，确保合入后稳定触发 Pages 部署）：\n\n___",
+        where: "账号级全局 Skill（已验证落地于《新发现》nf-publish 自动发布链路）",
+        tips: [
+          "云端/定时 Agent 默认权限推 main 容易撞 403，不要硬改权限，直接走中继分支 + Actions 合入。",
+          "github-actions[bot] 推送的 commit 不会自动触发下游 workflow，务必显式调用 deploy-pages.yml。"
+        ],
+        quickPrompts: [
+          {
+            label: "新建定时发布链路",
+            cmd: "我要新建一个定时发布栏目 ___，请按 github-relay-autopublish 规范设计中继分支与 Actions 合入链路。"
+          },
+          {
+            label: "排查 403 或 Pages 不触发",
+            cmd: "我的定时发布任务出现 push 403 或合入后未触发 Pages 部署，请按 github-relay-autopublish 规范排查修复：___"
+          }
+        ]
+      }
+    ],
+    autoSkills: [
+      {
+        name: "daily-capture",
+        trigger: "每轮对话结束前静默检查",
+        role: "有新决策、已完成工作或认知变化时，自动追加 DAILY_BUFFER 记录至 Gmail"
+      },
+      {
+        name: "cloud-daily-briefing-publisher",
+        trigger: "美股交易日定时任务",
+        role: "撰写市场早报观点并由程序自动合并 Yahoo 行情发布"
+      },
+      {
+        name: "new-findings-publisher",
+        trigger: "每日 07:00（北京时间）",
+        role: "从知识库边缘线索产出《新发现》每日一题长文并经中继分支自动上线"
+      },
+      {
+        name: "polymarket-radar-publisher",
+        trigger: "每日 08:00 / 08:15",
+        role: "Cloudflare 采集 + GPT 分析防同质化 + Actions 合并发布全球热点雷达"
+      },
+      {
+        name: "roundtable-podcast-publisher",
+        trigger: "工作日定时任务",
+        role: "纯中文 YouTube 频道 v3.0 双人平等接力播客脚本与音频发布"
+      },
+      {
+        name: "x-intelligence-publisher",
+        trigger: "每日定时任务",
+        role: "基于 SocialData / TwitterAPI.io 双源素材撰写 X 分类阅读摘要与可参与机会"
+      }
+    ]
+  }
 };

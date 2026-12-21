@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>个人本地工具箱 | Bolin Brief</title>
+    <title>个人武器墙 · Toolkit &amp; Skill Kit | Bolin Brief</title>
     <meta
       name="description"
-      content="Bolin Brief 个人本地开源工具箱：按场景查看电脑可用的免费大牌引擎，一键复制桌面 AI 派单口令，同时保留离线人工兜底步骤与个人流程笔记。"
+      content="Bolin Brief 个人武器墙：一处查看本地开源大牌工具与主动 AI Skill，按场景一键复制派单/呼出口令，保留离线人工兜底手册与个人流程笔记。"
     />
-    <link rel="stylesheet" href="toolkit.css?v=20261218-1" />
+    <link rel="stylesheet" href="toolkit.css?v=20261221-2" />
   </head>
   <body>
     <header class="tk-header">
@@ -17,7 +17,7 @@
           <span class="tk-brand-mark" aria-hidden="true">B</span>
           <span>
             <strong>Bolin Brief</strong>
-            <small>Local Toolkit · 个人本地武器墙</small>
+            <small>Toolkit &amp; Skill Kit · 个人武器墙</small>
           </span>
         </a>
         <nav class="tk-nav" aria-label="快捷入口">
@@ -25,7 +25,7 @@
             type="button"
             class="tk-export-btn"
             id="tk-export-notes-btn"
-            title="把你在各工具里记录的实战流程步骤导出为 Markdown 备份"
+            title="把你在各工具与 Skill 里记录的实战笔记导出为 Markdown 备份"
           >
             导出我的流程笔记
           </button>
@@ -38,16 +38,16 @@
     <main class="tk-main">
       <section class="tk-hero">
         <div class="tk-hero-copy">
-          <p class="tk-eyebrow">Local Open-Source Engines · 免会员 · 隐私不出门</p>
-          <h1>个人本地工具箱</h1>
-          <p class="tk-subtitle">
+          <p class="tk-eyebrow" id="tk-eyebrow">Local Open-Source Engines · 免会员 · 隐私不出门</p>
+          <h1 id="tk-hero-title">个人本地工具箱</h1>
+          <p class="tk-subtitle" id="tk-hero-subtitle">
             不用背命令，也不用懂代码——先看这面图标墙，记住你电脑里能调用哪些免费大牌工具。平时点一下<strong>「复制 AI 口令」</strong>让桌面 AI 替你执行；点开卡片也留好了<strong>离线人工兜底步骤</strong>与<strong>个人流程笔记</strong>，即使没有 AI 也能照着做。
           </p>
         </div>
-        <div class="tk-summary-pill" aria-label="工具箱概览">
+        <div class="tk-summary-pill" aria-label="武器墙概览">
           <div>
             <span class="tk-summary-num" id="tk-total-count">-</span>
-            <span class="tk-summary-label">精选大牌工具</span>
+            <span class="tk-summary-label" id="tk-total-label">精选大牌工具</span>
           </div>
           <div class="tk-summary-divider" aria-hidden="true"></div>
           <div>
@@ -57,7 +57,18 @@
         </div>
       </section>
 
-      <section class="tk-guardrails" id="tk-guardrails" aria-label="本地使用安全三护栏"></section>
+      <nav class="tk-mode-switch" id="tk-mode-switch" role="tablist" aria-label="切换本地工具与 AI Skill">
+        <button type="button" class="tk-mode-btn is-active" role="tab" aria-selected="true" data-mode="tools">
+          <span>本地开源工具</span>
+          <span class="tk-mode-count" id="tk-mode-tools-count">-</span>
+        </button>
+        <button type="button" class="tk-mode-btn" role="tab" aria-selected="false" data-mode="skills">
+          <span>AI Skill 武器库</span>
+          <span class="tk-mode-count" id="tk-mode-skills-count">-</span>
+        </button>
+      </nav>
+
+      <section class="tk-guardrails" id="tk-guardrails" aria-label="使用原则与安全护栏"></section>
 
       <section class="tk-controls" aria-label="筛选与搜索">
         <div class="tk-search-row">
@@ -85,13 +96,15 @@
         <div class="tk-cat-tabs" id="tk-cat-tabs" role="tablist" aria-label="按用途分类"></div>
       </section>
 
-      <section class="tk-grid-wrap" aria-label="工具图标墙">
+      <section class="tk-grid-wrap" aria-label="武器图标墙">
         <div class="tk-grid-meta">
-          <span id="tk-visible-label">正在加载工具箱…</span>
-          <span class="tk-grid-tip">点击任意卡片可展开离线人工手册与个人笔记</span>
+          <span id="tk-visible-label">正在加载…</span>
+          <span class="tk-grid-tip" id="tk-grid-tip">点击任意卡片可展开离线人工手册与个人笔记</span>
         </div>
         <div class="tk-grid" id="tk-grid"></div>
       </section>
+
+      <section class="tk-auto-skills-wrap" id="tk-auto-skills-wrap" hidden></section>
     </main>
 
     <div class="tk-modal-backdrop" id="tk-modal-backdrop" hidden>
@@ -124,7 +137,7 @@
 
     <div class="tk-toast" id="tk-toast" role="status" aria-live="polite" hidden></div>
 
-    <script src="toolkit-data.js?v=20261221-1"></script>
-    <script src="toolkit.js?v=20261221-1"></script>
+    <script src="toolkit-data.js?v=20261221-2"></script>
+    <script src="toolkit.js?v=20261221-2"></script>
   </body>
 </html>
