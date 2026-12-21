@@ -1,0 +1,36 @@
+# 用途：仅为模型对比读取两条原片公开字幕；不调用 Gemini，不写生产。
+name: Read Roundtable Comparison Captions
+on:
+  push:
+    branches: ['test/roundtable-helium-hydrogen-20261221']
+    paths: ['.github/workflows/read-comparison-captions.yml']
+permissions:
+  contents: read
+jobs:
+  captions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet youtube-transcript-api
+      - name: Read available public captions without credentials
+        run: |
+          python - <<'PY'
+          import json
+          from youtube_transcript_api import YouTubeTranscriptApi
+          api=YouTubeTranscriptApi()
+          for vid in ("OLvgebpTlkg","jKmCifU1kVA"):
+              try:
+                  tracks=list(api.list(vid))
+                  choices=[t for t in tracks if t.language_code.startswith("zh")] or tracks[:1]
+                  if not choices:
+                      print("CAPTION_RESULT "+json.dumps({"videoId":vid,"status":"no_tracks"}),flush=True)
+                      continue
+                  t=choices[0]
+                  data=t.fetch().to_raw_data()
+                  print("CAPTION_RESULT "+json.dumps({"videoId":vid,"status":"ok","languageCode":t.language_code,"isGenerated":t.is_generated,"snippets":data},ensure_ascii=False),flush=True)
+              except Exception as exc:
+                  print("CAPTION_RESULT "+json.dumps({"videoId":vid,"status":"unavailable","errorType":type(exc).__name__}),flush=True)
+          PY
