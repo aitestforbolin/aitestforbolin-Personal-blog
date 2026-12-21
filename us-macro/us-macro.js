@@ -82,14 +82,42 @@
     return sharedPeriod.size === 1 ? [...sharedPeriod][0] : null;
   }
 
+  function formatSignedWan(value) {
+    let rounded = Number(value.toFixed(1));
+    if (Object.is(rounded, -0)) rounded = 0;
+    return `${rounded > 0 ? "+" : ""}${rounded.toFixed(1)} 万人`;
+  }
+
+  function computeNfpAverages(reading) {
+    const valid = (Array.isArray(reading?.history) ? reading.history : [])
+      .filter(item => item && typeof item.value === "number" && Number.isFinite(item.value));
+    const avg = count => {
+      if (valid.length < count) return null;
+      const slice = valid.slice(-count);
+      const mean = slice.reduce((sum, item) => sum + item.value, 0) / count;
+      return { value: mean, text: formatSignedWan(mean) };
+    };
+    return { avg3: avg(3), avg12: avg(12) };
+  }
+
   function homeMetricHtml(metric, historical) {
     const readings = metric.readings || [];
     const period = metricPeriod(metric);
     const periodLabel = period ? periodText(period, metric.frequency) : historical ? "历史数据" : readings.some(reading => reading.actual != null) ? "" : "等待同步";
     const dimTag = shortDimension(metric.dimension);
+    let nfpAvgHtml = "";
+    if (metric.id === "nfp" && readings[0]) {
+      const { avg3, avg12 } = computeNfpAverages(readings[0]);
+      if (avg3 || avg12) {
+        nfpAvgHtml = `<div class="us-macro-nfp-home-avgs">
+          ${avg3 ? `<span>近3月均值 <b>${escapeHtml(avg3.text)}</b></span>` : ""}
+          ${avg12 ? `<span>近12月均值 <b>${escapeHtml(avg12.text)}</b></span>` : ""}
+        </div>`;
+      }
+    }
     return `<a class="us-macro-home-row us-macro-home-row-link" href="us-macro/#metric-${escapeHtml(metric.id)}">
       <dt><span class="us-macro-home-name">${escapeHtml(metric.title)}${dimTag ? `<em class="us-macro-dim-tag">${escapeHtml(dimTag)}</em>` : ""}</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
-      <dd><span class="us-macro-readings">${readingsHtml(metric, period)}</span></dd>
+      <dd><span class="us-macro-readings">${readingsHtml(metric, period)}</span>${nfpAvgHtml}</dd>
     </a>`;
   }
 
@@ -109,9 +137,12 @@
     const plotW = width - left - right, plotH = height - top - bottom;
     const isBar = reading.units === "pch" || reading.units === "chg";
     const showFedTarget = groupId === "inflation" && reading.units === "pc1";
+    const isNfp = metric.id === "nfp";
+    const nfpAvgs = isNfp ? computeNfpAverages(reading) : null;
     const values = points.map(point => point.value);
     if (isBar) values.push(0);
     if (showFedTarget) values.push(2);
+    if (isNfp) values.push(15, 20, 25, 30);
     let minVal = Math.min(...values), maxVal = Math.max(...values);
     if (maxVal - minVal < 0.0001) { maxVal += 1; minVal -= 1; }
     const pad = (maxVal - minVal) * 0.14;
@@ -139,6 +170,21 @@
       const y = yFor(2).toFixed(1);
       return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="us-macro-target-line" />
         <text x="${width - right}" y="${(Number(y) - 4).toFixed(1)}" text-anchor="end" class="us-macro-target-label">2% 目标</text>`;
+    })() : "";
+
+    const nfpBandsSvg = isNfp ? (() => {
+      const normTop = yFor(20), normBot = yFor(15);
+      const hotTop = yFor(30), hotBot = yFor(25);
+      const avg12Svg = nfpAvgs?.avg12 ? (() => {
+        const y = yFor(nfpAvgs.avg12.value).toFixed(1);
+        return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="us-macro-avg-line" />
+          <text x="${left + 4}" y="${(Number(y) - 3.5).toFixed(1)}" text-anchor="start" class="us-macro-avg-label">12M均值 ${escapeHtml(nfpAvgs.avg12.text)}</text>`;
+      })() : "";
+      return `<rect x="${left}" y="${hotTop.toFixed(1)}" width="${plotW}" height="${Math.max(1, hotBot - hotTop).toFixed(1)}" class="us-macro-band-hot" />
+        <text x="${width - right - 2}" y="${(hotTop + (hotBot - hotTop) / 2 + 3).toFixed(1)}" text-anchor="end" class="us-macro-band-label is-hot">过热 25-30万</text>
+        <rect x="${left}" y="${normTop.toFixed(1)}" width="${plotW}" height="${Math.max(1, normBot - normTop).toFixed(1)}" class="us-macro-band-normal" />
+        <text x="${width - right - 2}" y="${(normTop + (normBot - normTop) / 2 + 3).toFixed(1)}" text-anchor="end" class="us-macro-band-label is-normal">正常 15-20万</text>
+        ${avg12Svg}`;
     })() : "";
 
     let seriesSvg = "";
@@ -189,7 +235,7 @@
     }).join("");
 
     return `<svg class="us-macro-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="false">
-      ${gridSvg}${fedTargetSvg}${seriesSvg}${xLabelsSvg}${hitsSvg}
+      ${gridSvg}${nfpBandsSvg}${fedTargetSvg}${seriesSvg}${xLabelsSvg}${hitsSvg}
     </svg>`;
   }
 
@@ -210,6 +256,22 @@
       ).join("")}</div>`
       : `<span class="us-macro-chart-unit">${escapeHtml(activeReading?.label || "")}</span>`;
 
+    let nfpBenchmarkHtml = "";
+    if (metric.id === "nfp" && activeReading) {
+      const { avg3, avg12 } = computeNfpAverages(activeReading);
+      nfpBenchmarkHtml = `<div class="us-macro-nfp-panel">
+        <div class="us-macro-nfp-avgs">
+          <span class="us-macro-nfp-stat"><small>近3个月均值</small><b>${escapeHtml(avg3 ? avg3.text : "—")}</b></span>
+          <span class="us-macro-nfp-stat"><small>过去12个月均值</small><b>${escapeHtml(avg12 ? avg12.text : "—")}</b></span>
+        </div>
+        <div class="us-macro-nfp-norms">
+          <span>历史常态参考</span>
+          <span class="us-macro-norm-chip is-normal">正常增速 15–20 万人/月</span>
+          <span class="us-macro-norm-chip is-hot">过热增速 25–30 万人/月</span>
+        </div>
+      </div>`;
+    }
+
     return `<article class="us-macro-chart-card" id="metric-${escapeHtml(metric.id)}" data-metric-id="${escapeHtml(metric.id)}">
       <div class="us-macro-chart-top">
         <dl class="us-macro-chart-head">
@@ -218,6 +280,7 @@
         </dl>
         <a class="us-macro-fred-link" href="${escapeHtml(fredUrl)}" target="_blank" rel="noopener noreferrer">FRED 原表 ↗</a>
       </div>
+      ${nfpBenchmarkHtml}
       <div class="us-macro-chart-bar">
         ${tabsHtml}
         <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>

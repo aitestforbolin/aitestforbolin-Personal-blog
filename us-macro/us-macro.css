@@ -914,4 +914,96 @@
   }
 }
 
+/* 非农新增：近3月/12月动态均值与历史常态区间 */
+.us-macro-nfp-home-avgs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+.us-macro-nfp-home-avgs b {
+  color: var(--text);
+  font-weight: 650;
+}
+.us-macro-nfp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(117, 108, 97, 0.055);
+}
+.us-macro-nfp-avgs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.us-macro-nfp-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.us-macro-nfp-stat small {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+.us-macro-nfp-stat b {
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.us-macro-nfp-norms {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+.us-macro-norm-chip {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.us-macro-norm-chip.is-normal {
+  background: rgba(49, 95, 82, 0.12);
+  color: var(--macro-cooling);
+}
+.us-macro-norm-chip.is-hot {
+  background: rgba(138, 79, 61, 0.12);
+  color: var(--macro-weakening);
+}
+.us-macro-band-normal {
+  fill: rgba(49, 95, 82, 0.1);
+}
+.us-macro-band-hot {
+  fill: rgba(138, 79, 61, 0.1);
+}
+.us-macro-band-label {
+  font-size: 8.5px;
+  font-weight: 600;
+}
+.us-macro-band-label.is-normal {
+  fill: var(--macro-cooling);
+}
+.us-macro-band-label.is-hot {
+  fill: var(--macro-weakening);
+}
+.us-macro-avg-line {
+  stroke: rgba(49, 95, 82, 0.65);
+  stroke-width: 1.1;
+  stroke-dasharray: 4 3;
+}
+.us-macro-avg-label {
+  fill: var(--macro-cooling);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+
 

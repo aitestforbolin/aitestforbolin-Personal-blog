@@ -108,3 +108,43 @@ test("home links each metric to detail anchor and detail page renders 15 interac
   assert.match(grid.innerHTML, /data-macro-reading="yoy"/);
 });
 
+test("nfp dynamically computes 3-month and 12-month averages and shows historical benchmark bands", async () => {
+  const nfpHistory = Array.from({ length: 12 }, (_, idx) => {
+    const val = idx < 9 ? 10 : 20; // 12M avg = (90+60)/12 = 12.5; 3M avg = 60/3 = 20.0
+    const month = String(idx + 1).padStart(2, "0");
+    return { period: `2026-${month}-01`, value: val, actual: `+${val.toFixed(1)} 万人` };
+  });
+  const live = {
+    schemaVersion: 3, status: "healthy", lastSuccessAt: "2026-12-15T08:17:00Z",
+    groups: config.groups.map(group => ({ ...group, metrics: group.metrics.map(metric => ({
+      ...metric, sourceUrl: `https://fred.stlouisfed.org/series/${metric.seriesId}`,
+      readings: metric.readings.map(reading => ({
+        ...reading, actual: metric.id === "nfp" ? "+20.0 万人" : "+0.3%", period: "2026-12-01", status: "ok",
+        history: metric.id === "nfp" ? nfpHistory : [],
+      })),
+    })) })),
+  };
+  for (const page of [false, true]) {
+    const grid = { innerHTML: "" }, updated = { textContent: "" }, quality = { textContent: "" };
+    const root = { querySelector(selector) { return selector === "[data-us-macro-updated]" ? updated : selector === "[data-us-macro-quality]" ? quality : grid; } };
+    const document = { hidden: false, querySelector(selector) { return selector === (page ? "[data-us-macro-page]" : "[data-us-macro-home]") ? root : null; }, addEventListener() {} };
+    vm.runInNewContext(source, { document, Intl, Date, AbortSignal, setInterval() {}, async fetch(url) {
+      if (url.endsWith("us-macro-config.json")) return { ok: true, json: async () => config };
+      return { ok: true, json: async () => live };
+    } });
+    await new Promise(setImmediate);
+    assert.match(grid.innerHTML, /\+20\.0 万人/);
+    assert.match(grid.innerHTML, /\+12\.5 万人/);
+    if (page) {
+      assert.match(grid.innerHTML, /近3个月均值/);
+      assert.match(grid.innerHTML, /过去12个月均值/);
+      assert.match(grid.innerHTML, /正常增速 15–20 万人\/月/);
+      assert.match(grid.innerHTML, /过热增速 25–30 万人\/月/);
+      assert.match(grid.innerHTML, /us-macro-band-normal/);
+      assert.match(grid.innerHTML, /us-macro-band-hot/);
+      assert.match(grid.innerHTML, /12M均值 \+12\.5 万人/);
+    }
+  }
+});
+
+
