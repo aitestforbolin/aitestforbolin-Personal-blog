@@ -85,13 +85,19 @@ for index,v in enumerate(VIDEOS):
                 rec["estimatedHkd"]=round(cost*7.8,6)
             dump(v["videoId"]+"-"+model+"-extraction.json",normalized)
         except Exception as exc:
-            rec.update(status="request_failed",errorType=type(exc).__name__,httpStatus=getattr(exc,"code",None))
+            safe_message = str(getattr(exc,"message","")).replace(KEY,"[REDACTED]")
+            import re
+            safe_message = re.sub(r"https?://\S+","[URL]",safe_message)
+            rec.update(status="request_failed",errorType=type(exc).__name__,httpStatus=getattr(exc,"code",None),errorMessage=safe_message[:1200])
             # 只存安全的错误类型，不写密钥、原始请求 URL 或异常正文。
         finally:
             rec.setdefault("elapsedSeconds",round(time.perf_counter()-tick,3))
             rec["completedAt"]=datetime.now(timezone.utc).isoformat()
             dump("report.json",report)
             print("BENCH_RESULT "+json.dumps(rec,ensure_ascii=False),flush=True)
+        if rec.get("httpStatus") in (400,401,403,404):
+            print("BENCH_CONFIG_BLOCKED "+json.dumps(rec,ensure_ascii=False),flush=True)
+            sys.exit(2)
         time.sleep(4)
 report["completedAt"]=datetime.now(timezone.utc).isoformat()
 report["status"]="completed" if len(report["attempts"])==4 and all(x["status"]=="ok" for x in report["attempts"]) else "incomplete"
