@@ -1,95 +1,193 @@
 {
-  "reportDate": "2026-12-21",
-  "publishedAt": "2026-12-21T08:20:11+08:00",
-  "sourcePacketId": "00c9f934651043911df43725520f8aa6878c566e81dcd71331b32f6ff203ddd2",
-  "summary": "芯片安全立法加速，英伟达治理争议延续；Anthropic迎来指数纳入与发布预期检验，美国通胀数据和古巴局势仍待观察。",
+  "reportDate": "2026-12-22",
+  "publishedAt": "2026-12-22T08:15:41+08:00",
+  "sourcePacketId": "ada79f393d1ad94548704cdc8cf4e2e9c60f1a1863ac7305e2f5d9ce987f5d1e",
+  "summary": "星舰试飞与模型榜单迎来新进展，塞尔维亚组阁临近提名；美国通胀待公布，英伟达治理与Anthropic估值继续受检验。",
   "items": [
+    {
+      "id": "which-company-has-best-ai-model-end-of-2026",
+      "slug": "which-company-has-best-ai-model-end-of-2026",
+      "category": "AI 前沿",
+      "signalType": "前沿分歧",
+      "title": "年底文本模型榜首将属于哪家公司",
+      "whyHotToday": "Arena周一将两款Mistral新模型加入文本等榜单，Anthropic同日发布新一代模型。年底竞争出现新供给，排名仍待评测。",
+      "background": "该盘口比较指定文本榜单的公司归属，不是所有任务的综合能力。模型发布与进入榜单是两回事，编程或智能体排名也不能代替文本结果。",
+      "proView": {
+        "label": "押注领先优势延续",
+        "text": "若现有领先者在新增投票中保持稳定，对手又尚未积累足够样本，短暂关注度变化可能不足以改变年底结算名次。"
+      },
+      "conView": {
+        "label": "押注新模型改变格局",
+        "text": "若新增参赛者在用户盲测中持续获胜，后续票数可能推动排序变化。产品知名度和厂商自评都不能替代真实偏好。"
+      },
+      "sources": [
+        {
+          "publisher": "Arena",
+          "url": "https://arena.ai/company/leaderboard-changelog"
+        },
+        {
+          "publisher": "Anthropic",
+          "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+        }
+      ],
+      "streakDays": 1,
+      "polymarketUrl": "https://polymarket.com/event/which-company-has-best-ai-model-end-of-2026",
+      "marketSnapshot": {
+        "headlineOutcome": "OpenAI",
+        "probability": 66.6,
+        "change24h": -6.8,
+        "volume24hUsd": 453315,
+        "secondaryOutcomes": [
+          {
+            "label": "Anthropic",
+            "probability": 28.0
+          },
+          {
+            "label": "Google",
+            "probability": 5.4
+          },
+          {
+            "label": "Meta",
+            "probability": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "how-many-spacex-starship-launches-reach-space-in-2026",
+      "slug": "how-many-spacex-starship-launches-reach-space-in-2026",
+      "category": "科技商业",
+      "signalType": "概率异动",
+      "title": "星舰全年抵达太空次数会否为五至六次",
+      "whyHotToday": "星舰周一完成新一轮发射，助推器已被发射塔接住，上面级继续在轨飞行。整船回收仍待后续尝试，不能把发射与返航混为一谈。",
+      "background": "该盘口累计全年达到约定太空门槛的发射次数，并非统计历次试飞总数。一次任务的入轨、载荷部署和回收结果也属于不同评价环节。",
+      "proView": {
+        "label": "押注年末次数已趋稳定",
+        "text": "若本次飞行纳入年度统计，剩余日历又不足以组织新的发射，最终区间主要取决于既有任务，继续增加次数的空间有限。"
+      },
+      "conView": {
+        "label": "警惕统计口径与加飞",
+        "text": "若部分任务不满足合约定义，或年底临时新增一次有效发射，累计结果仍可能变化，回收进展不能替代逐次任务核对。"
+      },
+      "sources": [
+        {
+          "publisher": "路透社",
+          "url": "https://www.reuters.com/business/media-telecom/spacex-launches-16th-starship-aiming-first-tower-catch-entire-vehicle-2026-12-21/"
+        },
+        {
+          "publisher": "SpaceX",
+          "url": "https://www.spacex.com/launches/starship-flight-16/"
+        }
+      ],
+      "streakDays": 1,
+      "polymarketUrl": "https://polymarket.com/event/how-many-spacex-starship-launches-reach-space-in-2026",
+      "marketSnapshot": {
+        "headlineOutcome": "5-6",
+        "probability": 99.4,
+        "change24h": 14.3,
+        "volume24hUsd": 32868,
+        "secondaryOutcomes": [
+          {
+            "label": "<5",
+            "probability": 0.1
+          },
+          {
+            "label": "9-10",
+            "probability": 0.1
+          },
+          {
+            "label": "11-12",
+            "probability": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "next-prime-minister-of-serbia-20260629223938642",
+      "slug": "next-prime-minister-of-serbia-20260629223938642",
+      "category": "欧洲安全",
+      "signalType": "概率异动",
+      "title": "绍什基奇会否出任塞尔维亚总理",
+      "whyHotToday": "学生名单议员与学生代表周一晚再度会谈，争议提名修正案因程序问题被撤回。绍什基奇参与协调，正式人选仍待后续程序确认。",
+      "background": "学生阵营的内部提名需要协调基层大会与议员支持，再进入国家组阁程序。获得最多提名只代表竞争位置，不能直接等同于正式出任总理。",
+      "proView": {
+        "label": "押注领先提名整合支持",
+        "text": "若各方接受既定选拔程序，优势候选人可能较容易争取后续背书，减少内部否决，并将初步支持转化为正式任命。"
+      },
+      "conView": {
+        "label": "警惕程序分歧重开谈判",
+        "text": "若基层代表与议员对授权方式仍有冲突，领先者也可能被折中人选替代。协调会议本身不能保证最终投票方向。"
+      },
+      "sources": [
+        {
+          "publisher": "B92",
+          "url": "https://www.b92.net/info/politika/295574/traje-sastanak-poslanika-studentske-liste-i-studenata-ovo-je-kljucna-tema-video/vest"
+        }
+      ],
+      "streakDays": 1,
+      "polymarketUrl": "https://polymarket.com/event/next-prime-minister-of-serbia-20260629223938642",
+      "marketSnapshot": {
+        "headlineOutcome": "Dejan Šoškić",
+        "probability": 84.0,
+        "change24h": 31.1,
+        "volume24hUsd": 271142,
+        "secondaryOutcomes": [
+          {
+            "label": "Danijel Sinani",
+            "probability": 0.5
+          },
+          {
+            "label": "Miloš Pavlović (former dean of FDU)",
+            "probability": 3.5
+          },
+          {
+            "label": "Radomir Saičić",
+            "probability": 0.1
+          }
+        ]
+      }
+    },
     {
       "id": "fed-decision-in-january-20260729233815502",
       "slug": "fed-decision-in-january-20260729233815502",
       "category": "宏观",
       "signalType": "前沿分歧",
       "title": "美联储一月会否继续加息",
-      "whyHotToday": "周日市场前瞻将焦点转向本周美国消费支出物价数据。市场预期通胀仅小幅回落，下一次政策会议能否继续收紧面临新的数据检验。",
-      "background": "美联储此前提高利率，并预示明年可能进一步收紧。个人消费支出物价指数是其重要通胀指标，但数据预测不是已公布结果，也不能直接决定投票。",
+      "whyHotToday": "周一市场前瞻聚焦周三将公布的美国通胀指标和季度经济增速终值。两份数据将补充年初利率判断，目前尚不能当作已公布结果。",
+      "background": "美联储的利率选择同时考察物价压力与经济活动。个人消费支出物价指数是重要参考，单次数据仍须结合趋势及此前紧缩政策的滞后影响。",
       "proView": {
-        "label": "押注通胀降温不足",
-        "text": "若基础物价压力仍明显高于目标，决策者可能担心暂停会强化价格预期，倾向继续收紧而非等待更多月份。"
+        "label": "押注物价黏性支持收紧",
+        "text": "若服务价格和实际需求仍显强劲，决策者可能认为等待会拖慢通胀回落，倾向继续提高利率以压低未来价格压力。"
       },
       "conView": {
-        "label": "押注观察紧缩滞后",
-        "text": "若需求和融资已转弱，通胀又沿下降方向发展，委员可能选择先评估已有加息的累积作用，减少过度紧缩风险。"
+        "label": "押注增长转弱促成暂停",
+        "text": "若消费与融资条件已明显降温，政策委员会可能优先观察已有措施的累积效果，避免在物价回落途中进一步压缩需求。"
       },
       "sources": [
         {
-          "publisher": "金融时报",
-          "url": "https://www.ft.com/content/3ddbd7f4-b1d8-4caa-b22e-88fc77e8cd07"
+          "publisher": "华尔街日报",
+          "url": "https://www.wsj.com/livecoverage/stock-market-today-dow-sp-500-nasdaq-12-21-2026/card/inflation-gdp-data-what-to-watch-during-the-short-holiday-week-WC3TCNH39QoSzwIaHaub"
         }
       ],
-      "streakDays": 1,
+      "streakDays": 2,
       "polymarketUrl": "https://polymarket.com/event/fed-decision-in-january-20260729233815502",
       "marketSnapshot": {
         "headlineOutcome": "25 bps increase",
         "probability": 84.5,
-        "change24h": 2.0,
-        "volume24hUsd": 288035,
+        "change24h": 0.0,
+        "volume24hUsd": 269925,
         "secondaryOutcomes": [
-          {
-            "label": "No change",
-            "probability": 13.5
-          },
           {
             "label": "50+ bps increase",
             "probability": 1.1
           },
           {
+            "label": "50+ bps decrease",
+            "probability": 0.5
+          },
+          {
             "label": "25 bps decrease",
             "probability": 0.4
-          }
-        ]
-      }
-    },
-    {
-      "id": "will-anthropics-valuation-hit-by-december-31",
-      "slug": "will-anthropics-valuation-hit-by-december-31",
-      "category": "AI 前沿",
-      "signalType": "前沿分歧",
-      "title": "Anthropic市值能否突破两万两千五百亿",
-      "whyHotToday": "周末报道聚焦Anthropic周一纳入纳斯达克百强指数，指出被动买入可能与后续解禁形成拉扯。资金驱动能否延续成为估值的新检验。",
-      "background": "指数配置需求可以改变短期供求，却不会直接增加公司的营业收入。股份解禁只是允许出售，实际抛售规模和估值采用的股数口径仍须区分。",
-      "proView": {
-        "label": "押注新增配置持续",
-        "text": "若主动资金在指数纳入后继续增持，新增流通股份又被顺利吸收，买盘可能延续至年底，推动市场给予更高估值。"
-      },
-      "conView": {
-        "label": "警惕被动需求消退",
-        "text": "若配置交易已提前完成，而早期投资者逐步兑现收益，新增供给可能压过买盘，短暂的资金推动便难以延续。"
-      },
-      "sources": [
-        {
-          "publisher": "Investor's Business Daily",
-          "url": "https://www.investors.com/news/technology/anthropic-stock-ant-nasdaq-100-ipo-lockups/"
-        }
-      ],
-      "streakDays": 1,
-      "polymarketUrl": "https://polymarket.com/event/will-anthropics-valuation-hit-by-december-31",
-      "marketSnapshot": {
-        "headlineOutcome": "↑$2.25T",
-        "probability": 38.6,
-        "change24h": -10.3,
-        "volume24hUsd": 52790,
-        "secondaryOutcomes": [
-          {
-            "label": "↑$5.0T",
-            "probability": 0.2
-          },
-          {
-            "label": "↑$2.5T",
-            "probability": 10.0
-          },
-          {
-            "label": "↓$600B",
-            "probability": 0.2
           }
         ]
       }
@@ -100,180 +198,90 @@
       "category": "科技商业",
       "signalType": "前沿分歧",
       "title": "黄仁勋会否于明年六月底前卸任",
-      "whyHotToday": "周日国会议员继续质疑芯片出口管制的执行，总统仍支持黄仁勋。政治支持与持续调查并存，英伟达领导层的问责压力尚未消退。",
-      "background": "黄仁勋在此前离任后获董事会支持复职，公司仍需应对出口合规争议。行政官员的支持不等于司法结论，首席执行官去留也须经过公司治理。",
+      "whyHotToday": "路透周一披露，英伟达股东已提交董事问责与游说透明度提案。治理压力由政治质询延伸至投资者行动，但尚未形成更换管理层的决定。",
+      "background": "黄仁勋此前获董事会支持复职，公司同时继续开展合规调查。针对董事制度的股东提案与首席执行官任免并不相同，后者仍由治理程序决定。",
       "proView": {
-        "label": "押注问责触发调整",
-        "text": "若调查揭示管理层忽视明确风险，股东与监管压力可能叠加，董事会或将再次调整领导层以修复客户和市场信任。"
+        "label": "押注股东施压改变决策",
+        "text": "若主要机构投资者支持加强问责，董事可能重新评估维持现任领导的代价，合规争议也更容易转化为管理层调整。"
       },
       "conView": {
-        "label": "押注整改支持留任",
-        "text": "若公司能证明已执行合理审查，并以合规整改控制损失，董事会可能更看重经营连续性，选择保留创始人领导。"
+        "label": "押注经营连续性占优",
+        "text": "若大股东接受整改安排，且关键客户仍信任现有团队，董事会可能维持领导稳定，制度提案也未必获得足够票数。"
       },
       "sources": [
         {
-          "publisher": "Politico",
-          "url": "https://www.politico.com/news/2026/12/20/howard-lutnick-testimony-tim-scott-reed-turner-01222362"
-        }
-      ],
-      "streakDays": 1,
-      "polymarketUrl": "https://polymarket.com/event/jensen-huang-out-as-nvidia-ceo-again-byptptpt",
-      "marketSnapshot": {
-        "headlineOutcome": "June 30, 2027",
-        "probability": 26.5,
-        "change24h": 0.0,
-        "volume24hUsd": 271257,
-        "secondaryOutcomes": [
-          {
-            "label": "December 31, 2026",
-            "probability": 1.6
-          },
-          {
-            "label": "March 31, 2027",
-            "probability": 18.5
-          },
-          {
-            "label": "December 31, 2027",
-            "probability": 37.5
-          }
-        ]
-      }
-    },
-    {
-      "id": "which-bills-will-become-law-in-2026",
-      "slug": "which-bills-will-become-law-in-2026",
-      "category": "全球政策",
-      "signalType": "概率异动",
-      "title": "芯片安全法案年底前能否成法",
-      "whyHotToday": "参议院周日无异议通过芯片出口管制组合案，众议院计划周一审议类似立法。国会推进速度加快，但总统签署尚非既定结果。",
-      "background": "芯片安全提案要求出口产品具备位置核验等防转运措施。两院通过文本仍须协调一致，再完成总统签署程序，单院通过不等于正式成法。",
-      "proView": {
-        "label": "押注跨党共识提速",
-        "text": "若两院对核心条款已形成一致，年末有限会期也可能足以完成剩余程序，安全事件带来的政治压力会推动快速处理。"
-      },
-      "conView": {
-        "label": "警惕文本与时间障碍",
-        "text": "若两院版本存在差异，或其他议程占用最后会期，协调程序可能拖过年底。广泛支持也不能替代每一步正式表决。"
-      },
-      "sources": [
-        {
-          "publisher": "美联社",
-          "url": "https://apnews.com/article/nvidia-lutnick-huang-export-controls-ai-chips-154d0d0aa1d72b540fdd49ca5e1e7cac"
-        }
-      ],
-      "streakDays": 1,
-      "polymarketUrl": "https://polymarket.com/event/which-bills-will-become-law-in-2026",
-      "marketSnapshot": {
-        "headlineOutcome": "Export-control chip security",
-        "probability": 42.5,
-        "change24h": 29.5,
-        "volume24hUsd": 33506,
-        "secondaryOutcomes": [
-          {
-            "label": "AI-chip export licensing",
-            "probability": 36.5
-          },
-          {
-            "label": "FISA Section 702 reauthorization",
-            "probability": 1.2
-          },
-          {
-            "label": "Film/TV production expensing",
-            "probability": 1.9
-          }
-        ]
-      }
-    },
-    {
-      "id": "cuban-regime-falls-in-2026",
-      "slug": "cuban-regime-falls-in-2026",
-      "category": "美洲政治",
-      "signalType": "前沿分歧",
-      "title": "古巴政权会否在年底前更替",
-      "whyHotToday": "古巴领导人在周末强调防御准备，驻联合国代表周日则表示愿与美国对话。抵抗表态与接触意愿并行，外部施压尚未转成权力交接。",
-      "background": "该盘口关乎现行政权是否终结，不能把领导人个人去留或一次外交让步等同于制度更替。经济压力能否传导至安全与政治结构仍是关键。",
-      "proView": {
-        "label": "押注压力促成裂变",
-        "text": "若内部精英认为现有安排难以维持，外部提供的安全退出条件可能改变其选择，促成谈判过渡或领导集团分裂。"
-      },
-      "conView": {
-        "label": "押注权力结构稳定",
-        "text": "若安全机构仍保持服从，政府又能通过谈判争取缓冲，外部压力可能长期化，年底前出现根本变化的时间有限。"
-      },
-      "sources": [
-        {
-          "publisher": "WSVN",
-          "url": "https://wsvn.com/news/politics/cuban-president-miguel-diaz-canel-warns-us-of-intensive-military-preparations-in-cuba/"
+          "publisher": "路透社",
+          "url": "https://www.reuters.com/legal/government/nvidias-troubles-spur-shareholder-push-boardroom-changes-2026-12-21/"
         },
         {
-          "publisher": "半岛电视台",
-          "url": "https://www.aljazeera.com/news/2026/12/20/cuba-ready-for-dialogue-ambassador-to-un-says"
-        }
-      ],
-      "streakDays": 1,
-      "polymarketUrl": "https://polymarket.com/event/cuban-regime-falls-in-2026",
-      "marketSnapshot": {
-        "headlineOutcome": "December 31, 2026",
-        "probability": 2.5,
-        "change24h": -0.1,
-        "volume24hUsd": 61897,
-        "secondaryOutcomes": [
-          {
-            "label": "December 31, 2027",
-            "probability": 38.5
-          },
-          {
-            "label": "June 30, 2027",
-            "probability": 24.5
-          }
-        ]
-      }
-    },
-    {
-      "id": "next-claude-opus-released-byptptpt-20260923144500000",
-      "slug": "next-claude-opus-released-byptptpt-20260923144500000",
-      "category": "AI 前沿",
-      "signalType": "前沿分歧",
-      "title": "新版Claude Opus会否于年底前发布",
-      "whyHotToday": "周六围绕下一版Opus研究限制的公开争议升温，用户关注误拦截与竞争影响。公司已说明后续产品的安全方向，但仍未公布上线日期。",
-      "background": "该盘口要求满足指定名称及版本的模型公开可用。内部测试、研究规则公告或其他Claude系列更新，都不能直接当成新版Opus已正式发布。",
-      "proView": {
-        "label": "押注部署准备接近完成",
-        "text": "若安全范围与产品规则已经确定，剩余工作可能集中在渠道开放和部署，年底仍可能存在足够时间完成正式上线。"
-      },
-      "conView": {
-        "label": "押注核验延后开放",
-        "text": "若误拦截和安全验证仍需修正，团队可能继续推迟发布。谈及下一款模型说明产品方向，却不能单独证明日程已定。"
-      },
-      "sources": [
-        {
-          "publisher": "Anthropic",
-          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
-        },
-        {
-          "publisher": "TechCrunch",
-          "url": "https://techcrunch.com/2026/12/19/is-anthropic-restricting-ai-research-for-safety-or-to-kneecap-its-competitors/"
+          "publisher": "英伟达",
+          "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Board-Reinstates-Jensen-Huang-as-President-CEO-and-Board-Director/"
         }
       ],
       "streakDays": 2,
-      "polymarketUrl": "https://polymarket.com/event/next-claude-opus-released-byptptpt-20260923144500000",
+      "polymarketUrl": "https://polymarket.com/event/jensen-huang-out-as-nvidia-ceo-again-byptptpt",
       "marketSnapshot": {
-        "headlineOutcome": "December 31",
-        "probability": 63.8,
-        "change24h": -11.1,
-        "volume24hUsd": 45859,
+        "headlineOutcome": "June 30, 2027",
+        "probability": 25.5,
+        "change24h": -1.0,
+        "volume24hUsd": 203928,
         "secondaryOutcomes": [
           {
-            "label": "December 21",
-            "probability": 20.5
+            "label": "December 31, 2026",
+            "probability": 0.9
           },
           {
-            "label": "January 31",
-            "probability": 90.3
+            "label": "March 31, 2027",
+            "probability": 13.5
           },
           {
-            "label": "December 23",
-            "probability": 43.0
+            "label": "December 31, 2027",
+            "probability": 34.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "will-anthropics-valuation-hit-by-december-31",
+      "slug": "will-anthropics-valuation-hit-by-december-31",
+      "category": "AI 前沿",
+      "signalType": "概率异动",
+      "title": "Anthropic市值能否达2.25万亿美元",
+      "whyHotToday": "Anthropic周一正式纳入纳斯达克百强指数，股价却收低，市值重新跌破两万亿美元。被动配置需求未能延续此前上涨，估值受到新检验。",
+      "background": "指数调仓会改变短期买卖需求，却不会直接增加公司的收入。该盘口考察年底前是否触及指定估值门槛，不能把一日收盘价等同于最终结果。",
+      "proView": {
+        "label": "押注调整后重获买盘",
+        "text": "若长期投资者趁波动增加持仓，新增产品又改善收入预期，交易需求可能重新压过卖盘，推动估值恢复并进一步扩张。"
+      },
+      "conView": {
+        "label": "警惕预期兑现后降温",
+        "text": "若资金提前完成配置，后续增长又难以匹配高预期，投资者可能继续降低估值溢价。进入重要指数不保证持续上涨。"
+      },
+      "sources": [
+        {
+          "publisher": "MarketWatch",
+          "url": "https://www.marketwatch.com/story/anthropics-stock-heads-for-worst-day-since-ipo-as-nasdaq-100-inclusion-fails-to-provide-a-lift-3a2d2f85"
+        }
+      ],
+      "streakDays": 2,
+      "polymarketUrl": "https://polymarket.com/event/will-anthropics-valuation-hit-by-december-31",
+      "marketSnapshot": {
+        "headlineOutcome": "↑$2.25T",
+        "probability": 22.8,
+        "change24h": -15.8,
+        "volume24hUsd": 41757,
+        "secondaryOutcomes": [
+          {
+            "label": "↑$3.0T",
+            "probability": 1.4
+          },
+          {
+            "label": "↑$2.5T",
+            "probability": 5.3
+          },
+          {
+            "label": "↓$800B",
+            "probability": 0.9
           }
         ]
       }
