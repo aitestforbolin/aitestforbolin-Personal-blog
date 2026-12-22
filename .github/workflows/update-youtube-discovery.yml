@@ -1,0 +1,77 @@
+# 用途：每两天定时（或手动触发）通过 YouTube Data API v3 更新无算法发现页库存池，过滤 4–30 分钟视频并发布。
+name: Update YouTube Discovery
+
+on:
+  schedule:
+    # 每两天 UTC 22:00（北京时间 06:00）自动更新一次
+    - cron: "0 22 */2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: youtube-discovery-writer
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  update-youtube-discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check YouTube discovery logic
+        run: python -m unittest tests.test_youtube_discovery -v
+
+      - name: Refresh YouTube discovery pool
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python scripts/update_youtube_discovery.py
+
+      - name: Commit updated YouTube discovery pool
+        id: commit
+        run: |
+          if git diff --quiet -- data/youtube-discovery.json; then
+            echo "YouTube discovery pool is already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/youtube-discovery.json
+          git commit -m "Update YouTube discovery pool"
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if git rebase origin/main; then
+              if git push origin HEAD:main; then
+                echo "changed=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            else
+              git rebase --abort
+            fi
+            echo "Push attempt $attempt failed; retrying."
+            sleep $((attempt * 5))
+          done
+
+          echo "Could not push YouTube discovery pool after 3 attempts."
+          exit 1
+
+      - name: Deploy discovery pool through unified Pages
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/deploy_pages.py
