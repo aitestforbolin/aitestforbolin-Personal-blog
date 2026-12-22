@@ -171,7 +171,7 @@ def is_excluded(title: str, tags: set[str]) -> bool:
     lowered = title.lower()
     return any(sub in lowered for sub in EXCLUDED_TITLE_SUBSTRINGS)
 
-#对原始事件去重、过滤噪音并筛掉 24 小时成交额低于 2 万美元的盘口，整理出每个事件最活跃的前 5 个子盘口与单日最大波幅（maxSwing24h），最后按 24 小时成交额倒序截取前 30 个候选。
+# 对原始事件去重、过滤噪音并筛掉 24 小时成交额低于 2 万美元的盘口，整理出每个事件最活跃的前 5 个子盘口与单日最大波幅（maxSwing24h），最后按单日最大波幅倒序（波幅相同时按 24 小时成交额倒序）截取前 30 个候选。
 def build_candidates(
     events: list[dict],
     prev_streaks: dict[str, int],
@@ -240,37 +240,12 @@ def build_candidates(
             }
         )
 
-   # 按 24h 成交额取主力盘口，同时为高波动黑马预留保送名额（最多占 1/4，默认 4 个）
-    by_volume = sorted(candidates, key=lambda x: x["volume24hUsd"], reverse=True)
-    if len(by_volume) <= max_candidates:
-        return by_volume
-
-    swing_quota = min(4, max_candidates // 4)
-    volume_quota = max_candidates - swing_quota
-
-    selected = by_volume[:volume_quota]
-    remaining = by_volume[volume_quota:]
-
-    # 从剩余候选池中按 24h 绝对波幅保送黑马（排除无波动盘口）
-    swing_picks = sorted(
-        [c for c in remaining if (c.get("maxSwing24h") or 0) > 0],
-        key=lambda x: (x.get("maxSwing24h") or 0, x["volume24hUsd"]),
+    # 经过 200 条成交额初筛、噪音黑名单与最低成交额过滤后，直接按单日最大波幅倒序取前 max_candidates（波幅相同时按 24h 成交额倒序）
+    candidates.sort(
+        key=lambda x: (x.get("maxSwing24h") or 0.0, x["volume24hUsd"]),
         reverse=True,
-    )[:swing_quota]
-    selected.extend(swing_picks)
-
-    # 若有波动的候补不足，按成交额顺延补齐到 max_candidates
-    if len(selected) < max_candidates:
-        picked_slugs = {c["slug"] for c in selected}
-        for c in remaining:
-            if c["slug"] not in picked_slugs:
-                selected.append(c)
-                if len(selected) >= max_candidates:
-                    break
-
-    # 最终统一按 24h 成交额倒序输出
-    selected.sort(key=lambda x: x["volume24hUsd"], reverse=True)
-    return selected
+    )
+    return candidates[:max_candidates]
 
 
 #解析命令行参数并按 Asia/Shanghai 时区取当天日期，串联拉取、算连续天数和筛选流程，把最终的候选 JSON 写入文件或直接打印给终端/AI 读取。

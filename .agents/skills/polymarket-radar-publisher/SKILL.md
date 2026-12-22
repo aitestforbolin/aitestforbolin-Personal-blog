@@ -16,12 +16,10 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
    - Candidate filtering, numeric snapshots and streaks are computed by Python. Select only candidate slugs and exact `topMarkets[].label` values. Never fabricate or rewrite market numbers.
 
 2. **Shortlist 6 primary topics + 2 backups**
-   - From the 30 candidates, merge closely related markets into one cohesive entry (using the highest-volume `slug` as primary, e.g. "Israel PM" + "Israeli government formation") and drop pure meme/novelty bets (e.g. aliens).
-   - Focus strictly on: **宏观/央行、地缘与国际政治、科技/AI、重大公共政策或商业事件**.
-   - **Category balance**: 政治与地缘军事（中东、欧洲安全、美洲政治）合并最多 2 条；宏观、科技商业与 AI 前沿合计至少 3 条。不做 2+2+2 分桶配额。
-   - **Sub-topic cap（防同质化）**: 各国央行利率决议每期最多 1 条，只留影响最大的一家，优先美联储、欧央行、英国或日本央行，避开小经济体利率盘；其他同一细分题材（如公司估值、单一地区冲突）每期最多 2 条。
-   - **Streak cutoff**: `streakDays >= 3`（即已连续上榜 2 天）的话题直接跳过，除非当天单日波动达到 20 个百分点以上，或当天正式出结果。
-   - **Ordering**: 新上榜（`streakDays = 1`）的宏观、科技商业与 AI 话题排在前列；连榜老话题和规则争议排在最后。
+   - The 30 candidates have already been filtered by 24h volume (`>= $20,000`) and the noise blacklist, then sorted by `maxSwing24h` descending (tie-broken by 24h volume).
+   - **Swing-first principle**: Prioritize markets with the largest 24h probability swings driven by genuine breaking news or real-world catalysts. Do **not** impose category quotas, sub-topic caps, or `streakDays` cutoffs — if a market has a major probability move, it deserves coverage regardless of topic or previous appearances.
+   - Merge closely related derivative markets of the exact same event into one cohesive entry (using the highest-volume `slug` as primary, e.g. "Israel PM" + "Israeli government formation") and drop pure meme/novelty bets (e.g. aliens).
+   - **Ordering**: Order the 6 items primarily by probability swing magnitude and real-world event significance; place pure rule disputes last.
 
 3. **Research real-world context, swap weak picks, and finalize 6 items**
    - For each shortlisted event, run focused web searches using the available web search tool including the current calendar year and month.

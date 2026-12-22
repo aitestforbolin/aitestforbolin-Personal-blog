@@ -121,6 +121,32 @@ class CollectionTest(unittest.TestCase):
                 path.write_text(json.dumps({"reportDate": previous, "items": [{"slug": "event", "streakDays": 3}]}))
                 self.assertEqual(collector.load_previous_streaks(path, "2026-12-15"), expected)
 
+    def test_candidates_sorted_by_max_swing_then_volume(self):
+        def make_event(slug, vol24, change):
+            return {
+                "slug": slug,
+                "title": f"Event {slug}",
+                "volume24hr": vol24,
+                "volume": vol24 * 10,
+                "tags": [{"label": "Politics"}],
+                "markets": [{
+                    "closed": False,
+                    "outcomePrices": ["0.5", "0.5"],
+                    "oneDayPriceChange": change,
+                    "volume24hr": vol24,
+                    "groupItemTitle": "Yes",
+                }],
+            }
+
+        events = [
+            make_event("flat-giant", 900000, 0.01),
+            make_event("tie-smaller", 30000, -0.15),
+            make_event("tie-larger", 80000, 0.15),
+            make_event("top-mover", 25000, -0.32),
+        ]
+        result = collector.build_candidates(events, {}, max_candidates=3)
+        self.assertEqual([c["slug"] for c in result], ["top-mover", "tie-larger", "tie-smaller"])
+
 
 if __name__ == "__main__":
     unittest.main()
