@@ -17,10 +17,10 @@ const quoteTime = new Intl.DateTimeFormat("zh-CN", {
 });
 let connected = false;
 
-grid.replaceChildren(...markets.map(({symbol, name, unit}) => {
+grid.replaceChildren(...markets.map(({symbol, name, unit, href}) => {
   const link = document.createElement("a");
   link.className = "market-quote-card";
-  link.href = "https://finance.yahoo.com/quote/" + encodeURIComponent(symbol) + "/";
+  link.href = href || ("https://finance.yahoo.com/quote/" + encodeURIComponent(symbol) + "/");
   link.target = "_blank";
   link.rel = "noreferrer";
   link.innerHTML = '<span class="market-quote-primary"><span class="market-quote-heading"><strong></strong><small></small></span>' +
@@ -133,7 +133,8 @@ function connect() {
   const socket = new WebSocket(streamUrl);
   const timeout = window.setTimeout(() => socket.close(), 12000);
   let heartbeat;
-  const subscribe = () => socket.send(JSON.stringify({subscribe: markets.map(({symbol}) => symbol)}));
+  const yahooSymbols = markets.filter(({source}) => source !== "cnbc").map(({symbol}) => symbol);
+  const subscribe = () => socket.send(JSON.stringify({subscribe: yahooSymbols}));
   socket.addEventListener("open", () => {
     window.clearTimeout(timeout);
     connected = true;
