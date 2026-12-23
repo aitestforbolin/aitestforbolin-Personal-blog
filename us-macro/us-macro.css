@@ -1106,18 +1106,56 @@
 #macro-inflation .us-macro-dimension-title {
   border-left-color: rgba(138, 79, 61, 0.45);
 }
-/* 首页方案 A：左右对称两卡（就业 3 项 + 通胀 3 项），半屏清爽速览 */
+#macro-growth .us-macro-step-badge,
+#macro-growth .us-macro-dim-tag {
+  background: rgba(47, 93, 138, 0.11);
+  color: #264d73;
+}
+#macro-growth .us-macro-dimension-title {
+  border-left-color: rgba(47, 93, 138, 0.45);
+}
+.us-macro-bar.is-growth {
+  fill: rgba(47, 93, 138, 0.52);
+  transition: fill 0.12s ease;
+}
+.us-macro-bar.is-growth.is-negative {
+  fill: rgba(138, 79, 61, 0.55);
+}
+.us-macro-bar.is-growth.is-active {
+  fill: #2f5d8a;
+}
+.us-macro-bar.is-growth.is-negative.is-active {
+  fill: #8a4f3d;
+}
+.us-macro-line.is-growth {
+  stroke: #2f5d8a;
+}
+.us-macro-area.is-growth {
+  fill: rgba(47, 93, 138, 0.09);
+}
+.us-macro-dot.is-growth {
+  fill: #fffdf8;
+  stroke: #2f5d8a;
+  stroke-width: 1.8;
+  transition: r 0.12s ease, fill 0.12s ease;
+}
+.us-macro-dot.is-growth.is-active {
+  fill: #2f5d8a;
+}
+/* 首页三栏速览（就业 + 通胀 + 增长） */
 .us-macro-home-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .us-macro-home-card dl,
 #macro-employment dl,
-#macro-inflation dl {
+#macro-inflation dl,
+#macro-growth dl {
   grid-template-columns: minmax(0, 1fr);
 }
 .us-macro-home-card .us-macro-home-row,
 #macro-employment .us-macro-home-row,
-#macro-inflation .us-macro-home-row {
+#macro-inflation .us-macro-home-row,
+#macro-growth .us-macro-home-row {
   min-height: 108px;
   padding: 16px 20px;
   border-right: 0 !important;
@@ -1125,8 +1163,14 @@
 }
 .us-macro-home-card .us-macro-home-row:last-child,
 #macro-employment .us-macro-home-row:last-child,
-#macro-inflation .us-macro-home-row:last-child {
+#macro-inflation .us-macro-home-row:last-child,
+#macro-growth .us-macro-home-row:last-child {
   border-bottom: 0 !important;
+}
+@media (max-width: 1040px) {
+  .us-macro-home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (max-width: 820px) {
   .us-macro-home-grid {

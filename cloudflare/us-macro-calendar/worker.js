@@ -169,7 +169,7 @@ const SERIES = {
 // 映射事件影响等级，并建立原标题到指标系列的索引。
 const FF_IMPACT = { High: ["high", 5], Medium: ["medium", 3] };
 // 宏观看板持续跟踪的核心系列：即使 Forex Factory 某周标为 Low，也一律放行展示。
-const DASHBOARD_SERIES = new Set(["CPI", "PPI", "PCE", "NFP", "JOLTS", "Jobless Claims"]);
+const DASHBOARD_SERIES = new Set(["CPI", "PPI", "PCE", "NFP", "JOLTS", "Jobless Claims", "Retail"]);
 const TITLE_MAP = new Map(Object.entries(SERIES).flatMap(([series, [, , , titles]]) =>
   Object.entries(titles).map(([title, label]) => [title, { series, label }])
 ));

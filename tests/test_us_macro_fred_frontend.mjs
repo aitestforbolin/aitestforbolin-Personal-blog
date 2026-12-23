@@ -23,23 +23,24 @@ function mount({ page = false, fail = false, status = "healthy" } = {}) {
   return { grid, updated, quality, listeners, intervals, calls, controls, document };
 }
 
-test("home shows two groups, six flagship metrics and eight actual values", async () => {
+test("home shows three groups, seven flagship metrics and nine actual values", async () => {
   const app = mount();
   await new Promise(setImmediate);
-  assert.equal((app.grid.innerHTML.match(/<article /g) || []).length, 2);
-  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 6);
-  assert.equal((app.grid.innerHTML.match(/<strong>/g) || []).length, 8);
+  assert.equal((app.grid.innerHTML.match(/<article /g) || []).length, 3);
+  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 7);
+  assert.equal((app.grid.innerHTML.match(/<strong>/g) || []).length, 9);
   assert.match(app.grid.innerHTML, /核心 PCE/);
   assert.match(app.grid.innerHTML, /核心 CPI/);
   assert.match(app.grid.innerHTML, /实际消费 \(Real PCE\)/);
   assert.match(app.grid.innerHTML, /每周初请失业金/);
   assert.match(app.grid.innerHTML, /非农新增/);
   assert.match(app.grid.innerHTML, /失业率/);
+  assert.match(app.grid.innerHTML, /零售销售控制组/);
   assert.doesNotMatch(app.grid.innerHTML, /劳动力总人数|实际裁员数|平均每周工时/);
   assert.match(app.grid.innerHTML, /同比/);
   assert.match(app.grid.innerHTML, /2026年10月/);
   assert.match(app.grid.innerHTML, /\+16.5 万人/);
-  assert.doesNotMatch(app.grid.innerHTML, /预期|前值|经济增长|零售|GDP|ISM|趋势/);
+  assert.doesNotMatch(app.grid.innerHTML, /预期|前值|经济增长|GDP|ISM|趋势/);
   assert.match(app.updated.textContent, /FRED · 周一至周五23:32同步/);
 });
 
@@ -48,7 +49,7 @@ test("detail page uses the same scope and only reads existing history when the W
   await new Promise(setImmediate);
   assert.match(app.updated.textContent, /历史数据 · 自动更新待接通/);
   assert.match(app.grid.innerHTML, /\+16.5 万人/);
-  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 11);
+  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 12);
   assert.match(app.grid.innerHTML, /失业率 × 劳动参与率/);
   assert.match(app.grid.innerHTML, /CPI（核心 \/ 总体）/);
   assert.match(app.grid.innerHTML, /PPI（核心 \/ 总体）/);
@@ -59,10 +60,12 @@ test("detail page uses the same scope and only reads existing history when the W
   assert.match(app.grid.innerHTML, /01 最终锚点/);
   assert.match(app.grid.innerHTML, /02 月中先行/);
   assert.match(app.grid.innerHTML, /03 量价与收入校验/);
+  assert.match(app.grid.innerHTML, /01 消费拐点/);
   assert.ok(app.grid.innerHTML.indexOf('id="macro-employment"') < app.grid.innerHTML.indexOf('id="macro-inflation"'));
+  assert.ok(app.grid.innerHTML.indexOf('id="macro-inflation"') < app.grid.innerHTML.indexOf('id="macro-growth"'));
   assert.match(app.quality.textContent, /历史实际值/);
   assert.ok(app.calls.includes("../data/us-macro-config.json"));
-  assert.doesNotMatch(app.grid.innerHTML, /公布|预期|前值|劳动力总人数|实际裁员数|平均每周工时/);
+  assert.doesNotMatch(app.grid.innerHTML, /公布|预期|劳动力总人数|实际裁员数|平均每周工时/);
 });
 
 test("after a live fetch, temporary failure retains FRED values and marks a delay", async () => {
@@ -82,12 +85,13 @@ test("after a live fetch, temporary failure retains FRED values and marks a dela
   assert.equal(app.calls.length, count);
 });
 
-test("home links each metric to detail anchor and detail page renders 11 interactive SVG charts including combined supply, CPI/PPI pairs and claims zones", async () => {
+test("home links each metric to detail anchor and detail page renders 12 interactive SVG charts including growth line chart, 3M avg and revision", async () => {
   const home = mount();
   await new Promise(setImmediate);
   assert.match(home.grid.innerHTML, /href="us-macro\/#metric-core-cpi"/);
   assert.match(home.grid.innerHTML, /href="us-macro\/#metric-initial-claims"/);
   assert.match(home.grid.innerHTML, /href="us-macro\/#metric-real-pce"/);
+  assert.match(home.grid.innerHTML, /href="us-macro\/#metric-retail-control"/);
 
   const grid = { innerHTML: "" }, updated = { textContent: "" }, quality = { textContent: "" };
   const root = { querySelector(selector) { return selector === "[data-us-macro-updated]" ? updated : selector === "[data-us-macro-quality]" ? quality : grid; } };
@@ -104,7 +108,10 @@ test("home links each metric to detail anchor and detail page renders 11 interac
     schemaVersion: 3, status: "healthy", lastSuccessAt: "2026-12-15T08:17:00Z",
     groups: config.groups.map(group => ({ ...group, metrics: group.metrics.map(metric => ({
       ...metric, sourceUrl: `https://fred.stlouisfed.org/series/${metric.seriesId}`,
-      readings: metric.readings.map(reading => ({ ...reading, actual: "+0.3%", period: "2026-10-17", status: "ok", history: sampleHistory })),
+      readings: metric.readings.map(reading => ({
+        ...reading, actual: "+0.3%", period: "2026-10-17", status: "ok", history: sampleHistory,
+        ...(metric.id === "retail-control" ? { revision: { period: "2026-09-01", before: 0.1, after: 0.3, delta: 0.2 } } : {}),
+      })),
     })) })),
   };
   vm.runInNewContext(source, { document, Intl, Date, AbortSignal, setInterval() {}, async fetch(url) {
@@ -112,7 +119,7 @@ test("home links each metric to detail anchor and detail page renders 11 interac
     return { ok: true, json: async () => liveWithHistory };
   } });
   await new Promise(setImmediate);
-  assert.equal((grid.innerHTML.match(/<svg class="us-macro-svg"/g) || []).length, 11);
+  assert.equal((grid.innerHTML.match(/<svg class="us-macro-svg"/g) || []).length, 12);
   assert.match(grid.innerHTML, /is-dual-left/);
   assert.match(grid.innerHTML, /is-dual-right/);
   assert.match(grid.innerHTML, /双线方向对照/);
@@ -120,6 +127,12 @@ test("home links each metric to detail anchor and detail page renders 11 interac
   assert.match(grid.innerHTML, /2022巅峰 ~1,220万/);
   assert.match(grid.innerHTML, /正常 20-24万/);
   assert.match(grid.innerHTML, /警戒 25-30万/);
+  assert.match(grid.innerHTML, /us-macro-line is-growth/);
+  assert.match(grid.innerHTML, /健康温和 \+0\.2%~\+0\.4%/);
+  assert.match(grid.innerHTML, /≥\+0\.6% 偏热警报/);
+  assert.match(grid.innerHTML, /≤0\.0% 疲软\/熄火/);
+  assert.match(grid.innerHTML, /3M均值 \+0\.3%/);
+  assert.match(grid.innerHTML, /26\/09 \+0\.1% → \+0\.3% \(\+0\.2pp\)/);
   assert.match(grid.innerHTML, /近3个月复利年化<\/small><b>\+3\.7%<\/b>/);
   assert.match(grid.innerHTML, /近6个月复利年化<\/small><b>\+3\.7%<\/b>/);
   assert.match(grid.innerHTML, /占核心 PCE 约 65%/);
@@ -131,6 +144,7 @@ test("home links each metric to detail anchor and detail page renders 11 interac
   assert.match(grid.innerHTML, /data-macro-range="24"/);
   assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/PCEC96/);
   assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/DSPIC96/);
+  assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/RSXFS/);
   assert.match(grid.innerHTML, /2026年10月17日/);
   assert.match(grid.innerHTML, /data-macro-reading="yoy"/);
 });

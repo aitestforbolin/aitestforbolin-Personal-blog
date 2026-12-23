@@ -121,24 +121,62 @@
     return { ann3: compound(3), ann6: compound(6) };
   }
 
+  function computePctAverage(reading, count = 3) {
+    const valid = (Array.isArray(reading?.history) ? reading.history : [])
+      .filter(item => item && typeof item.value === "number" && Number.isFinite(item.value));
+    if (valid.length < count) return null;
+    const slice = valid.slice(-count);
+    const mean = slice.reduce((sum, item) => sum + item.value, 0) / count;
+    return { value: mean, text: formatSignedPct(mean) };
+  }
+
+  function formatRevision(reading) {
+    const rev = reading?.revision;
+    if (rev && rev.period && typeof rev.after === "number" && Number.isFinite(rev.after)) {
+      const p = shortPeriod(rev.period, "monthly");
+      if (typeof rev.before === "number" && Number.isFinite(rev.before) && typeof rev.delta === "number" && Number.isFinite(rev.delta)) {
+        const deltaRounded = Number(rev.delta.toFixed(1));
+        if (Math.abs(deltaRounded) < 0.05) return `${p} 无修正 (${formatSignedPct(rev.after)})`;
+        return `${p} ${formatSignedPct(rev.before)} → ${formatSignedPct(rev.after)} (${deltaRounded > 0 ? "+" : ""}${deltaRounded.toFixed(1)}pp)`;
+      }
+      return `${p} ${formatSignedPct(rev.after)}（下期起自动对比）`;
+    }
+    const valid = (Array.isArray(reading?.history) ? reading.history : [])
+      .filter(item => item && typeof item.value === "number" && Number.isFinite(item.value));
+    if (valid.length >= 2) {
+      const prev = valid[valid.length - 2];
+      return `${shortPeriod(prev.period, "monthly")} ${formatSignedPct(prev.value)}（下期起自动对比）`;
+    }
+    return "—";
+  }
+
   function homeMetricHtml(metric, historical) {
     const readings = metric.readings || [];
     const period = metricPeriod(metric);
     const periodLabel = period ? periodText(period, metric.frequency) : historical ? "历史数据" : readings.some(reading => reading.actual != null) ? "" : "等待同步";
     const dimTag = metric.tag || shortDimension(metric.dimension);
-    let nfpAvgHtml = "";
+    let subAvgHtml = "";
     if (metric.id === "nfp" && readings[0]) {
       const { avg3, avg12 } = computeNfpAverages(readings[0]);
       if (avg3 || avg12) {
-        nfpAvgHtml = `<div class="us-macro-nfp-home-avgs">
+        subAvgHtml = `<div class="us-macro-nfp-home-avgs">
           ${avg3 ? `<span>近3月均值 <b>${escapeHtml(avg3.text)}</b></span>` : ""}
           ${avg12 ? `<span>近12月均值 <b>${escapeHtml(avg12.text)}</b></span>` : ""}
+        </div>`;
+      }
+    } else if (metric.id === "retail-control" && readings[0]) {
+      const avg3 = computePctAverage(readings[0], 3);
+      const revText = formatRevision(readings[0]);
+      if (avg3 || revText !== "—") {
+        subAvgHtml = `<div class="us-macro-nfp-home-avgs">
+          ${avg3 ? `<span>近3月均值 <b>${escapeHtml(avg3.text)}</b></span>` : ""}
+          ${revText !== "—" ? `<span>上月修正 <b>${escapeHtml(revText)}</b></span>` : ""}
         </div>`;
       }
     }
     return `<a class="us-macro-home-row us-macro-home-row-link" href="us-macro/#metric-${escapeHtml(metric.id)}">
       <dt><span class="us-macro-home-name">${escapeHtml(metric.title)}${dimTag ? `<em class="us-macro-dim-tag">${escapeHtml(dimTag)}</em>` : ""}</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
-      <dd><span class="us-macro-readings">${readingsHtml(metric, period)}</span>${nfpAvgHtml}</dd>
+      <dd><span class="us-macro-readings">${readingsHtml(metric, period)}</span>${subAvgHtml}</dd>
     </a>`;
   }
 
@@ -155,10 +193,11 @@
       return `<div class="us-macro-chart-empty">暂无近月序列 · 更新 Worker 后自动展示近 ${range} 个月图表，或点击右上角前往 FRED 查看。</div>`;
     }
     const isClaims = metric.id === "initial-claims";
-    const isWideSingle = isClaims || metric.id === "earnings";
+    const isRetailControl = metric.id === "retail-control";
+    const isWideSingle = isClaims || metric.id === "earnings" || isRetailControl;
     const width = isWideSingle ? 720 : 440, height = isWideSingle ? 196 : 178, left = 52, right = 14, top = 16, bottom = 28;
     const plotW = width - left - right, plotH = height - top - bottom;
-    const isBar = reading.units === "pch" || reading.units === "chg";
+    const isBar = (reading.units === "pch" || reading.units === "chg") && !isRetailControl;
     const isPce = metric.id === "core-pce" || metric.id === "headline-pce";
     const showFedTarget = isPce && reading.units === "pc1";
     const showPceMomTarget = isPce && reading.units === "pch";
@@ -167,6 +206,7 @@
     const isJoltsLevel = metric.id === "jolts" && reading.id === "level";
     const isJoltsRatio = metric.id === "jolts" && reading.id === "vu-ratio";
     const nfpAvgs = isNfp ? computeNfpAverages(reading) : null;
+    const retailAvg3 = isRetailControl ? computePctAverage(reading, 3) : null;
     const values = points.map(point => point.value);
     if (isBar) values.push(0);
     if (showFedTarget) values.push(2);
@@ -176,6 +216,7 @@
     if (isJoltsLevel) values.push(720, 1220);
     if (isJoltsRatio) values.push(1.2, 2.0);
     if (isClaims) values.push(20, 24, 25, 30);
+    if (isRetailControl) values.push(0, 0.2, 0.4, 0.6);
     let minVal = Math.min(...values), maxVal = Math.max(...values);
     if (maxVal - minVal < 0.0001) { maxVal += 1; minVal -= 1; }
     const pad = (maxVal - minVal) * 0.14;
@@ -189,7 +230,7 @@
     const yFor = val => top + ((maxVal - val) / (maxVal - minVal)) * plotH;
     const step = plotW / points.length;
     const xFor = idx => isBar ? left + step * idx + step / 2 : left + (points.length === 1 ? plotW / 2 : (idx / (points.length - 1)) * plotW);
-    const toneClass = groupId === "employment" ? "is-employment" : "is-inflation";
+    const toneClass = groupId === "employment" ? "is-employment" : groupId === "growth" ? "is-growth" : "is-inflation";
     const ticks = [maxVal, isBar && minVal < 0 && maxVal > 0 ? 0 : (maxVal + minVal) / 2, minVal];
 
     const gridSvg = ticks.map(tick => {
@@ -257,6 +298,24 @@
         <text x="${width - right - 2}" y="${(normTop + (normBot - normTop) / 2 + 3).toFixed(1)}" text-anchor="end" class="us-macro-band-label is-normal">正常 20-24万</text>`;
     })() : "";
 
+    const retailControlZonesSvg = isRetailControl ? (() => {
+      const normTop = yFor(0.4), normBot = yFor(0.2);
+      const warmY = yFor(0.6);
+      const stallY = yFor(0.0);
+      const avg3Svg = retailAvg3 ? (() => {
+        const y = yFor(retailAvg3.value).toFixed(1);
+        return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="us-macro-avg-line" />
+          <text x="${left + 4}" y="${(Number(y) - 3.5).toFixed(1)}" text-anchor="start" class="us-macro-avg-label">3M均值 ${escapeHtml(retailAvg3.text)}</text>`;
+      })() : "";
+      return `<rect x="${left}" y="${normTop.toFixed(1)}" width="${plotW}" height="${Math.max(1, normBot - normTop).toFixed(1)}" class="us-macro-band-normal" />
+        <text x="${width - right - 2}" y="${(normTop + (normBot - normTop) / 2 + 3).toFixed(1)}" text-anchor="end" class="us-macro-band-label is-normal">健康温和 +0.2%~+0.4%</text>
+        <line x1="${left}" y1="${warmY.toFixed(1)}" x2="${width - right}" y2="${warmY.toFixed(1)}" class="us-macro-ref-line is-warm" />
+        <text x="${width - right}" y="${(warmY - 4).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-warm">≥+0.6% 偏热警报</text>
+        <line x1="${left}" y1="${stallY.toFixed(1)}" x2="${width - right}" y2="${stallY.toFixed(1)}" class="us-macro-ref-line is-cold" />
+        <text x="${width - right}" y="${(stallY + 11).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-cold">≤0.0% 疲软/熄火</text>
+        ${avg3Svg}`;
+    })() : "";
+
     let seriesSvg = "";
     if (isBar) {
       const zeroY = yFor(0);
@@ -305,7 +364,7 @@
     }).join("");
 
     return `<svg class="us-macro-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="false">
-      ${gridSvg}${nfpBandsSvg}${earningsZonesSvg}${joltsRefSvg}${claimsBandsSvg}${fedTargetSvg}${seriesSvg}${xLabelsSvg}${hitsSvg}
+      ${gridSvg}${nfpBandsSvg}${earningsZonesSvg}${joltsRefSvg}${claimsBandsSvg}${retailControlZonesSvg}${fedTargetSvg}${seriesSvg}${xLabelsSvg}${hitsSvg}
     </svg>`;
   }
 
@@ -389,9 +448,26 @@
       benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
         <span class="us-macro-bridge-note">到手「真收入」· 税后剔除通胀的可支配收入环比（留意一次性医保退费等非经常项）。</span>
       </div>`;
+    } else if (metric.id === "retail-control" && activeReading) {
+      const avg3 = computePctAverage(activeReading, 3);
+      const { ann3 } = computeAnnualizedRate(activeReading);
+      const revText = formatRevision(activeReading);
+      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
+        <div class="us-macro-nfp-avgs">
+          <span class="us-macro-nfp-stat"><small>近3个月均值</small><b>${escapeHtml(avg3 ? `${avg3.text}${ann3 ? `（折合年化 ${ann3.text}）` : ""}` : "—")}</b></span>
+          <span class="us-macro-nfp-stat"><small>上月前值修正</small><b>${escapeHtml(revText)}</b></span>
+        </div>
+        <div class="us-macro-nfp-norms">
+          <span>标尺分区</span>
+          <span class="us-macro-norm-chip is-normal">健康温和 +0.2% ~ +0.4%（年化 2.5%–5%）</span>
+          <span class="us-macro-norm-chip is-hot">偏热警报 ≥ +0.6%（尤其连续 2–3 个月）</span>
+          <span class="us-macro-norm-chip is-cold">疲软 / 熄火 ≤ 0.0%（连续持平或转负）</span>
+        </div>
+        <span class="us-macro-bridge-note">MARTS 零售贸易 (RSXFS) 剔除汽车 (RSMVPD)、加油站 (RSGASS)、建材 (RSBMGESD) 与餐饮服务，聚焦日常商品与电商消费；服务偏刚性，商品消费转弱往往是经济走弱的先行拐点。</span>
+      </div>`;
     }
 
-    const wideClass = metric.id === "initial-claims" || metric.id === "earnings" ? " is-wide" : "";
+    const wideClass = metric.id === "initial-claims" || metric.id === "earnings" || metric.id === "retail-control" ? " is-wide" : "";
     const stepBadge = metric.step ? `<span class="us-macro-step-badge">${escapeHtml(metric.step)}</span>` : "";
     return `<article class="us-macro-chart-card${wideClass}" id="metric-${escapeHtml(metric.id)}" data-metric-id="${escapeHtml(metric.id)}">
       <div class="us-macro-chart-top">
@@ -651,7 +727,8 @@
           readings: metric.readings.map(reading => {
             const value = found?.readings?.find(item => item.id === reading.id);
             return { ...reading, actual: value?.actual ?? null, period: value?.period ?? null,
-              status: value?.status || "unavailable", history: Array.isArray(value?.history) ? value.history : [] };
+              status: value?.status || "unavailable", history: Array.isArray(value?.history) ? value.history : [],
+              revision: value?.revision ?? null };
           }) };
       }) };
     });

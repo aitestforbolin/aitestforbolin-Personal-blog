@@ -71,6 +71,15 @@
           { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true }
         ] }
       ]
+    },
+    {
+      "id": "growth",
+      "title": "增长",
+      "metrics": [
+        { "id": "retail-control", "title": "零售销售控制组", "seriesId": "RSXFS", "subtract": ["RSMVPD", "RSGASS", "RSBMGESD"], "home": true, "step": "01", "tag": "01 消费拐点", "dimension": "01 消费拐点 · 剔除油价与大件噪音，日常商品与电商消费还稳吗？", "readings": [
+          { "id": "mom", "label": "季调环比", "units": "pch", "unit": "%", "precision": 1, "signed": true }
+        ] }
+      ]
     }
   ]
 }

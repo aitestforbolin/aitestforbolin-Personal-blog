@@ -1,7 +1,7 @@
 // 用途：北京时间周一至周五23:32按配置同步 FRED 实际值，写入 KV 供网页读取。
 const CONFIG_URL = "https://raw.githubusercontent.com/aitestforbolin/aitestforbolin-Personal-blog/main/data/us-macro-config.json";
 const SNAPSHOT_KEY = "us-macro:latest:v1";
-const SNAPSHOT_VERSION = 4;
+const SNAPSHOT_VERSION = 5;
 const HISTORY_LIMIT = 24;
 const HISTORY_LIMIT_WEEKLY = 104;
 const VALID_UNITS = new Set(["lin", "chg", "ch1", "pch", "pc1", "pca", "cch", "cca", "log"]);
@@ -42,13 +42,15 @@ export function validateConfig(config) {
     groups.add(group.id);
     for (const metric of group.metrics) {
       if (!metric.id || ids.has(metric.id) || !metric.title || !/^[A-Za-z0-9_]+$/.test(metric.seriesId) || !Array.isArray(metric.readings) || !metric.readings.length) throw new SourceError("invalid_metric");
+      if (metric.subtract !== undefined && (!Array.isArray(metric.subtract) || !metric.subtract.length || metric.subtract.some(s => typeof s !== "string" || !/^[A-Za-z0-9_]+$/.test(s)))) throw new SourceError("invalid_metric");
       ids.add(metric.id);
       const readings = new Set();
       for (const reading of metric.readings) {
         if (!reading.id || readings.has(reading.id) || !reading.label || !VALID_UNITS.has(reading.units) || !Number.isInteger(reading.precision) || reading.precision < 0 || reading.precision > 4 || !Number.isFinite(reading.scale ?? 1) || !(reading.scale ?? 1) || !VALID_DISPLAY_UNITS.has(reading.unit) || (reading.divideBy && !/^[A-Za-z0-9_]+$/.test(reading.divideBy))) throw new SourceError("invalid_reading");
         readings.add(reading.id);
-        count += reading.divideBy ? 2 : 1;
+        if (!metric.subtract) count += reading.divideBy ? 2 : 1;
       }
+      if (metric.subtract) count += 1 + metric.subtract.length;
     }
   }
   // 免费计划每次执行最多 50 个子请求，为配置、KV 和有限重试预留余量。
@@ -77,30 +79,85 @@ function findPrevious(snapshot, metricId, reading) {
     const metric = group.metrics?.find(item => item.id === metricId);
     const old = metric?.readings?.find(item => item.id === reading.id);
     // 口径变化时不能把另一条序列或另一种转换的值作为当前配置的缓存。
-    if (metric?.seriesId && old && metric.seriesId === reading.seriesId && old.units === reading.units && (old.scale ?? 1) === (reading.scale ?? 1) && (old.divideBy || null) === (reading.divideBy || null)) return old;
+    if (metric?.seriesId && old && metric.seriesId === reading.seriesId && JSON.stringify(metric.subtract || null) === JSON.stringify(reading.subtract || null) && old.units === reading.units && (old.scale ?? 1) === (reading.scale ?? 1) && (old.divideBy || null) === (reading.divideBy || null)) return old;
   }
   return null;
 }
 
-async function fetchValidObservations(seriesId, units, limit, apiKey) {
-  const url = new URL("https://api.stlouisfed.org/fred/series/observations");
-  url.search = new URLSearchParams({ series_id: seriesId, api_key: apiKey, file_type: "json", sort_order: "desc", limit: String(limit), units });
-  const payload = await getJson(url.toString());
-  // FRED 用 '.' 表示缺失，必须跳过，不能转换成 0。
-  return (payload.observations || [])
-    .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && typeof item.value === "string" && item.value.trim() && Number.isFinite(Number(item.value)));
+async function fetchValidObservations(seriesId, units, limit, apiKey, seriesCache) {
+  const cacheKey = `${seriesId}:${units}:${limit}`;
+  if (seriesCache?.has(cacheKey)) return seriesCache.get(cacheKey);
+  const promise = (async () => {
+    const url = new URL("https://api.stlouisfed.org/fred/series/observations");
+    url.search = new URLSearchParams({ series_id: seriesId, api_key: apiKey, file_type: "json", sort_order: "desc", limit: String(limit), units });
+    const payload = await getJson(url.toString());
+    // FRED 用 '.' 表示缺失，必须跳过，不能转换成 0。
+    return (payload.observations || [])
+      .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && typeof item.value === "string" && item.value.trim() && Number.isFinite(Number(item.value)));
+  })();
+  if (seriesCache) seriesCache.set(cacheKey, promise);
+  return promise;
 }
 
-async function collectReading(metric, reading, previous, checkedAt, apiKey) {
-  const definition = { ...reading, seriesId: metric.seriesId };
+function transformDerivedSeries(chronological, units) {
+  if (units === "lin") return chronological.map(item => ({ date: item.date, value: String(item.value) })).reverse();
+  if (units === "pch") {
+    const out = [];
+    for (let i = 1; i < chronological.length; i += 1) {
+      const prev = chronological[i - 1].value;
+      if (prev > 0) out.push({ date: chronological[i].date, value: String(((chronological[i].value - prev) / prev) * 100) });
+    }
+    return out.reverse();
+  }
+  if (units === "pc1") {
+    const byDate = new Map(chronological.map(item => [item.date, item.value]));
+    const out = [];
+    for (const item of chronological) {
+      const prevYear = `${Number(item.date.slice(0, 4)) - 1}${item.date.slice(4)}`;
+      const base = byDate.get(prevYear);
+      if (base > 0) out.push({ date: item.date, value: String(((item.value - base) / base) * 100) });
+    }
+    return out.reverse();
+  }
+  throw new SourceError("unsupported_derived_units");
+}
+
+function computeRevision(history, old) {
+  if (!Array.isArray(history) || history.length < 2) return null;
+  const prev = history[history.length - 2];
+  const oldHistory = Array.isArray(old?.history) ? old.history : [];
+  const oldMatch = oldHistory.find(item => item.period === prev.period);
+  if (old?.revision?.period === prev.period && old.revision.before != null) {
+    const delta = Number((prev.value - old.revision.before).toFixed(4));
+    return { period: prev.period, before: old.revision.before, after: prev.value, delta };
+  }
+  if (oldMatch && typeof oldMatch.value === "number" && Number.isFinite(oldMatch.value)) {
+    const delta = Number((prev.value - oldMatch.value).toFixed(4));
+    return { period: prev.period, before: oldMatch.value, after: prev.value, delta };
+  }
+  return { period: prev.period, before: null, after: prev.value, delta: null };
+}
+
+async function collectReading(metric, reading, previous, checkedAt, apiKey, seriesCache) {
+  const definition = { ...reading, seriesId: metric.seriesId, subtract: metric.subtract || null };
   const old = findPrevious(previous, metric.id, definition);
   const historyLimit = metric.frequency === "weekly" ? HISTORY_LIMIT_WEEKLY : HISTORY_LIMIT;
   try {
     let valid;
-    if (reading.divideBy) {
+    if (Array.isArray(metric.subtract) && metric.subtract.length) {
+      const fetchLimit = historyLimit + 16;
+      const lists = await Promise.all([metric.seriesId, ...metric.subtract].map(id => fetchValidObservations(id, "lin", fetchLimit, apiKey, seriesCache)));
+      const [baseList, ...subLists] = lists;
+      const subMaps = subLists.map(list => new Map(list.map(item => [item.date, Number(item.value)])));
+      const chronological = baseList
+        .filter(item => subMaps.every(map => map.has(item.date)))
+        .map(item => ({ date: item.date, value: Number(item.value) - subMaps.reduce((sum, map) => sum + map.get(item.date), 0) }))
+        .reverse();
+      valid = transformDerivedSeries(chronological, reading.units).slice(0, historyLimit);
+    } else if (reading.divideBy) {
       const [numList, denList] = await Promise.all([
-        fetchValidObservations(metric.seriesId, reading.units, historyLimit + 4, apiKey),
-        fetchValidObservations(reading.divideBy, "lin", historyLimit + 6, apiKey),
+        fetchValidObservations(metric.seriesId, reading.units, historyLimit + 4, apiKey, seriesCache),
+        fetchValidObservations(reading.divideBy, "lin", historyLimit + 6, apiKey, seriesCache),
       ]);
       const denMap = new Map(denList.map(item => [item.date, Number(item.value)]));
       valid = numList
@@ -108,7 +165,7 @@ async function collectReading(metric, reading, previous, checkedAt, apiKey) {
         .map(item => ({ date: item.date, value: String(Number(item.value) / denMap.get(item.date)) }))
         .slice(0, historyLimit);
     } else {
-      valid = (await fetchValidObservations(metric.seriesId, reading.units, historyLimit + 4, apiKey)).slice(0, historyLimit);
+      valid = (await fetchValidObservations(metric.seriesId, reading.units, historyLimit + 4, apiKey, seriesCache)).slice(0, historyLimit);
     }
     const observation = valid[0];
     if (!observation) throw new SourceError("no_valid_observation");
@@ -119,12 +176,14 @@ async function collectReading(metric, reading, previous, checkedAt, apiKey) {
       const raw = Number(item.value);
       return { period: item.date, value: Number((raw * scale).toFixed(reading.precision + 2)), actual: formatValue(raw, reading) };
     });
-    return { ...reading, actual: formatValue(value, reading), value: value * scale, period: observation.date, syncedAt: checkedAt, status: "ok", error: null, history };
+    const revision = computeRevision(history, old);
+    return { ...reading, actual: formatValue(value, reading), value: value * scale, period: observation.date, syncedAt: checkedAt, status: "ok", error: null, history, ...(revision ? { revision } : {}) };
   } catch (error) {
     return { ...reading, actual: old?.value != null ? formatValue(old.value / (old.scale ?? 1), reading) : null,
       value: old?.value ?? null, period: old?.period ?? null, syncedAt: old?.syncedAt ?? null,
       status: old?.actual != null ? "stale" : "unavailable", error: error instanceof SourceError ? error.message : "collection_failed",
-      history: Array.isArray(old?.history) ? old.history : [] };
+      history: Array.isArray(old?.history) ? old.history : [],
+      ...(old?.revision ? { revision: old.revision } : {}) };
   }
 }
 
@@ -136,14 +195,16 @@ export async function refresh(env) {
   try {
     const config = validateConfig(await getJson(CONFIG_URL));
     // 分批处理，最多四个上游连接并行，避免超过 Workers 的六连接限制。
+    const seriesCache = new Map();
     const tasks = config.groups.flatMap(group => group.metrics.flatMap(metric => metric.readings.map(reading => ({ metric, reading }))));
     const results = [];
     for (let index = 0; index < tasks.length; index += 4) {
-      results.push(...await Promise.all(tasks.slice(index, index + 4).map(({ metric, reading }) => collectReading(metric, reading, previous, checkedAt, env.FRED_API_KEY))));
+      results.push(...await Promise.all(tasks.slice(index, index + 4).map(({ metric, reading }) => collectReading(metric, reading, previous, checkedAt, env.FRED_API_KEY, seriesCache))));
     }
     let offset = 0;
     const groups = config.groups.map(group => ({ id: group.id, title: group.title, metrics: group.metrics.map(metric => ({
       id: metric.id, title: metric.title, seriesId: metric.seriesId,
+      ...(metric.subtract ? { subtract: metric.subtract } : {}),
       frequency: metric.frequency || "monthly", dimension: metric.dimension || null,
       source: "FRED", sourceUrl: `https://fred.stlouisfed.org/series/${metric.seriesId}`,
       readings: metric.readings.map(() => results[offset++]),
