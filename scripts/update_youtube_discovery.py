@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch a flat pool of 2.5–30 min public YouTube videos from seed channels."""
+"""Fetch an evergreen pool of all-time top 2.5–30 min YouTube videos per seed channel."""
 
 from __future__ import annotations
 
@@ -26,38 +26,31 @@ def parse_iso8601_duration(raw: str | None) -> int | None:
     return int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + int(m.group(3) or 0)
 
 
-def channel_to_uploads_playlist(channel_id: str) -> str:
-    return ("UU" + channel_id[2:]) if channel_id.startswith("UC") and len(channel_id) == 24 else channel_id
-
-
 def api_get(endpoint: str, params: dict) -> dict:
     url = f"{YT_API_BASE}/{endpoint}?{urllib.parse.urlencode(params)}"
-    req = urllib.request.Request(url, headers={"User-Agent": "BolinDiscover/2.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "BolinDiscover/3.0"})
     with urllib.request.urlopen(req, timeout=20) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def fetch_channel_video_ids(api_key: str, channel_id: str, limit: int = 100) -> list[str]:
-    playlist_id = channel_to_uploads_playlist(channel_id)
-    ids: list[str] = []
-    page_token = ""
-    while len(ids) < limit:
-        params = {
-            "part": "contentDetails",
-            "playlistId": playlist_id,
-            "maxResults": str(min(50, limit - len(ids))),
+def fetch_channel_top_video_ids(api_key: str, channel_id: str, limit: int = 50) -> list[str]:
+    """Fetch a channel's all-time most-viewed videos via search.list."""
+    data = api_get(
+        "search",
+        {
+            "part": "id",
+            "channelId": channel_id,
+            "type": "video",
+            "order": "viewCount",
+            "maxResults": str(min(50, limit)),
             "key": api_key,
-        }
-        if page_token:
-            params["pageToken"] = page_token
-        data = api_get("playlistItems", params)
-        for item in data.get("items") or []:
-            vid = (item.get("contentDetails") or {}).get("videoId")
-            if vid:
-                ids.append(vid)
-        page_token = data.get("nextPageToken") or ""
-        if not page_token:
-            break
+        },
+    )
+    ids: list[str] = []
+    for item in data.get("items") or []:
+        vid = (item.get("id") or {}).get("videoId")
+        if vid:
+            ids.append(vid)
     return ids
 
 
@@ -78,13 +71,13 @@ def fetch_videos_meta(api_key: str, video_ids: list[str]) -> dict[str, dict]:
 def collect_videos(config: dict, api_key: str) -> list[dict]:
     min_dur = int(config.get("minDurationSec", 150))
     max_dur = int(config.get("maxDurationSec", 1800))
-    per_ch = int(config.get("perChannel", 20))
+    per_ch = int(config.get("perChannel", 25))
 
     raw_by_channel: list[tuple[dict, list[str]]] = []
     all_ids: list[str] = []
     for ch in config.get("channels") or []:
         try:
-            ids = fetch_channel_video_ids(api_key, ch["channelId"], limit=100)
+            ids = fetch_channel_top_video_ids(api_key, ch["channelId"], limit=50)
             raw_by_channel.append((ch, ids))
             all_ids.extend(ids)
         except Exception as exc:
@@ -140,7 +133,7 @@ def main() -> int:
         "videos": videos,
     }
     OUTPUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Updated {OUTPUT_PATH} ({len(videos)} videos)")
+    print(f"Updated {OUTPUT_PATH} ({len(videos)} evergreen videos)")
     return 0
 
 

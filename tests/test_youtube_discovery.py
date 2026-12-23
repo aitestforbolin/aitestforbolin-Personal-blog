@@ -11,12 +11,6 @@ class YoutubeDiscoveryTests(unittest.TestCase):
         self.assertEqual(mod.parse_iso8601_duration("PT30M"), 1800)
         self.assertIsNone(mod.parse_iso8601_duration(""))
 
-    def test_channel_to_uploads_playlist(self):
-        self.assertEqual(
-            mod.channel_to_uploads_playlist("UCT5C7yaO3RVuOgwP8JVAujQ"),
-            "UUT5C7yaO3RVuOgwP8JVAujQ",
-        )
-
     def test_collect_videos_filters_duration_and_live(self):
         config = {
             "minDurationSec": 150,
@@ -34,8 +28,8 @@ class YoutubeDiscoveryTests(unittest.TestCase):
             "good1": {
                 "id": "good1",
                 "status": {"privacyStatus": "public"},
-                "snippet": {"title": "Good 3m", "liveBroadcastContent": "none"},
-                "contentDetails": {"duration": "PT3M10S"},
+                "snippet": {"title": "Evergreen Classic", "liveBroadcastContent": "none"},
+                "contentDetails": {"duration": "PT12M10S"},
             },
             "long1": {
                 "id": "long1",
@@ -50,12 +44,12 @@ class YoutubeDiscoveryTests(unittest.TestCase):
                 "contentDetails": {"duration": "PT15M"},
             },
         }
-        with patch.object(mod, "fetch_channel_video_ids", return_value=["short1", "good1", "long1", "live1"]), \
+        with patch.object(mod, "fetch_channel_top_video_ids", return_value=["short1", "good1", "long1", "live1"]), \
              patch.object(mod, "fetch_videos_meta", return_value=fake_meta):
             videos = mod.collect_videos(config, "dummy-key")
 
         self.assertEqual([v["id"] for v in videos], ["good1"])
-        self.assertEqual(videos[0]["durationSec"], 190)
+        self.assertEqual(videos[0]["durationSec"], 730)
 
 
 if __name__ == "__main__":

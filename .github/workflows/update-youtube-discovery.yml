@@ -1,10 +1,10 @@
-# 用途：每两天定时（或手动触发）通过 YouTube Data API v3 更新无算法发现页库存池，过滤 4–30 分钟视频并发布。
+# 用途：每月定时（或手动触发）通过 YouTube Data API v3 刷新各频道历史高播放常青视频库（2.5–30 分钟）并发布。
 name: Update YouTube Discovery
 
 on:
   schedule:
-    # 每两天 UTC 22:00（北京时间 06:00）自动更新一次
-    - cron: "0 22 */2 * *"
+    # 每月 1 日 UTC 22:00（北京时间 06:00）刷新一次常青库
+    - cron: "0 22 1 * *"
   workflow_dispatch:
 
 permissions:
