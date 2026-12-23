@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 2,
+  "status": "success",
+  "reportDate": "2026-12-23",
+  "generatedAt": "2026-12-23T09:19:56.904806+08:00",
+  "sourceGeneratedAt": "2026-12-23T00:46:25.416029+00:00",
+  "sourcePostCount": 93,
+  "sourceListCount": 1,
+  "executionLineage": {
+    "runId": "x-intelligence:manual-51211519311",
+    "requestId": "manual-51211519311",
+    "triggerSha": "81ca4a98b330ca1d4ea86693b5c8495a8cf8970d",
+    "githubRunId": 51211519311,
+    "scheduledAt": null,
+    "startedAt": "2026-12-23T00:46:25.415556+00:00",
+    "sourceCheckedAt": "2026-12-23T00:46:27.799998+00:00",
+    "sourceUpdatedAt": "2026-12-23T00:45:19+00:00",
+    "completedAt": "2026-12-23T00:46:27.800081+00:00",
+    "publishedAt": "2026-12-23T09:19:56.904806+08:00"
+  },
+  "executionStatus": {
+    "collection": "success",
+    "validation": "success",
+    "publication": {
+      "status": "success"
+    }
+  },
+  "overview": "今天的讨论集中在 Eclipse 主网退出、BitMine 达成持仓目标后的转向，以及 OKX 安全报告争议。AI 侧关注 OpenAI 游戏开发与金融工具更新、Kimi Flash 发布和 Anthropic 研究限制；整理 5 项退出操作、理财、支付优惠及申请领取事项。",
+  "homeHighlights": [
+    "币安支付与 PayPay 的日本游客 10% 立减活动年底截止，素材称先到先享。",
+    "Eclipse 宣布逐步关闭主网，官方桥发起 ETH 提现的截止时间为北京时间 2027 年 2 月 15 日 20:00。",
+    "币安钱包 R25 Axil Pot 奖励已于 12 月 23 日 08:00 开始，申购门槛为 100 USDC。",
+    "OpenAI 更新金融研究工具及 Office 插件，新增数据源并共享 ChatGPT 会话历史。",
+    "Kimi K3.2 Flash 开始推出，支持 1M 上下文及原生图像、视频输入。"
+  ],
+  "actionItems": [
+    {
+      "title": "币安支付日本游客 PayPay 立减",
+      "type": "活动",
+      "project": "Binance Pay / PayPay",
+      "detail": "官方称日本游客通过币安支付与 PayPay 扫码，可享限时 10% 立减，年底截止、先到先享。素材未说明优惠上限、适用商户或更细资格，需在原帖活动入口核对。",
+      "deadline": "2026-12-31",
+      "sourceUrls": [
+        "https://x.com/binancezh/status/2135297499435086026"
+      ]
+    },
+    {
+      "title": "币安钱包 R25 Axil Pot 奖励",
+      "type": "质押理财",
+      "project": "Binance Wallet / R25 Axil Pot",
+      "detail": "北京时间 12 月 23 日 08:00 至 2027 年 1 月 13 日 07:59，通过币安钱包 RWA 理财申购 R25 Axil Pot 至少 100 USDC，可瓜分价值 10 万美元的 PROS 代币年化提升奖励；素材未承诺固定收益率。",
+      "deadline": "2027-01-13T07:59:00+08:00",
+      "sourceUrls": [
+        "https://x.com/binancezh/status/2135337291480797297"
+      ]
+    },
+    {
+      "title": "Eclipse 关闭主网前撤出资产",
+      "type": "其他",
+      "project": "Eclipse",
+      "detail": "官方桥 ETH 提现最低 0.002 ETH，需等 24 小时；小额余额可查看 Instant 路由，其他代币查看 Nexus，操作时保留两端所需 ETH 手续费。北京时间 2027 年 1 月 15 日 20:00 停止充值、2 月 15 日 20:00 截止发起官方桥提现、2 月 28 日 20:00 截止领取，3 月 31 日 20:00 停止主网交易，此后滞留资产无法通过 L2 提现。",
+      "deadline": "2027-02-15T20:00:00+08:00",
+      "sourceUrls": [
+        "https://x.com/EclipseFND/status/2135250414010331478",
+        "https://x.com/PANewsCN/status/2135252663780421679"
+      ]
+    },
+    {
+      "title": "币安 VIP 新年礼盒开放领取",
+      "type": "活动",
+      "project": "Binance VIP",
+      "detail": "符合资格的 VIP 可前往「我的 VIP」填写收货信息领取新年限定礼盒。官方同时称，将 12 月 3 日至 15 日的资产持仓要求下调 25%，具体资格以原帖公告为准。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/binancezh/status/2135217148817797304",
+        "https://x.com/binancezh/status/2135217151753752837"
+      ]
+    },
+    {
+      "title": "OpenAI Voyager 工作室登记",
+      "type": "其他",
+      "project": "OpenAI Voyager",
+      "detail": "官方向游戏工作室开放首轮早期访问意向登记，可从原帖表单提交。素材未给出截止时间、收费标准或保证入选的条件。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/OpenAI/status/2135496525019255147"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "crypto",
+      "name": "币圈 / Web3",
+      "items": [
+        {
+          "title": "Eclipse 宣布逐步关闭主网",
+          "summary": "Eclipse 基金会宣布停止后续网络开发，并提醒用户撤出资产；充值、官方桥提现与领取将分阶段截止，主网计划于 2027 年 3 月 31 日停止处理交易。Eclipse Labs 将继续开发其他项目。",
+          "sourceUrls": [
+            "https://x.com/EclipseFND/status/2135250414010331478",
+            "https://x.com/PANewsCN/status/2135252663780421679"
+          ]
+        },
+        {
+          "title": "OKX Star 回应 GCSA 安全指控",
+          "summary": "Star 称相关文件并非 OKX 源码，多项报告未核实，并指控 GCSA 未经授权访问 Marketing BI 系统，保留法律行动权。素材主要提供 OKX 一方回应，不能据此确认全部争议。",
+          "sourceUrls": [
+            "https://x.com/star_okx/status/2135369903708266523",
+            "https://x.com/0xStudy/status/2135384272995533097"
+          ]
+        },
+        {
+          "title": "BitMine 完成买币目标后转向质押",
+          "summary": "BlockBeats 称 BitMine 达到约 611.6 万枚 ETH、供应量 5% 后结束本轮买入计划，转向质押收入、股票回购及外部机构服务；出售质押奖励仍是 Tom Lee 此前谈及的可能选择。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2135280427934122134",
+            "https://x.com/PANewsCN/status/2135319110468976672"
+          ]
+        },
+        {
+          "title": "Circle 与 Variational 合作迁往 Arc",
+          "summary": "雨中狂睡称 Circle 承诺投入 3 亿美元，其中 1 亿美元按 15 亿美元完全稀释估值投资，支持 Variational 永续合约 DEX 迁往 Arc；素材未附合作方官方原文。",
+          "sourceUrls": [
+            "https://x.com/0xSleepinRain/status/2135370705781022988"
+          ]
+        },
+        {
+          "title": "brucexu 追踪黑客松奖金被盗",
+          "summary": "brucexu 称已确认一名获奖者的钱包失窃，并发现 492 个钱包存在相似转出模式，抽查 13 个回执均相符；其他钱包是否被盗尚未核实，不能视为已确认受害者总数。",
+          "sourceUrls": [
+            "https://x.com/brucexu_eth/status/2135316925358190742",
+            "https://x.com/brucexu_eth/status/2135317028366131301"
+          ]
+        },
+        {
+          "title": "币安新增四种芯片股永续合约",
+          "summary": "币安宣布推出英特尔、美光、英伟达和 SK 海力士 ADR 的 USDC 计价永续合约，支持全天候交易、最高 20 倍杠杆。产品为衍生品合约。",
+          "sourceUrls": [
+            "https://x.com/binancezh/status/2135257792126808368"
+          ]
+        },
+        {
+          "title": "GMGN 继续扩展多资产交易",
+          "summary": "BlockBeats 专访 GMGN 创始人 Haze，介绍股票永续合约、跨链、支付卡与 GMGN 2.0 架构重构，并讨论从 Meme 工具走向多资产平台的方向。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2135240244173946957"
+          ]
+        },
+        {
+          "title": "Saylor 称 Strategy 没有清算点",
+          "summary": "PANews 转述 Solid Intel 称，Saylor 表示公司没有保证金债务，不存在币价下跌触发的追加保证金或强制卖币贷款安排；这是其对公司融资结构的表述。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2135341447381664149"
+          ]
+        },
+        {
+          "title": "币安钱包推出 R25 理财奖励",
+          "summary": "币安钱包新增 R25 Axil Pot 的 PROS 奖励池，以代币奖励提升参与者收益；日本游客 PayPay 支付立减也仍在进行，具体参与条件见机会栏。",
+          "sourceUrls": [
+            "https://x.com/binancezh/status/2135337291480797297",
+            "https://x.com/binancezh/status/2135297499435086026"
+          ]
+        },
+        {
+          "title": "PANews 回顾交易所多资产转型",
+          "summary": "PANews 年度回顾称，美股及商品合约全年成交达 5.22 万亿美元、为上年约 70 倍，黄金成交最多，个股中闪迪领先；这些为该报道口径，素材未展开统计覆盖范围。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2135256123037093952"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "name": "AI / 科技",
+      "items": [
+        {
+          "title": "OpenAI 展示 GPT-Ada 游戏开发",
+          "summary": "OpenAI 称团队两周内用 GPT-Ada 构建两款游戏，并展示概念图转三维角色及动作调整；其中 Bite Size Town 使用 Unreal Engine 开发，已提供下载入口。",
+          "sourceUrls": [
+            "https://x.com/OpenAI/status/2135495906405532006",
+            "https://x.com/OpenAI/status/2135496491523535063",
+            "https://x.com/OpenAI/status/2135496525019255147"
+          ]
+        },
+        {
+          "title": "OpenAI 更新金融研究与 Office 插件",
+          "summary": "官方宣布加入公司筛选器、更精准搜索，以及 LSEG I/B/E/S 和 Grata Intelligence 数据；Excel、Word、PowerPoint 插件将共享 ChatGPT 历史，可跨应用延续分析。",
+          "sourceUrls": [
+            "https://x.com/OpenAI/status/2135466129850249397",
+            "https://x.com/OpenAI/status/2135466171248025862",
+            "https://x.com/OpenAI/status/2135466216458469736"
+          ]
+        },
+        {
+          "title": "Antigravity 演示手机端 Agent 操作",
+          "summary": "官方手机教程展示远程与本地实例切换、语音启动 /swarm、查看子 Agent 和成果，以及通过 Apps 插件部署应用，并给出 Android、iOS 下载入口。",
+          "sourceUrls": [
+            "https://x.com/antigravity/status/2135502136100217302",
+            "https://x.com/antigravity/status/2135502140407689594"
+          ]
+        },
+        {
+          "title": "Kimi 发布 K3.2 Flash",
+          "summary": "Kimi 官方宣布首款面向日常工作的 Flash 模型，主打速度与成本效益，支持 1M 上下文、原生图像和视频输入，开始在 Work、Code、网页及 App 推出。",
+          "sourceUrls": [
+            "https://x.com/Kimi_Moonshot/status/2135195945151471724",
+            "https://x.com/PANewsCN/status/2135197493537443963"
+          ]
+        },
+        {
+          "title": "OpenAI 要求研究任务具备安全论证",
+          "summary": "OpenAI 称所有涉及推理的研究任务现须由获批安全论证覆盖，并公开最近一次前沿强化学习训练的删节版论证，说明如何以证据支持风险控制。",
+          "sourceUrls": [
+            "https://x.com/OpenAI/status/2135455971493441626"
+          ]
+        },
+        {
+          "title": "Claude Code 团队谈 AI 编程提速",
+          "summary": "PANews 与 BlockBeats 转述 Boris Cherny 称，自己已一年未手写代码，开发快于规划、长期路线图难维持；BlockBeats 还称 Anthropic 转向考察候选人与 AI 协作解题。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2135352654125760692",
+            "https://x.com/PANewsCN/status/2135191737018806651"
+          ]
+        },
+        {
+          "title": "Anthropic 研究限制争议延续",
+          "summary": "PANews 与 BlockBeats 讨论限制外部预训练研究引发的 DeClaude 抵制，并称部分开源项目排除 Claude 使用；这些为媒体转述，素材未附限制条款原文。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2135233760472023541",
+            "https://x.com/BlockBeatsAsia/status/2135188958258848060"
+          ]
+        },
+        {
+          "title": "Opus 5.6 视觉能力与拒答受关注",
+          "summary": "PANews 称 Opus 5.6 的 BenchCAD 2.1 得分由上一代 65.3% 升至 91.4%，并整理三维建模与渲染案例；同帖也提及用户对过度拒答的投诉。素材未附可读测试细节。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2135245320535851425"
+          ]
+        },
+        {
+          "title": "Vitalik 主张 AI 沙盒与权力制衡",
+          "summary": "Vitalik 认为所有 AI 都应在沙盒运行，外部请求需审批；若由其他 AI 监督，还需防止彼此串通。他将应用级 AI 安全与去中心化治理中的权力分立联系起来。",
+          "sourceUrls": [
+            "https://x.com/VitalikButerin/status/2135190961747861970",
+            "https://x.com/PANewsCN/status/2135196227981738275"
+          ]
+        },
+        {
+          "title": "京东注资追觅，金额仍为媒体报道",
+          "summary": "PANews 转述京东声明称将注资追觅、协助恢复经营，俞浩表示将聚焦主业与完善治理；蓝鲸引述知情人士称金额约 20 亿元，双方未回应这一金额的置评请求。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2135305526024225259",
+            "https://x.com/PANewsCN/status/2135354481265279153",
+            "https://x.com/PANewsCN/status/2135360660729160159"
+          ]
+        },
+        {
+          "title": "SpaceX 星舰完整回收获关注",
+          "summary": "AB 发帖称，星舰助推器及飞船先后由同一发射塔回收，本次部署 24 颗星链 V3 卫星。素材未附 SpaceX 官方文字确认，按账号报道记录。",
+          "sourceUrls": [
+            "https://x.com/_FORAB/status/2135537201777975555"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "macro",
+      "name": "宏观 / 美股",
+      "items": [
+        {
+          "title": "芯片出口管制与英特尔订单并受关注",
+          "summary": "nbblock 称出口管制法案已获国会通过、尚待总统签署，涉及许可及设备服务。另有路透引用帖报道英特尔获中国 AI 芯片采购承诺；AB 转述金额 200 亿美元，属采购意向。",
+          "sourceUrls": [
+            "https://x.com/nbblock/status/2135203457099591703",
+            "https://x.com/_FORAB/status/2135370524780122622",
+            "https://x.com/Reuters/status/2135329522836742650"
+          ]
+        },
+        {
+          "title": "Michael Burry 清仓英伟达看涨期权",
+          "summary": "深潮与 BlockBeats 称，Burry 披露已清仓英伟达头寸、在约 208 美元重新做空 Palantir，并增加部分网络安全和金融公司空头；多头则涉及消费、两房及支付公司。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2135252136732561714",
+            "https://x.com/BlockBeatsAsia/status/2135210970402173353"
+          ]
+        },
+        {
+          "title": "Citrini 发布 2027 年交易思路",
+          "summary": "深潮整理 Citrini 的 27 组思路，关注数据中心降噪、Agent 身份验证与本地算力，并讨论新增需求放缓对 AI 硬件订单的影响；这些属于机构展望，并非已发生结果。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2135250582793560149",
+            "https://x.com/citrini/status/2134741540983509239"
+          ]
+        },
+        {
+          "title": "Morningstar 提出五只低估股票",
+          "summary": "深潮转述 Morningstar 节目，列出 AVGO、LHX、CLX、LPLA 和 DVN，并给出其折价与盈利预期观点；原节目同时回顾年度选股及卖出判断，这些估值属于研究方判断。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2135346585206689965",
+            "https://x.com/MorningstarInc/status/2135038067912159633"
+          ]
+        },
+        {
+          "title": "Anthropic 链上仓位与定价受讨论",
+          "summary": "BlockBeats 据 TradingBeats 数据称，Hyperliquid 上 ANT 最大多空账户各持仓约 4,200 万美元；其年度报告另回顾上市前永续合约价格发现，观点不能等同于现货买卖建议。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2135299554723721455",
+            "https://x.com/BlockBeatsAsia/status/2135331450358730798"
+          ]
+        }
+      ]
+    }
+  ]
+}
