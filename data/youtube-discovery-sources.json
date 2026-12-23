@@ -1,45 +1,27 @@
 {
-  "version": 1,
-  "minDurationSec": 240,
+  "minDurationSec": 150,
   "maxDurationSec": 1800,
-  "maxPerChannel": 18,
-  "maxPerWindowChannel": 24,
-  "categories": [
-    { "id": "laugh", "label": "荒谬与好笑", "emoji": "😂" },
-    { "id": "wonder", "label": "意外与惊奇", "emoji": "🤯" },
-    { "id": "craft", "label": "解压与满足", "emoji": "🛠️" },
-    { "id": "world", "label": "世界真奇怪", "emoji": "🌍" },
-    { "id": "sport", "label": "另类竞技与解谜", "emoji": "🏆" },
-    { "id": "art", "label": "表演、音乐与感官", "emoji": "🎭" },
-    { "id": "window", "label": "意外发现窗", "emoji": "✨" }
-  ],
+  "perChannel": 20,
   "channels": [
-    { "name": "Taskmaster", "channelId": "UCT5C7yaO3RVuOgwP8JVAujQ", "category": "laugh" },
-    { "name": "Foil Arms and Hog", "channelId": "UCzb-6smlTg5UPirLdsdQ_cQ", "category": "laugh" },
-    { "name": "Ryan George", "channelId": "UCh9IfI45mmk59eDvSWtuuhQ", "category": "laugh" },
-
-    { "name": "The Slow Mo Guys", "channelId": "UCUK0HBIBWgM2c4vsPhkYY4w", "category": "wonder" },
-    { "name": "Steve Mould", "channelId": "UCEIwxahdLz7bap-VDs9h35A", "category": "wonder" },
-    { "name": "Stuff Made Here", "channelId": "UCj1VqrHhDte54oLgPG4xpuQ", "category": "wonder" },
-
-    { "name": "my mechanics", "channelId": "UCMrMVIBtqFW6O0-MWq26gqw", "category": "craft" },
-    { "name": "Primitive Technology", "channelId": "UCAL3JXZSzSm8AlZyD3nQdBA", "category": "craft" },
-    { "name": "Baumgartner Restoration", "channelId": "UCvZe6ZCbF9xgbbbdkiodPKQ", "category": "craft" },
-
-    { "name": "Great Big Story", "channelId": "UCajXeitgFL-rb5-gXI-aG8Q", "category": "world" },
-    { "name": "Tom Scott", "channelId": "UCBa659QWEk1AI4Tg--mrJ2A", "category": "world" },
-    { "name": "Half as Interesting", "channelId": "UCuCkxoKLYO_EQ2GeFtbM_bw", "category": "world" },
-
-    { "name": "Jelle's Marble Runs", "channelId": "UCYJdpnjuSWVOLgGT9fIzL0g", "category": "sport" },
-    { "name": "World Chase Tag", "channelId": "UCvo8BitSExXgP-eYjXwJvgw", "category": "sport" },
-    { "name": "Chris Ramsay", "channelId": "UCrPUg54jUy1T_wII9jgdRbg", "category": "sport" },
-
-    { "name": "NPR Music", "channelId": "UC4eYXhJI4-7wSWc8UNRwD4A", "category": "art" },
-    { "name": "Every Frame a Painting", "channelId": "UCjFqcJQXGZ6T6sxyFB-5i6A", "category": "art" },
-    { "name": "Babish Culinary Universe", "channelId": "UCJHA_jMfCvEnv-3kRjTCQXw", "category": "art" },
-
-    { "name": "Omeleto", "channelId": "UCTMt7iMWa7jy0fNXIktwyLA", "category": "window", "isWindow": true },
-    { "name": "Short of the Week", "channelId": "UCyp-EzJrdTOd9uNPvmdst-w", "category": "window", "isWindow": true }
-  ],
-  "customPlaylists": []
+    { "name": "Taskmaster", "channelId": "UCT5C7yaO3RVuOgwP8JVAujQ" },
+    { "name": "Foil Arms and Hog", "channelId": "UCzb-6smlTg5UPirLdsdQ_cQ" },
+    { "name": "Ryan George", "channelId": "UCh9IfI45mmk59eDvSWtuuhQ" },
+    { "name": "The Slow Mo Guys", "channelId": "UCUK0HBIBWgM2c4vsPhkYY4w" },
+    { "name": "Steve Mould", "channelId": "UCEIwxahdLz7bap-VDs9h35A" },
+    { "name": "Stuff Made Here", "channelId": "UCj1VqrHhDte54oLgPG4xpuQ" },
+    { "name": "my mechanics", "channelId": "UCMrMVIBtqFW6O0-MWq26gqw" },
+    { "name": "Primitive Technology", "channelId": "UCAL3JXZSzSm8AlZyD3nQdBA" },
+    { "name": "Baumgartner Restoration", "channelId": "UCvZe6ZCbF9xgbbbdkiodPKQ" },
+    { "name": "Great Big Story", "channelId": "UCajXeitgFL-rb5-gXI-aG8Q" },
+    { "name": "Tom Scott", "channelId": "UCBa659QWEk1AI4Tg--mrJ2A" },
+    { "name": "Half as Interesting", "channelId": "UCuCkxoKLYO_EQ2GeFtbM_bw" },
+    { "name": "Jelle's Marble Runs", "channelId": "UCYJdpnjuSWVOLgGT9fIzL0g" },
+    { "name": "World Chase Tag", "channelId": "UCvo8BitSExXgP-eYjXwJvgw" },
+    { "name": "Chris Ramsay", "channelId": "UCrPUg54jUy1T_wII9jgdRbg" },
+    { "name": "NPR Music", "channelId": "UC4eYXhJI4-7wSWc8UNRwD4A" },
+    { "name": "Every Frame a Painting", "channelId": "UCjFqcJQXGZ6T6sxyFB-5i6A" },
+    { "name": "Babish Culinary Universe", "channelId": "UCJHA_jMfCvEnv-3kRjTCQXw" },
+    { "name": "Omeleto", "channelId": "UCTMt7iMWa7jy0fNXIktwyLA" },
+    { "name": "Short of the Week", "channelId": "UCyp-EzJrdTOd9uNPvmdst-w" }
+  ]
 }

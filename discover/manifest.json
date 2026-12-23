@@ -1,5 +1,5 @@
 {
-  "name": "Tonight · YouTube Discover",
+  "name": "Tonight · YouTube 发现",
   "short_name": "Tonight",
   "start_url": "./",
   "scope": "./",
@@ -8,10 +8,14 @@
   "theme_color": "#0e1015",
   "icons": [
     {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
       "src": "icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }

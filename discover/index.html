@@ -3,40 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Tonight · 无算法发现</title>
-    <meta name="description" content="每天 4 张无算法 YouTube 放松卡片，跳过首页推荐，直达原生播放。" />
+    <title>Tonight · YouTube 发现</title>
     <meta name="theme-color" content="#0e1015" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Tonight" />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" type="image/svg+xml" href="icon.svg" />
-    <link rel="apple-touch-icon" href="icon.svg" />
-    <link rel="stylesheet" href="discover.css?v=20261222-1" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="stylesheet" href="discover.css?v=20261223-simple" />
   </head>
   <body>
     <main class="shell">
       <header class="topbar">
-        <div>
-          <p class="eyebrow" id="dateLabel">TONIGHT</p>
-          <h1>Something a little different.</h1>
-        </div>
-        <a class="home-pill" href="../" aria-label="返回 Bolin Brief">Bolin Brief</a>
+        <h1>Tonight</h1>
+        <a class="home-pill" href="../">Bolin Brief</a>
       </header>
 
       <section class="deck" id="cardDeck" aria-live="polite">
-        <p class="status-msg">正在准备今晚的 4 张卡片…</p>
+        <p class="status-msg">正在加载…</p>
       </section>
 
       <footer class="controls">
         <button type="button" class="deal-btn" id="rerollBtn" hidden>换一批</button>
-        <p class="meta-line" id="poolMeta"></p>
-        <div class="sub-actions">
-          <button type="button" class="text-btn" id="resetBtn">重置本机已看记录</button>
-        </div>
+        <button type="button" class="text-btn" id="resetBtn" hidden>清空已看记录</button>
       </footer>
     </main>
 
-    <script src="discover.js?v=20261222-1" defer></script>
+    <script src="discover.js?v=20261223-simple" defer></script>
   </body>
 </html>
