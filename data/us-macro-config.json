@@ -76,8 +76,17 @@
       "id": "growth",
       "title": "增长",
       "metrics": [
-        { "id": "retail-control", "title": "零售销售控制组", "seriesId": "RSXFS", "subtract": ["RSMVPD", "RSGASS", "RSBMGESD"], "home": true, "step": "01", "tag": "01 消费拐点", "dimension": "01 消费拐点 · 剔除油价与大件噪音，日常商品与电商消费还稳吗？", "readings": [
+        { "id": "retail-control", "title": "零售销售控制组", "seriesId": "RSXFS", "subtract": ["RSMVPD", "RSGASS", "RSBMGESD"], "home": true, "step": "01", "tag": "01 商品拐点", "dimension": "01 商品消费拐点 · 剔除油价与大件噪音，日常商品与电商消费还稳吗？", "readings": [
           { "id": "mom", "label": "季调环比", "units": "pch", "unit": "%", "precision": 1, "signed": true }
+        ] },
+        { "id": "ism-services-pmi", "title": "ISM 服务业 PMI", "source": "ISM", "seriesId": "ISM_SVC_PMI", "ismKey": "pmi", "home": true, "step": "02", "tag": "02 服务景气", "dimension": "02 服务业预警 · 整体景气、新订单后劲与成本压力如何？", "readings": [
+          { "id": "level", "label": "总指数", "units": "lin", "unit": "", "precision": 1, "signed": false }
+        ] },
+        { "id": "ism-services-new-orders", "title": "ISM 服务业新订单", "source": "ISM", "seriesId": "ISM_SVC_NEWORD", "ismKey": "new_orders", "step": "02", "tag": "02 服务需求", "dimension": "02 服务业预警 · 整体景气、新订单后劲与成本压力如何？", "readings": [
+          { "id": "level", "label": "新订单", "units": "lin", "unit": "", "precision": 1, "signed": false }
+        ] },
+        { "id": "ism-services-prices", "title": "ISM 服务业价格支付", "source": "ISM", "seriesId": "ISM_SVC_PRICES", "ismKey": "prices", "home": true, "step": "03", "tag": "03 服务成本", "dimension": "02 服务业预警 · 整体景气、新订单后劲与成本压力如何？", "readings": [
+          { "id": "level", "label": "价格支付", "units": "lin", "unit": "", "precision": 1, "signed": false }
         ] }
       ]
     }

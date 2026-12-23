@@ -150,7 +150,7 @@
     return "—";
   }
 
-  function homeMetricHtml(metric, historical) {
+  function homeMetricHtml(metric, historical, groupMetrics = []) {
     const readings = metric.readings || [];
     const period = metricPeriod(metric);
     const periodLabel = period ? periodText(period, metric.frequency) : historical ? "历史数据" : readings.some(reading => reading.actual != null) ? "" : "等待同步";
@@ -171,6 +171,13 @@
         subAvgHtml = `<div class="us-macro-nfp-home-avgs">
           ${avg3 ? `<span>近3月均值 <b>${escapeHtml(avg3.text)}</b></span>` : ""}
           ${revText !== "—" ? `<span>上月修正 <b>${escapeHtml(revText)}</b></span>` : ""}
+        </div>`;
+      }
+    } else if (metric.id === "ism-services-pmi") {
+      const newOrd = groupMetrics.find(m => m.id === "ism-services-new-orders")?.readings?.[0];
+      if (newOrd?.actual != null) {
+        subAvgHtml = `<div class="us-macro-nfp-home-avgs">
+          <span>新订单 <b>${escapeHtml(newOrd.actual)}</b></span>
         </div>`;
       }
     }
@@ -194,7 +201,8 @@
     }
     const isClaims = metric.id === "initial-claims";
     const isRetailControl = metric.id === "retail-control";
-    const isWideSingle = isClaims || metric.id === "earnings" || isRetailControl;
+    const isIsmPrices = metric.id === "ism-services-prices";
+    const isWideSingle = isClaims || metric.id === "earnings" || isRetailControl || isIsmPrices;
     const width = isWideSingle ? 720 : 440, height = isWideSingle ? 196 : 178, left = 52, right = 14, top = 16, bottom = 28;
     const plotW = width - left - right, plotH = height - top - bottom;
     const isBar = (reading.units === "pch" || reading.units === "chg") && !isRetailControl;
@@ -217,6 +225,7 @@
     if (isJoltsRatio) values.push(1.2, 2.0);
     if (isClaims) values.push(20, 24, 25, 30);
     if (isRetailControl) values.push(0, 0.2, 0.4, 0.6);
+    if (isIsmPrices) values.push(55, 60, 65, 70);
     let minVal = Math.min(...values), maxVal = Math.max(...values);
     if (maxVal - minVal < 0.0001) { maxVal += 1; minVal -= 1; }
     const pad = (maxVal - minVal) * 0.14;
@@ -316,6 +325,18 @@
         ${avg3Svg}`;
     })() : "";
 
+    const ismPricesZonesSvg = isIsmPrices ? (() => {
+      const normTop = yFor(60), normBot = yFor(55);
+      const surgeY = yFor(65);
+      const hotY = yFor(70);
+      return `<rect x="${left}" y="${normTop.toFixed(1)}" width="${plotW}" height="${Math.max(1, normBot - normTop).toFixed(1)}" class="us-macro-band-normal" />
+        <text x="${width - right - 2}" y="${(normTop + (normBot - normTop) / 2 + 3).toFixed(1)}" text-anchor="end" class="us-macro-band-label is-normal">常态温和 55–60</text>
+        <line x1="${left}" y1="${surgeY.toFixed(1)}" x2="${width - right}" y2="${surgeY.toFixed(1)}" class="us-macro-ref-line is-warm" />
+        <text x="${width - right}" y="${(surgeY - 4).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-warm">65 成本飙升</text>
+        <line x1="${left}" y1="${hotY.toFixed(1)}" x2="${width - right}" y2="${hotY.toFixed(1)}" class="us-macro-ref-line is-warm" />
+        <text x="${width - right}" y="${(hotY - 4).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-warm">70 高压警报</text>`;
+    })() : "";
+
     let seriesSvg = "";
     if (isBar) {
       const zeroY = yFor(0);
@@ -364,7 +385,7 @@
     }).join("");
 
     return `<svg class="us-macro-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="false">
-      ${gridSvg}${nfpBandsSvg}${earningsZonesSvg}${joltsRefSvg}${claimsBandsSvg}${retailControlZonesSvg}${fedTargetSvg}${seriesSvg}${xLabelsSvg}${hitsSvg}
+      ${gridSvg}${nfpBandsSvg}${earningsZonesSvg}${joltsRefSvg}${claimsBandsSvg}${retailControlZonesSvg}${ismPricesZonesSvg}${fedTargetSvg}${seriesSvg}${xLabelsSvg}${hitsSvg}
     </svg>`;
   }
 
@@ -380,6 +401,7 @@
     const latestPoint = points[points.length - 1];
     const defaultReadout = latestPoint ? `${periodText(latestPoint.period, metric.frequency)} · ${latestPoint.actual}` : (activeReading?.actual ? `${periodText(activeReading.period, metric.frequency)} · ${activeReading.actual}` : "—");
     const fredUrl = metric.sourceUrl || `https://fred.stlouisfed.org/series/${metric.seriesId}`;
+    const sourceLinkLabel = metric.source === "ISM" ? "ISM 官网 ↗" : "FRED 原表 ↗";
     const tabsHtml = readings.length > 1
       ? `<div class="us-macro-reading-tabs" role="tablist">${readings.map(reading =>
         `<button type="button" class="us-macro-tab${reading.id === activeId ? " is-active" : ""}" data-macro-reading="${escapeHtml(reading.id)}" data-metric-id="${escapeHtml(metric.id)}">${escapeHtml(reading.label)}</button>`
@@ -465,9 +487,19 @@
         </div>
         <span class="us-macro-bridge-note">MARTS 零售贸易 (RSXFS) 剔除汽车 (RSMVPD)、加油站 (RSGASS)、建材 (RSBMGESD) 与餐饮服务，聚焦日常商品与电商消费；服务偏刚性，商品消费转弱往往是经济走弱的先行拐点。</span>
       </div>`;
+    } else if (metric.id === "ism-services-prices") {
+      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
+        <div class="us-macro-nfp-norms">
+          <span>成本压力标尺（非看 50）</span>
+          <span class="us-macro-norm-chip is-normal">55–60 温和通胀常态区</span>
+          <span class="us-macro-norm-chip is-hot">冲破 65 成本明显飙升</span>
+          <span class="us-macro-norm-chip is-hot">逼近/突破 70 利润压缩或向客户涨价</span>
+        </div>
+        <span class="us-macro-bridge-note">服务业价格支付已连续 110+ 个月位于 50 上方，温和通胀期常态落在 55–60；冲至 68–73 意味着 35%–50% 企业单月同时报告进货成本涨价。</span>
+      </div>`;
     }
 
-    const wideClass = metric.id === "initial-claims" || metric.id === "earnings" || metric.id === "retail-control" ? " is-wide" : "";
+    const wideClass = metric.id === "initial-claims" || metric.id === "earnings" || metric.id === "retail-control" || metric.id === "ism-services-prices" ? " is-wide" : "";
     const stepBadge = metric.step ? `<span class="us-macro-step-badge">${escapeHtml(metric.step)}</span>` : "";
     return `<article class="us-macro-chart-card${wideClass}" id="metric-${escapeHtml(metric.id)}" data-metric-id="${escapeHtml(metric.id)}">
       <div class="us-macro-chart-top">
@@ -475,7 +507,7 @@
           <dt>${stepBadge}<span>${escapeHtml(metric.title)}</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
           <dd><span class="us-macro-readings">${readingsHtml(metric, period)}</span></dd>
         </dl>
-        <a class="us-macro-fred-link" href="${escapeHtml(fredUrl)}" target="_blank" rel="noopener noreferrer">FRED 原表 ↗</a>
+        <a class="us-macro-fred-link" href="${escapeHtml(fredUrl)}" target="_blank" rel="noopener noreferrer">${sourceLinkLabel}</a>
       </div>
       ${benchmarkPanelHtml}
       <div class="us-macro-chart-bar">
@@ -669,6 +701,131 @@
     </article>`;
   }
 
+  function buildIsmServicesDualChartSvg(pmiReading, ordReading, range) {
+    const pmiPts = slicePoints(pmiReading, "monthly", range);
+    const ordPts = slicePoints(ordReading, "monthly", range);
+    const pmiMap = new Map(pmiPts.map(p => [p.period, p]));
+    const ordMap = new Map(ordPts.map(p => [p.period, p]));
+    const periods = [...new Set([...pmiPts.map(p => p.period), ...ordPts.map(p => p.period)])].sort().slice(-range);
+    if (periods.length < 2) {
+      return `<div class="us-macro-chart-empty">暂无近月序列 · 更新 Worker 后自动展示近 ${range} 个月同图对照，或点击右上角前往 ISM 官网查看。</div>`;
+    }
+    const width = 720, height = 212, left = 48, right = 18, top = 18, bottom = 28;
+    const plotW = width - left - right, plotH = height - top - bottom;
+    const vals = [...pmiPts.map(p => p.value), ...ordPts.map(p => p.value), 49, 50, 55, 57, 58];
+    let minVal = Math.min(...vals), maxVal = Math.max(...vals);
+    if (maxVal - minVal < 0.0001) { maxVal += 2; minVal -= 2; }
+    const pad = (maxVal - minVal) * 0.12;
+    maxVal += pad; minVal -= pad;
+    const yFor = v => top + ((maxVal - v) / (maxVal - minVal)) * plotH;
+    const xFor = idx => left + (periods.length === 1 ? plotW / 2 : (idx / (periods.length - 1)) * plotW);
+
+    const ticks = [maxVal, (maxVal + minVal) / 2, minVal];
+    const gridSvg = ticks.map(tick => {
+      const y = yFor(tick).toFixed(1);
+      return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="us-macro-grid-line" />
+        <text x="${left - 7}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" class="us-macro-axis-label">${escapeHtml(tick.toFixed(1))}</text>`;
+    }).join("");
+
+    const strongTop = yFor(57), strongBot = yFor(55);
+    const hotY = yFor(58), boomY = yFor(50), shrinkY = yFor(49);
+    const zonesSvg = `<rect x="${left}" y="${strongTop.toFixed(1)}" width="${plotW}" height="${Math.max(1, strongBot - strongTop).toFixed(1)}" class="us-macro-band-normal" />
+      <text x="${width - right - 2}" y="${(strongTop + (strongBot - strongTop) / 2 + 3).toFixed(1)}" text-anchor="end" class="us-macro-band-label is-normal">稳健偏强 55–57</text>
+      <line x1="${left}" y1="${hotY.toFixed(1)}" x2="${width - right}" y2="${hotY.toFixed(1)}" class="us-macro-ref-line is-warm" />
+      <text x="${width - right}" y="${(hotY - 4).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-warm">≥58 过热</text>
+      <line x1="${left}" y1="${boomY.toFixed(1)}" x2="${width - right}" y2="${boomY.toFixed(1)}" class="us-macro-avg-line" />
+      <text x="${left + 4}" y="${(boomY - 3.5).toFixed(1)}" text-anchor="start" class="us-macro-avg-label">50 荣枯线</text>
+      <line x1="${left}" y1="${shrinkY.toFixed(1)}" x2="${width - right}" y2="${shrinkY.toFixed(1)}" class="us-macro-ref-line is-cold" />
+      <text x="${width - right}" y="${(shrinkY + 11).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-cold">&lt;49 明确收缩</text>`;
+
+    const makeSeries = (map, cls) => {
+      const coords = [];
+      let dots = "";
+      periods.forEach((period, idx) => {
+        const pt = map.get(period);
+        if (!pt) return;
+        const x = xFor(idx), y = yFor(pt.value);
+        coords.push([x, y]);
+        const isLast = idx === periods.length - 1;
+        dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 4 : 2.8}" class="us-macro-dot ${cls}${isLast ? " is-active" : ""}" data-chart-item="${idx}" />`;
+      });
+      const path = coords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+      return `${path ? `<path d="${path}" class="us-macro-line ${cls}" />` : ""}${dots}`;
+    };
+    const ordSeriesSvg = makeSeries(ordMap, "is-employment");
+    const pmiSeriesSvg = makeSeries(pmiMap, "is-growth");
+
+    const labelIndices = new Set([0, periods.length - 1]);
+    if (periods.length >= 5) labelIndices.add(Math.floor((periods.length - 1) / 2));
+    if (periods.length >= 10) {
+      labelIndices.add(Math.floor((periods.length - 1) / 3));
+      labelIndices.add(Math.floor(((periods.length - 1) * 2) / 3));
+    }
+    const xLabelsSvg = [...labelIndices].sort((a, b) => a - b).map(idx => {
+      const x = xFor(idx);
+      const anchor = idx === 0 ? "start" : idx === periods.length - 1 ? "end" : "middle";
+      return `<text x="${x.toFixed(1)}" y="${height - 8}" text-anchor="${anchor}" class="us-macro-axis-label">${escapeHtml(shortPeriod(periods[idx], "monthly"))}</text>`;
+    }).join("");
+
+    const hitsSvg = periods.map((period, idx) => {
+      const center = xFor(idx);
+      const hitW = plotW / Math.max(1, periods.length - 1);
+      const hitX = Math.max(left, center - hitW / 2);
+      const clippedW = Math.min(width - right - hitX, hitW);
+      const pVal = pmiMap.get(period)?.actual ?? "—";
+      const oVal = ordMap.get(period)?.actual ?? "—";
+      const readout = `${periodText(period, "monthly")} · 总指数 ${pVal} · 新订单 ${oVal}`;
+      return `<rect x="${hitX.toFixed(1)}" y="${top}" width="${Math.max(4, clippedW).toFixed(1)}" height="${plotH}" class="us-macro-hit" tabindex="0" role="img" aria-label="${escapeHtml(readout)}" data-point-index="${idx}" data-readout="${escapeHtml(readout)}" />`;
+    }).join("");
+
+    return `<svg class="us-macro-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="false">
+      ${gridSvg}${zonesSvg}${ordSeriesSvg}${pmiSeriesSvg}${xLabelsSvg}${hitsSvg}
+    </svg>`;
+  }
+
+  function detailIsmServicesCombinedHtml(pmiMetric, ordMetric, historical) {
+    const pReading = pmiMetric.readings?.[0];
+    const oReading = ordMetric.readings?.[0];
+    const period = pReading?.period || oReading?.period || null;
+    const periodLabel = period ? periodText(period, "monthly") : historical ? "历史数据" : "等待同步";
+    const defaultReadout = `${periodLabel} · 总指数 ${pReading?.actual ?? "—"} · 新订单 ${oReading?.actual ?? "—"}`;
+    const ismUrl = pmiMetric.sourceUrl || "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/";
+
+    return `<article class="us-macro-chart-card is-wide" id="metric-ism-services-pmi" data-metric-id="ism-services-pmi">
+      <div class="us-macro-chart-top">
+        <dl class="us-macro-chart-head">
+          <dt><span class="us-macro-step-badge">02</span><span>ISM 服务业 PMI（总指数 × 新订单）</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
+          <dd><span class="us-macro-readings">
+            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-growth-dot"></i>总指数</small><strong>${escapeHtml(pReading?.actual ?? "—")}</strong></span>
+            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-right"></i>新订单</small><strong>${escapeHtml(oReading?.actual ?? "—")}</strong></span>
+          </span></dd>
+        </dl>
+        <a class="us-macro-fred-link" href="${escapeHtml(ismUrl)}" target="_blank" rel="noopener noreferrer">ISM 官网 ↗</a>
+      </div>
+      <div class="us-macro-nfp-panel">
+        <div class="us-macro-nfp-norms">
+          <span>总指数标尺</span>
+          <span class="us-macro-norm-chip is-hot">&lt; 49 明确收缩（破经济底线）</span>
+          <span class="us-macro-norm-chip is-cold">49–50.9 停滞警戒</span>
+          <span class="us-macro-norm-chip is-cold">51–54 温和慢扩张（低于均值 54.8）</span>
+          <span class="us-macro-norm-chip is-normal">55–57 稳健偏强（GDP≥2%）</span>
+          <span class="us-macro-norm-chip is-hot">≥ 58–60 真正过热</span>
+        </div>
+        <span class="us-macro-bridge-note">先看总指数定扩张/收缩，再看新订单判 1–2 个月后劲：新订单稳在 50 以上且高于总指数说明需求有支撑；若率先跌破 50，哪怕总指数仍在 50 上方，也只是在消化老单子。</span>
+      </div>
+      <div class="us-macro-chart-bar">
+        <div class="us-macro-dual-legend">
+          <span><i class="us-macro-legend-dot is-growth-dot"></i>总指数（Services PMI）</span>
+          <span><i class="us-macro-legend-dot is-right"></i>新订单（New Orders）</span>
+        </div>
+        <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>
+      </div>
+      <div class="us-macro-chart-wrap" data-chart-wrap>
+        ${pReading && oReading ? buildIsmServicesDualChartSvg(pReading, oReading, selectedRange) : ""}
+      </div>
+    </article>`;
+  }
+
   function detailGroupBodyHtml(group, historical) {
     const hasDimensions = group.metrics.some(metric => metric.dimension);
     if (!hasDimensions) {
@@ -708,6 +865,12 @@
         }, historical));
         consumed.add("core-ppi"); consumed.add("ppi");
       }
+      const ismPmi = bucket.metrics.find(m => m.id === "ism-services-pmi");
+      const ismOrd = bucket.metrics.find(m => m.id === "ism-services-new-orders");
+      if (ismPmi && ismOrd) {
+        parts.push(detailIsmServicesCombinedHtml(ismPmi, ismOrd, historical));
+        consumed.add("ism-services-pmi"); consumed.add("ism-services-new-orders");
+      }
       for (const metric of bucket.metrics) {
         if (!consumed.has(metric.id)) parts.push(detailMetricHtml(metric, group.id, historical));
       }
@@ -723,7 +886,8 @@
       const received = data.groups?.find(group => group.id === definition.id);
       return { ...definition, metrics: definition.metrics.map(metric => {
         const found = received?.metrics?.find(item => item.id === metric.id);
-        return { ...metric, sourceUrl: found?.sourceUrl || `https://fred.stlouisfed.org/series/${metric.seriesId}`,
+        return { ...metric, source: found?.source || metric.source || "FRED",
+          sourceUrl: found?.sourceUrl || (metric.source === "ISM" ? "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/" : `https://fred.stlouisfed.org/series/${metric.seriesId}`),
           readings: metric.readings.map(reading => {
             const value = found?.readings?.find(item => item.id === reading.id);
             return { ...reading, actual: value?.actual ?? null, period: value?.period ?? null,
@@ -743,7 +907,7 @@
         const homeMetrics = group.metrics.some(metric => metric.home) ? group.metrics.filter(metric => metric.home) : group.metrics;
         return `<article class="us-macro-home-card" id="macro-${escapeHtml(group.id)}">
           <header class="us-macro-home-card-head"><h3>${escapeHtml(group.title)}</h3></header>
-          <dl>${homeMetrics.map(metric => homeMetricHtml(metric, historical)).join("")}</dl></article>`;
+          <dl>${homeMetrics.map(metric => homeMetricHtml(metric, historical, group.metrics)).join("")}</dl></article>`;
       }).join("");
       root.querySelector("[data-us-macro-home-grid]").innerHTML = html;
     } else {
@@ -763,15 +927,15 @@
     let message;
     if (historical) message = "历史数据 · 自动更新待接通";
     else {
-      message = `FRED · ${config.schedule.label}同步 · 最近成功 ${syncTime(data.lastCompleteSuccessAt || data.lastSuccessAt)}（北京时间）`;
+      message = `FRED & ISM · ${config.schedule.label}同步 · 最近成功 ${syncTime(data.lastCompleteSuccessAt || data.lastSuccessAt)}（北京时间）`;
       if (data.status === "partial") message += " · 部分指标本轮未同步，保留上次值";
       if (data.status === "stale") message += " · 同步延迟，保留上次值";
-      if (data.status === "unavailable") message = "FRED 暂未取得有效数据，等待下次同步";
+      if (data.status === "unavailable") message = "FRED & ISM 暂未取得有效数据，等待下次同步";
     }
     root.querySelector("[data-us-macro-updated]").textContent = message;
     if (pageRoot) pageRoot.querySelector("[data-us-macro-quality]").textContent = historical
-      ? "当前为迁移前保存的历史实际值；接通后自动替换为 FRED 最新可用值。"
-      : "各项数据所属统计期分别标注（初请失业金为周度）；数值与近月走势跟随 FRED 最新修订。";
+      ? "当前为迁移前保存的历史实际值；接通后自动替换为 FRED & ISM 最新可用值。"
+      : "各项数据所属统计期分别标注（初请失业金为周度）；数值与近月走势跟随 FRED 与 ISM 官方月报最新修订。";
   }
 
   function highlightPoint(card, index) {
@@ -840,6 +1004,7 @@
       "metric-participation": "metric-unemployment",
       "metric-cpi": "metric-core-cpi",
       "metric-ppi": "metric-core-ppi",
+      "metric-ism-services-new-orders": "metric-ism-services-pmi",
     };
     const rawId = window.location.hash.slice(1);
     const targetId = hashMap[rawId] || rawId;

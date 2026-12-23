@@ -2,10 +2,16 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import worker, { refresh, validateConfig, formatValue, nextSyncAt } from "../cloudflare/us-macro-data/worker.js";
+import worker, { refresh, validateConfig, formatValue, nextSyncAt, parseIsmServicesHtml } from "../cloudflare/us-macro-data/worker.js";
 
 const config = JSON.parse(fs.readFileSync(new URL("../data/us-macro-config.json", import.meta.url)));
+const ismSeed = JSON.parse(fs.readFileSync(new URL("../data/us-macro-ism-seed.json", import.meta.url)));
 const key = "us-macro:latest:v1";
+const SAMPLE_ISM_HTML = `
+  <table><tr><th>Month</th><th>Services PMI&reg;</th></tr><tr><td>Nov 2026</td><td>55.8</td></tr><tr><td>Oct 2026</td><td>54.5</td></tr></table>
+  <table><tr><th>New Orders</th><th>% Higher</th><th>% Same</th><th>% Lower</th><th>Index</th></tr><tr><td>Nov 2026</td><td>33.8</td><td>55.8</td><td>10.4</td><td>61.9</td></tr></table>
+  <table><tr><th>Prices</th><th>% Higher</th><th>% Same</th><th>% Lower</th><th>Index</th></tr><tr><td>Nov 2026</td><td>34.3</td><td>62.5</td><td>3.2</td><td>68.5</td></tr></table>
+`;
 function setup(t, options = {}) {
   const values = new Map(), calls = [];
   const env = { FRED_API_KEY: "test-private-key", MACRO_KV: {
@@ -16,8 +22,16 @@ function setup(t, options = {}) {
     const url = new URL(input);
     calls.push(url);
     if (url.hostname === "raw.githubusercontent.com") {
+      if (url.pathname.endsWith("us-macro-ism-seed.json")) {
+        if (options.failAll) return new Response("failed", { status: 500 });
+        return Response.json(ismSeed);
+      }
       if (options.configFail) return new Response("failed", { status: 400 });
       return Response.json(config);
+    }
+    if (url.hostname === "www.ismworld.org") {
+      if (options.failAll || options.failIsm) return new Response("failed", { status: 500 });
+      return new Response(SAMPLE_ISM_HTML, { status: 200, headers: { "Content-Type": "text/html" } });
     }
     const series = url.searchParams.get("series_id");
     if (options.failAll || series === options.failSeries) return Response.json({ error: "test-private-key" }, { status: 400 });
@@ -55,23 +69,28 @@ function setup(t, options = {}) {
 }
 const reading = (snapshot, id, field = "mom") => snapshot.groups.flatMap(g => g.metrics).find(m => m.id === id).readings.find(r => r.id === field);
 
-test("configuration has three groups, fifteen metrics and twenty-three actual readings", () => {
+test("configuration has three groups, eighteen metrics and twenty-six actual readings", () => {
   validateConfig(config);
   assert.deepEqual(config.groups.map(g => g.id), ["employment", "inflation", "growth"]);
-  assert.equal(config.groups.flatMap(g => g.metrics).length, 15);
-  assert.equal(config.groups.flatMap(g => g.metrics.flatMap(m => m.readings)).length, 23);
+  assert.equal(config.groups.flatMap(g => g.metrics).length, 18);
+  assert.equal(config.groups.flatMap(g => g.metrics.flatMap(m => m.readings)).length, 26);
   const byId = id => config.groups.flatMap(g => g.metrics).find(m => m.id === id);
   assert.equal(formatValue(165, byId("nfp").readings[0]), "+16.5 万人");
   assert.equal(formatValue(-0.01, byId("headline-pce").readings[0]), "0.0%");
   assert.equal(formatValue(220000, byId("initial-claims").readings[0]), "22.0 万人");
+  assert.equal(formatValue(55.8, byId("ism-services-pmi").readings[0]), "55.8");
   assert.deepEqual(byId("retail-control").subtract, ["RSMVPD", "RSGASS", "RSBMGESD"]);
+  const parsed = parseIsmServicesHtml(SAMPLE_ISM_HTML);
+  assert.equal(parsed.pmi.get("2026-11-01"), 55.8);
+  assert.equal(parsed.new_orders.get("2026-11-01"), 61.9);
+  assert.equal(parsed.prices.get("2026-11-01"), 68.5);
 });
 
-test("collects monthly change, annual change, weekly claims, JOLTS V/U ratio, Real PCE, Real DPI and Retail Sales Control Group", async t => {
+test("collects monthly change, annual change, weekly claims, JOLTS V/U ratio, Real PCE, Real DPI, Retail Sales Control Group and ISM Services PMI", async t => {
   const { env, calls, values } = setup(t);
   const result = await refresh(env);
   assert.equal(result.status, "healthy");
-  assert.equal(result.successfulReadings, 23);
+  assert.equal(result.successfulReadings, 26);
   assert.equal(reading(result, "headline-pce").actual, "+0.3%");
   assert.equal(reading(result, "headline-pce", "yoy").actual, "+2.8%");
   assert.equal(reading(result, "core-pce", "yoy").actual, "+2.8%");
@@ -80,6 +99,10 @@ test("collects monthly change, annual change, weekly claims, JOLTS V/U ratio, Re
   assert.equal(reading(result, "real-pce").actual, "+0.3%");
   assert.equal(reading(result, "real-dpi").actual, "+0.3%");
   assert.equal(reading(result, "retail-control", "mom").actual, "+0.5%");
+  assert.equal(reading(result, "ism-services-pmi", "level").actual, "55.8");
+  assert.equal(reading(result, "ism-services-new-orders", "level").actual, "61.9");
+  assert.equal(reading(result, "ism-services-prices", "level").actual, "68.5");
+  assert.equal(reading(result, "ism-services-pmi", "level").history.length, 24);
   assert.equal(reading(result, "nfp", "change").actual, "+16.5 万人");
   assert.equal(reading(result, "jolts", "level").actual, "773.9 万人");
   assert.equal(reading(result, "jolts", "vu-ratio").actual, "1.09 个");
@@ -128,7 +151,7 @@ test("single failed series retains its successful value and sync time while othe
   options.failSeries = "CPIAUCSL";
   const second = await refresh(env);
   assert.equal(second.status, "partial");
-  assert.equal(second.successfulReadings, 21);
+  assert.equal(second.successfulReadings, 24);
   assert.equal(reading(second, "cpi").actual, reading(first, "cpi").actual);
   assert.equal(reading(second, "cpi").syncedAt, reading(first, "cpi").syncedAt);
   assert.equal(reading(second, "cpi").status, "stale");
@@ -142,7 +165,7 @@ test("older observations cannot replace a newer data period", async t => {
   await refresh(env);
   options.older = true;
   const result = await refresh(env);
-  assert.equal(result.status, "stale");
+  assert.equal(result.status, "partial");
   assert.equal(reading(result, "cpi").period, "2026-10-01");
   assert.equal(reading(result, "cpi").error, "older_observation");
 });
@@ -156,6 +179,7 @@ test("total upstream failure preserves successful observations and hides upstrea
   assert.equal(result.status, "stale");
   assert.equal(result.lastSuccessAt, first.lastSuccessAt);
   assert.equal(reading(result, "nfp", "change").actual, "+16.5 万人");
+  assert.equal(reading(result, "ism-services-pmi", "level").actual, "55.8");
   assert.doesNotMatch(JSON.stringify(result), /test-private-key/);
 });
 
@@ -200,7 +224,7 @@ test("scheduled event collects with no browser visit; overdue invocations remain
   const { env, values, calls } = setup(t);
   await worker.scheduled({}, env, {});
   assert.ok(values.has(key));
-  assert.equal(calls.length, 27);
+  assert.equal(calls.length, 29);
   const snapshot = JSON.parse(values.get(key));
   snapshot.nextSyncAt = "2000-01-01T00:00:00Z";
   values.set(key, JSON.stringify(snapshot));
@@ -233,8 +257,8 @@ test("collects chronological history and auto-upgrades legacy snapshots once", a
   const before = calls.length;
   const upgraded = await (await worker.fetch(new Request("https://macro.example/"), env)).json();
   assert.ok(calls.length > before);
-  assert.equal(upgraded.snapshotVersion, 5);
-  assert.equal(upgraded.totalReadings, 23);
+  assert.equal(upgraded.snapshotVersion, 6);
+  assert.equal(upgraded.totalReadings, 26);
   const afterUpgrade = calls.length;
   await worker.fetch(new Request("https://macro.example/"), env);
   assert.equal(calls.length, afterUpgrade);

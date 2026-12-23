@@ -1,12 +1,16 @@
 // 用途：北京时间周一至周五23:32按配置同步 FRED 实际值，写入 KV 供网页读取。
 const CONFIG_URL = "https://raw.githubusercontent.com/aitestforbolin/aitestforbolin-Personal-blog/main/data/us-macro-config.json";
+const ISM_SEED_URL = "https://raw.githubusercontent.com/aitestforbolin/aitestforbolin-Personal-blog/main/data/us-macro-ism-seed.json";
+const ISM_REPORT_BASE = "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/";
 const SNAPSHOT_KEY = "us-macro:latest:v1";
-const SNAPSHOT_VERSION = 5;
+const SNAPSHOT_VERSION = 6;
 const HISTORY_LIMIT = 24;
 const HISTORY_LIMIT_WEEKLY = 104;
 const VALID_UNITS = new Set(["lin", "chg", "ch1", "pch", "pc1", "pca", "cch", "cca", "log"]);
-const VALID_DISPLAY_UNITS = new Set(["%", "万人", "亿人", "小时", "个"]);
+const VALID_DISPLAY_UNITS = new Set(["", "%", "万人", "亿人", "小时", "个"]);
 const RETRY_DELAYS = [0, 1500, 4000];
+const MONTH_SLUGS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+const MONTH_ABBR = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" };
 
 // 仅输出受控错误代码，避免把带 API Key 的上游 URL 写入响应和日志。
 class SourceError extends Error {
@@ -36,25 +40,28 @@ export function validateConfig(config) {
   const schedule = config.schedule;
   if (!schedule?.label || !Number.isInteger(schedule.utcHour) || schedule.utcHour < 0 || schedule.utcHour > 23 || !Number.isInteger(schedule.utcMinute) || schedule.utcMinute < 0 || schedule.utcMinute > 59 || !Array.isArray(schedule.utcWeekdays) || !schedule.utcWeekdays.length || schedule.utcWeekdays.some(day => !Number.isInteger(day) || day < 0 || day > 6)) throw new SourceError("invalid_schedule");
   const ids = new Set(), groups = new Set();
-  let count = 0;
+  let count = 0, hasIsm = false;
   for (const group of config.groups) {
     if (!group.id || !group.title || groups.has(group.id) || !Array.isArray(group.metrics) || !group.metrics.length) throw new SourceError("invalid_group");
     groups.add(group.id);
     for (const metric of group.metrics) {
       if (!metric.id || ids.has(metric.id) || !metric.title || !/^[A-Za-z0-9_]+$/.test(metric.seriesId) || !Array.isArray(metric.readings) || !metric.readings.length) throw new SourceError("invalid_metric");
       if (metric.subtract !== undefined && (!Array.isArray(metric.subtract) || !metric.subtract.length || metric.subtract.some(s => typeof s !== "string" || !/^[A-Za-z0-9_]+$/.test(s)))) throw new SourceError("invalid_metric");
+      if (metric.source === "ISM" && !["pmi", "new_orders", "prices"].includes(metric.ismKey)) throw new SourceError("invalid_metric");
       ids.add(metric.id);
       const readings = new Set();
       for (const reading of metric.readings) {
         if (!reading.id || readings.has(reading.id) || !reading.label || !VALID_UNITS.has(reading.units) || !Number.isInteger(reading.precision) || reading.precision < 0 || reading.precision > 4 || !Number.isFinite(reading.scale ?? 1) || !(reading.scale ?? 1) || !VALID_DISPLAY_UNITS.has(reading.unit) || (reading.divideBy && !/^[A-Za-z0-9_]+$/.test(reading.divideBy))) throw new SourceError("invalid_reading");
         readings.add(reading.id);
-        if (!metric.subtract) count += reading.divideBy ? 2 : 1;
+        if (metric.source !== "ISM" && !metric.subtract) count += reading.divideBy ? 2 : 1;
       }
-      if (metric.subtract) count += 1 + metric.subtract.length;
+      if (metric.source === "ISM") hasIsm = true;
+      else if (metric.subtract) count += 1 + metric.subtract.length;
     }
   }
+  if (hasIsm) count += 3;
   // 免费计划每次执行最多 50 个子请求，为配置、KV 和有限重试预留余量。
-  if (count > 30) throw new SourceError("too_many_readings");
+  if (count > 35) throw new SourceError("too_many_readings");
   return config;
 }
 
@@ -71,7 +78,8 @@ export function nextSyncAt(checkedAt, schedule) {
 export function formatValue(value, reading) {
   let rounded = Number((value * (reading.scale ?? 1)).toFixed(reading.precision));
   if (Object.is(rounded, -0)) rounded = 0;
-  return `${reading.signed && rounded > 0 ? "+" : ""}${rounded.toFixed(reading.precision)}${reading.unit === "%" ? "%" : ` ${reading.unit}`}`;
+  const suffix = !reading.unit ? "" : reading.unit === "%" ? "%" : ` ${reading.unit}`;
+  return `${reading.signed && rounded > 0 ? "+" : ""}${rounded.toFixed(reading.precision)}${suffix}`;
 }
 
 function findPrevious(snapshot, metricId, reading) {
@@ -138,13 +146,124 @@ function computeRevision(history, old) {
   return { period: prev.period, before: null, after: prev.value, delta: null };
 }
 
-async function collectReading(metric, reading, previous, checkedAt, apiKey, seriesCache) {
+function cleanCell(raw) {
+  return raw.replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/&reg;/gi, "").replace(/&#174;/gi, "").replace(/\s+/g, " ").trim();
+}
+
+export function parseIsmServicesHtml(html) {
+  const result = { pmi: new Map(), new_orders: new Map(), prices: new Map() };
+  if (typeof html !== "string" || !html) return result;
+  const tables = html.match(/<table[\s\S]*?<\/table>/gi) || [];
+  for (const table of tables) {
+    const trList = table.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+    const rows = trList.map(tr => (tr.match(/<t[hd][\s\S]*?<\/t[hd]>/gi) || []).map(cleanCell)).filter(r => r.length);
+    if (!rows.length) continue;
+    const hdr = rows[0];
+    if (hdr.length >= 2 && hdr[0] === "Month" && /Services PMI/i.test(hdr[1])) {
+      for (const row of rows.slice(1)) {
+        const m = /^([A-Za-z]{3})\s+(\d{4})$/.exec(row[0]);
+        const val = Number(row[1]);
+        if (m && MONTH_ABBR[m[1]] && Number.isFinite(val)) result.pmi.set(`${m[2]}-${MONTH_ABBR[m[1]]}-01`, Number(val.toFixed(1)));
+      }
+    } else if (hdr.length >= 5 && (hdr[0] === "New Orders" || hdr[0] === "Prices")) {
+      const target = hdr[0] === "New Orders" ? result.new_orders : result.prices;
+      for (const row of rows.slice(1)) {
+        const m = /^([A-Za-z]{3})\s+(\d{4})$/.exec(row[0]);
+        const val = Number(row[4]);
+        if (m && MONTH_ABBR[m[1]] && Number.isFinite(val)) target.set(`${m[2]}-${MONTH_ABBR[m[1]]}-01`, Number(val.toFixed(1)));
+      }
+    }
+  }
+  return result;
+}
+
+async function fetchIsmPageWithCookies(startUrl) {
+  const cookies = new Map();
+  let url = startUrl;
+  for (let hop = 0; hop < 4; hop += 1) {
+    const headers = {
+      "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      Accept: "text/html,application/xhtml+xml",
+    };
+    if (cookies.size) headers.Cookie = [...cookies.entries()].map(([k, v]) => `${k}=${v}`).join("; ");
+    const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(12000), headers });
+    const setCookies = typeof response.headers.getSetCookie === "function"
+      ? response.headers.getSetCookie()
+      : (response.headers.get("set-cookie") ? [response.headers.get("set-cookie")] : []);
+    for (const raw of setCookies) {
+      const pair = String(raw).split(";")[0];
+      const eq = pair.indexOf("=");
+      if (eq > 0) cookies.set(pair.slice(0, eq).trim(), pair.slice(eq + 1).trim());
+    }
+    if (response.status >= 300 && response.status < 400) {
+      if (response.body) await response.body.cancel();
+      const loc = response.headers.get("location");
+      if (!loc) return null;
+      url = new URL(loc, url).toString();
+      continue;
+    }
+    if (!response.ok) {
+      if (response.body) await response.body.cancel();
+      return null;
+    }
+    return await response.text();
+  }
+  return null;
+}
+
+async function loadIsmServicesBundle(nowIso) {
+  const seed = { pmi: new Map(), new_orders: new Map(), prices: new Map() };
+  try {
+    const payload = await getJson(ISM_SEED_URL);
+    for (const key of ["pmi", "new_orders", "prices"]) {
+      for (const item of payload?.series?.[key] || []) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(item?.period) && Number.isFinite(Number(item?.value))) {
+          seed[key].set(item.period, Number(item.value));
+        }
+      }
+    }
+  } catch { /* seed optional */ }
+
+  const now = new Date(nowIso);
+  const slugs = [1, 2].map(offset => {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - offset, 1));
+    return MONTH_SLUGS[d.getUTCMonth()];
+  });
+  let live = { pmi: new Map(), new_orders: new Map(), prices: new Map() };
+  let liveOk = false;
+  for (const slug of slugs) {
+    try {
+      const html = await fetchIsmPageWithCookies(`${ISM_REPORT_BASE}${slug}/`);
+      const parsed = parseIsmServicesHtml(html);
+      if (parsed.pmi.size > 0) {
+        live = parsed;
+        liveOk = true;
+        break;
+      }
+    } catch { /* try fallback month */ }
+  }
+  return { seed, live, liveOk };
+}
+
+async function collectReading(metric, reading, previous, checkedAt, apiKey, seriesCache, ismBundle) {
   const definition = { ...reading, seriesId: metric.seriesId, subtract: metric.subtract || null };
   const old = findPrevious(previous, metric.id, definition);
   const historyLimit = metric.frequency === "weekly" ? HISTORY_LIMIT_WEEKLY : HISTORY_LIMIT;
   try {
     let valid;
-    if (Array.isArray(metric.subtract) && metric.subtract.length) {
+    if (metric.source === "ISM") {
+      if (!ismBundle?.liveOk && old?.actual != null) throw new SourceError("ism_upstream_unavailable");
+      const merged = new Map();
+      for (const [p, v] of ismBundle?.seed?.[metric.ismKey] || []) merged.set(p, v);
+      for (const item of Array.isArray(old?.history) ? old.history : []) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(item?.period) && Number.isFinite(Number(item?.value))) merged.set(item.period, Number(item.value));
+      }
+      for (const [p, v] of ismBundle?.live?.[metric.ismKey] || []) merged.set(p, v);
+      valid = [...merged.entries()]
+        .sort((a, b) => b[0].localeCompare(a[0]))
+        .slice(0, historyLimit)
+        .map(([date, val]) => ({ date, value: String(val) }));
+    } else if (Array.isArray(metric.subtract) && metric.subtract.length) {
       const fetchLimit = historyLimit + 16;
       const lists = await Promise.all([metric.seriesId, ...metric.subtract].map(id => fetchValidObservations(id, "lin", fetchLimit, apiKey, seriesCache)));
       const [baseList, ...subLists] = lists;
@@ -196,17 +315,20 @@ export async function refresh(env) {
     const config = validateConfig(await getJson(CONFIG_URL));
     // 分批处理，最多四个上游连接并行，避免超过 Workers 的六连接限制。
     const seriesCache = new Map();
+    const hasIsm = config.groups.some(group => group.metrics.some(metric => metric.source === "ISM"));
+    const ismBundle = hasIsm ? await loadIsmServicesBundle(checkedAt) : null;
     const tasks = config.groups.flatMap(group => group.metrics.flatMap(metric => metric.readings.map(reading => ({ metric, reading }))));
     const results = [];
     for (let index = 0; index < tasks.length; index += 4) {
-      results.push(...await Promise.all(tasks.slice(index, index + 4).map(({ metric, reading }) => collectReading(metric, reading, previous, checkedAt, env.FRED_API_KEY, seriesCache))));
+      results.push(...await Promise.all(tasks.slice(index, index + 4).map(({ metric, reading }) => collectReading(metric, reading, previous, checkedAt, env.FRED_API_KEY, seriesCache, ismBundle))));
     }
     let offset = 0;
     const groups = config.groups.map(group => ({ id: group.id, title: group.title, metrics: group.metrics.map(metric => ({
       id: metric.id, title: metric.title, seriesId: metric.seriesId,
       ...(metric.subtract ? { subtract: metric.subtract } : {}),
       frequency: metric.frequency || "monthly", dimension: metric.dimension || null,
-      source: "FRED", sourceUrl: `https://fred.stlouisfed.org/series/${metric.seriesId}`,
+      source: metric.source || "FRED",
+      sourceUrl: metric.source === "ISM" ? ISM_REPORT_BASE : `https://fred.stlouisfed.org/series/${metric.seriesId}`,
       readings: metric.readings.map(() => results[offset++]),
     })) }));
     const successful = results.filter(item => item.status === "ok").length;
