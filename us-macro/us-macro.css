@@ -1181,6 +1181,333 @@
   }
 }
 
+/* ==========================================================================
+   统一视觉与信息架构升级：色板解耦 + 顶部信号条 + 吸顶导航 + 默认折叠标尺
+   ========================================================================== */
+
+/* 1. 数据色 vs 信号色解耦（主数据碳灰、对比钢蓝、前瞻琥珀） */
+.us-macro-bar.is-primary {
+  fill: rgba(36, 48, 60, 0.56);
+  transition: fill 0.12s ease;
+}
+.us-macro-bar.is-primary.is-negative {
+  fill: rgba(138, 79, 61, 0.54);
+}
+.us-macro-bar.is-primary.is-active {
+  fill: #24303c;
+}
+.us-macro-bar.is-primary.is-negative.is-active {
+  fill: #8a4f3d;
+}
+.us-macro-line.is-primary {
+  stroke: #24303c;
+}
+.us-macro-line.is-secondary {
+  stroke: #3b6e9c;
+  stroke-width: 1.9;
+}
+.us-macro-line.is-forecast {
+  stroke: #b45309;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+.us-macro-area.is-primary {
+  fill: rgba(36, 48, 60, 0.08);
+}
+.us-macro-dot.is-primary {
+  fill: #fffdf8;
+  stroke: #24303c;
+  stroke-width: 1.8;
+  transition: r 0.12s ease, fill 0.12s ease;
+}
+.us-macro-dot.is-primary.is-active {
+  fill: #24303c;
+}
+.us-macro-dot.is-secondary {
+  fill: #fffdf8;
+  stroke: #3b6e9c;
+  stroke-width: 1.7;
+  transition: r 0.12s ease, fill 0.12s ease;
+}
+.us-macro-dot.is-secondary.is-active {
+  fill: #3b6e9c;
+}
+.us-macro-dot.is-forecast {
+  fill: #fffdf8;
+  stroke: #b45309;
+  stroke-width: 2;
+}
+.us-macro-dot.is-forecast.is-active {
+  fill: #b45309;
+}
+.us-macro-legend-dot.is-primary-dot {
+  background: #24303c;
+}
+.us-macro-legend-dot.is-secondary-dot {
+  background: #3b6e9c;
+}
+.us-macro-legend-dot.is-forecast-dot {
+  background: #b45309;
+}
+.us-macro-axis-label.is-dual-left {
+  fill: #24303c;
+}
+.us-macro-axis-label.is-dual-right {
+  fill: #3b6e9c;
+}
+
+/* 明细页统一中性色徽章与板块标题，避免与信号色打架 */
+.us-macro-page .us-macro-detail-group-head h2::before,
+.us-macro-page #macro-employment.us-macro-detail-group .us-macro-detail-group-head h2::before,
+.us-macro-page #macro-inflation.us-macro-detail-group .us-macro-detail-group-head h2::before,
+.us-macro-page #macro-growth.us-macro-detail-group .us-macro-detail-group-head h2::before {
+  background: #24303c;
+}
+.us-macro-page .us-macro-step-badge,
+.us-macro-page #macro-inflation .us-macro-step-badge,
+.us-macro-page #macro-growth .us-macro-step-badge {
+  background: rgba(36, 48, 60, 0.08);
+  color: #24303c;
+}
+.us-macro-page .us-macro-dim-tag,
+.us-macro-page #macro-inflation .us-macro-dim-tag,
+.us-macro-page #macro-growth .us-macro-dim-tag {
+  background: rgba(36, 48, 60, 0.06);
+  color: var(--muted);
+}
+.us-macro-group-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* 2. 顶部三柱宏观温度条 */
+.us-macro-signal-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.us-macro-signal-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+.us-macro-signal-item:hover {
+  border-color: rgba(36, 48, 60, 0.35);
+  box-shadow: 0 3px 12px rgba(36, 48, 60, 0.05);
+}
+.us-macro-signal-item.is-active {
+  border-color: #24303c;
+  box-shadow: 0 0 0 2px rgba(36, 48, 60, 0.1);
+}
+.us-macro-signal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.us-macro-signal-head strong {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.us-macro-signal-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 3. 吸顶导航工具栏 */
+.us-macro-toolbar.is-sticky {
+  position: sticky;
+  top: 10px;
+  z-index: 20;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 22px;
+  padding: 10px 14px;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(45, 42, 38, 0.05);
+}
+.us-macro-section-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(117, 108, 97, 0.05);
+}
+.us-macro-section-btn {
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 12px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.us-macro-section-btn:hover {
+  color: var(--text);
+}
+.us-macro-section-btn.is-active {
+  background: #24303c;
+  color: #fffdf8;
+}
+.us-macro-toolbar-right {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.us-macro-guide-all-btn {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 11px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.us-macro-guide-all-btn:hover {
+  border-color: rgba(36, 48, 60, 0.4);
+  color: var(--text);
+}
+.us-macro-guide-all-btn.is-active {
+  border-color: #24303c;
+  background: rgba(36, 48, 60, 0.07);
+  color: #24303c;
+}
+
+/* 4. 卡片动态状态胶囊 + 默认折叠标尺 */
+.us-macro-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+.us-macro-status-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.us-macro-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.69rem;
+  font-weight: 650;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.us-macro-status-pill.is-normal {
+  background: rgba(49, 95, 82, 0.12);
+  color: var(--macro-cooling);
+}
+.us-macro-status-pill.is-hot {
+  background: rgba(155, 66, 50, 0.12);
+  color: #9b4232;
+}
+.us-macro-status-pill.is-cold {
+  background: rgba(59, 107, 140, 0.12);
+  color: #3b6b8c;
+}
+.us-macro-inline-stat {
+  color: var(--muted);
+  font-size: 0.71rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.us-macro-guide-btn {
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 3px 9px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+.us-macro-guide-btn:hover {
+  border-color: rgba(36, 48, 60, 0.38);
+  color: var(--text);
+}
+.us-macro-guide-btn.is-open {
+  border-color: #24303c;
+  background: rgba(36, 48, 60, 0.06);
+  color: #24303c;
+}
+.us-macro-guide-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(117, 108, 97, 0.055);
+}
+.us-macro-guide-body[hidden] {
+  display: none !important;
+}
+
+/* 响应式适配 */
+@media (max-width: 900px) {
+  .us-macro-signal-strip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .us-macro-toolbar.is-sticky {
+    position: static;
+  }
+  .us-macro-toolbar-right {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 600px) {
+  .us-macro-status-strip {
+    flex-wrap: wrap;
+  }
+}
+
+
 
 
 

@@ -1,4 +1,4 @@
-// 用途：首页与明细页按同一份配置展示 FRED 实际值与近月/近周交互图，失败时保留缓存并标明状态。
+// 用途：首页与明细页按同一份配置展示 FRED & ISM 实际值与交互走势，统一配色、分板块切换、动态状态灯与默认折叠标尺。
 (function () {
   "use strict";
   const homeRoot = document.querySelector("[data-us-macro-home]");
@@ -6,8 +6,9 @@
   if (!homeRoot && !pageRoot) return;
   const prefix = pageRoot ? "../" : "";
   const RANGES = [6, 12, 24];
-  let config, currentData, loading = false, selectedRange = 12, hashScrolled = false;
+  let config, currentData, loading = false, selectedRange = 12, activeSection = "all", showAllGuides = false, hashScrolled = false;
   const activeReadingByMetric = Object.create(null);
+  const expandedGuides = Object.create(null);
 
   function escapeHtml(value) {
     return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -30,14 +31,14 @@
     return new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(value));
   }
   function formatTick(value, reading) {
-    let rounded = Number(value.toFixed(reading.precision ?? 1));
+    let rounded = Number(value.toFixed(reading?.precision ?? 1));
     if (Object.is(rounded, -0)) rounded = 0;
-    const text = rounded.toFixed(reading.precision ?? 1);
-    if (reading.unit === "%") return `${text}%`;
-    if (reading.unit === "万人") return `${text}万`;
-    if (reading.unit === "亿人") return `${text}亿`;
-    if (reading.unit === "小时") return `${text}h`;
-    if (reading.unit === "个") return `${text}个`;
+    const text = rounded.toFixed(reading?.precision ?? 1);
+    if (reading?.unit === "%") return `${text}%`;
+    if (reading?.unit === "万人") return `${text}万`;
+    if (reading?.unit === "亿人") return `${text}亿`;
+    if (reading?.unit === "小时") return `${text}h`;
+    if (reading?.unit === "个") return `${text}个`;
     return text;
   }
   function shortDimension(label) {
@@ -51,7 +52,6 @@
     return body;
   }
 
-  // 迁移期间只映射已有历史实际值，不把旧预期、前值或公布日当作新数据。
   function historicalData(data) {
     const oldCards = (data.groups || []).flatMap(group => group.cards || []);
     if (data.headlinePce) oldCards.push(data.headlinePce);
@@ -85,6 +85,16 @@
     return sharedPeriod.size === 1 ? [...sharedPeriod][0] : null;
   }
 
+  function latestNumeric(reading) {
+    if (typeof reading?.value === "number" && Number.isFinite(reading.value)) return reading.value;
+    const hist = Array.isArray(reading?.history) ? reading.history : [];
+    for (let i = hist.length - 1; i >= 0; i -= 1) {
+      if (typeof hist[i]?.value === "number" && Number.isFinite(hist[i].value)) return hist[i].value;
+    }
+    const parsed = parseFloat(String(reading?.actual ?? "").replace(/[^\d.+-]/g, ""));
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
   function formatSignedWan(value) {
     let rounded = Number(value.toFixed(1));
     if (Object.is(rounded, -0)) rounded = 0;
@@ -109,7 +119,6 @@
     return `${rounded > 0 ? "+" : ""}${rounded.toFixed(1)}%`;
   }
 
-  // 用高精度单月变动率复利年化：((∏(1+r_i))^(12/m) - 1) × 100%，等价于原始指数复利年化。
   function computeAnnualizedRate(momReading) {
     const valid = (Array.isArray(momReading?.history) ? momReading.history : [])
       .filter(item => item && typeof item.value === "number" && Number.isFinite(item.value));
@@ -150,6 +159,101 @@
       return `${shortPeriod(prev.period, "monthly")} ${formatSignedPct(prev.value)}（下期起自动对比）`;
     }
     return "—";
+  }
+
+  // 根据最新读数自动评估状态胶囊（绿=健康正常 / 红=偏热警戒或萎缩 / 蓝=偏冷或放缓）。
+  function evaluateStatus(kind, reading, extra) {
+    const v = latestNumeric(reading);
+    if (v === null) return null;
+    if (kind === "initial-claims") {
+      if (v >= 25) return { tone: "is-hot", label: "警戒区间 ≥25万" };
+      if (v >= 20) return { tone: "is-normal", label: "正常安全区" };
+      return { tone: "is-normal", label: "极低裁员" };
+    }
+    if (kind === "nfp") {
+      if (v >= 25) return { tone: "is-hot", label: "过热增速" };
+      if (v >= 15) return { tone: "is-normal", label: "正常增速" };
+      if (v >= 0) return { tone: "is-cold", label: "温和放缓" };
+      return { tone: "is-hot", label: "就业负增长" };
+    }
+    if (kind === "jolts") {
+      if (reading?.id === "vu-ratio") {
+        if (v >= 1.6) return { tone: "is-hot", label: "用工极紧" };
+        if (v >= 1.0) return { tone: "is-normal", label: "接近常态" };
+        return { tone: "is-cold", label: "需求降温" };
+      }
+      if (v >= 1000) return { tone: "is-hot", label: "需求过热" };
+      if (v >= 700) return { tone: "is-normal", label: "接近常态" };
+      return { tone: "is-cold", label: "招工偏冷" };
+    }
+    if (kind === "unemployment") {
+      if (v <= 4.2) return { tone: "is-normal", label: "失业率偏稳" };
+      if (v < 4.6) return { tone: "is-cold", label: "温和抬升" };
+      return { tone: "is-hot", label: "走弱警戒" };
+    }
+    if (kind === "earnings") {
+      if (v > 3.5) return { tone: "is-hot", label: "偏热区 >3.5%" };
+      if (v >= 3.0) return { tone: "is-normal", label: "舒适均衡区" };
+      return { tone: "is-cold", label: "偏冷区 <3.0%" };
+    }
+    if (kind === "pce") {
+      if (v <= 2.2) return { tone: "is-normal", label: "贴近 2% 目标" };
+      if (v <= 2.8) return { tone: "is-cold", label: "温和偏高" };
+      return { tone: "is-hot", label: "高于目标偏热" };
+    }
+    if (kind === "cpi" || kind === "ppi") {
+      if (v <= 2.4) return { tone: "is-normal", label: "温和可控" };
+      if (v <= 3.0) return { tone: "is-cold", label: "小幅偏高" };
+      return { tone: "is-hot", label: "通胀偏热" };
+    }
+    if (kind === "real-pce") {
+      if (v >= 0.2) return { tone: "is-normal", label: "真实消费稳健" };
+      if (v > 0) return { tone: "is-cold", label: "微幅扩张" };
+      return { tone: "is-hot", label: "真实消费走弱" };
+    }
+    if (kind === "retail-control") {
+      if (v >= 0.6) return { tone: "is-hot", label: "偏热警报 ≥+0.6%" };
+      if (v >= 0.2 && v <= 0.4) return { tone: "is-normal", label: "健康温和区" };
+      if (v <= 0) return { tone: "is-cold", label: "疲软/熄火 ≤0.0%" };
+      return { tone: "is-normal", label: "温和偏强" };
+    }
+    if (kind === "ism-pmi") {
+      const ordVal = latestNumeric(extra);
+      const ordWarn = ordVal !== null && ordVal < 50 ? " · 新订单破50" : "";
+      if (v >= 58) return { tone: "is-hot", label: `过热 ≥58${ordWarn}` };
+      if (v >= 55) return { tone: "is-normal", label: `稳健偏强 55–57${ordWarn}` };
+      if (v >= 51) return { tone: "is-cold", label: `温和慢扩张 51–54${ordWarn}` };
+      if (v >= 49) return { tone: "is-cold", label: `停滞警戒 49–50.9${ordWarn}` };
+      return { tone: "is-hot", label: `明确收缩 <49${ordWarn}` };
+    }
+    if (kind === "ism-prices") {
+      if (v >= 70) return { tone: "is-hot", label: "高压警报 ≥70" };
+      if (v >= 65) return { tone: "is-hot", label: "成本飙升 ≥65" };
+      if (v <= 60) return { tone: "is-normal", label: "温和常态 55–60" };
+      return { tone: "is-cold", label: "成本小幅抬升" };
+    }
+    if (kind === "gdp") {
+      if (v > 3.2) return { tone: "is-hot", label: "明显偏热 >3.2%" };
+      if (v >= 2.7) return { tone: "is-hot", label: "偏强扩张 2.7–3.2%" };
+      if (v >= 1.9) return { tone: "is-normal", label: "温和健康 1.9–2.6%" };
+      if (v >= 0) return { tone: "is-cold", label: v < 1 ? "失速预警 <1.0%" : "偏低放缓 0–1.8%" };
+      return { tone: "is-hot", label: "经济萎缩 <0%" };
+    }
+    return null;
+  }
+
+  function statusAndGuideHtml(cardId, status, statsHtml, guideBodyHtml) {
+    const isOpen = Boolean(showAllGuides || expandedGuides[cardId]);
+    const pillHtml = status ? `<span class="us-macro-status-pill ${status.tone}">${escapeHtml(status.label)}</span>` : "";
+    const btnHtml = guideBodyHtml
+      ? `<button type="button" class="us-macro-guide-btn${isOpen ? " is-open" : ""}" data-macro-guide="${escapeHtml(cardId)}" aria-expanded="${isOpen ? "true" : "false"}">ⓘ 标尺</button>`
+      : "";
+    if (!pillHtml && !statsHtml && !btnHtml) return "";
+    return `<div class="us-macro-status-strip">
+      <div class="us-macro-status-left">${pillHtml}${statsHtml || ""}</div>
+      ${btnHtml}
+    </div>
+    ${guideBodyHtml ? `<div class="us-macro-guide-body"${isOpen ? "" : " hidden"}>${guideBodyHtml}</div>` : ""}`;
   }
 
   function homeMetricHtml(metric, historical, groupMetrics = []) {
@@ -201,21 +305,20 @@
     const limit = frequency === "weekly" ? Math.round(range * 4.35)
       : frequency === "quarterly" ? (range <= 6 ? 4 : range <= 12 ? 8 : 12)
       : range;
-    return (Array.isArray(reading.history) ? reading.history : [])
+    return (Array.isArray(reading?.history) ? reading.history : [])
       .filter(item => item && typeof item.value === "number" && Number.isFinite(item.value))
       .slice(-limit);
   }
 
-  function buildChartSvg(reading, metric, groupId, range) {
+  function buildChartSvg(reading, metric, range, { wide = false } = {}) {
     const points = slicePoints(reading, metric.frequency, range);
     if (points.length < 2) {
-      return `<div class="us-macro-chart-empty">暂无近月序列 · 更新 Worker 后自动展示近 ${range} 个月图表，或点击右上角前往 FRED 查看。</div>`;
+      return `<div class="us-macro-chart-empty">暂无近月序列 · 同步完成后自动展示近 ${range} 个月图表。</div>`;
     }
     const isClaims = metric.id === "initial-claims";
     const isRetailControl = metric.id === "retail-control";
     const isIsmPrices = metric.id === "ism-services-prices";
-    const isWideSingle = isClaims || metric.id === "earnings" || isRetailControl || isIsmPrices;
-    const width = isWideSingle ? 720 : 440, height = isWideSingle ? 196 : 178, left = 52, right = 14, top = 16, bottom = 28;
+    const width = wide ? 720 : 440, height = wide ? 196 : 178, left = 50, right = 14, top = 16, bottom = 28;
     const plotW = width - left - right, plotH = height - top - bottom;
     const isBar = (reading.units === "pch" || reading.units === "chg") && !isRetailControl;
     const isPce = metric.id === "core-pce" || metric.id === "headline-pce";
@@ -251,7 +354,7 @@
     const yFor = val => top + ((maxVal - val) / (maxVal - minVal)) * plotH;
     const step = plotW / points.length;
     const xFor = idx => isBar ? left + step * idx + step / 2 : left + (points.length === 1 ? plotW / 2 : (idx / (points.length - 1)) * plotW);
-    const toneClass = groupId === "employment" ? "is-employment" : groupId === "growth" ? "is-growth" : "is-inflation";
+    const toneClass = "is-primary";
     const ticks = [maxVal, isBar && minVal < 0 && maxVal > 0 ? 0 : (maxVal + minVal) / 2, minVal];
 
     const gridSvg = ticks.map(tick => {
@@ -287,9 +390,8 @@
     })() : "";
 
     const earningsZonesSvg = isEarningsYoy ? (() => {
-      const warmY = yFor(3.5);
-      const coldY = yFor(3.0);
-      return `<rect x="${left}" y="${warmY.toFixed(1)}" width="${plotW}" height="${Math.max(1, coldY - warmY).toFixed(1)}" class="us-macro-band-comfort" />
+      const warmY = yFor(3.5), coldY = yFor(3.0);
+      return `<rect x="${left}" y="${warmY.toFixed(1)}" width="${plotW}" height="${Math.max(1, coldY - warmY).toFixed(1)}" class="us-macro-band-normal" />
         <line x1="${left}" y1="${warmY.toFixed(1)}" x2="${width - right}" y2="${warmY.toFixed(1)}" class="us-macro-ref-line is-warm" />
         <text x="${width - right}" y="${(warmY - 4).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-warm">3.5% 偏热</text>
         <line x1="${left}" y1="${coldY.toFixed(1)}" x2="${width - right}" y2="${coldY.toFixed(1)}" class="us-macro-ref-line is-cold" />
@@ -301,8 +403,7 @@
       const normVal = isJoltsRatio ? 1.2 : 720;
       const peakLabel = isJoltsRatio ? "2022巅峰 ~2.0个" : "2022巅峰 ~1,220万";
       const normLabel = isJoltsRatio ? "2019常态 ~1.2个" : "2019常态 ~720万";
-      const peakY = yFor(peakVal);
-      const normY = yFor(normVal);
+      const peakY = yFor(peakVal), normY = yFor(normVal);
       return `<line x1="${left}" y1="${peakY.toFixed(1)}" x2="${width - right}" y2="${peakY.toFixed(1)}" class="us-macro-ref-line is-warm" />
         <text x="${width - right}" y="${(peakY - 4).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-warm">${peakLabel}</text>
         <line x1="${left}" y1="${normY.toFixed(1)}" x2="${width - right}" y2="${normY.toFixed(1)}" class="us-macro-avg-line" />
@@ -321,8 +422,7 @@
 
     const retailControlZonesSvg = isRetailControl ? (() => {
       const normTop = yFor(0.4), normBot = yFor(0.2);
-      const warmY = yFor(0.6);
-      const stallY = yFor(0.0);
+      const warmY = yFor(0.6), stallY = yFor(0.0);
       const avg3Svg = retailAvg3 ? (() => {
         const y = yFor(retailAvg3.value).toFixed(1);
         return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="us-macro-avg-line" />
@@ -339,8 +439,7 @@
 
     const ismPricesZonesSvg = isIsmPrices ? (() => {
       const normTop = yFor(60), normBot = yFor(55);
-      const surgeY = yFor(65);
-      const hotY = yFor(70);
+      const surgeY = yFor(65), hotY = yFor(70);
       return `<rect x="${left}" y="${normTop.toFixed(1)}" width="${plotW}" height="${Math.max(1, normBot - normTop).toFixed(1)}" class="us-macro-band-normal" />
         <text x="${width - right - 2}" y="${(normTop + (normBot - normTop) / 2 + 3).toFixed(1)}" text-anchor="end" class="us-macro-band-label is-normal">常态温和 55–60</text>
         <line x1="${left}" y1="${surgeY.toFixed(1)}" x2="${width - right}" y2="${surgeY.toFixed(1)}" class="us-macro-ref-line is-warm" />
@@ -413,107 +512,67 @@
     const latestPoint = points[points.length - 1];
     const defaultReadout = latestPoint ? `${periodText(latestPoint.period, metric.frequency)} · ${latestPoint.actual}` : (activeReading?.actual ? `${periodText(activeReading.period, metric.frequency)} · ${activeReading.actual}` : "—");
     const fredUrl = metric.sourceUrl || `https://fred.stlouisfed.org/series/${metric.seriesId}`;
-    const sourceLinkLabel = metric.source === "ISM" ? "ISM 官网 ↗" : "FRED 原表 ↗";
+    const sourceLinkLabel = metric.source === "ISM" ? "ISM 官网 ↗" : "FRED ↗";
     const tabsHtml = readings.length > 1
       ? `<div class="us-macro-reading-tabs" role="tablist">${readings.map(reading =>
         `<button type="button" class="us-macro-tab${reading.id === activeId ? " is-active" : ""}" data-macro-reading="${escapeHtml(reading.id)}" data-metric-id="${escapeHtml(metric.id)}">${escapeHtml(reading.label)}</button>`
       ).join("")}</div>`
       : `<span class="us-macro-chart-unit">${escapeHtml(activeReading?.label || "")}</span>`;
 
-    let benchmarkPanelHtml = "";
+    let status = null, statsHtml = "", guideBodyHtml = "";
     if (metric.id === "nfp" && activeReading) {
       const { avg3, avg12 } = computeNfpAverages(activeReading);
-      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
-        <div class="us-macro-nfp-avgs">
-          <span class="us-macro-nfp-stat"><small>近3个月均值</small><b>${escapeHtml(avg3 ? avg3.text : "—")}</b></span>
-          <span class="us-macro-nfp-stat"><small>过去12个月均值</small><b>${escapeHtml(avg12 ? avg12.text : "—")}</b></span>
-        </div>
-        <div class="us-macro-nfp-norms">
+      status = evaluateStatus("nfp", activeReading);
+      statsHtml = `<span class="us-macro-inline-stat">3M均 <b>${escapeHtml(avg3 ? avg3.text : "—")}</b></span>
+        <span class="us-macro-inline-stat">12M均 <b>${escapeHtml(avg12 ? avg12.text : "—")}</b></span>`;
+      guideBodyHtml = `<div class="us-macro-nfp-norms">
           <span>历史常态参考</span>
           <span class="us-macro-norm-chip is-normal">正常增速 15–20 万人/月</span>
           <span class="us-macro-norm-chip is-hot">过热增速 25–30 万人/月</span>
-        </div>
-      </div>`;
+        </div>`;
     } else if (metric.id === "jolts") {
-      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
-        <div class="us-macro-nfp-norms">
+      status = evaluateStatus("jolts", activeReading);
+      guideBodyHtml = `<div class="us-macro-nfp-norms">
           <span>历史参照</span>
           <span class="us-macro-norm-chip is-normal">2019常态 约720万 (~1.2个)</span>
           <span class="us-macro-norm-chip is-hot">2022年3月巅峰 约1,220万 (~2.0个)</span>
-        </div>
-      </div>`;
-    } else if (metric.id === "earnings" && activeReading?.id === "yoy") {
-      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
-        <div class="us-macro-nfp-norms">
+        </div>`;
+    } else if (metric.id === "earnings") {
+      const yoyReading = readings.find(r => r.id === "yoy") || activeReading;
+      status = evaluateStatus("earnings", yoyReading);
+      guideBodyHtml = `<div class="us-macro-nfp-norms">
           <span>同比参考区间</span>
           <span class="us-macro-norm-chip is-cold">&lt; 3.0% 偏冷区</span>
           <span class="us-macro-norm-chip is-normal">3.0%–3.5% 舒适均衡区</span>
           <span class="us-macro-norm-chip is-hot">&gt; 3.5% 偏热区</span>
         </div>
-        <span class="us-macro-bridge-note">滞后指标 · 用于验证就业韧性，并观察用工成本与消费能力向下方通胀板块的传导 ↓</span>
-      </div>`;
+        <span class="us-macro-bridge-note">滞后指标 · 用于验证就业韧性，并观察用工成本与消费能力向通胀板块的传导。</span>`;
     } else if (metric.id === "initial-claims") {
-      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
-        <div class="us-macro-nfp-norms">
+      status = evaluateStatus("initial-claims", activeReading);
+      guideBodyHtml = `<div class="us-macro-nfp-norms">
           <span>警报尺子</span>
           <span class="us-macro-norm-chip is-normal">正常安全区 20–24 万人</span>
           <span class="us-macro-norm-chip is-hot">警戒区间 连续冲破 25–30 万人</span>
-        </div>
-      </div>`;
-    } else if (metric.id === "core-pce") {
-      const momReading = readings.find(r => r.id === "mom");
-      const { ann3, ann6 } = computeAnnualizedRate(momReading);
-      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
-        <div class="us-macro-nfp-avgs">
-          <span class="us-macro-nfp-stat"><small>近3个月复利年化</small><b>${escapeHtml(ann3 ? ann3.text : "—")}</b></span>
-          <span class="us-macro-nfp-stat"><small>近6个月复利年化</small><b>${escapeHtml(ann6 ? ann6.text : "—")}</b></span>
-        </div>
-        <span class="us-macro-bridge-note">剔除食品与能源，美联储实际紧盯的核心趋势（同比目标 2.0%，月率约 0.17%）。</span>
-      </div>`;
-    } else if (metric.id === "headline-pce") {
-      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
-        <span class="us-macro-bridge-note">含食品与能源，美联储法定 2.0% 物价稳定锚点；短期受油价与菜价扰动较大。</span>
-      </div>`;
-    } else if (metric.id === "real-pce") {
-      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
-        <span class="us-macro-bridge-note">消费的「量」· 剔除涨价后的真实消费支出环比，与上方 PCE「价」对照判断是否只涨价不增量。</span>
-      </div>`;
-    } else if (metric.id === "real-dpi") {
-      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
-        <span class="us-macro-bridge-note">到手「真收入」· 税后剔除通胀的可支配收入环比（留意一次性医保退费等非经常项）。</span>
-      </div>`;
+        </div>`;
     } else if (metric.id === "retail-control" && activeReading) {
       const avg3 = computePctAverage(activeReading, 3);
       const { ann3 } = computeAnnualizedRate(activeReading);
       const revText = formatRevision(activeReading);
-      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
-        <div class="us-macro-nfp-avgs">
-          <span class="us-macro-nfp-stat"><small>近3个月均值</small><b>${escapeHtml(avg3 ? `${avg3.text}${ann3 ? `（折合年化 ${ann3.text}）` : ""}` : "—")}</b></span>
-          <span class="us-macro-nfp-stat"><small>上月前值修正</small><b>${escapeHtml(revText)}</b></span>
-        </div>
-        <div class="us-macro-nfp-norms">
+      status = evaluateStatus("retail-control", activeReading);
+      statsHtml = `<span class="us-macro-inline-stat">3M均 <b>${escapeHtml(avg3 ? `${avg3.text}${ann3 ? ` (年化${ann3.text})` : ""}` : "—")}</b></span>
+        <span class="us-macro-inline-stat">上月修正 <b>${escapeHtml(revText)}</b></span>`;
+      guideBodyHtml = `<div class="us-macro-nfp-norms">
           <span>标尺分区</span>
           <span class="us-macro-norm-chip is-normal">健康温和 +0.2% ~ +0.4%（年化 2.5%–5%）</span>
           <span class="us-macro-norm-chip is-hot">偏热警报 ≥ +0.6%（尤其连续 2–3 个月）</span>
           <span class="us-macro-norm-chip is-cold">疲软 / 熄火 ≤ 0.0%（连续持平或转负）</span>
         </div>
-        <span class="us-macro-bridge-note">MARTS 零售贸易 (RSXFS) 剔除汽车 (RSMVPD)、加油站 (RSGASS)、建材 (RSBMGESD) 与餐饮服务，聚焦日常商品与电商消费；服务偏刚性，商品消费转弱往往是经济走弱的先行拐点。</span>
-      </div>`;
-    } else if (metric.id === "ism-services-prices") {
-      benchmarkPanelHtml = `<div class="us-macro-nfp-panel">
-        <div class="us-macro-nfp-norms">
-          <span>成本压力标尺（非看 50）</span>
-          <span class="us-macro-norm-chip is-normal">55–60 温和通胀常态区</span>
-          <span class="us-macro-norm-chip is-hot">冲破 65 成本明显飙升</span>
-          <span class="us-macro-norm-chip is-hot">逼近/突破 70 利润压缩或向客户涨价</span>
-        </div>
-        <span class="us-macro-bridge-note">服务业价格支付已连续 110+ 个月位于 50 上方，温和通胀期常态落在 55–60；冲至 68–73 意味着 35%–50% 企业单月同时报告进货成本涨价。</span>
-      </div>`;
+        <span class="us-macro-bridge-note">MARTS 零售贸易 (RSXFS) 剔除汽车 (RSMVPD)、加油站 (RSGASS)、建材 (RSBMGESD) 与餐饮服务，聚焦日常商品与电商消费；服务偏刚性，商品消费转弱往往是经济走弱的先行拐点。</span>`;
     }
 
-    const wideClass = metric.id === "initial-claims" || metric.id === "earnings" || metric.id === "retail-control" || metric.id === "ism-services-prices" ? " is-wide" : "";
+    const isWide = metric.id === "earnings";
     const stepBadge = metric.step ? `<span class="us-macro-step-badge">${escapeHtml(metric.step)}</span>` : "";
-    return `<article class="us-macro-chart-card${wideClass}" id="metric-${escapeHtml(metric.id)}" data-metric-id="${escapeHtml(metric.id)}">
+    return `<article class="us-macro-chart-card${isWide ? " is-wide" : ""}" id="metric-${escapeHtml(metric.id)}" data-metric-id="${escapeHtml(metric.id)}">
       <div class="us-macro-chart-top">
         <dl class="us-macro-chart-head">
           <dt>${stepBadge}<span>${escapeHtml(metric.title)}</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
@@ -521,13 +580,13 @@
         </dl>
         <a class="us-macro-fred-link" href="${escapeHtml(fredUrl)}" target="_blank" rel="noopener noreferrer">${sourceLinkLabel}</a>
       </div>
-      ${benchmarkPanelHtml}
+      ${statusAndGuideHtml(metric.id, status, statsHtml, guideBodyHtml)}
       <div class="us-macro-chart-bar">
         ${tabsHtml}
         <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>
       </div>
       <div class="us-macro-chart-wrap" data-chart-wrap>
-        ${activeReading ? buildChartSvg(activeReading, metric, groupId, selectedRange) : ""}
+        ${activeReading ? buildChartSvg(activeReading, metric, selectedRange, { wide: isWide }) : ""}
       </div>
     </article>`;
   }
@@ -539,9 +598,9 @@
     const rightMap = new Map(rightPts.map(p => [p.period, p]));
     const periods = [...new Set([...leftPts.map(p => p.period), ...rightPts.map(p => p.period)])].sort().slice(-range);
     if (periods.length < 2) {
-      return `<div class="us-macro-chart-empty">暂无近月序列 · 更新 Worker 后自动展示近 ${range} 个月同图对照，或点击右上角前往 FRED 查看。</div>`;
+      return `<div class="us-macro-chart-empty">暂无近月序列 · 同步完成后自动展示近 ${range} 个月同图对照。</div>`;
     }
-    const width = 720, height = 212, left = 48, right = 48, top = 18, bottom = 28;
+    const width = 460, height = 186, left = 44, right = 44, top = 16, bottom = 28;
     const plotW = width - left - right, plotH = height - top - bottom;
     const scaleY = pts => {
       const vals = pts.map(p => p.value);
@@ -561,8 +620,8 @@
       const y = leftScale.yFor(tick).toFixed(1);
       const rTick = rightTicks[idx];
       return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="us-macro-grid-line" />
-        <text x="${left - 7}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" class="us-macro-axis-label is-dual-left">${escapeHtml(formatTick(tick, unempReading))}</text>
-        <text x="${width - right + 7}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="start" class="us-macro-axis-label is-dual-right">${escapeHtml(formatTick(rTick, partReading))}</text>`;
+        <text x="${left - 6}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" class="us-macro-axis-label is-dual-left">${escapeHtml(formatTick(tick, unempReading))}</text>
+        <text x="${width - right + 6}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="start" class="us-macro-axis-label is-dual-right">${escapeHtml(formatTick(rTick, partReading))}</text>`;
     }).join("");
 
     const makeSeries = (map, scale, cls) => {
@@ -574,20 +633,16 @@
         const x = xFor(idx), y = scale.yFor(pt.value);
         coords.push([x, y]);
         const isLast = idx === periods.length - 1;
-        dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 4 : 2.8}" class="us-macro-dot ${cls}${isLast ? " is-active" : ""}" data-chart-item="${idx}" />`;
+        dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 3.8 : 2.6}" class="us-macro-dot ${cls}${isLast ? " is-active" : ""}" data-chart-item="${idx}" />`;
       });
       const path = coords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
       return `${path ? `<path d="${path}" class="us-macro-line ${cls}" />` : ""}${dots}`;
     };
-    const leftSeriesSvg = makeSeries(leftMap, leftScale, "is-inflation");
-    const rightSeriesSvg = makeSeries(rightMap, rightScale, "is-employment");
+    const leftSeriesSvg = makeSeries(leftMap, leftScale, "is-primary");
+    const rightSeriesSvg = makeSeries(rightMap, rightScale, "is-secondary");
 
     const labelIndices = new Set([0, periods.length - 1]);
     if (periods.length >= 5) labelIndices.add(Math.floor((periods.length - 1) / 2));
-    if (periods.length >= 10) {
-      labelIndices.add(Math.floor((periods.length - 1) / 3));
-      labelIndices.add(Math.floor(((periods.length - 1) * 2) / 3));
-    }
     const xLabelsSvg = [...labelIndices].sort((a, b) => a - b).map(idx => {
       const x = xFor(idx);
       const anchor = idx === 0 ? "start" : idx === periods.length - 1 ? "end" : "middle";
@@ -618,14 +673,22 @@
     const defaultReadout = `${periodLabel} · 失业率 ${uReading?.actual ?? "—"} · 参与率 ${pReading?.actual ?? "—"}`;
     const uUrl = unemp.sourceUrl || `https://fred.stlouisfed.org/series/${unemp.seriesId}`;
     const pUrl = part.sourceUrl || `https://fred.stlouisfed.org/series/${part.seriesId}`;
+    const status = evaluateStatus("unemployment", uReading);
+    const guideHtml = `<div class="us-macro-nfp-norms">
+        <span>双线方向对照</span>
+        <span class="us-macro-norm-chip is-normal">失业率↘ 参与率↗ 真强</span>
+        <span class="us-macro-norm-chip is-cold">失业率↘ 参与率↘ 有水分</span>
+        <span class="us-macro-norm-chip is-cold">失业率↗ 参与率↗ 有缓冲</span>
+        <span class="us-macro-norm-chip is-hot">失业率↗ 参与率↘ 真弱</span>
+      </div>`;
 
-    return `<article class="us-macro-chart-card is-wide" id="metric-unemployment" data-metric-id="unemployment">
+    return `<article class="us-macro-chart-card" id="metric-unemployment" data-metric-id="unemployment">
       <div class="us-macro-chart-top">
         <dl class="us-macro-chart-head">
           <dt><span class="us-macro-step-badge">04</span><span>失业率 × 劳动参与率</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
           <dd><span class="us-macro-readings">
-            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-left"></i>失业率（左轴）</small><strong>${escapeHtml(uReading?.actual ?? "—")}</strong></span>
-            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-right"></i>劳动参与率（右轴）</small><strong>${escapeHtml(pReading?.actual ?? "—")}</strong></span>
+            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-primary-dot"></i>失业率</small><strong>${escapeHtml(uReading?.actual ?? "—")}</strong></span>
+            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-secondary-dot"></i>参与率</small><strong>${escapeHtml(pReading?.actual ?? "—")}</strong></span>
           </span></dd>
         </dl>
         <div class="us-macro-fred-links">
@@ -633,19 +696,11 @@
           <a class="us-macro-fred-link" href="${escapeHtml(pUrl)}" target="_blank" rel="noopener noreferrer">CIVPART ↗</a>
         </div>
       </div>
-      <div class="us-macro-nfp-panel">
-        <div class="us-macro-nfp-norms">
-          <span>双线方向对照</span>
-          <span class="us-macro-norm-chip is-normal">失业率↘ 参与率↗ 真强</span>
-          <span class="us-macro-norm-chip is-cold">失业率↘ 参与率↘ 有水分</span>
-          <span class="us-macro-norm-chip is-cold">失业率↗ 参与率↗ 有缓冲</span>
-          <span class="us-macro-norm-chip is-hot">失业率↗ 参与率↘ 真弱</span>
-        </div>
-      </div>
+      ${statusAndGuideHtml("unemployment", status, "", guideHtml)}
       <div class="us-macro-chart-bar">
         <div class="us-macro-dual-legend">
-          <span><i class="us-macro-legend-dot is-left"></i>失业率（左轴）</span>
-          <span><i class="us-macro-legend-dot is-right"></i>劳动参与率（右轴）</span>
+          <span><i class="us-macro-legend-dot is-primary-dot"></i>失业率（左轴）</span>
+          <span><i class="us-macro-legend-dot is-secondary-dot"></i>参与率（右轴）</span>
         </div>
         <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>
       </div>
@@ -681,6 +736,18 @@
     const coreUrl = coreMetric.sourceUrl || `https://fred.stlouisfed.org/series/${coreMetric.seriesId}`;
     const headUrl = headlineMetric.sourceUrl || `https://fred.stlouisfed.org/series/${headlineMetric.seriesId}`;
 
+    let statsHtml = "";
+    if (options.showAnnualized && coreMom) {
+      const { ann3, ann6 } = computeAnnualizedRate(coreMom);
+      statsHtml = `<span class="us-macro-inline-stat">近3M年化 <b>${escapeHtml(ann3 ? ann3.text : "—")}</b></span>
+        <span class="us-macro-inline-stat">近6M年化 <b>${escapeHtml(ann6 ? ann6.text : "—")}</b></span>`;
+    }
+    const status = evaluateStatus(options.statusKind, coreYoy);
+    const guideHtml = `<div class="us-macro-nfp-norms">
+        ${options.weightChip ? `<span class="us-macro-norm-chip is-cold">${escapeHtml(options.weightChip)}</span>` : ""}
+      </div>
+      <span class="us-macro-bridge-note">${escapeHtml(options.note)}</span>`;
+
     return `<article class="us-macro-chart-card" id="metric-${escapeHtml(coreMetric.id)}" data-metric-id="${escapeHtml(coreMetric.id)}">
       <div class="us-macro-chart-top">
         <dl class="us-macro-chart-head">
@@ -697,18 +764,61 @@
           <a class="us-macro-fred-link" href="${escapeHtml(headUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(headlineMetric.seriesId)} ↗</a>
         </div>
       </div>
-      <div class="us-macro-nfp-panel">
-        <div class="us-macro-nfp-norms">
-          <span class="us-macro-norm-chip is-hot">${escapeHtml(options.weightChip)}</span>
-        </div>
-        <span class="us-macro-bridge-note">${escapeHtml(options.note)}</span>
-      </div>
+      ${statusAndGuideHtml(coreMetric.id, status, statsHtml, guideHtml)}
       <div class="us-macro-chart-bar">
         ${tabsHtml}
         <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>
       </div>
       <div class="us-macro-chart-wrap" data-chart-wrap>
-        ${active?.reading ? buildChartSvg(active.reading, active.metric, "inflation", selectedRange) : ""}
+        ${active?.reading ? buildChartSvg(active.reading, active.metric, selectedRange) : ""}
+      </div>
+    </article>`;
+  }
+
+  function detailRealConsumptionPairHtml(pceMetric, dpiMetric, historical) {
+    const pairKey = "real-pce";
+    const choices = [
+      { key: "real-pce", label: "实际消费 (Real PCE)", metric: pceMetric, reading: pceMetric.readings?.[0] },
+      { key: "real-dpi", label: "实际可支配收入 (Real DPI)", metric: dpiMetric, reading: dpiMetric.readings?.[0] },
+    ].filter(c => c.reading);
+    const activeKey = activeReadingByMetric[pairKey] && choices.some(c => c.key === activeReadingByMetric[pairKey])
+      ? activeReadingByMetric[pairKey] : "real-pce";
+    const active = choices.find(c => c.key === activeKey) || choices[0];
+    const pceR = pceMetric.readings?.[0], dpiR = dpiMetric.readings?.[0];
+    const period = pceR?.period || dpiR?.period || null;
+    const periodLabel = period ? periodText(period, "monthly") : historical ? "历史数据" : "等待同步";
+    const points = active?.reading ? slicePoints(active.reading, "monthly", selectedRange) : [];
+    const latestPoint = points[points.length - 1];
+    const defaultReadout = latestPoint ? `${periodText(latestPoint.period, "monthly")} · ${latestPoint.actual}` : (active?.reading?.actual ? `${periodText(active.reading.period, "monthly")} · ${active.reading.actual}` : "—");
+    const tabsHtml = `<div class="us-macro-reading-tabs" role="tablist">${choices.map(c =>
+      `<button type="button" class="us-macro-tab${c.key === activeKey ? " is-active" : ""}" data-macro-reading="${escapeHtml(c.key)}" data-metric-id="${pairKey}">${escapeHtml(c.label)}</button>`
+    ).join("")}</div>`;
+    const pceUrl = pceMetric.sourceUrl || `https://fred.stlouisfed.org/series/${pceMetric.seriesId}`;
+    const dpiUrl = dpiMetric.sourceUrl || `https://fred.stlouisfed.org/series/${dpiMetric.seriesId}`;
+    const status = evaluateStatus("real-pce", pceR);
+    const guideHtml = `<span class="us-macro-bridge-note">量价与收入校验：Real PCE 是剔除涨价后的真实消费支出环比，对照 Real DPI（税后真收入）判断是否只涨价不增量（留意一次性医保退费等非经常项）。</span>`;
+
+    return `<article class="us-macro-chart-card" id="metric-real-pce" data-metric-id="real-pce">
+      <div class="us-macro-chart-top">
+        <dl class="us-macro-chart-head">
+          <dt><span class="us-macro-step-badge">04</span><span>真实消费 × 真实收入</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
+          <dd><span class="us-macro-readings">
+            <span class="us-macro-reading"><small>Real PCE</small><strong>${escapeHtml(pceR?.actual ?? "—")}</strong></span>
+            <span class="us-macro-reading"><small>Real DPI</small><strong>${escapeHtml(dpiR?.actual ?? "—")}</strong></span>
+          </span></dd>
+        </dl>
+        <div class="us-macro-fred-links">
+          <a class="us-macro-fred-link" href="${escapeHtml(pceUrl)}" target="_blank" rel="noopener noreferrer">PCEC96 ↗</a>
+          <a class="us-macro-fred-link" href="${escapeHtml(dpiUrl)}" target="_blank" rel="noopener noreferrer">DSPIC96 ↗</a>
+        </div>
+      </div>
+      ${statusAndGuideHtml("real-pce", status, "", guideHtml)}
+      <div class="us-macro-chart-bar">
+        ${tabsHtml}
+        <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>
+      </div>
+      <div class="us-macro-chart-wrap" data-chart-wrap>
+        ${active?.reading ? buildChartSvg(active.reading, active.metric, selectedRange) : ""}
       </div>
     </article>`;
   }
@@ -720,9 +830,9 @@
     const ordMap = new Map(ordPts.map(p => [p.period, p]));
     const periods = [...new Set([...pmiPts.map(p => p.period), ...ordPts.map(p => p.period)])].sort().slice(-range);
     if (periods.length < 2) {
-      return `<div class="us-macro-chart-empty">暂无近月序列 · 更新 Worker 后自动展示近 ${range} 个月同图对照，或点击右上角前往 ISM 官网查看。</div>`;
+      return `<div class="us-macro-chart-empty">暂无近月序列 · 同步完成后自动展示近 ${range} 个月同图对照。</div>`;
     }
-    const width = 720, height = 212, left = 48, right = 18, top = 18, bottom = 28;
+    const width = 720, height = 204, left = 48, right = 18, top = 18, bottom = 28;
     const plotW = width - left - right, plotH = height - top - bottom;
     const vals = [...pmiPts.map(p => p.value), ...ordPts.map(p => p.value), 49, 50, 55, 57, 58];
     let minVal = Math.min(...vals), maxVal = Math.max(...vals);
@@ -764,8 +874,8 @@
       const path = coords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
       return `${path ? `<path d="${path}" class="us-macro-line ${cls}" />` : ""}${dots}`;
     };
-    const ordSeriesSvg = makeSeries(ordMap, "is-employment");
-    const pmiSeriesSvg = makeSeries(pmiMap, "is-growth");
+    const ordSeriesSvg = makeSeries(ordMap, "is-secondary");
+    const pmiSeriesSvg = makeSeries(pmiMap, "is-primary");
 
     const labelIndices = new Set([0, periods.length - 1]);
     if (periods.length >= 5) labelIndices.add(Math.floor((periods.length - 1) / 2));
@@ -795,27 +905,31 @@
     </svg>`;
   }
 
-  function detailIsmServicesCombinedHtml(pmiMetric, ordMetric, historical) {
+  function detailIsmUnifiedHtml(pmiMetric, ordMetric, pricesMetric, historical) {
+    const tabKey = "ism-services-pmi";
+    const activeTab = activeReadingByMetric[tabKey] === "prices" ? "prices" : "activity";
     const pReading = pmiMetric.readings?.[0];
     const oReading = ordMetric.readings?.[0];
-    const period = pReading?.period || oReading?.period || null;
+    const prReading = pricesMetric?.readings?.[0];
+    const period = pReading?.period || oReading?.period || prReading?.period || null;
     const periodLabel = period ? periodText(period, "monthly") : historical ? "历史数据" : "等待同步";
-    const defaultReadout = `${periodLabel} · 总指数 ${pReading?.actual ?? "—"} · 新订单 ${oReading?.actual ?? "—"}`;
     const ismUrl = pmiMetric.sourceUrl || "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/";
-
-    return `<article class="us-macro-chart-card is-wide" id="metric-ism-services-pmi" data-metric-id="ism-services-pmi">
-      <div class="us-macro-chart-top">
-        <dl class="us-macro-chart-head">
-          <dt><span class="us-macro-step-badge">02</span><span>ISM 服务业 PMI（总指数 × 新订单）</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
-          <dd><span class="us-macro-readings">
-            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-growth-dot"></i>总指数</small><strong>${escapeHtml(pReading?.actual ?? "—")}</strong></span>
-            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-right"></i>新订单</small><strong>${escapeHtml(oReading?.actual ?? "—")}</strong></span>
-          </span></dd>
-        </dl>
-        <a class="us-macro-fred-link" href="${escapeHtml(ismUrl)}" target="_blank" rel="noopener noreferrer">ISM 官网 ↗</a>
-      </div>
-      <div class="us-macro-nfp-panel">
-        <div class="us-macro-nfp-norms">
+    const isPricesTab = activeTab === "prices" && prReading;
+    const defaultReadout = isPricesTab
+      ? `${periodLabel} · 价格支付 ${prReading.actual ?? "—"}`
+      : `${periodLabel} · 总指数 ${pReading?.actual ?? "—"} · 新订单 ${oReading?.actual ?? "—"}`;
+    const status = isPricesTab
+      ? evaluateStatus("ism-prices", prReading)
+      : evaluateStatus("ism-pmi", pReading, oReading);
+    const guideHtml = isPricesTab
+      ? `<div class="us-macro-nfp-norms">
+          <span>成本压力标尺（非看 50）</span>
+          <span class="us-macro-norm-chip is-normal">55–60 温和通胀常态区</span>
+          <span class="us-macro-norm-chip is-hot">冲破 65 成本明显飙升</span>
+          <span class="us-macro-norm-chip is-hot">逼近/突破 70 利润压缩或向客户涨价</span>
+        </div>
+        <span class="us-macro-bridge-note">服务业价格支付已连续 110+ 个月位于 50 上方，温和通胀期常态落在 55–60；冲至 68–73 意味着 35%–50% 企业单月同时报告进货成本涨价。</span>`
+      : `<div class="us-macro-nfp-norms">
           <span>总指数标尺</span>
           <span class="us-macro-norm-chip is-hot">&lt; 49 明确收缩（破经济底线）</span>
           <span class="us-macro-norm-chip is-cold">49–50.9 停滞警戒</span>
@@ -823,17 +937,32 @@
           <span class="us-macro-norm-chip is-normal">55–57 稳健偏强（GDP≥2%）</span>
           <span class="us-macro-norm-chip is-hot">≥ 58–60 真正过热</span>
         </div>
-        <span class="us-macro-bridge-note">先看总指数定扩张/收缩，再看新订单判 1–2 个月后劲：新订单稳在 50 以上且高于总指数说明需求有支撑；若率先跌破 50，哪怕总指数仍在 50 上方，也只是在消化老单子。</span>
+        <span class="us-macro-bridge-note">先看总指数定扩张/收缩，再看新订单判 1–2 个月后劲：新订单稳在 50 以上且高于总指数说明需求有支撑；若率先跌破 50，哪怕总指数仍在 50 上方，也只是在消化老单子。</span>`;
+
+    return `<article class="us-macro-chart-card is-wide" id="metric-ism-services-pmi" data-metric-id="ism-services-pmi">
+      <div class="us-macro-chart-top">
+        <dl class="us-macro-chart-head">
+          <dt><span class="us-macro-step-badge">03</span><span>ISM 服务业 PMI</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
+          <dd><span class="us-macro-readings">
+            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-primary-dot"></i>总指数</small><strong>${escapeHtml(pReading?.actual ?? "—")}</strong></span>
+            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-secondary-dot"></i>新订单</small><strong>${escapeHtml(oReading?.actual ?? "—")}</strong></span>
+            ${prReading ? `<span class="us-macro-reading"><small>价格支付</small><strong>${escapeHtml(prReading.actual ?? "—")}</strong></span>` : ""}
+          </span></dd>
+        </dl>
+        <a class="us-macro-fred-link" href="${escapeHtml(ismUrl)}" target="_blank" rel="noopener noreferrer">ISM 官网 ↗</a>
       </div>
+      ${statusAndGuideHtml("ism-services-pmi", status, "", guideHtml)}
       <div class="us-macro-chart-bar">
-        <div class="us-macro-dual-legend">
-          <span><i class="us-macro-legend-dot is-growth-dot"></i>总指数（Services PMI）</span>
-          <span><i class="us-macro-legend-dot is-right"></i>新订单（New Orders）</span>
+        <div class="us-macro-reading-tabs" role="tablist">
+          <button type="button" class="us-macro-tab${!isPricesTab ? " is-active" : ""}" data-macro-reading="activity" data-metric-id="${tabKey}">景气与后劲（总指数 × 新订单）</button>
+          ${prReading ? `<button type="button" class="us-macro-tab${isPricesTab ? " is-active" : ""}" data-macro-reading="prices" data-metric-id="${tabKey}">成本压力（价格支付）</button>` : ""}
         </div>
         <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>
       </div>
       <div class="us-macro-chart-wrap" data-chart-wrap>
-        ${pReading && oReading ? buildIsmServicesDualChartSvg(pReading, oReading, selectedRange) : ""}
+        ${isPricesTab
+          ? buildChartSvg(prReading, pricesMetric, selectedRange, { wide: true })
+          : (pReading && oReading ? buildIsmServicesDualChartSvg(pReading, oReading, selectedRange) : "")}
       </div>
     </article>`;
   }
@@ -847,9 +976,9 @@
     const hasForwardNow = Boolean(latestNow && (!lastGdp || latestNow.period > lastGdp.period));
     if (hasForwardNow) allPts.push({ ...latestNow, kind: "now" });
     if (allPts.length < 2) {
-      return `<div class="us-macro-chart-empty">暂无近季序列 · 更新 Worker 后自动展示实际 GDP 与 GDPNow 实时预测走势。</div>`;
+      return `<div class="us-macro-chart-empty">暂无近季序列 · 同步完成后自动展示实际 GDP 与 GDPNow 实时预测走势。</div>`;
     }
-    const width = 720, height = 212, left = 48, right = 18, top = 18, bottom = 28;
+    const width = 460, height = 186, left = 46, right = 14, top = 16, bottom = 28;
     const plotW = width - left - right, plotH = height - top - bottom;
     const vals = [...allPts.map(p => p.value), 0, 1.9, 2.2, 2.6, 3.2];
     let minVal = Math.min(...vals), maxVal = Math.max(...vals);
@@ -863,13 +992,10 @@
     const gridSvg = ticks.map(tick => {
       const y = yFor(tick).toFixed(1);
       return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="us-macro-grid-line" />
-        <text x="${left - 7}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" class="us-macro-axis-label">${escapeHtml(formatTick(tick, gdpReading))}</text>`;
+        <text x="${left - 6}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" class="us-macro-axis-label">${escapeHtml(formatTick(tick, gdpReading))}</text>`;
     }).join("");
 
-    const hotY = yFor(3.2);
-    const normTop = yFor(2.6), normBot = yFor(1.9);
-    const potY = yFor(2.2);
-    const zeroY = yFor(0);
+    const hotY = yFor(3.2), normTop = yFor(2.6), normBot = yFor(1.9), potY = yFor(2.2), zeroY = yFor(0);
     const zonesSvg = `<rect x="${left}" y="${normTop.toFixed(1)}" width="${plotW}" height="${Math.max(1, normBot - normTop).toFixed(1)}" class="us-macro-band-normal" />
       <text x="${width - right - 2}" y="${(normTop + (normBot - normTop) / 2 + 3).toFixed(1)}" text-anchor="end" class="us-macro-band-label is-normal">温和健康 1.9%–2.6%</text>
       <line x1="${left}" y1="${potY.toFixed(1)}" x2="${width - right}" y2="${potY.toFixed(1)}" class="us-macro-avg-line" />
@@ -886,9 +1012,9 @@
       const isLast = idx === allPts.length - 1;
       if (pt.kind === "gdp") {
         gdpCoords.push([x, y]);
-        dotsSvg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 4 : 3}" class="us-macro-dot is-growth${isLast ? " is-active" : ""}" data-chart-item="${idx}" />`;
+        dotsSvg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 4 : 2.8}" class="us-macro-dot is-primary${isLast ? " is-active" : ""}" data-chart-item="${idx}" />`;
       } else {
-        dotsSvg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" class="us-macro-dot is-inflation is-active" data-chart-item="${idx}" />`;
+        dotsSvg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" class="us-macro-dot is-forecast is-active" data-chart-item="${idx}" />`;
       }
     });
     const gdpPath = gdpCoords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
@@ -899,15 +1025,11 @@
     if (hasForwardNow && gdpCoords.length) {
       const [x1, y1] = gdpCoords[gdpCoords.length - 1];
       const x2 = xFor(allPts.length - 1), y2 = yFor(allPts[allPts.length - 1].value);
-      nowConnectorSvg = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="us-macro-line is-inflation" stroke-dasharray="4 3" />`;
+      nowConnectorSvg = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="us-macro-line is-forecast" stroke-dasharray="4 3" />`;
     }
 
     const labelIndices = new Set([0, allPts.length - 1]);
     if (allPts.length >= 4) labelIndices.add(Math.floor((allPts.length - 1) / 2));
-    if (allPts.length >= 8) {
-      labelIndices.add(Math.floor((allPts.length - 1) / 3));
-      labelIndices.add(Math.floor(((allPts.length - 1) * 2) / 3));
-    }
     const xLabelsSvg = [...labelIndices].sort((a, b) => a - b).map(idx => {
       const x = xFor(idx);
       const anchor = idx === 0 ? "start" : idx === allPts.length - 1 ? "end" : "middle";
@@ -926,7 +1048,7 @@
     }).join("");
 
     return `<svg class="us-macro-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="false">
-      ${gridSvg}${zonesSvg}${gdpArea ? `<path d="${gdpArea}" class="us-macro-area is-growth" />` : ""}${gdpPath ? `<path d="${gdpPath}" class="us-macro-line is-growth" />` : ""}${nowConnectorSvg}${dotsSvg}${xLabelsSvg}${hitsSvg}
+      ${gridSvg}${zonesSvg}${gdpArea ? `<path d="${gdpArea}" class="us-macro-area is-primary" />` : ""}${gdpPath ? `<path d="${gdpPath}" class="us-macro-line is-primary" />` : ""}${nowConnectorSvg}${dotsSvg}${xLabelsSvg}${hitsSvg}
     </svg>`;
   }
 
@@ -936,45 +1058,41 @@
     const gPeriod = gReading?.period ? periodText(gReading.period, "quarterly") : (historical ? "历史数据" : "等待同步");
     const nPeriod = nReading?.period ? periodText(nReading.period, "quarterly") : "当季";
     const defaultReadout = nReading?.actual != null
-      ? `${nPeriod} · GDPNow 实时预测 ${nReading.actual}（官方 ${gPeriod} ${gReading?.actual ?? "—"}）`
-      : `${gPeriod} · 官方实际 GDP ${gReading?.actual ?? "—"}`;
+      ? `${nPeriod} · GDPNow ${nReading.actual}（官方 ${gPeriod} ${gReading?.actual ?? "—"}）`
+      : `${gPeriod} · 实际 GDP ${gReading?.actual ?? "—"}`;
     const gdpUrl = gdpMetric.sourceUrl || `https://fred.stlouisfed.org/series/${gdpMetric.seriesId}`;
     const nowUrl = nowMetric.sourceUrl || `https://fred.stlouisfed.org/series/${nowMetric.seriesId}`;
+    const status = evaluateStatus("gdp", nReading?.actual != null ? nReading : gReading);
+    const statsHtml = `<span class="us-macro-inline-stat">中枢 <b>+2.2%</b></span>`;
+    const guideHtml = `<div class="us-macro-nfp-norms">
+        <span>切分区间</span>
+        <span class="us-macro-norm-chip is-hot">&gt; 3.2% 明显偏热</span>
+        <span class="us-macro-norm-chip is-hot">2.7%–3.2% 偏强扩张</span>
+        <span class="us-macro-norm-chip is-normal">1.9%–2.6% 温和健康区（紧贴 2.2%）</span>
+        <span class="us-macro-norm-chip is-cold">0.0%–1.8% 偏低/放缓（&lt;1.0% 失速预警）</span>
+        <span class="us-macro-norm-chip is-hot">&lt; 0.0% 经济萎缩（连负两季=技术性衰退）</span>
+      </div>
+      <span class="us-macro-bridge-note">GDP 按季度统计、逐月发布初值/修正值/终值；亚特兰大联储 GDPNow 提供当季实时追踪（季度初忽略剧烈波动，季度末数据出齐后看趋势）。</span>`;
 
-    return `<article class="us-macro-chart-card is-wide" id="metric-real-gdp" data-metric-id="real-gdp">
+    return `<article class="us-macro-chart-card" id="metric-real-gdp" data-metric-id="real-gdp">
       <div class="us-macro-chart-top">
         <dl class="us-macro-chart-head">
-          <dt><span class="us-macro-step-badge">04</span><span>实际 GDP（环比折年率）× GDPNow 实时预测</span><small class="us-macro-home-period">官方 ${escapeHtml(gPeriod)} · 预测 ${escapeHtml(nPeriod)}</small></dt>
+          <dt><span class="us-macro-step-badge">02</span><span>实际 GDP × GDPNow 预测</span><small class="us-macro-home-period">${escapeHtml(gPeriod)} / ${escapeHtml(nPeriod)}</small></dt>
           <dd><span class="us-macro-readings">
-            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-growth-dot"></i>实际 GDP（${escapeHtml(gPeriod)}）</small><strong>${escapeHtml(gReading?.actual ?? "—")}</strong></span>
-            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-left"></i>GDPNow 实时预测（${escapeHtml(nPeriod)}）</small><strong>${escapeHtml(nReading?.actual ?? "—")}</strong></span>
+            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-primary-dot"></i>实际 GDP</small><strong>${escapeHtml(gReading?.actual ?? "—")}</strong></span>
+            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-forecast-dot"></i>GDPNow</small><strong>${escapeHtml(nReading?.actual ?? "—")}</strong></span>
           </span></dd>
         </dl>
         <div class="us-macro-fred-links">
-          <a class="us-macro-fred-link" href="${escapeHtml(gdpUrl)}" target="_blank" rel="noopener noreferrer">BEA/FRED ↗</a>
+          <a class="us-macro-fred-link" href="${escapeHtml(gdpUrl)}" target="_blank" rel="noopener noreferrer">BEA ↗</a>
           <a class="us-macro-fred-link" href="${escapeHtml(nowUrl)}" target="_blank" rel="noopener noreferrer">GDPNow ↗</a>
         </div>
       </div>
-      <div class="us-macro-nfp-panel">
-        <div class="us-macro-nfp-avgs">
-          <span class="us-macro-nfp-stat"><small>最新官方实际 GDP</small><b>${escapeHtml(gReading?.actual ?? "—")}（${escapeHtml(gPeriod)}）</b></span>
-          <span class="us-macro-nfp-stat"><small>亚特兰大联储 GDPNow</small><b>${escapeHtml(nReading?.actual ?? "—")}（${escapeHtml(nPeriod)}）</b></span>
-          <span class="us-macro-nfp-stat"><small>美联储潜在增速中枢</small><b>+2.2%</b></span>
-        </div>
-        <div class="us-macro-nfp-norms">
-          <span>切分区间</span>
-          <span class="us-macro-norm-chip is-hot">&gt; 3.2% 明显偏热</span>
-          <span class="us-macro-norm-chip is-hot">2.7%–3.2% 偏强扩张</span>
-          <span class="us-macro-norm-chip is-normal">1.9%–2.6% 温和健康区（紧贴 2.2%）</span>
-          <span class="us-macro-norm-chip is-cold">0.0%–1.8% 偏低/放缓（&lt;1.0% 失速预警）</span>
-          <span class="us-macro-norm-chip is-hot">&lt; 0.0% 经济萎缩（连负两季=技术性衰退）</span>
-        </div>
-        <span class="us-macro-bridge-note">GDP 按季度统计、逐月发布初值/修正值/终值；亚特兰大联储 GDPNow 提供当季实时追踪（季度初忽略剧烈波动，季度末数据出齐后看趋势）。</span>
-      </div>
+      ${statusAndGuideHtml("real-gdp", status, statsHtml, guideHtml)}
       <div class="us-macro-chart-bar">
         <div class="us-macro-dual-legend">
-          <span><i class="us-macro-legend-dot is-growth-dot"></i>官方实际 GDP（BEA 环比折年率）</span>
-          <span><i class="us-macro-legend-dot is-left"></i>GDPNow 实时预测（虚线延伸）</span>
+          <span><i class="us-macro-legend-dot is-primary-dot"></i>官方实际 GDP</span>
+          <span><i class="us-macro-legend-dot is-forecast-dot"></i>GDPNow 预测</span>
         </div>
         <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>
       </div>
@@ -984,65 +1102,105 @@
     </article>`;
   }
 
-  function detailGroupBodyHtml(group, historical) {
-    const hasDimensions = group.metrics.some(metric => metric.dimension);
-    if (!hasDimensions) {
-      return `<div class="us-macro-detail-grid">${group.metrics.map(metric => detailMetricHtml(metric, group.id, historical)).join("")}</div>`;
-    }
-    const buckets = [];
-    for (const metric of group.metrics) {
-      const label = metric.dimension || "其他";
-      let bucket = buckets.find(item => item.label === label);
-      if (!bucket) { bucket = { label, metrics: [] }; buckets.push(bucket); }
-      bucket.metrics.push(metric);
-    }
-    return buckets.map(bucket => {
-      const consumed = new Set();
-      const parts = [];
-      const unemp = bucket.metrics.find(m => m.id === "unemployment");
-      const part = bucket.metrics.find(m => m.id === "participation");
-      if (unemp && part) {
-        parts.push(detailSupplyCombinedHtml(unemp, part, historical));
-        consumed.add("unemployment"); consumed.add("participation");
+  function buildGroupCards(group, historical) {
+    const consumed = new Set();
+    const parts = [];
+    const byId = id => group.metrics.find(m => m.id === id);
+
+    if (group.id === "employment") {
+      const claims = byId("initial-claims"), nfp = byId("nfp"), jolts = byId("jolts");
+      const unemp = byId("unemployment"), part = byId("participation"), earn = byId("earnings");
+      if (claims) { parts.push(detailMetricHtml(claims, group.id, historical)); consumed.add("initial-claims"); }
+      if (nfp) { parts.push(detailMetricHtml(nfp, group.id, historical)); consumed.add("nfp"); }
+      if (jolts) { parts.push(detailMetricHtml(jolts, group.id, historical)); consumed.add("jolts"); }
+      if (unemp && part) { parts.push(detailSupplyCombinedHtml(unemp, part, historical)); consumed.add("unemployment"); consumed.add("participation"); }
+      if (earn) { parts.push(detailMetricHtml(earn, group.id, historical)); consumed.add("earnings"); }
+    } else if (group.id === "inflation") {
+      const corePce = byId("core-pce"), headPce = byId("headline-pce");
+      const coreCpi = byId("core-cpi"), cpi = byId("cpi");
+      const corePpi = byId("core-ppi"), ppi = byId("ppi");
+      const realPce = byId("real-pce"), realDpi = byId("real-dpi");
+      if (corePce && headPce) {
+        parts.push(detailInflationPairHtml(corePce, headPce, {
+          step: "01", title: "PCE（核心 / 总体）", statusKind: "pce", showAnnualized: true,
+          weightChip: "美联储法定 2.0% 锚点（月率 ≈ 0.17%）",
+          note: "核心 PCE 剔除食品与能源，是美联储实际紧盯的核心趋势；总体 PCE 含食品能源，短期受油价菜价扰动较大。",
+        }, historical));
+        consumed.add("core-pce"); consumed.add("headline-pce");
       }
-      const coreCpi = bucket.metrics.find(m => m.id === "core-cpi");
-      const cpi = bucket.metrics.find(m => m.id === "cpi");
       if (coreCpi && cpi) {
         parts.push(detailInflationPairHtml(coreCpi, cpi, {
-          step: "03", title: "CPI（核心 / 总体）", weightChip: "占核心 PCE 约 65%",
+          step: "02", title: "CPI（核心 / 总体）", statusKind: "cpi", weightChip: "占核心 PCE 约 65%",
           note: "直通主力：核心商品、房租（权重减半）、在外就餐；忽略 CPI 中的医疗、保险与机票。",
         }, historical));
         consumed.add("core-cpi"); consumed.add("cpi");
       }
-      const corePpi = bucket.metrics.find(m => m.id === "core-ppi");
-      const ppi = bucket.metrics.find(m => m.id === "ppi");
       if (corePpi && ppi) {
         parts.push(detailInflationPairHtml(corePpi, ppi, {
-          step: "04", title: "PPI（核心 / 总体）", weightChip: "占核心 PCE 约 15–18%",
+          step: "03", title: "PPI（核心 / 总体）", statusKind: "ppi", weightChip: "占核心 PCE 约 15–18%",
           note: "直奔报告底部 Table 2 盯 Group 51（医疗）；Group 41（保险）与 Group 30（机票）仅看极端异动。",
         }, historical));
         consumed.add("core-ppi"); consumed.add("ppi");
       }
-      const ismPmi = bucket.metrics.find(m => m.id === "ism-services-pmi");
-      const ismOrd = bucket.metrics.find(m => m.id === "ism-services-new-orders");
+      if (realPce && realDpi) {
+        parts.push(detailRealConsumptionPairHtml(realPce, realDpi, historical));
+        consumed.add("real-pce"); consumed.add("real-dpi");
+      }
+    } else if (group.id === "growth") {
+      const retail = byId("retail-control");
+      const gdp = byId("real-gdp"), gdpNow = byId("gdpnow");
+      const ismPmi = byId("ism-services-pmi"), ismOrd = byId("ism-services-new-orders"), ismPr = byId("ism-services-prices");
+      if (retail) { parts.push(detailMetricHtml(retail, group.id, historical)); consumed.add("retail-control"); }
+      if (gdp && gdpNow) { parts.push(detailGdpCombinedHtml(gdp, gdpNow, historical)); consumed.add("real-gdp"); consumed.add("gdpnow"); }
       if (ismPmi && ismOrd) {
-        parts.push(detailIsmServicesCombinedHtml(ismPmi, ismOrd, historical));
+        parts.push(detailIsmUnifiedHtml(ismPmi, ismOrd, ismPr, historical));
         consumed.add("ism-services-pmi"); consumed.add("ism-services-new-orders");
+        if (ismPr) consumed.add("ism-services-prices");
       }
-      const realGdp = bucket.metrics.find(m => m.id === "real-gdp");
-      const gdpNow = bucket.metrics.find(m => m.id === "gdpnow");
-      if (realGdp && gdpNow) {
-        parts.push(detailGdpCombinedHtml(realGdp, gdpNow, historical));
-        consumed.add("real-gdp"); consumed.add("gdpnow");
-      }
-      for (const metric of bucket.metrics) {
-        if (!consumed.has(metric.id)) parts.push(detailMetricHtml(metric, group.id, historical));
-      }
-      return `<div class="us-macro-dimension">
-        <h3 class="us-macro-dimension-title">${escapeHtml(bucket.label)}</h3>
-        <div class="us-macro-detail-grid">${parts.join("")}</div>
-      </div>`;
-    }).join("");
+    }
+
+    for (const metric of group.metrics) {
+      if (!consumed.has(metric.id)) parts.push(detailMetricHtml(metric, group.id, historical));
+    }
+    return parts;
+  }
+
+  function buildSignalStripHtml(groups) {
+    const findMetric = id => groups.flatMap(g => g.metrics).find(m => m.id === id);
+    const claims = findMetric("initial-claims")?.readings?.[0];
+    const nfp = findMetric("nfp")?.readings?.[0];
+    const unemp = findMetric("unemployment")?.readings?.[0];
+    const corePceYoy = findMetric("core-pce")?.readings?.find(r => r.id === "yoy");
+    const coreCpiYoy = findMetric("core-cpi")?.readings?.find(r => r.id === "yoy");
+    const retail = findMetric("retail-control")?.readings?.[0];
+    const ismPmi = findMetric("ism-services-pmi")?.readings?.[0];
+    const ismOrd = findMetric("ism-services-new-orders")?.readings?.[0];
+    const gdpNow = findMetric("gdpnow")?.readings?.[0];
+
+    const empStatus = evaluateStatus("initial-claims", claims) || evaluateStatus("nfp", nfp);
+    const infStatus = evaluateStatus("pce", corePceYoy) || evaluateStatus("cpi", coreCpiYoy);
+    const groStatus = evaluateStatus("ism-pmi", ismPmi, ismOrd) || evaluateStatus("retail-control", retail);
+
+    const cards = [
+      {
+        id: "employment", title: "就业", status: empStatus,
+        summary: `初请 ${claims?.actual ?? "—"} · 非农 ${nfp?.actual ?? "—"} · 失业率 ${unemp?.actual ?? "—"}`,
+      },
+      {
+        id: "inflation", title: "通胀", status: infStatus,
+        summary: `核心PCE ${corePceYoy?.actual ?? "—"} · 核心CPI ${coreCpiYoy?.actual ?? "—"}`,
+      },
+      {
+        id: "growth", title: "增长", status: groStatus,
+        summary: `控制组 ${retail?.actual ?? "—"} · 服务PMI ${ismPmi?.actual ?? "—"} · GDPNow ${gdpNow?.actual ?? "—"}`,
+      },
+    ];
+    return `<div class="us-macro-signal-strip" aria-label="三大板块速览">${cards.map(c =>
+      `<button type="button" class="us-macro-signal-item${activeSection === c.id ? " is-active" : ""}" data-macro-section="${c.id}">
+        <div class="us-macro-signal-head"><strong>${c.title}</strong>${c.status ? `<span class="us-macro-status-pill ${c.status.tone}">${escapeHtml(c.status.label)}</span>` : ""}</div>
+        <p>${escapeHtml(c.summary)}</p>
+      </button>`
+    ).join("")}</div>`;
   }
 
   function normalizeGroups(data) {
@@ -1054,7 +1212,7 @@
           sourceUrl: found?.sourceUrl || (metric.source === "ISM" ? "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/" : `https://fred.stlouisfed.org/series/${metric.seriesId}`),
           readings: metric.readings.map(reading => {
             const value = found?.readings?.find(item => item.id === reading.id);
-            return { ...reading, actual: value?.actual ?? null, period: value?.period ?? null,
+            return { ...reading, actual: value?.actual ?? null, value: value?.value ?? null, period: value?.period ?? null,
               status: value?.status || "unavailable", history: Array.isArray(value?.history) ? value.history : [],
               revision: value?.revision ?? null };
           }) };
@@ -1075,17 +1233,30 @@
       }).join("");
       root.querySelector("[data-us-macro-home-grid]").innerHTML = html;
     } else {
-      const rangeToolbar = `<div class="us-macro-toolbar">
-        <span class="us-macro-toolbar-label">图表周期</span>
-        <div class="us-macro-range-group" role="group" aria-label="图表时间范围">${RANGES.map(months =>
-          `<button type="button" class="us-macro-range-btn${selectedRange === months ? " is-active" : ""}" data-macro-range="${months}">近${months}个月</button>`
+      const groupCards = groups.map(group => ({ group, cards: buildGroupCards(group, historical) }));
+      const totalCards = groupCards.reduce((sum, item) => sum + item.cards.length, 0);
+      const signalStrip = buildSignalStripHtml(groups);
+      const sectionTabs = [
+        { id: "all", label: `全部 (${totalCards})` },
+        ...groupCards.map(({ group, cards }) => ({ id: group.id, label: `${group.title} (${cards.length})` })),
+      ];
+      const toolbar = `<div class="us-macro-toolbar is-sticky">
+        <div class="us-macro-section-tabs" role="tablist" aria-label="板块筛选">${sectionTabs.map(tab =>
+          `<button type="button" class="us-macro-section-btn${activeSection === tab.id ? " is-active" : ""}" data-macro-section="${escapeHtml(tab.id)}">${escapeHtml(tab.label)}</button>`
         ).join("")}</div>
+        <div class="us-macro-toolbar-right">
+          <div class="us-macro-range-group" role="group" aria-label="图表时间范围">${RANGES.map(months =>
+            `<button type="button" class="us-macro-range-btn${selectedRange === months ? " is-active" : ""}" data-macro-range="${months}">近${months}月</button>`
+          ).join("")}</div>
+          <button type="button" class="us-macro-guide-all-btn${showAllGuides ? " is-active" : ""}" data-macro-toggle-guides>${showAllGuides ? "收起标尺" : "展开标尺"}</button>
+        </div>
       </div>`;
-      const sectionsHtml = groups.map(group => `<section class="us-macro-detail-group" id="macro-${escapeHtml(group.id)}">
-        <header class="us-macro-detail-group-head"><h2>${escapeHtml(group.title)}</h2></header>
-        ${detailGroupBodyHtml(group, historical)}
+      const visibleGroups = activeSection === "all" ? groupCards : groupCards.filter(item => item.group.id === activeSection);
+      const sectionsHtml = visibleGroups.map(({ group, cards }) => `<section class="us-macro-detail-group" id="macro-${escapeHtml(group.id)}">
+        <header class="us-macro-detail-group-head"><h2>${escapeHtml(group.title)}</h2><span class="us-macro-group-count">${cards.length} 张图表</span></header>
+        <div class="us-macro-detail-grid">${cards.join("")}</div>
       </section>`).join("");
-      root.querySelector("[data-us-macro-groups]").innerHTML = rangeToolbar + sectionsHtml;
+      root.querySelector("[data-us-macro-groups]").innerHTML = signalStrip + toolbar + sectionsHtml;
       scrollToHashOnce();
     }
     let message;
@@ -1099,7 +1270,7 @@
     root.querySelector("[data-us-macro-updated]").textContent = message;
     if (pageRoot) pageRoot.querySelector("[data-us-macro-quality]").textContent = historical
       ? "当前为迁移前保存的历史实际值；接通后自动替换为 FRED & ISM 最新可用值。"
-      : "各项数据所属统计期分别标注（初请失业金为周度）；数值与近月走势跟随 FRED 与 ISM 官方月报最新修订。";
+      : "各项数据所属统计期分别标注（初请失业金为周度，GDP 为季度）；数值与走势跟随 FRED 与 ISM 官方最新修订。";
   }
 
   function highlightPoint(card, index) {
@@ -1115,6 +1286,38 @@
   function bindDetailInteractions() {
     if (!pageRoot || typeof pageRoot.addEventListener !== "function") return;
     pageRoot.addEventListener("click", event => {
+      const sectionBtn = event.target?.closest?.("[data-macro-section]");
+      if (sectionBtn) {
+        const nextSection = sectionBtn.getAttribute("data-macro-section");
+        if (nextSection && nextSection !== activeSection) {
+          activeSection = nextSection;
+          if (currentData) render(currentData);
+        }
+        return;
+      }
+      const guideAllBtn = event.target?.closest?.("[data-macro-toggle-guides]");
+      if (guideAllBtn) {
+        showAllGuides = !showAllGuides;
+        if (!showAllGuides) {
+          for (const k of Object.keys(expandedGuides)) delete expandedGuides[k];
+        }
+        if (currentData) render(currentData);
+        return;
+      }
+      const guideBtn = event.target?.closest?.("[data-macro-guide]");
+      if (guideBtn) {
+        const cardId = guideBtn.getAttribute("data-macro-guide");
+        if (cardId) {
+          if (showAllGuides) {
+            showAllGuides = false;
+            expandedGuides[cardId] = false;
+          } else {
+            expandedGuides[cardId] = !expandedGuides[cardId];
+          }
+          if (currentData) render(currentData);
+        }
+        return;
+      }
       const rangeBtn = event.target?.closest?.("[data-macro-range]");
       if (rangeBtn) {
         const nextRange = Number(rangeBtn.getAttribute("data-macro-range"));
@@ -1166,12 +1369,19 @@
     if (hashScrolled || typeof window === "undefined" || !window.location?.hash) return;
     const hashMap = {
       "metric-participation": "metric-unemployment",
+      "metric-headline-pce": "metric-core-pce",
       "metric-cpi": "metric-core-cpi",
       "metric-ppi": "metric-core-ppi",
+      "metric-real-dpi": "metric-real-pce",
       "metric-ism-services-new-orders": "metric-ism-services-pmi",
+      "metric-ism-services-prices": "metric-ism-services-pmi",
       "metric-gdpnow": "metric-real-gdp",
     };
     const rawId = window.location.hash.slice(1);
+    if (rawId === "metric-ism-services-prices" && activeReadingByMetric["ism-services-pmi"] !== "prices") {
+      activeReadingByMetric["ism-services-pmi"] = "prices";
+      if (currentData) render(currentData);
+    }
     const targetId = hashMap[rawId] || rawId;
     if (!targetId.startsWith("metric-")) return;
     const el = document.getElementById?.(targetId);
@@ -1205,7 +1415,6 @@
 
   bindDetailInteractions();
   refresh();
-  // 浏览器只读取已保存的结果；定时采集由 Worker Cron 独立完成。
   setInterval(() => { if (!document.hidden) refresh(); }, 30 * 60 * 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 })();
