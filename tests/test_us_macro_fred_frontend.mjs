@@ -23,12 +23,12 @@ function mount({ page = false, fail = false, status = "healthy" } = {}) {
   return { grid, updated, quality, listeners, intervals, calls, controls, document };
 }
 
-test("home shows three groups, nine flagship metrics and eleven actual values", async () => {
+test("home shows three groups, ten flagship metrics and twelve actual values", async () => {
   const app = mount();
   await new Promise(setImmediate);
   assert.equal((app.grid.innerHTML.match(/<article /g) || []).length, 3);
-  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 9);
-  assert.equal((app.grid.innerHTML.match(/<strong>/g) || []).length, 11);
+  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 10);
+  assert.equal((app.grid.innerHTML.match(/<strong>/g) || []).length, 12);
   assert.match(app.grid.innerHTML, /核心 PCE/);
   assert.match(app.grid.innerHTML, /核心 CPI/);
   assert.match(app.grid.innerHTML, /实际消费 \(Real PCE\)/);
@@ -38,12 +38,14 @@ test("home shows three groups, nine flagship metrics and eleven actual values", 
   assert.match(app.grid.innerHTML, /零售销售控制组/);
   assert.match(app.grid.innerHTML, /ISM 服务业 PMI/);
   assert.match(app.grid.innerHTML, /ISM 服务业价格支付/);
+  assert.match(app.grid.innerHTML, /实际 GDP/);
+  assert.match(app.grid.innerHTML, /GDPNow 实时预测/);
   assert.match(app.grid.innerHTML, /新订单/);
   assert.doesNotMatch(app.grid.innerHTML, /劳动力总人数|实际裁员数|平均每周工时/);
   assert.match(app.grid.innerHTML, /同比/);
   assert.match(app.grid.innerHTML, /2026年10月/);
   assert.match(app.grid.innerHTML, /\+16.5 万人/);
-  assert.doesNotMatch(app.grid.innerHTML, /预期|前值|经济增长|GDP|趋势/);
+  assert.doesNotMatch(app.grid.innerHTML, /预期|前值|经济增长|趋势/);
   assert.match(app.updated.textContent, /FRED & ISM · 周一至周五23:32同步/);
 });
 
@@ -52,12 +54,13 @@ test("detail page uses the same scope and only reads existing history when the W
   await new Promise(setImmediate);
   assert.match(app.updated.textContent, /历史数据 · 自动更新待接通/);
   assert.match(app.grid.innerHTML, /\+16.5 万人/);
-  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 14);
+  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 15);
   assert.match(app.grid.innerHTML, /失业率 × 劳动参与率/);
   assert.match(app.grid.innerHTML, /CPI（核心 \/ 总体）/);
   assert.match(app.grid.innerHTML, /PPI（核心 \/ 总体）/);
   assert.match(app.grid.innerHTML, /ISM 服务业 PMI（总指数 × 新订单）/);
   assert.match(app.grid.innerHTML, /ISM 服务业价格支付/);
+  assert.match(app.grid.innerHTML, /实际 GDP（环比折年率）× GDPNow 实时预测/);
   assert.match(app.grid.innerHTML, /01 先查底线/);
   assert.match(app.grid.innerHTML, /02–03 需求与增量/);
   assert.match(app.grid.innerHTML, /04 供给校验/);
@@ -67,6 +70,7 @@ test("detail page uses the same scope and only reads existing history when the W
   assert.match(app.grid.innerHTML, /03 量价与收入校验/);
   assert.match(app.grid.innerHTML, /01 商品消费拐点/);
   assert.match(app.grid.innerHTML, /02 服务业预警/);
+  assert.match(app.grid.innerHTML, /03 经济增长总账/);
   assert.ok(app.grid.innerHTML.indexOf('id="macro-employment"') < app.grid.innerHTML.indexOf('id="macro-inflation"'));
   assert.ok(app.grid.innerHTML.indexOf('id="macro-inflation"') < app.grid.innerHTML.indexOf('id="macro-growth"'));
   assert.match(app.quality.textContent, /历史实际值/);
@@ -91,7 +95,7 @@ test("after a live fetch, temporary failure retains FRED values and marks a dela
   assert.equal(app.calls.length, count);
 });
 
-test("home links each metric to detail anchor and detail page renders 14 interactive SVG charts including growth line chart and ISM Plan A charts", async () => {
+test("home links each metric to detail anchor and detail page renders 15 interactive SVG charts including growth line chart, ISM Plan A and GDP + GDPNow", async () => {
   const home = mount();
   await new Promise(setImmediate);
   assert.match(home.grid.innerHTML, /href="us-macro\/#metric-core-cpi"/);
@@ -100,6 +104,7 @@ test("home links each metric to detail anchor and detail page renders 14 interac
   assert.match(home.grid.innerHTML, /href="us-macro\/#metric-retail-control"/);
   assert.match(home.grid.innerHTML, /href="us-macro\/#metric-ism-services-pmi"/);
   assert.match(home.grid.innerHTML, /href="us-macro\/#metric-ism-services-prices"/);
+  assert.match(home.grid.innerHTML, /href="us-macro\/#metric-real-gdp"/);
 
   const grid = { innerHTML: "" }, updated = { textContent: "" }, quality = { textContent: "" };
   const root = { querySelector(selector) { return selector === "[data-us-macro-updated]" ? updated : selector === "[data-us-macro-quality]" ? quality : grid; } };
@@ -112,6 +117,14 @@ test("home links each metric to detail anchor and detail page renders 14 interac
     { period: "2026-09-01", value: 0.3, actual: "+0.3%" },
     { period: "2026-10-17", value: 0.3, actual: "+0.3%" },
   ];
+  const gdpHistory = [
+    { period: "2026-01-01", value: 2.5, actual: "+2.5%" },
+    { period: "2026-04-01", value: 2.2, actual: "+2.2%" },
+    { period: "2026-07-01", value: 4.3, actual: "+4.3%" },
+  ];
+  const gdpNowHistory = [
+    { period: "2026-10-01", value: 2.4, actual: "+2.4%" },
+  ];
   const liveWithHistory = {
     schemaVersion: 3, status: "healthy", lastSuccessAt: "2026-12-15T08:17:00Z",
     groups: config.groups.map(group => ({ ...group, metrics: group.metrics.map(metric => ({
@@ -119,7 +132,11 @@ test("home links each metric to detail anchor and detail page renders 14 interac
       source: metric.source || "FRED",
       sourceUrl: metric.source === "ISM" ? "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/" : `https://fred.stlouisfed.org/series/${metric.seriesId}`,
       readings: metric.readings.map(reading => ({
-        ...reading, actual: metric.source === "ISM" ? "55.8" : "+0.3%", period: "2026-10-17", status: "ok", history: sampleHistory,
+        ...reading,
+        actual: metric.id === "real-gdp" ? "+4.3%" : metric.id === "gdpnow" ? "+2.4%" : metric.source === "ISM" ? "55.8" : "+0.3%",
+        period: metric.id === "real-gdp" ? "2026-07-01" : metric.id === "gdpnow" ? "2026-10-01" : "2026-10-17",
+        status: "ok",
+        history: metric.id === "real-gdp" ? gdpHistory : metric.id === "gdpnow" ? gdpNowHistory : sampleHistory,
         ...(metric.id === "retail-control" ? { revision: { period: "2026-09-01", before: 0.1, after: 0.3, delta: 0.2 } } : {}),
       })),
     })) })),
@@ -129,7 +146,7 @@ test("home links each metric to detail anchor and detail page renders 14 interac
     return { ok: true, json: async () => liveWithHistory };
   } });
   await new Promise(setImmediate);
-  assert.equal((grid.innerHTML.match(/<svg class="us-macro-svg"/g) || []).length, 14);
+  assert.equal((grid.innerHTML.match(/<svg class="us-macro-svg"/g) || []).length, 15);
   assert.match(grid.innerHTML, /is-dual-left/);
   assert.match(grid.innerHTML, /is-dual-right/);
   assert.match(grid.innerHTML, /双线方向对照/);
@@ -151,6 +168,13 @@ test("home links each metric to detail anchor and detail page renders 14 interac
   assert.match(grid.innerHTML, /65 成本飙升/);
   assert.match(grid.innerHTML, /70 高压警报/);
   assert.match(grid.innerHTML, /ISM 官网 ↗/);
+  assert.match(grid.innerHTML, /温和健康 1\.9%–2\.6%/);
+  assert.match(grid.innerHTML, /潜在增速中枢 2\.2%/);
+  assert.match(grid.innerHTML, /&gt;3\.2% 明显偏热/);
+  assert.match(grid.innerHTML, /&lt;0\.0% 经济萎缩/);
+  assert.match(grid.innerHTML, /2026年Q3/);
+  assert.match(grid.innerHTML, /2026年Q4/);
+  assert.match(grid.innerHTML, /26Q4 预测/);
   assert.match(grid.innerHTML, /近3个月复利年化<\/small><b>\+3\.7%<\/b>/);
   assert.match(grid.innerHTML, /近6个月复利年化<\/small><b>\+3\.7%<\/b>/);
   assert.match(grid.innerHTML, /占核心 PCE 约 65%/);
@@ -163,6 +187,8 @@ test("home links each metric to detail anchor and detail page renders 14 interac
   assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/PCEC96/);
   assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/DSPIC96/);
   assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/RSXFS/);
+  assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/A191RL1Q225SBEA/);
+  assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/GDPNOW/);
   assert.match(grid.innerHTML, /2026年10月17日/);
   assert.match(grid.innerHTML, /data-macro-reading="yoy"/);
 });

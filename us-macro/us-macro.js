@@ -16,11 +16,13 @@
   function periodText(value, frequency) {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
     if (!match) return value || "所属期待核实";
+    if (frequency === "quarterly") return `${match[1]}年Q${Math.floor((Number(match[2]) - 1) / 3) + 1}`;
     return frequency === "weekly" ? `${match[1]}年${Number(match[2])}月${Number(match[3])}日` : `${match[1]}年${Number(match[2])}月`;
   }
   function shortPeriod(value, frequency) {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
     if (!match) return value || "";
+    if (frequency === "quarterly") return `${match[1].slice(2)}Q${Math.floor((Number(match[2]) - 1) / 3) + 1}`;
     return frequency === "weekly" ? `${match[1].slice(2)}/${match[2]}/${match[3]}` : `${match[1].slice(2)}/${match[2]}`;
   }
   function syncTime(value) {
@@ -180,6 +182,14 @@
           <span>新订单 <b>${escapeHtml(newOrd.actual)}</b></span>
         </div>`;
       }
+    } else if (metric.id === "real-gdp") {
+      const nowcast = groupMetrics.find(m => m.id === "gdpnow")?.readings?.[0];
+      if (nowcast?.actual != null) {
+        const qLabel = nowcast.period ? `${shortPeriod(nowcast.period, "quarterly")} ` : "";
+        subAvgHtml = `<div class="us-macro-nfp-home-avgs">
+          <span>GDPNow 实时预测 ${escapeHtml(qLabel)}<b>${escapeHtml(nowcast.actual)}</b></span>
+        </div>`;
+      }
     }
     return `<a class="us-macro-home-row us-macro-home-row-link" href="us-macro/#metric-${escapeHtml(metric.id)}">
       <dt><span class="us-macro-home-name">${escapeHtml(metric.title)}${dimTag ? `<em class="us-macro-dim-tag">${escapeHtml(dimTag)}</em>` : ""}</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
@@ -188,7 +198,9 @@
   }
 
   function slicePoints(reading, frequency, range) {
-    const limit = frequency === "weekly" ? Math.round(range * 4.35) : range;
+    const limit = frequency === "weekly" ? Math.round(range * 4.35)
+      : frequency === "quarterly" ? (range <= 6 ? 4 : range <= 12 ? 8 : 12)
+      : range;
     return (Array.isArray(reading.history) ? reading.history : [])
       .filter(item => item && typeof item.value === "number" && Number.isFinite(item.value))
       .slice(-limit);
@@ -826,6 +838,152 @@
     </article>`;
   }
 
+  function buildGdpCombinedChartSvg(gdpReading, nowReading, range) {
+    const gdpPts = slicePoints(gdpReading, "quarterly", range);
+    const nowPts = slicePoints(nowReading, "quarterly", 2);
+    const latestNow = nowPts[nowPts.length - 1] || (nowReading?.period && typeof nowReading?.value === "number" ? { period: nowReading.period, value: nowReading.value, actual: nowReading.actual } : null);
+    const allPts = gdpPts.map(p => ({ ...p, kind: "gdp" }));
+    const lastGdp = allPts[allPts.length - 1];
+    const hasForwardNow = Boolean(latestNow && (!lastGdp || latestNow.period > lastGdp.period));
+    if (hasForwardNow) allPts.push({ ...latestNow, kind: "now" });
+    if (allPts.length < 2) {
+      return `<div class="us-macro-chart-empty">暂无近季序列 · 更新 Worker 后自动展示实际 GDP 与 GDPNow 实时预测走势。</div>`;
+    }
+    const width = 720, height = 212, left = 48, right = 18, top = 18, bottom = 28;
+    const plotW = width - left - right, plotH = height - top - bottom;
+    const vals = [...allPts.map(p => p.value), 0, 1.9, 2.2, 2.6, 3.2];
+    let minVal = Math.min(...vals), maxVal = Math.max(...vals);
+    if (maxVal - minVal < 0.0001) { maxVal += 1; minVal -= 1; }
+    const pad = (maxVal - minVal) * 0.14;
+    maxVal += pad; minVal -= pad;
+    const yFor = v => top + ((maxVal - v) / (maxVal - minVal)) * plotH;
+    const xFor = idx => left + (allPts.length === 1 ? plotW / 2 : (idx / (allPts.length - 1)) * plotW);
+
+    const ticks = [maxVal, (maxVal + minVal) / 2, minVal];
+    const gridSvg = ticks.map(tick => {
+      const y = yFor(tick).toFixed(1);
+      return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="us-macro-grid-line" />
+        <text x="${left - 7}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" class="us-macro-axis-label">${escapeHtml(formatTick(tick, gdpReading))}</text>`;
+    }).join("");
+
+    const hotY = yFor(3.2);
+    const normTop = yFor(2.6), normBot = yFor(1.9);
+    const potY = yFor(2.2);
+    const zeroY = yFor(0);
+    const zonesSvg = `<rect x="${left}" y="${normTop.toFixed(1)}" width="${plotW}" height="${Math.max(1, normBot - normTop).toFixed(1)}" class="us-macro-band-normal" />
+      <text x="${width - right - 2}" y="${(normTop + (normBot - normTop) / 2 + 3).toFixed(1)}" text-anchor="end" class="us-macro-band-label is-normal">温和健康 1.9%–2.6%</text>
+      <line x1="${left}" y1="${potY.toFixed(1)}" x2="${width - right}" y2="${potY.toFixed(1)}" class="us-macro-avg-line" />
+      <text x="${left + 4}" y="${(potY - 3.5).toFixed(1)}" text-anchor="start" class="us-macro-avg-label">潜在增速中枢 2.2%</text>
+      <line x1="${left}" y1="${hotY.toFixed(1)}" x2="${width - right}" y2="${hotY.toFixed(1)}" class="us-macro-ref-line is-warm" />
+      <text x="${width - right}" y="${(hotY - 4).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-warm">&gt;3.2% 明显偏热</text>
+      <line x1="${left}" y1="${zeroY.toFixed(1)}" x2="${width - right}" y2="${zeroY.toFixed(1)}" class="us-macro-ref-line is-cold" />
+      <text x="${width - right}" y="${(zeroY + 11).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-cold">&lt;0.0% 经济萎缩</text>`;
+
+    const gdpCoords = [];
+    let dotsSvg = "";
+    allPts.forEach((pt, idx) => {
+      const x = xFor(idx), y = yFor(pt.value);
+      const isLast = idx === allPts.length - 1;
+      if (pt.kind === "gdp") {
+        gdpCoords.push([x, y]);
+        dotsSvg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 4 : 3}" class="us-macro-dot is-growth${isLast ? " is-active" : ""}" data-chart-item="${idx}" />`;
+      } else {
+        dotsSvg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" class="us-macro-dot is-inflation is-active" data-chart-item="${idx}" />`;
+      }
+    });
+    const gdpPath = gdpCoords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+    const gdpArea = gdpCoords.length >= 2
+      ? `${gdpPath} L${gdpCoords[gdpCoords.length - 1][0].toFixed(1)},${(top + plotH).toFixed(1)} L${gdpCoords[0][0].toFixed(1)},${(top + plotH).toFixed(1)} Z`
+      : "";
+    let nowConnectorSvg = "";
+    if (hasForwardNow && gdpCoords.length) {
+      const [x1, y1] = gdpCoords[gdpCoords.length - 1];
+      const x2 = xFor(allPts.length - 1), y2 = yFor(allPts[allPts.length - 1].value);
+      nowConnectorSvg = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="us-macro-line is-inflation" stroke-dasharray="4 3" />`;
+    }
+
+    const labelIndices = new Set([0, allPts.length - 1]);
+    if (allPts.length >= 4) labelIndices.add(Math.floor((allPts.length - 1) / 2));
+    if (allPts.length >= 8) {
+      labelIndices.add(Math.floor((allPts.length - 1) / 3));
+      labelIndices.add(Math.floor(((allPts.length - 1) * 2) / 3));
+    }
+    const xLabelsSvg = [...labelIndices].sort((a, b) => a - b).map(idx => {
+      const x = xFor(idx);
+      const anchor = idx === 0 ? "start" : idx === allPts.length - 1 ? "end" : "middle";
+      const suffix = allPts[idx].kind === "now" ? " 预测" : "";
+      return `<text x="${x.toFixed(1)}" y="${height - 8}" text-anchor="${anchor}" class="us-macro-axis-label">${escapeHtml(`${shortPeriod(allPts[idx].period, "quarterly")}${suffix}`)}</text>`;
+    }).join("");
+
+    const hitsSvg = allPts.map((pt, idx) => {
+      const center = xFor(idx);
+      const hitW = plotW / Math.max(1, allPts.length - 1);
+      const hitX = Math.max(left, center - hitW / 2);
+      const clippedW = Math.min(width - right - hitX, hitW);
+      const tag = pt.kind === "now" ? "GDPNow 实时预测" : "官方实际 GDP";
+      const readout = `${periodText(pt.period, "quarterly")} · ${tag} ${pt.actual}`;
+      return `<rect x="${hitX.toFixed(1)}" y="${top}" width="${Math.max(4, clippedW).toFixed(1)}" height="${plotH}" class="us-macro-hit" tabindex="0" role="img" aria-label="${escapeHtml(readout)}" data-point-index="${idx}" data-readout="${escapeHtml(readout)}" />`;
+    }).join("");
+
+    return `<svg class="us-macro-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="false">
+      ${gridSvg}${zonesSvg}${gdpArea ? `<path d="${gdpArea}" class="us-macro-area is-growth" />` : ""}${gdpPath ? `<path d="${gdpPath}" class="us-macro-line is-growth" />` : ""}${nowConnectorSvg}${dotsSvg}${xLabelsSvg}${hitsSvg}
+    </svg>`;
+  }
+
+  function detailGdpCombinedHtml(gdpMetric, nowMetric, historical) {
+    const gReading = gdpMetric.readings?.[0];
+    const nReading = nowMetric.readings?.[0];
+    const gPeriod = gReading?.period ? periodText(gReading.period, "quarterly") : (historical ? "历史数据" : "等待同步");
+    const nPeriod = nReading?.period ? periodText(nReading.period, "quarterly") : "当季";
+    const defaultReadout = nReading?.actual != null
+      ? `${nPeriod} · GDPNow 实时预测 ${nReading.actual}（官方 ${gPeriod} ${gReading?.actual ?? "—"}）`
+      : `${gPeriod} · 官方实际 GDP ${gReading?.actual ?? "—"}`;
+    const gdpUrl = gdpMetric.sourceUrl || `https://fred.stlouisfed.org/series/${gdpMetric.seriesId}`;
+    const nowUrl = nowMetric.sourceUrl || `https://fred.stlouisfed.org/series/${nowMetric.seriesId}`;
+
+    return `<article class="us-macro-chart-card is-wide" id="metric-real-gdp" data-metric-id="real-gdp">
+      <div class="us-macro-chart-top">
+        <dl class="us-macro-chart-head">
+          <dt><span class="us-macro-step-badge">04</span><span>实际 GDP（环比折年率）× GDPNow 实时预测</span><small class="us-macro-home-period">官方 ${escapeHtml(gPeriod)} · 预测 ${escapeHtml(nPeriod)}</small></dt>
+          <dd><span class="us-macro-readings">
+            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-growth-dot"></i>实际 GDP（${escapeHtml(gPeriod)}）</small><strong>${escapeHtml(gReading?.actual ?? "—")}</strong></span>
+            <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-left"></i>GDPNow 实时预测（${escapeHtml(nPeriod)}）</small><strong>${escapeHtml(nReading?.actual ?? "—")}</strong></span>
+          </span></dd>
+        </dl>
+        <div class="us-macro-fred-links">
+          <a class="us-macro-fred-link" href="${escapeHtml(gdpUrl)}" target="_blank" rel="noopener noreferrer">BEA/FRED ↗</a>
+          <a class="us-macro-fred-link" href="${escapeHtml(nowUrl)}" target="_blank" rel="noopener noreferrer">GDPNow ↗</a>
+        </div>
+      </div>
+      <div class="us-macro-nfp-panel">
+        <div class="us-macro-nfp-avgs">
+          <span class="us-macro-nfp-stat"><small>最新官方实际 GDP</small><b>${escapeHtml(gReading?.actual ?? "—")}（${escapeHtml(gPeriod)}）</b></span>
+          <span class="us-macro-nfp-stat"><small>亚特兰大联储 GDPNow</small><b>${escapeHtml(nReading?.actual ?? "—")}（${escapeHtml(nPeriod)}）</b></span>
+          <span class="us-macro-nfp-stat"><small>美联储潜在增速中枢</small><b>+2.2%</b></span>
+        </div>
+        <div class="us-macro-nfp-norms">
+          <span>切分区间</span>
+          <span class="us-macro-norm-chip is-hot">&gt; 3.2% 明显偏热</span>
+          <span class="us-macro-norm-chip is-hot">2.7%–3.2% 偏强扩张</span>
+          <span class="us-macro-norm-chip is-normal">1.9%–2.6% 温和健康区（紧贴 2.2%）</span>
+          <span class="us-macro-norm-chip is-cold">0.0%–1.8% 偏低/放缓（&lt;1.0% 失速预警）</span>
+          <span class="us-macro-norm-chip is-hot">&lt; 0.0% 经济萎缩（连负两季=技术性衰退）</span>
+        </div>
+        <span class="us-macro-bridge-note">GDP 按季度统计、逐月发布初值/修正值/终值；亚特兰大联储 GDPNow 提供当季实时追踪（季度初忽略剧烈波动，季度末数据出齐后看趋势）。</span>
+      </div>
+      <div class="us-macro-chart-bar">
+        <div class="us-macro-dual-legend">
+          <span><i class="us-macro-legend-dot is-growth-dot"></i>官方实际 GDP（BEA 环比折年率）</span>
+          <span><i class="us-macro-legend-dot is-left"></i>GDPNow 实时预测（虚线延伸）</span>
+        </div>
+        <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>
+      </div>
+      <div class="us-macro-chart-wrap" data-chart-wrap>
+        ${gReading ? buildGdpCombinedChartSvg(gReading, nReading, selectedRange) : ""}
+      </div>
+    </article>`;
+  }
+
   function detailGroupBodyHtml(group, historical) {
     const hasDimensions = group.metrics.some(metric => metric.dimension);
     if (!hasDimensions) {
@@ -870,6 +1028,12 @@
       if (ismPmi && ismOrd) {
         parts.push(detailIsmServicesCombinedHtml(ismPmi, ismOrd, historical));
         consumed.add("ism-services-pmi"); consumed.add("ism-services-new-orders");
+      }
+      const realGdp = bucket.metrics.find(m => m.id === "real-gdp");
+      const gdpNow = bucket.metrics.find(m => m.id === "gdpnow");
+      if (realGdp && gdpNow) {
+        parts.push(detailGdpCombinedHtml(realGdp, gdpNow, historical));
+        consumed.add("real-gdp"); consumed.add("gdpnow");
       }
       for (const metric of bucket.metrics) {
         if (!consumed.has(metric.id)) parts.push(detailMetricHtml(metric, group.id, historical));
@@ -1005,6 +1169,7 @@
       "metric-cpi": "metric-core-cpi",
       "metric-ppi": "metric-core-ppi",
       "metric-ism-services-new-orders": "metric-ism-services-pmi",
+      "metric-gdpnow": "metric-real-gdp",
     };
     const rawId = window.location.hash.slice(1);
     const targetId = hashMap[rawId] || rawId;
