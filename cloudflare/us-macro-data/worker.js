@@ -582,12 +582,18 @@ export async function refresh(env) {
 function respond(data, status = 200, head = false) {
   return new Response(head ? null : JSON.stringify(data), { status, headers: {
     "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS", "Cache-Control": "no-store",
+    "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
   } });
 }
 
 const GITHUB_DISPATCH_URL = "https://api.github.com/repos/aitestforbolin/aitestforbolin-Personal-blog/actions/workflows/update-us-macro-data.yml/dispatches";
+const FED_RATES_DISPATCH_URL = "https://api.github.com/repos/aitestforbolin/aitestforbolin-Personal-blog/actions/workflows/update-fed-rates.yml/dispatches";
+const FED_RATES_ACTIONS_URL = "https://github.com/aitestforbolin/aitestforbolin-Personal-blog/actions/workflows/update-fed-rates.yml";
+const FED_RATES_COOLDOWN_KEY = "fed_rates_dispatch_last_at";
+const FED_RATES_COOLDOWN_MS = 90 * 1000;
 
 async function dispatchMacroWorkflow(controller, env) {
   const scheduledAt = new Date(controller?.scheduledTime || Date.now()).toISOString();
@@ -612,6 +618,51 @@ async function dispatchMacroWorkflow(controller, env) {
   console.log(JSON.stringify({ event: "us_macro_workflow_dispatched", scheduledAt }));
 }
 
+async function handleDispatchFedRates(env) {
+  if (!env.GITHUB_TOKEN) {
+    return respond({ status: "error", message: "未配置 GITHUB_TOKEN，无法触发更新。" }, 503);
+  }
+  const now = Date.now();
+  if (env.MACRO_KV) {
+    const lastStr = await env.MACRO_KV.get(FED_RATES_COOLDOWN_KEY);
+    const lastTs = lastStr ? Number(lastStr) : 0;
+    if (lastTs && now - lastTs < FED_RATES_COOLDOWN_MS) {
+      const waitSec = Math.ceil((FED_RATES_COOLDOWN_MS - (now - lastTs)) / 1000);
+      return respond({
+        status: "cooldown",
+        message: `刚刚已触发更新，请 ${waitSec} 秒后再试或稍后刷新页面查看最新数据。`,
+        actionsUrl: FED_RATES_ACTIONS_URL,
+      }, 429);
+    }
+  }
+  const res = await fetch(FED_RATES_DISPATCH_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "Bolin-Brief-Fed-Rates-Manual",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ ref: "main" }),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    return respond({ status: "error", message: `GitHub 派发失败 (${res.status})`, detail: text.slice(0, 200) }, 502);
+  }
+  if (env.MACRO_KV) {
+    await env.MACRO_KV.put(FED_RATES_COOLDOWN_KEY, String(now), { expirationTtl: 300 });
+  }
+  const dispatchedAt = new Date(now).toISOString();
+  console.log(JSON.stringify({ event: "fed_rates_workflow_dispatched", dispatchedAt }));
+  return respond({
+    status: "dispatched",
+    dispatchedAt,
+    message: "已启动更新，约 1–2 分钟后刷新页面即可看到最新数据。",
+    actionsUrl: FED_RATES_ACTIONS_URL,
+  }, 202);
+}
+
 export default {
   async scheduled(controller, env, ctx) {
     // 方案 A：配置 GITHUB_TOKEN 后由 Cron 派发 GitHub Actions 在非 Cloudflare 出口采集 FRED/ISM；否则回退本地采集。
@@ -623,8 +674,16 @@ export default {
   },
   async fetch(request, env) {
     if (request.method === "OPTIONS") return respond(null, 204, true);
-    if (!["GET", "HEAD"].includes(request.method)) return respond({ error: "method_not_allowed" }, 405);
     const path = new URL(request.url).pathname;
+    if (path === "/dispatch-fed-rates") {
+      if (request.method !== "POST") return respond({ error: "method_not_allowed" }, 405);
+      try {
+        return await handleDispatchFedRates(env);
+      } catch (err) {
+        return respond({ status: "error", message: "触发更新时发生异常。" }, 500);
+      }
+    }
+    if (!["GET", "HEAD"].includes(request.method)) return respond({ error: "method_not_allowed" }, 405);
     if (!["/", "/health"].includes(path)) return respond({ error: "not_found" }, 404);
     try {
       if (!env.MACRO_KV || !env.FRED_API_KEY) return respond({ schemaVersion: 3, status: "awaiting_configuration", message: "宏观自动更新尚未配置完成。" }, 503, request.method === "HEAD");

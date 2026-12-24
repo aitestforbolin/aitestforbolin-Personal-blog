@@ -2,6 +2,8 @@
 (function () {
   const SNAPSHOT_REL_HOME = "data/fed-rates-snapshot.json";
   const SNAPSHOT_REL_PAGE = "../data/fed-rates-snapshot.json";
+  const DISPATCH_ENDPOINT = "https://us-macro-data.sth9z8wwrp.workers.dev/dispatch-fed-rates";
+  const ACTIONS_WORKFLOW_URL = "https://github.com/aitestforbolin/aitestforbolin-Personal-blog/actions/workflows/update-fed-rates.yml";
 
   function esc(str) {
     return String(str ?? "")
@@ -29,12 +31,6 @@
     }
   }
 
-  function stancePillClass(stance) {
-    if (stance === "hawkish") return "fed-pill fed-pill--hawkish";
-    if (stance === "dovish") return "fed-pill fed-pill--dovish";
-    return "fed-pill fed-pill--neutral";
-  }
-
   function renderHome(root, data) {
     const grid = root.querySelector("[data-fed-rates-home-grid]");
     if (!grid) return;
@@ -43,60 +39,38 @@
     const sepSum = sep.summary;
     const fw = data.fedwatch;
     const fwSum = fw.summary;
-    const policy = data.policyRate;
-
-    const deltaTag =
-      sepSum.focusDeltaBps > 0
-        ? `较${sep.previousLabel} +${sepSum.focusDeltaBps}bp`
-        : sepSum.focusDeltaBps < 0
-          ? `较${sep.previousLabel} ${sepSum.focusDeltaBps}bp`
-          : `与${sep.previousLabel}持平`;
-
-    const fwStance =
-      fwSum.nextHikeProb >= 50
-        ? "hawkish"
-        : fwSum.nextEaseProb >= 50
-          ? "dovish"
-          : "neutral";
-    const fwPillText = `${fwSum.nextShortLabel} · ${fwSum.nextTopActionLabel} ${fwSum.nextTopProb.toFixed(1)}%`;
 
     grid.innerHTML = `
       <a class="fed-entry-card" href="fed-rates/#sep">
         <div>
           <div class="fed-entry-top">
-            <span class="fed-entry-kicker">美联储 SEP · 点阵图</span>
-            <span class="${stancePillClass(sepSum.stance)}">${esc(sepSum.stanceLabel)}</span>
+            <span class="fed-entry-kicker">美联储 SEP</span>
+            <span class="fed-entry-meta">${esc(sep.releaseLabel)}</span>
           </div>
-          <div class="fed-entry-main" style="margin-top:10px;">
+          <div class="fed-entry-main" style="margin-top:8px;">
             <span class="fed-entry-value">${esc(sepSum.focusYear)} 中位数 ${sepSum.focusMedian.toFixed(1)}%</span>
             <span class="fed-entry-meta">Long Run ${sepSum.longerRunMedian.toFixed(1)}%</span>
           </div>
-          <p class="fed-entry-brief" style="margin-top:8px;">
-            中央趋势 ${esc(sepSum.focusCentralTendency)}%（${esc(deltaTag)}），点阵图 ${sepSum.participants} 位官员投票。
-          </p>
         </div>
         <div class="fed-entry-foot">
-          <span>${esc(sep.releaseLabel)} SEP 更新</span>
-          <span class="fed-entry-cta">要点与点阵图 →</span>
+          <span>中央趋势 ${esc(sepSum.focusCentralTendency)}%</span>
+          <span class="fed-entry-cta">点阵图与 SEP →</span>
         </div>
       </a>
 
       <a class="fed-entry-card" href="fed-rates/#fedwatch">
         <div>
           <div class="fed-entry-top">
-            <span class="fed-entry-kicker">CME FedWatch · 市场概率</span>
-            <span class="${stancePillClass(fwStance)}">${esc(fwPillText)}</span>
+            <span class="fed-entry-kicker">CME FedWatch</span>
+            <span class="fed-entry-meta">下次会议 ${esc(fwSum.nextMeetingLabel)}</span>
           </div>
-          <div class="fed-entry-main" style="margin-top:10px;">
-            <span class="fed-entry-value">${esc(fwSum.horizonShortLabel)} ${esc(fwSum.horizonTopActionLabel)}</span>
-            <span class="fed-entry-meta">概率 ${fwSum.horizonTopProb.toFixed(1)}%</span>
+          <div class="fed-entry-main" style="margin-top:8px;">
+            <span class="fed-entry-value">${esc(fwSum.nextTopActionLabel)} ${fwSum.nextTopProb.toFixed(1)}%</span>
+            <span class="fed-entry-meta">${esc(fwSum.nextTopRangePct)}</span>
           </div>
-          <p class="fed-entry-brief" style="margin-top:8px;">
-            当前目标 ${esc(policy.targetLabel)}（EFFR ${policy.effr.toFixed(2)}%）；${esc(fwSum.nextShortLabel)} 加息 ${fwSum.nextHikeProb.toFixed(1)}% / 不变 ${fwSum.nextNoChangeProb.toFixed(1)}%。
-          </p>
         </div>
         <div class="fed-entry-foot">
-          <span>期货结算日 ${esc(fw.asOfDate)}</span>
+          <span>基准日 ${esc(fw.asOfDate)}</span>
           <span class="fed-entry-cta">各次会议概率 →</span>
         </div>
       </a>
@@ -539,7 +513,7 @@
       </div>
       ${renderFedWatchMatrix(meetings)}
       <p class="fed-method-note">
-        计算说明：${esc(fw.methodology)} 每日美东收盘后通过 GitHub Actions 自动更新静态快照；与盘中实时报价相比可能存在 0.5%–1.5% 左右的日内波动差异。
+        计算说明：${esc(fw.methodology)} 点击页面顶部「手动更新数据」按钮即可通过 GitHub Actions 按需更新静态快照；与盘中实时报价相比可能存在 0.5%–1.5% 左右的日内波动差异。
       </p>
     `;
 
@@ -552,6 +526,50 @@
           detailWrap.innerHTML = renderMeetingDetail(meetings[idx], policy);
         }
       });
+    });
+  }
+
+  function bindDispatchButton(page) {
+    const btn = page.querySelector("[data-fed-dispatch-btn]");
+    const statusEl = page.querySelector("[data-fed-dispatch-status]");
+    if (!btn || !statusEl) return;
+
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      btn.textContent = "↻ 正在触发更新…";
+      statusEl.textContent = "正在派发 GitHub Actions workflow_dispatch…";
+
+      try {
+        const res = await fetch(DISPATCH_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        });
+        const payload = await res.json().catch(() => ({}));
+        const actionsUrl = payload.actionsUrl || ACTIONS_WORKFLOW_URL;
+
+        if (res.ok || res.status === 202) {
+          btn.textContent = "✓ 已启动更新";
+          statusEl.innerHTML = `${esc(payload.message || "已启动更新，约 1–2 分钟后刷新页面生效。")}<a href="${esc(actionsUrl)}" target="_blank" rel="noreferrer">查看运行进度 ↗</a>`;
+          setTimeout(() => {
+            btn.disabled = false;
+            btn.textContent = "↻ 手动更新数据";
+          }, 15000);
+          return;
+        }
+
+        if (res.status === 429) {
+          btn.disabled = false;
+          btn.textContent = "↻ 手动更新数据";
+          statusEl.innerHTML = `${esc(payload.message || "刚刚已触发更新，请稍后再试。")}<a href="${esc(actionsUrl)}" target="_blank" rel="noreferrer">查看运行进度 ↗</a>`;
+          return;
+        }
+
+        throw new Error(payload.message || `HTTP ${res.status}`);
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "↻ 手动更新数据";
+        statusEl.innerHTML = `自动触发失败（${esc(err.message)}），可<a href="${esc(ACTIONS_WORKFLOW_URL)}" target="_blank" rel="noreferrer">前往 GitHub Actions 手动运行 ↗</a>`;
+      }
     });
   }
 
@@ -582,6 +600,7 @@
     const homeRoot = document.querySelector("[data-fed-rates-home]");
     const pageRoot = document.querySelector("[data-fed-rates-page]");
     if (!homeRoot && !pageRoot) return;
+    if (pageRoot) bindDispatchButton(pageRoot);
 
     const url = pageRoot ? SNAPSHOT_REL_PAGE : SNAPSHOT_REL_HOME;
     try {

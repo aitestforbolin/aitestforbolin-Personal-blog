@@ -9,7 +9,7 @@
       content="美联储 SEP 经济预测摘要、点阵图精要提炼，以及基于 30 天联邦基金利率期货计算的 CME FedWatch 加息/降息概率分布。"
     />
     <link rel="stylesheet" href="../styles.css?v=20260819-us-macro-1" />
-    <link rel="stylesheet" href="fed-rates.css?v=20261224-1" />
+    <link rel="stylesheet" href="fed-rates.css?v=20261224-3" />
   </head>
   <body>
     <header class="site-header">
@@ -23,7 +23,7 @@
       <nav class="nav-links" aria-label="主导航">
         <a href="../daily-market-status/">每日市场早报</a>
         <a href="../us-macro/">美国宏观</a>
-        <a href="./" aria-current="page">美联储利率预期</a>
+        <a href="./" aria-current="page">美联储SEP与FedWatch</a>
         <a href="../#macro-calendar">宏观日历</a>
       </nav>
     </header>
@@ -32,10 +32,15 @@
       <header class="fed-hero">
         <div>
           <p class="eyebrow">Federal Reserve Policy Path</p>
-          <h1>美联储利率预期</h1>
-          <p class="fed-hero-intro">
-            上栏看美联储成员自己的「计划」（SEP 摘要提炼 + 点阵图），下栏看真金白银期货市场的「定价」（CME FedWatch 每次会议加息/降息概率）。
-          </p>
+          <h1>美联储SEP和CME FedWatch</h1>
+          <div class="fed-dispatch-row">
+            <button type="button" class="fed-dispatch-btn" data-fed-dispatch-btn>
+              ↻ 手动更新数据
+            </button>
+            <span class="fed-dispatch-status" data-fed-dispatch-status aria-live="polite">
+              按需更新 · 点击触发 GitHub Actions 拉取最新 SEP 与期货概率
+            </span>
+          </div>
         </div>
         <div class="fed-hero-badges" data-fed-policy-badges>
           <div class="fed-rate-badge">
@@ -45,7 +50,7 @@
         </div>
       </header>
 
-      <!-- 上栏：美联储完整 SEP（自动提炼要点 + 点阵图 + 完整对比表） -->
+      <!-- 上栏：美联储完整 SEP（点阵图 + 完整对比表） -->
       <section class="fed-panel" id="sep" aria-labelledby="sep-title">
         <div class="fed-panel-head">
           <div>
@@ -96,6 +101,6 @@
     <footer class="site-footer">
       <p>© 2026 Bolin Brief · Independent notes from Asia / Shanghai.</p>
     </footer>
-    <script src="fed-rates.js?v=20261224-2"></script>
+    <script src="fed-rates.js?v=20261224-3"></script>
   </body>
 </html>

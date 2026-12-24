@@ -160,6 +160,50 @@
   font-size: 0.95rem;
 }
 
+.fed-dispatch-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 10px;
+}
+
+.fed-dispatch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 107, 75, 0.45);
+  background: var(--surface);
+  color: var(--accent-dark);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.fed-dispatch-btn:hover:not(:disabled) {
+  background: rgba(184, 107, 75, 0.1);
+  border-color: var(--accent);
+}
+
+.fed-dispatch-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.fed-dispatch-status {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.fed-dispatch-status a {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  margin-left: 6px;
+}
+
 .fed-hero-badges {
   display: flex;
   flex-wrap: wrap;
