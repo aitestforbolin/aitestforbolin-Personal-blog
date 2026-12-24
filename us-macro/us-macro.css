@@ -1148,19 +1148,27 @@
 /* 首页三栏速览（就业 + 通胀 + 增长） */
 .us-macro-home-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+}
+.us-macro-home-card-head {
+  padding: 13px 18px;
 }
 .us-macro-home-card dl,
 #macro-employment dl,
 #macro-inflation dl,
 #macro-growth dl {
+  flex: 0 0 auto;
   grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: auto;
 }
 .us-macro-home-card .us-macro-home-row,
 #macro-employment .us-macro-home-row,
 #macro-inflation .us-macro-home-row,
 #macro-growth .us-macro-home-row {
-  min-height: 108px;
-  padding: 16px 20px;
+  min-height: 0;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 13px 18px;
   border-right: 0 !important;
   border-bottom: 1px solid var(--line) !important;
 }

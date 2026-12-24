@@ -23,12 +23,12 @@ function mount({ page = false, fail = false, status = "healthy" } = {}) {
   return { grid, updated, quality, listeners, intervals, calls, controls, document };
 }
 
-test("home shows three groups, ten flagship metrics and twelve actual values", async () => {
+test("home shows three groups, nine flagship metrics and eleven actual values", async () => {
   const app = mount();
   await new Promise(setImmediate);
   assert.equal((app.grid.innerHTML.match(/<article /g) || []).length, 3);
-  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 10);
-  assert.equal((app.grid.innerHTML.match(/<strong>/g) || []).length, 12);
+  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 9);
+  assert.equal((app.grid.innerHTML.match(/<strong>/g) || []).length, 11);
   assert.match(app.grid.innerHTML, /核心 PCE/);
   assert.match(app.grid.innerHTML, /核心 CPI/);
   assert.match(app.grid.innerHTML, /实际消费 \(Real PCE\)/);
@@ -37,7 +37,6 @@ test("home shows three groups, ten flagship metrics and twelve actual values", a
   assert.match(app.grid.innerHTML, /失业率/);
   assert.match(app.grid.innerHTML, /零售销售控制组/);
   assert.match(app.grid.innerHTML, /ISM 服务业 PMI/);
-  assert.match(app.grid.innerHTML, /ISM 服务业价格支付/);
   assert.match(app.grid.innerHTML, /实际 GDP/);
   assert.match(app.grid.innerHTML, /GDPNow 实时预测/);
   assert.match(app.grid.innerHTML, /新订单/);
@@ -99,7 +98,6 @@ test("home links each metric to detail anchor and detail page renders 12 unified
   assert.match(home.grid.innerHTML, /href="us-macro\/#metric-real-pce"/);
   assert.match(home.grid.innerHTML, /href="us-macro\/#metric-retail-control"/);
   assert.match(home.grid.innerHTML, /href="us-macro\/#metric-ism-services-pmi"/);
-  assert.match(home.grid.innerHTML, /href="us-macro\/#metric-ism-services-prices"/);
   assert.match(home.grid.innerHTML, /href="us-macro\/#metric-real-gdp"/);
 
   let clickHandler = null;

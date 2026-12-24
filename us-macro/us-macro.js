@@ -286,12 +286,30 @@
           <span>新订单 <b>${escapeHtml(newOrd.actual)}</b></span>
         </div>`;
       }
-    } else if (metric.id === "real-gdp") {
-      const nowcast = groupMetrics.find(m => m.id === "gdpnow")?.readings?.[0];
-      if (nowcast?.actual != null) {
-        const qLabel = nowcast.period ? `${shortPeriod(nowcast.period, "quarterly")} ` : "";
+    } else if (metric.id === "core-pce") {
+      const momR = readings.find(r => r.id === "mom");
+      const { ann3, ann6 } = momR ? computeAnnualizedRate(momR) : { ann3: null, ann6: null };
+      if (ann3 || ann6) {
         subAvgHtml = `<div class="us-macro-nfp-home-avgs">
-          <span>GDPNow 实时预测 ${escapeHtml(qLabel)}<b>${escapeHtml(nowcast.actual)}</b></span>
+          ${ann3 ? `<span>近3M年化 <b>${escapeHtml(ann3.text)}</b></span>` : ""}
+          ${ann6 ? `<span>近6M年化 <b>${escapeHtml(ann6.text)}</b></span>` : ""}
+        </div>`;
+      }
+    } else if (metric.id === "real-pce" && readings[0]) {
+      const { ann3 } = computeAnnualizedRate(readings[0]);
+      if (ann3) {
+        subAvgHtml = `<div class="us-macro-nfp-home-avgs">
+          <span>近3M年化 <b>${escapeHtml(ann3.text)}</b></span>
+        </div>`;
+      }
+    } else if (metric.id === "real-gdp") {
+      const coreGdp = groupMetrics.find(m => m.id === "core-gdp")?.readings?.[0];
+      const nowcast = groupMetrics.find(m => m.id === "gdpnow")?.readings?.[0];
+      if (coreGdp?.actual != null || nowcast?.actual != null) {
+        const qLabel = nowcast?.period ? `${shortPeriod(nowcast.period, "quarterly")} ` : "";
+        subAvgHtml = `<div class="us-macro-nfp-home-avgs">
+          ${coreGdp?.actual != null ? `<span>核心内需 <b>${escapeHtml(coreGdp.actual)}</b></span>` : ""}
+          ${nowcast?.actual != null ? `<span>GDPNow 实时预测 ${escapeHtml(qLabel)}<b>${escapeHtml(nowcast.actual)}</b></span>` : ""}
         </div>`;
       }
     }
