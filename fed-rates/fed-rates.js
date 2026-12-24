@@ -2,8 +2,6 @@
 (function () {
   const SNAPSHOT_REL_HOME = "data/fed-rates-snapshot.json";
   const SNAPSHOT_REL_PAGE = "../data/fed-rates-snapshot.json";
-  const DISPATCH_ENDPOINT = "https://us-macro-data.sth9z8wwrp.workers.dev/dispatch-fed-rates";
-  const ACTIONS_WORKFLOW_URL = "https://github.com/aitestforbolin/aitestforbolin-Personal-blog/actions/workflows/update-fed-rates.yml";
 
   function esc(str) {
     return String(str ?? "")
@@ -513,7 +511,7 @@
       </div>
       ${renderFedWatchMatrix(meetings)}
       <p class="fed-method-note">
-        计算说明：${esc(fw.methodology)} 点击页面顶部「手动更新数据」按钮即可通过 GitHub Actions 按需更新静态快照；与盘中实时报价相比可能存在 0.5%–1.5% 左右的日内波动差异。
+        计算说明：${esc(fw.methodology)} 如需更新最新数据，点击页面顶部「去 GitHub Actions 手动更新」并在 GitHub 点 Run workflow 即可；与盘中实时报价相比可能存在 0.5%–1.5% 左右的日内波动差异。
       </p>
     `;
 
@@ -526,50 +524,6 @@
           detailWrap.innerHTML = renderMeetingDetail(meetings[idx], policy);
         }
       });
-    });
-  }
-
-  function bindDispatchButton(page) {
-    const btn = page.querySelector("[data-fed-dispatch-btn]");
-    const statusEl = page.querySelector("[data-fed-dispatch-status]");
-    if (!btn || !statusEl) return;
-
-    btn.addEventListener("click", async () => {
-      btn.disabled = true;
-      btn.textContent = "↻ 正在触发更新…";
-      statusEl.textContent = "正在派发 GitHub Actions workflow_dispatch…";
-
-      try {
-        const res = await fetch(DISPATCH_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-        });
-        const payload = await res.json().catch(() => ({}));
-        const actionsUrl = payload.actionsUrl || ACTIONS_WORKFLOW_URL;
-
-        if (res.ok || res.status === 202) {
-          btn.textContent = "✓ 已启动更新";
-          statusEl.innerHTML = `${esc(payload.message || "已启动更新，约 1–2 分钟后刷新页面生效。")}<a href="${esc(actionsUrl)}" target="_blank" rel="noreferrer">查看运行进度 ↗</a>`;
-          setTimeout(() => {
-            btn.disabled = false;
-            btn.textContent = "↻ 手动更新数据";
-          }, 15000);
-          return;
-        }
-
-        if (res.status === 429) {
-          btn.disabled = false;
-          btn.textContent = "↻ 手动更新数据";
-          statusEl.innerHTML = `${esc(payload.message || "刚刚已触发更新，请稍后再试。")}<a href="${esc(actionsUrl)}" target="_blank" rel="noreferrer">查看运行进度 ↗</a>`;
-          return;
-        }
-
-        throw new Error(payload.message || `HTTP ${res.status}`);
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = "↻ 手动更新数据";
-        statusEl.innerHTML = `自动触发失败（${esc(err.message)}），可<a href="${esc(ACTIONS_WORKFLOW_URL)}" target="_blank" rel="noreferrer">前往 GitHub Actions 手动运行 ↗</a>`;
-      }
     });
   }
 
@@ -600,7 +554,6 @@
     const homeRoot = document.querySelector("[data-fed-rates-home]");
     const pageRoot = document.querySelector("[data-fed-rates-page]");
     if (!homeRoot && !pageRoot) return;
-    if (pageRoot) bindDispatchButton(pageRoot);
 
     const url = pageRoot ? SNAPSHOT_REL_PAGE : SNAPSHOT_REL_HOME;
     try {

@@ -34,11 +34,16 @@
           <p class="eyebrow">Federal Reserve Policy Path</p>
           <h1>美联储SEP和CME FedWatch</h1>
           <div class="fed-dispatch-row">
-            <button type="button" class="fed-dispatch-btn" data-fed-dispatch-btn>
-              ↻ 手动更新数据
-            </button>
-            <span class="fed-dispatch-status" data-fed-dispatch-status aria-live="polite">
-              按需更新 · 点击触发 GitHub Actions 拉取最新 SEP 与期货概率
+            <a
+              class="fed-dispatch-btn"
+              href="https://github.com/aitestforbolin/aitestforbolin-Personal-blog/actions/workflows/update-fed-rates.yml"
+              target="_blank"
+              rel="noreferrer"
+            >
+              ↻ 去 GitHub Actions 手动更新 ↗
+            </a>
+            <span class="fed-dispatch-status">
+              仅本人登录 GitHub 后可点 Run workflow 触发更新
             </span>
           </div>
         </div>
@@ -101,6 +106,6 @@
     <footer class="site-footer">
       <p>© 2026 Bolin Brief · Independent notes from Asia / Shanghai.</p>
     </footer>
-    <script src="fed-rates.js?v=20261224-3"></script>
+    <script src="fed-rates.js?v=20261224-4"></script>
   </body>
 </html>
