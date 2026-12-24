@@ -277,11 +277,11 @@ class YoutubeExtractor:
 
     # 5. Gemini 底层单次调用：以 600 秒超时调用 gemini-4-hydrogen，配置 Flex/Standard 层级、LOW 思考深度及字幕/音频/低帧率元数据。
     @staticmethod
-    def _generate(url, start, end, key, *, mode, tier, clipped, thinking_level="LOW"):
+    def _generate(url, start, end, key, *, mode, tier, clipped, thinking_level="LOW", timeout_ms=600_000):
         from google import genai
         from google.genai import types
 
-        http = types.HttpOptions(timeout=600_000, retry_options=types.HttpRetryOptions(attempts=1))
+        http = types.HttpOptions(timeout=max(10_000, int(timeout_ms)), retry_options=types.HttpRetryOptions(attempts=1))
         config = types.GenerateContentConfig(
             response_mime_type='application/json',
             response_json_schema=SCHEMA,
@@ -374,7 +374,14 @@ class YoutubeExtractor:
             # 在发出 HTTP 前持久化每日占位和请求计数，失败也不能重置额度。
             self.persist()
             try:
-                value, tokens, debug = self.generate(item['url'], start, end, self.key, mode=mode, tier=tier, clipped=clipped, thinking_level="LOW")
+                remaining_s = self.max_seconds - (self.clock() - self.started) if self.max_seconds else 600
+                if self.max_seconds and remaining_s <= 10:
+                    self.stop_reason = f'已达到总耗时上限（{self.max_seconds}秒），停止后续调用以预留写稿窗口'
+                    return empty('failed', self.stop_reason)
+                gen_kwargs = dict(mode=mode, tier=tier, clipped=clipped, thinking_level="LOW")
+                if self.generate == self._generate:
+                    gen_kwargs['timeout_ms'] = min(600_000, max(10_000, int(remaining_s * 1000)))
+                value, tokens, debug = self.generate(item['url'], start, end, self.key, **gen_kwargs)
                 record.update(debug, usageMetadata=tokens, usageReported=True)
                 actual_tier = tokens.get('service_tier')
                 record['service_tier'] = getattr(actual_tier, 'value', actual_tier) or tier

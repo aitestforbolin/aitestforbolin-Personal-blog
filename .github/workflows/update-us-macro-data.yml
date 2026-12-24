@@ -1,0 +1,89 @@
+# 用途：由 Cloudflare Cron 或手动触发，在非 Cloudflare 出口拉取 FRED 与 ISM 实际值并发布到静态站点。
+name: Update US macro data
+
+on:
+  workflow_dispatch:
+    inputs:
+      scheduled_at:
+        description: "可选：Cloudflare Cron 计划触发时间（ISO 8601）"
+        required: false
+        default: ""
+      trigger_source:
+        description: "可选：触发来源（如 cloudflare-cron / manual）"
+        required: false
+        default: "manual"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: us-macro-data-writer
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  update-us-macro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch US macro actuals from FRED and ISM
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          SCHEDULED_AT: ${{ inputs.scheduled_at }}
+          TRIGGER_SOURCE: ${{ inputs.trigger_source }}
+        run: python scripts/update_us_macro_data.py
+
+      - name: Validate snapshot JSON
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          snap = json.loads(Path("data/us-macro-snapshot.json").read_text(encoding="utf-8"))
+          assert snap["schemaVersion"] == 3
+          assert snap["totalReadings"] >= 1
+          assert snap["successfulReadings"] > 0
+          print(f"Validated {snap['successfulReadings']}/{snap['totalReadings']} readings (status={snap['status']}).")
+          PY
+
+      - name: Commit and push snapshot
+        id: commit
+        run: |
+          if git diff --quiet -- data/us-macro-snapshot.json; then
+            echo "US macro snapshot is already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/us-macro-snapshot.json
+          git commit -m "Update US macro data snapshot"
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if git rebase origin/main && git push origin HEAD:main; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git rebase --abort || true
+            sleep $((attempt * 5))
+          done
+
+          echo "::error::Unable to push US macro snapshot after 3 attempts."
+          exit 1
+
+      - name: Deploy US macro snapshot through unified Pages
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/deploy_pages.py

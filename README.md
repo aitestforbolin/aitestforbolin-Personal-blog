@@ -7,7 +7,7 @@
 ## 仓库链路地图（非盲盒索引）
 
 <!-- PIPELINE_MAP:START -->
-> 以下链路图与索引表由 [`data/pipeline-registry.json`](data/pipeline-registry.json) 自动生成（当前已登记 **13** 条业务链路、**20** 个 Workflow、**24** 个脚本、**5** 个 Skill）。
+> 以下链路图与索引表由 [`data/pipeline-registry.json`](data/pipeline-registry.json) 自动生成（当前已登记 **13** 条业务链路、**21** 个 Workflow、**25** 个脚本、**5** 个 Skill）。
 > 交互式可视化看板（带实时运行回执与文件反查）：[在线打开链路透视仪](https://aitestforbolin.github.io/aitestforbolin-Personal-blog/pipeline-map/) · 本地入口：[`pipeline-map/`](pipeline-map/)
 
 ```mermaid
@@ -25,7 +25,7 @@ flowchart LR
     P_home_yahoo_quotes["首页实时行情 (0 yml / 0 脚本)"]
     P_x_intelligence["X Intelligence 情报简报 (2 yml / 4 脚本)"]
     P_polymarket_radar["Polymarket 全球热点雷达 (2 yml / 2 脚本)"]
-    P_us_macro["美国宏观日历与基本面 (0 yml / 0 脚本)"]
+    P_us_macro["美国宏观日历与基本面 (1 yml / 1 脚本)"]
     P_tech_company_events["AI/云/半导体财报追踪 (1 yml / 1 脚本)"]
     P_btc_etf_flow["BTC ETF 资金流 (1 yml / 1 脚本)"]
     P_world_notes["世界切片（World Notes） (1 yml / 1 脚本)"]
@@ -51,7 +51,7 @@ flowchart LR
   P_x_intelligence --> O_SITE
   T_HYB --> P_polymarket_radar
   P_polymarket_radar --> O_SITE
-  T_WORKER --> P_us_macro
+  T_HYB --> P_us_macro
   P_us_macro --> O_SITE
   T_HYB --> P_tech_company_events
   P_tech_company_events --> O_SITE
@@ -81,7 +81,7 @@ flowchart LR
 | **首页实时行情** | Cloudflare Worker | — | — | — | [`index.html`](index.html) |
 | **X Intelligence 情报简报** | 混合 (Agent + Actions) | [`update-x-intelligence-input.yml`](.github/workflows/update-x-intelligence-input.yml)<br>[`publish-x-intelligence.yml`](.github/workflows/publish-x-intelligence.yml) | [`x-intelligence-publisher`](.agents/skills/x-intelligence-publisher/SKILL.md) | [`update_x_intelligence_input.py`](scripts/update_x_intelligence_input.py)<br>[`publish_x_intelligence.py`](scripts/publish_x_intelligence.py)<br>[`execution_receipt.py`](scripts/execution_receipt.py)<br>[`x_intelligence_providers.py`](scripts/x_intelligence_providers.py) | [`x-intelligence-sources.json`](data/x-intelligence-sources.json)<br>[`x-intelligence-input.json`](data/x-intelligence-input.json)<br>等 5 个 JSON<br>[`x-intelligence/`](x-intelligence/)<br>[`index.html`](index.html) |
 | **Polymarket 全球热点雷达** | 混合 (Agent + Actions) | [`collect-polymarket-radar.yml`](.github/workflows/collect-polymarket-radar.yml)<br>[`publish-polymarket-radar.yml`](.github/workflows/publish-polymarket-radar.yml) | [`polymarket-radar-publisher`](.agents/skills/polymarket-radar-publisher/SKILL.md) | [`fetch_polymarket_radar.py`](scripts/fetch_polymarket_radar.py)<br>[`publish_polymarket_radar.py`](scripts/publish_polymarket_radar.py) | [`polymarket-radar.json`](data/polymarket-radar.json)<br>[`polymarket-radar/`](polymarket-radar/)<br>[`index.html`](index.html) |
-| **美国宏观日历与基本面** | Cloudflare Worker | — | — | — | [`us-macro-config.json`](data/us-macro-config.json)<br>[`us-macro-dashboard.json`](data/us-macro-dashboard.json)<br>等 3 个 JSON<br>[`us-macro/`](us-macro/)<br>[`index.html#us-macro`](index.html) |
+| **美国宏观日历与基本面** | 混合 (Agent + Actions) | [`update-us-macro-data.yml`](.github/workflows/update-us-macro-data.yml) | — | [`update_us_macro_data.py`](scripts/update_us_macro_data.py) | [`us-macro-config.json`](data/us-macro-config.json)<br>[`us-macro-snapshot.json`](data/us-macro-snapshot.json)<br>等 5 个 JSON<br>[`us-macro/`](us-macro/)<br>[`index.html#us-macro`](index.html) |
 | **AI/云/半导体财报追踪** | 混合 (Agent + Actions) | [`update-tech-company-events.yml`](.github/workflows/update-tech-company-events.yml) | — | [`update_tech_company_events.py`](scripts/update_tech_company_events.py) | [`tech-company-event-sources.json`](data/tech-company-event-sources.json)<br>[`tech-company-events-curated.json`](data/tech-company-events-curated.json)<br>等 3 个 JSON<br>[`index.html#tech-events`](index.html) |
 | **BTC ETF 资金流** | GitHub Actions | [`update-btc-etf-flow.yml`](.github/workflows/update-btc-etf-flow.yml) | — | [`update_btc_etf_flow.py`](scripts/update_btc_etf_flow.py) | [`btc-etf-flow.json`](data/btc-etf-flow.json)<br>[`index.html`](index.html)<br>[`daily-market-status/`](daily-market-status/) |
 | **世界切片（World Notes）** | 混合 (Agent + Actions) | [`publish-world-notes.yml`](.github/workflows/publish-world-notes.yml) | — | [`publish_world_notes.py`](scripts/publish_world_notes.py) | [`world-notes-publish-request.json`](data/world-notes-publish-request.json)<br>[`world-notes.json`](data/world-notes.json)<br>[`world-notes/`](world-notes/)<br>[`index.html`](index.html) |
@@ -92,7 +92,7 @@ flowchart LR
 | **YouTube 宝藏发现（常青视频库）** | GitHub Actions | [`update-youtube-discovery.yml`](.github/workflows/update-youtube-discovery.yml) | — | [`update_youtube_discovery.py`](scripts/update_youtube_discovery.py) | [`youtube-discovery.json`](data/youtube-discovery.json)<br>[`discover/`](discover/) |
 
 <details>
-<summary>展开反查：全部 24 个 <code>scripts/</code> 文件归属表</summary>
+<summary>展开反查：全部 25 个 <code>scripts/</code> 文件归属表</summary>
 
 | 脚本文件 | 所属业务链路 |
 |---|---|
@@ -117,6 +117,7 @@ flowchart LR
 | [`scripts/send_gmail_notification.py`](scripts/send_gmail_notification.py) | 每日市场早报、平台回执、通知与链路地图 |
 | [`scripts/update_btc_etf_flow.py`](scripts/update_btc_etf_flow.py) | BTC ETF 资金流 |
 | [`scripts/update_tech_company_events.py`](scripts/update_tech_company_events.py) | AI/云/半导体财报追踪 |
+| [`scripts/update_us_macro_data.py`](scripts/update_us_macro_data.py) | 美国宏观日历与基本面 |
 | [`scripts/update_x_intelligence_input.py`](scripts/update_x_intelligence_input.py) | X Intelligence 情报简报 |
 | [`scripts/update_youtube_discovery.py`](scripts/update_youtube_discovery.py) | YouTube 宝藏发现（常青视频库） |
 | [`scripts/x_intelligence_providers.py`](scripts/x_intelligence_providers.py) | X Intelligence 情报简报 |

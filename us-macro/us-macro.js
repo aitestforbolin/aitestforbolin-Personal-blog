@@ -1434,9 +1434,19 @@
       config = await getJson(`${prefix}data/us-macro-config.json`);
       if (!Array.isArray(config.groups)) throw new Error("invalid_config");
       try {
-        if (!config.workerUrl) throw new Error("worker_not_configured");
-        const data = await getJson(config.workerUrl);
-        if (data.schemaVersion !== 3 || !Array.isArray(data.groups)) throw new Error("invalid_data");
+        let data = null;
+        if (config.snapshotPath) {
+          try {
+            const candidate = await getJson(`${prefix}${config.snapshotPath}`);
+            if (candidate.schemaVersion === 3 && Array.isArray(candidate.groups)) data = candidate;
+          } catch { /* fallback to workerUrl */ }
+        }
+        if (!data) {
+          if (!config.workerUrl) throw new Error("worker_not_configured");
+          const candidate = await getJson(config.workerUrl);
+          if (candidate.schemaVersion !== 3 || !Array.isArray(candidate.groups)) throw new Error("invalid_data");
+          data = candidate;
+        }
         currentData = data;
       } catch {
         currentData = currentData && currentData.status !== "historical" ? { ...currentData, status: "stale" }

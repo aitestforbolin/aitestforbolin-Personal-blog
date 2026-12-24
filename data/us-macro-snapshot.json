@@ -1,0 +1,3923 @@
+{
+  "schemaVersion": 3,
+  "snapshotVersion": 9,
+  "source": "FRED",
+  "schedule": {
+    "label": "工作日23:32 / 次日06:32",
+    "timeZone": "Asia/Shanghai",
+    "cron": "32 15,22 * * 2-6",
+    "utcHours": [
+      15,
+      22
+    ],
+    "utcHour": 15,
+    "utcMinute": 32,
+    "utcWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "checkedAt": "2026-12-24T04:56:56.323032Z",
+  "nextSyncAt": "2026-12-24T15:32:00Z",
+  "lastSuccessAt": "2026-12-24T04:56:56.323032Z",
+  "lastCompleteSuccessAt": "2026-12-24T04:56:56.323032Z",
+  "status": "healthy",
+  "successfulReadings": 23,
+  "totalReadings": 23,
+  "groups": [
+    {
+      "id": "employment",
+      "title": "就业",
+      "metrics": [
+        {
+          "id": "initial-claims",
+          "title": "每周初请失业金",
+          "seriesId": "ICSA",
+          "frequency": "weekly",
+          "dimension": "01 先查底线 · 企业开始大规模裁员了吗？",
+          "source": "FRED",
+          "sourceUrl": "https://fred.stlouisfed.org/series/ICSA",
+          "readings": [
+            {
+              "id": "level",
+              "label": "当周",
+              "units": "lin",
+              "unit": "万人",
+              "scale": 0.0001,
+              "precision": 1,
+              "signed": false,
+              "actual": "18.1 万人",
+              "value": 18.1,
+              "period": "2026-12-12",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-12-21",
+                  "value": 21.9,
+                  "actual": "21.9 万人"
+                },
+                {
+                  "period": "2024-12-28",
+                  "value": 21.2,
+                  "actual": "21.2 万人"
+                },
+                {
+                  "period": "2025-01-04",
+                  "value": 20.6,
+                  "actual": "20.6 万人"
+                },
+                {
+                  "period": "2025-01-11",
+                  "value": 21.9,
+                  "actual": "21.9 万人"
+                },
+                {
+                  "period": "2025-01-18",
+                  "value": 22.3,
+                  "actual": "22.3 万人"
+                },
+                {
+                  "period": "2025-01-25",
+                  "value": 21.2,
+                  "actual": "21.2 万人"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 22.0,
+                  "actual": "22.0 万人"
+                },
+                {
+                  "period": "2025-02-08",
+                  "value": 21.6,
+                  "actual": "21.6 万人"
+                },
+                {
+                  "period": "2025-02-15",
+                  "value": 22.3,
+                  "actual": "22.3 万人"
+                },
+                {
+                  "period": "2025-02-22",
+                  "value": 24.1,
+                  "actual": "24.1 万人"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 22.4,
+                  "actual": "22.4 万人"
+                },
+                {
+                  "period": "2025-03-08",
+                  "value": 22.2,
+                  "actual": "22.2 万人"
+                },
+                {
+                  "period": "2025-03-15",
+                  "value": 22.5,
+                  "actual": "22.5 万人"
+                },
+                {
+                  "period": "2025-03-22",
+                  "value": 22.4,
+                  "actual": "22.4 万人"
+                },
+                {
+                  "period": "2025-03-29",
+                  "value": 22.0,
+                  "actual": "22.0 万人"
+                },
+                {
+                  "period": "2025-04-05",
+                  "value": 22.3,
+                  "actual": "22.3 万人"
+                },
+                {
+                  "period": "2025-04-12",
+                  "value": 21.7,
+                  "actual": "21.7 万人"
+                },
+                {
+                  "period": "2025-04-19",
+                  "value": 22.4,
+                  "actual": "22.4 万人"
+                },
+                {
+                  "period": "2025-04-26",
+                  "value": 23.9,
+                  "actual": "23.9 万人"
+                },
+                {
+                  "period": "2025-05-03",
+                  "value": 22.8,
+                  "actual": "22.8 万人"
+                },
+                {
+                  "period": "2025-05-10",
+                  "value": 22.6,
+                  "actual": "22.6 万人"
+                },
+                {
+                  "period": "2025-05-17",
+                  "value": 22.5,
+                  "actual": "22.5 万人"
+                },
+                {
+                  "period": "2025-05-24",
+                  "value": 23.6,
+                  "actual": "23.6 万人"
+                },
+                {
+                  "period": "2025-05-31",
+                  "value": 24.4,
+                  "actual": "24.4 万人"
+                },
+                {
+                  "period": "2025-06-07",
+                  "value": 24.6,
+                  "actual": "24.6 万人"
+                },
+                {
+                  "period": "2025-06-14",
+                  "value": 24.3,
+                  "actual": "24.3 万人"
+                },
+                {
+                  "period": "2025-06-21",
+                  "value": 23.6,
+                  "actual": "23.6 万人"
+                },
+                {
+                  "period": "2025-06-28",
+                  "value": 23.1,
+                  "actual": "23.1 万人"
+                },
+                {
+                  "period": "2025-07-05",
+                  "value": 22.8,
+                  "actual": "22.8 万人"
+                },
+                {
+                  "period": "2025-07-12",
+                  "value": 22.1,
+                  "actual": "22.1 万人"
+                },
+                {
+                  "period": "2025-07-19",
+                  "value": 21.8,
+                  "actual": "21.8 万人"
+                },
+                {
+                  "period": "2025-07-26",
+                  "value": 21.9,
+                  "actual": "21.9 万人"
+                },
+                {
+                  "period": "2025-08-02",
+                  "value": 22.6,
+                  "actual": "22.6 万人"
+                },
+                {
+                  "period": "2025-08-09",
+                  "value": 22.4,
+                  "actual": "22.4 万人"
+                },
+                {
+                  "period": "2025-08-16",
+                  "value": 23.3,
+                  "actual": "23.3 万人"
+                },
+                {
+                  "period": "2025-08-23",
+                  "value": 22.9,
+                  "actual": "22.9 万人"
+                },
+                {
+                  "period": "2025-08-30",
+                  "value": 23.6,
+                  "actual": "23.6 万人"
+                },
+                {
+                  "period": "2025-09-06",
+                  "value": 25.9,
+                  "actual": "25.9 万人"
+                },
+                {
+                  "period": "2025-09-13",
+                  "value": 23.3,
+                  "actual": "23.3 万人"
+                },
+                {
+                  "period": "2025-09-20",
+                  "value": 21.9,
+                  "actual": "21.9 万人"
+                },
+                {
+                  "period": "2025-09-27",
+                  "value": 22.5,
+                  "actual": "22.5 万人"
+                },
+                {
+                  "period": "2025-10-04",
+                  "value": 23.3,
+                  "actual": "23.3 万人"
+                },
+                {
+                  "period": "2025-10-11",
+                  "value": 22.2,
+                  "actual": "22.2 万人"
+                },
+                {
+                  "period": "2025-10-18",
+                  "value": 23.1,
+                  "actual": "23.1 万人"
+                },
+                {
+                  "period": "2025-10-25",
+                  "value": 22.1,
+                  "actual": "22.1 万人"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 22.8,
+                  "actual": "22.8 万人"
+                },
+                {
+                  "period": "2025-11-08",
+                  "value": 22.8,
+                  "actual": "22.8 万人"
+                },
+                {
+                  "period": "2025-11-15",
+                  "value": 22.2,
+                  "actual": "22.2 万人"
+                },
+                {
+                  "period": "2025-11-22",
+                  "value": 21.8,
+                  "actual": "21.8 万人"
+                },
+                {
+                  "period": "2025-11-29",
+                  "value": 21.6,
+                  "actual": "21.6 万人"
+                },
+                {
+                  "period": "2025-12-06",
+                  "value": 23.5,
+                  "actual": "23.5 万人"
+                },
+                {
+                  "period": "2025-12-13",
+                  "value": 22.4,
+                  "actual": "22.4 万人"
+                },
+                {
+                  "period": "2025-12-20",
+                  "value": 21.5,
+                  "actual": "21.5 万人"
+                },
+                {
+                  "period": "2025-12-27",
+                  "value": 20.3,
+                  "actual": "20.3 万人"
+                },
+                {
+                  "period": "2026-01-03",
+                  "value": 20.7,
+                  "actual": "20.7 万人"
+                },
+                {
+                  "period": "2026-01-10",
+                  "value": 20.1,
+                  "actual": "20.1 万人"
+                },
+                {
+                  "period": "2026-01-17",
+                  "value": 21.0,
+                  "actual": "21.0 万人"
+                },
+                {
+                  "period": "2026-01-24",
+                  "value": 21.1,
+                  "actual": "21.1 万人"
+                },
+                {
+                  "period": "2026-01-31",
+                  "value": 23.0,
+                  "actual": "23.0 万人"
+                },
+                {
+                  "period": "2026-02-07",
+                  "value": 23.0,
+                  "actual": "23.0 万人"
+                },
+                {
+                  "period": "2026-02-14",
+                  "value": 20.8,
+                  "actual": "20.8 万人"
+                },
+                {
+                  "period": "2026-02-21",
+                  "value": 21.1,
+                  "actual": "21.1 万人"
+                },
+                {
+                  "period": "2026-02-28",
+                  "value": 21.4,
+                  "actual": "21.4 万人"
+                },
+                {
+                  "period": "2026-03-07",
+                  "value": 21.3,
+                  "actual": "21.3 万人"
+                },
+                {
+                  "period": "2026-03-14",
+                  "value": 20.5,
+                  "actual": "20.5 万人"
+                },
+                {
+                  "period": "2026-03-21",
+                  "value": 21.1,
+                  "actual": "21.1 万人"
+                },
+                {
+                  "period": "2026-03-28",
+                  "value": 20.3,
+                  "actual": "20.3 万人"
+                },
+                {
+                  "period": "2026-04-04",
+                  "value": 21.8,
+                  "actual": "21.8 万人"
+                },
+                {
+                  "period": "2026-04-11",
+                  "value": 20.8,
+                  "actual": "20.8 万人"
+                },
+                {
+                  "period": "2026-04-18",
+                  "value": 21.5,
+                  "actual": "21.5 万人"
+                },
+                {
+                  "period": "2026-04-25",
+                  "value": 19.0,
+                  "actual": "19.0 万人"
+                },
+                {
+                  "period": "2026-05-02",
+                  "value": 19.9,
+                  "actual": "19.9 万人"
+                },
+                {
+                  "period": "2026-05-09",
+                  "value": 21.2,
+                  "actual": "21.2 万人"
+                },
+                {
+                  "period": "2026-05-16",
+                  "value": 21.0,
+                  "actual": "21.0 万人"
+                },
+                {
+                  "period": "2026-05-23",
+                  "value": 21.2,
+                  "actual": "21.2 万人"
+                },
+                {
+                  "period": "2026-05-30",
+                  "value": 22.5,
+                  "actual": "22.5 万人"
+                },
+                {
+                  "period": "2026-06-06",
+                  "value": 23.0,
+                  "actual": "23.0 万人"
+                },
+                {
+                  "period": "2026-06-13",
+                  "value": 22.7,
+                  "actual": "22.7 万人"
+                },
+                {
+                  "period": "2026-06-20",
+                  "value": 21.6,
+                  "actual": "21.6 万人"
+                },
+                {
+                  "period": "2026-06-27",
+                  "value": 21.7,
+                  "actual": "21.7 万人"
+                },
+                {
+                  "period": "2026-07-04",
+                  "value": 21.7,
+                  "actual": "21.7 万人"
+                },
+                {
+                  "period": "2026-07-11",
+                  "value": 20.9,
+                  "actual": "20.9 万人"
+                },
+                {
+                  "period": "2026-07-18",
+                  "value": 18.9,
+                  "actual": "18.9 万人"
+                },
+                {
+                  "period": "2026-07-25",
+                  "value": 19.8,
+                  "actual": "19.8 万人"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 20.0,
+                  "actual": "20.0 万人"
+                },
+                {
+                  "period": "2026-08-08",
+                  "value": 21.2,
+                  "actual": "21.2 万人"
+                },
+                {
+                  "period": "2026-08-15",
+                  "value": 20.7,
+                  "actual": "20.7 万人"
+                },
+                {
+                  "period": "2026-08-22",
+                  "value": 20.4,
+                  "actual": "20.4 万人"
+                },
+                {
+                  "period": "2026-08-29",
+                  "value": 20.7,
+                  "actual": "20.7 万人"
+                },
+                {
+                  "period": "2026-09-05",
+                  "value": 20.7,
+                  "actual": "20.7 万人"
+                },
+                {
+                  "period": "2026-09-12",
+                  "value": 19.8,
+                  "actual": "19.8 万人"
+                },
+                {
+                  "period": "2026-09-19",
+                  "value": 19.8,
+                  "actual": "19.8 万人"
+                },
+                {
+                  "period": "2026-09-26",
+                  "value": 19.9,
+                  "actual": "19.9 万人"
+                },
+                {
+                  "period": "2026-10-03",
+                  "value": 19.8,
+                  "actual": "19.8 万人"
+                },
+                {
+                  "period": "2026-10-10",
+                  "value": 20.0,
+                  "actual": "20.0 万人"
+                },
+                {
+                  "period": "2026-10-17",
+                  "value": 19.5,
+                  "actual": "19.5 万人"
+                },
+                {
+                  "period": "2026-10-24",
+                  "value": 19.5,
+                  "actual": "19.5 万人"
+                },
+                {
+                  "period": "2026-10-31",
+                  "value": 19.1,
+                  "actual": "19.1 万人"
+                },
+                {
+                  "period": "2026-11-07",
+                  "value": 20.2,
+                  "actual": "20.2 万人"
+                },
+                {
+                  "period": "2026-11-14",
+                  "value": 20.2,
+                  "actual": "20.2 万人"
+                },
+                {
+                  "period": "2026-11-21",
+                  "value": 19.1,
+                  "actual": "19.1 万人"
+                },
+                {
+                  "period": "2026-11-28",
+                  "value": 18.1,
+                  "actual": "18.1 万人"
+                },
+                {
+                  "period": "2026-12-05",
+                  "value": 19.5,
+                  "actual": "19.5 万人"
+                },
+                {
+                  "period": "2026-12-12",
+                  "value": 18.1,
+                  "actual": "18.1 万人"
+                }
+              ],
+              "revision": {
+                "period": "2026-12-05",
+                "before": null,
+                "after": 19.5,
+                "delta": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "unemployment",
+          "title": "失业率",
+          "seriesId": "UNRATE",
+          "frequency": "monthly",
+          "dimension": "02 供给校验 · 劳动力盘子是真强还是有水分？",
+          "source": "FRED",
+          "sourceUrl": "https://fred.stlouisfed.org/series/UNRATE",
+          "readings": [
+            {
+              "id": "level",
+              "label": "当月",
+              "units": "lin",
+              "unit": "%",
+              "precision": 1,
+              "signed": false,
+              "actual": "4.0%",
+              "value": 4.0,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-11-01",
+                  "value": 4.2,
+                  "actual": "4.2%"
+                },
+                {
+                  "period": "2024-12-01",
+                  "value": 4.1,
+                  "actual": "4.1%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 4.0,
+                  "actual": "4.0%"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 4.2,
+                  "actual": "4.2%"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 4.2,
+                  "actual": "4.2%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 4.2,
+                  "actual": "4.2%"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 4.3,
+                  "actual": "4.3%"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 4.1,
+                  "actual": "4.1%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 4.3,
+                  "actual": "4.3%"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 4.3,
+                  "actual": "4.3%"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 4.4,
+                  "actual": "4.4%"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 4.5,
+                  "actual": "4.5%"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 4.4,
+                  "actual": "4.4%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 4.3,
+                  "actual": "4.3%"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 4.4,
+                  "actual": "4.4%"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 4.3,
+                  "actual": "4.3%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 4.3,
+                  "actual": "4.3%"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 4.3,
+                  "actual": "4.3%"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 4.2,
+                  "actual": "4.2%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 4.1,
+                  "actual": "4.1%"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 4.1,
+                  "actual": "4.1%"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 4.2,
+                  "actual": "4.2%"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 4.1,
+                  "actual": "4.1%"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": 4.0,
+                  "actual": "4.0%"
+                }
+              ],
+              "revision": {
+                "period": "2026-10-01",
+                "before": null,
+                "after": 4.1,
+                "delta": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "participation",
+          "title": "劳动参与率",
+          "seriesId": "CIVPART",
+          "frequency": "monthly",
+          "dimension": "02 供给校验 · 劳动力盘子是真强还是有水分？",
+          "source": "FRED",
+          "sourceUrl": "https://fred.stlouisfed.org/series/CIVPART",
+          "readings": [
+            {
+              "id": "level",
+              "label": "当月",
+              "units": "lin",
+              "unit": "%",
+              "precision": 1,
+              "signed": false,
+              "actual": "61.8%",
+              "value": 61.8,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-11-01",
+                  "value": 62.4,
+                  "actual": "62.4%"
+                },
+                {
+                  "period": "2024-12-01",
+                  "value": 62.5,
+                  "actual": "62.5%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 62.6,
+                  "actual": "62.6%"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 62.5,
+                  "actual": "62.5%"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 62.5,
+                  "actual": "62.5%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 62.6,
+                  "actual": "62.6%"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 62.4,
+                  "actual": "62.4%"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 62.3,
+                  "actual": "62.3%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 62.2,
+                  "actual": "62.2%"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 62.3,
+                  "actual": "62.3%"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 62.5,
+                  "actual": "62.5%"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 62.5,
+                  "actual": "62.5%"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 62.4,
+                  "actual": "62.4%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 62.1,
+                  "actual": "62.1%"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 62.0,
+                  "actual": "62.0%"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 61.9,
+                  "actual": "61.9%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 61.8,
+                  "actual": "61.8%"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 61.8,
+                  "actual": "61.8%"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 61.5,
+                  "actual": "61.5%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 61.4,
+                  "actual": "61.4%"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 61.6,
+                  "actual": "61.6%"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 61.8,
+                  "actual": "61.8%"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 61.9,
+                  "actual": "61.9%"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": 61.8,
+                  "actual": "61.8%"
+                }
+              ],
+              "revision": {
+                "period": "2026-10-01",
+                "before": null,
+                "after": 61.9,
+                "delta": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "nfp",
+          "title": "非农新增",
+          "seriesId": "PAYEMS",
+          "frequency": "monthly",
+          "dimension": "03–04 需求与增量 · 新增够不够强？企业还想不想招人？",
+          "source": "FRED",
+          "sourceUrl": "https://fred.stlouisfed.org/series/PAYEMS",
+          "readings": [
+            {
+              "id": "change",
+              "label": "当月新增",
+              "units": "chg",
+              "unit": "万人",
+              "scale": 0.1,
+              "precision": 1,
+              "signed": true,
+              "actual": "-0.6 万人",
+              "value": -0.6000000000000001,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-12-01",
+                  "value": 23.7,
+                  "actual": "+23.7 万人"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": -4.8,
+                  "actual": "-4.8 万人"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 4.2,
+                  "actual": "+4.2 万人"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 6.7,
+                  "actual": "+6.7 万人"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 10.8,
+                  "actual": "+10.8 万人"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 1.3,
+                  "actual": "+1.3 万人"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": -2.0,
+                  "actual": "-2.0 万人"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 6.4,
+                  "actual": "+6.4 万人"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": -7.0,
+                  "actual": "-7.0 万人"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 7.6,
+                  "actual": "+7.6 万人"
+                },
+                {
+                  "period": "2025-10-01",
+                  "value": -14.0,
+                  "actual": "-14.0 万人"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 4.1,
+                  "actual": "+4.1 万人"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": -1.7,
+                  "actual": "-1.7 万人"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 16.0,
+                  "actual": "+16.0 万人"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": -15.6,
+                  "actual": "-15.6 万人"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 21.4,
+                  "actual": "+21.4 万人"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 14.8,
+                  "actual": "+14.8 万人"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 6.3,
+                  "actual": "+6.3 万人"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 3.1,
+                  "actual": "+3.1 万人"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": -1.0,
+                  "actual": "-1.0 万人"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 18.6,
+                  "actual": "+18.6 万人"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 0.3,
+                  "actual": "+0.3 万人"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 14.4,
+                  "actual": "+14.4 万人"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": -0.6,
+                  "actual": "-0.6 万人"
+                }
+              ],
+              "revision": {
+                "period": "2026-10-01",
+                "before": null,
+                "after": 14.4,
+                "delta": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "jolts",
+          "title": "职位空缺数（JOLTS）",
+          "seriesId": "JTSJOL",
+          "frequency": "monthly",
+          "dimension": "03–04 需求与增量 · 新增够不够强？企业还想不想招人？",
+          "source": "FRED",
+          "sourceUrl": "https://fred.stlouisfed.org/series/JTSJOL",
+          "readings": [
+            {
+              "id": "level",
+              "label": "当月空缺",
+              "units": "lin",
+              "unit": "万人",
+              "scale": 0.1,
+              "precision": 1,
+              "signed": false,
+              "actual": "773.9 万人",
+              "value": 773.9000000000001,
+              "period": "2026-10-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-11-01",
+                  "value": 756.6,
+                  "actual": "756.6 万人"
+                },
+                {
+                  "period": "2024-12-01",
+                  "value": 729.5,
+                  "actual": "729.5 万人"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 743.1,
+                  "actual": "743.1 万人"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 724.2,
+                  "actual": "724.2 万人"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 695.2,
+                  "actual": "695.2 万人"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 709.8,
+                  "actual": "709.8 万人"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 731.0,
+                  "actual": "731.0 万人"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 720.4,
+                  "actual": "720.4 万人"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 708.9,
+                  "actual": "708.9 万人"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 691.9,
+                  "actual": "691.9 万人"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 716.9,
+                  "actual": "716.9 万人"
+                },
+                {
+                  "period": "2025-10-01",
+                  "value": 717.0,
+                  "actual": "717.0 万人"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 684.6,
+                  "actual": "684.6 万人"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 655.0,
+                  "actual": "655.0 万人"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 724.0,
+                  "actual": "724.0 万人"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 692.2,
+                  "actual": "692.2 万人"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 688.7,
+                  "actual": "688.7 万人"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 758.5,
+                  "actual": "758.5 万人"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 753.7,
+                  "actual": "753.7 万人"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 718.2,
+                  "actual": "718.2 万人"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 733.5,
+                  "actual": "733.5 万人"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 719.0,
+                  "actual": "719.0 万人"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 752.5,
+                  "actual": "752.5 万人"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 773.9,
+                  "actual": "773.9 万人"
+                }
+              ],
+              "revision": {
+                "period": "2026-09-01",
+                "before": null,
+                "after": 752.5,
+                "delta": null
+              }
+            },
+            {
+              "id": "vu-ratio",
+              "label": "空缺/失业比",
+              "units": "lin",
+              "unit": "个",
+              "divideBy": "UNEMPLOY",
+              "precision": 2,
+              "signed": false,
+              "actual": "1.09 个",
+              "value": 1.0949349179400114,
+              "period": "2026-10-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-10-01",
+                  "value": 1.0616,
+                  "actual": "1.06 个"
+                },
+                {
+                  "period": "2024-11-01",
+                  "value": 1.0673,
+                  "actual": "1.07 个"
+                },
+                {
+                  "period": "2024-12-01",
+                  "value": 1.0542,
+                  "actual": "1.05 个"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 1.0824,
+                  "actual": "1.08 个"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 1.0194,
+                  "actual": "1.02 个"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 0.9748,
+                  "actual": "0.97 个"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 0.992,
+                  "actual": "0.99 个"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 1.0086,
+                  "actual": "1.01 个"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 1.0213,
+                  "actual": "1.02 个"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 0.9748,
+                  "actual": "0.97 个"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 0.9375,
+                  "actual": "0.94 个"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 0.9427,
+                  "actual": "0.94 个"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 0.8798,
+                  "actual": "0.88 个"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 0.873,
+                  "actual": "0.87 个"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 0.9826,
+                  "actual": "0.98 个"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 0.9143,
+                  "actual": "0.91 个"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 0.9514,
+                  "actual": "0.95 个"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 1.0288,
+                  "actual": "1.03 个"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 1.0315,
+                  "actual": "1.03 个"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 1.0124,
+                  "actual": "1.01 个"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 1.0606,
+                  "actual": "1.06 个"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 1.0226,
+                  "actual": "1.02 个"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 1.0585,
+                  "actual": "1.06 个"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 1.0949,
+                  "actual": "1.09 个"
+                }
+              ],
+              "revision": {
+                "period": "2026-09-01",
+                "before": null,
+                "after": 1.0585,
+                "delta": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inflation",
+      "title": "通胀",
+      "metrics": [
+        {
+          "id": "core-pce",
+          "title": "核心 PCE",
+          "seriesId": "PCEPILFE",
+          "frequency": "monthly",
+          "dimension": "01 最终锚点 · 美联储盯的「价」降温了吗？",
+          "source": "FRED",
+          "sourceUrl": "https://fred.stlouisfed.org/series/PCEPILFE",
+          "readings": [
+            {
+              "id": "mom",
+              "label": "环比",
+              "units": "pch",
+              "unit": "%",
+              "precision": 1,
+              "signed": true,
+              "actual": "+0.2%",
+              "value": 0.2458386293925636,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-12-01",
+                  "value": 0.169,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 0.331,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 0.315,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 0.114,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 0.304,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 0.234,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 0.25,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 0.182,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 0.224,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 0.232,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-10-01",
+                  "value": 0.177,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 0.156,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 0.316,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 0.395,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 0.336,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 0.256,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 0.283,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 0.31,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 0.133,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 0.142,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 0.279,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 0.353,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 0.313,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": 0.246,
+                  "actual": "+0.2%"
+                }
+              ],
+              "revision": {
+                "period": "2026-10-01",
+                "before": null,
+                "after": 0.313,
+                "delta": null
+              }
+            },
+            {
+              "id": "yoy",
+              "label": "同比",
+              "units": "pc1",
+              "unit": "%",
+              "precision": 1,
+              "signed": true,
+              "actual": "+3.4%",
+              "value": 3.4130791517159684,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-12-01",
+                  "value": 2.903,
+                  "actual": "+2.9%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 2.812,
+                  "actual": "+2.8%"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 2.823,
+                  "actual": "+2.8%"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 2.564,
+                  "actual": "+2.6%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 2.676,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 2.787,
+                  "actual": "+2.8%"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 2.826,
+                  "actual": "+2.8%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 2.841,
+                  "actual": "+2.8%"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 2.851,
+                  "actual": "+2.9%"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 2.817,
+                  "actual": "+2.8%"
+                },
+                {
+                  "period": "2025-10-01",
+                  "value": 2.705,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 2.721,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 2.872,
+                  "actual": "+2.9%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 2.938,
+                  "actual": "+2.9%"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 2.959,
+                  "actual": "+3.0%"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 3.105,
+                  "actual": "+3.1%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 3.084,
+                  "actual": "+3.1%"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 3.162,
+                  "actual": "+3.2%"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 3.041,
+                  "actual": "+3.0%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 2.999,
+                  "actual": "+3.0%"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 3.056,
+                  "actual": "+3.1%"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 3.18,
+                  "actual": "+3.2%"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 3.32,
+                  "actual": "+3.3%"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": 3.413,
+                  "actual": "+3.4%"
+                }
+              ],
+              "revision": {
+                "period": "2026-10-01",
+                "before": null,
+                "after": 3.32,
+                "delta": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "headline-pce",
+          "title": "总体 PCE",
+          "seriesId": "PCEPI",
+          "frequency": "monthly",
+          "dimension": "01 最终锚点 · 美联储盯的「价」降温了吗？",
+          "source": "FRED",
+          "sourceUrl": "https://fred.stlouisfed.org/series/PCEPI",
+          "readings": [
+            {
+              "id": "mom",
+              "label": "环比",
+              "units": "pch",
+              "unit": "%",
+              "precision": 1,
+              "signed": true,
+              "actual": "+0.1%",
+              "value": 0.05573422307247127,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-12-01",
+                  "value": 0.255,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 0.351,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 0.277,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 0.079,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 0.234,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 0.194,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 0.255,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 0.139,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 0.255,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 0.292,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-10-01",
+                  "value": 0.148,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 0.2,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 0.32,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 0.304,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 0.348,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 0.628,
+                  "actual": "+0.6%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 0.436,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 0.435,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": -0.103,
+                  "actual": "-0.1%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 0.065,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 0.338,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 0.526,
+                  "actual": "+0.5%"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 0.337,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": 0.056,
+                  "actual": "+0.1%"
+                }
+              ],
+              "revision": {
+                "period": "2026-10-01",
+                "before": null,
+                "after": 0.337,
+                "delta": null
+              }
+            },
+            {
+              "id": "yoy",
+              "label": "同比",
+              "units": "pc1",
+              "unit": "%",
+              "precision": 1,
+              "signed": true,
+              "actual": "+3.8%",
+              "value": 3.750244054824493,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-12-01",
+                  "value": 2.648,
+                  "actual": "+2.6%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 2.632,
+                  "actual": "+2.6%"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 2.575,
+                  "actual": "+2.6%"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 2.255,
+                  "actual": "+2.3%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 2.331,
+                  "actual": "+2.3%"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 2.463,
+                  "actual": "+2.5%"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 2.612,
+                  "actual": "+2.6%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 2.591,
+                  "actual": "+2.6%"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 2.694,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 2.783,
+                  "actual": "+2.8%"
+                },
+                {
+                  "period": "2025-10-01",
+                  "value": 2.657,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 2.71,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 2.777,
+                  "actual": "+2.8%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 2.728,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 2.801,
+                  "actual": "+2.8%"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 3.365,
+                  "actual": "+3.4%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 3.574,
+                  "actual": "+3.6%"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 3.823,
+                  "actual": "+3.8%"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 3.453,
+                  "actual": "+3.5%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 3.377,
+                  "actual": "+3.4%"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 3.463,
+                  "actual": "+3.5%"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 3.704,
+                  "actual": "+3.7%"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 3.899,
+                  "actual": "+3.9%"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": 3.75,
+                  "actual": "+3.8%"
+                }
+              ],
+              "revision": {
+                "period": "2026-10-01",
+                "before": null,
+                "after": 3.899,
+                "delta": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "core-cpi",
+          "title": "核心 CPI",
+          "seriesId": "CPILFESL",
+          "frequency": "monthly",
+          "dimension": "02 月中先行 · 下月底的核心 PCE 会往哪走？",
+          "source": "FRED",
+          "sourceUrl": "https://fred.stlouisfed.org/series/CPILFESL",
+          "readings": [
+            {
+              "id": "mom",
+              "label": "环比",
+              "units": "pch",
+              "unit": "%",
+              "precision": 1,
+              "signed": true,
+              "actual": "+0.2%",
+              "value": 0.2447778758458519,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-11-01",
+                  "value": 0.288,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2024-12-01",
+                  "value": 0.187,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 0.427,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 0.255,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 0.069,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 0.239,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 0.13,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 0.234,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 0.313,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 0.31,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 0.218,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 0.189,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 0.233,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 0.295,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 0.216,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 0.196,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 0.376,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 0.208,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": -0.017,
+                  "actual": "0.0%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 0.215,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 0.29,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 0.335,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 0.296,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": 0.245,
+                  "actual": "+0.2%"
+                }
+              ],
+              "revision": {
+                "period": "2026-10-01",
+                "before": null,
+                "after": 0.296,
+                "delta": null
+              }
+            },
+            {
+              "id": "yoy",
+              "label": "同比",
+              "units": "pc1",
+              "unit": "%",
+              "precision": 1,
+              "signed": true,
+              "actual": "+2.9%",
+              "value": 2.9268101122814927,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-10-01",
+                  "value": 3.299,
+                  "actual": "+3.3%"
+                },
+                {
+                  "period": "2024-11-01",
+                  "value": 3.286,
+                  "actual": "+3.3%"
+                },
+                {
+                  "period": "2024-12-01",
+                  "value": 3.213,
+                  "actual": "+3.2%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 3.283,
+                  "actual": "+3.3%"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 3.138,
+                  "actual": "+3.1%"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 2.809,
+                  "actual": "+2.8%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 2.776,
+                  "actual": "+2.8%"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 2.766,
+                  "actual": "+2.8%"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 2.911,
+                  "actual": "+2.9%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 3.054,
+                  "actual": "+3.1%"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 3.112,
+                  "actual": "+3.1%"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 3.02,
+                  "actual": "+3.0%"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 2.599,
+                  "actual": "+2.6%"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 2.646,
+                  "actual": "+2.6%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 2.512,
+                  "actual": "+2.5%"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 2.472,
+                  "actual": "+2.5%"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 2.602,
+                  "actual": "+2.6%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 2.743,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 2.823,
+                  "actual": "+2.8%"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 2.566,
+                  "actual": "+2.6%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 2.467,
+                  "actual": "+2.5%"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 2.446,
+                  "actual": "+2.4%"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 2.566,
+                  "actual": "+2.6%"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": 2.927,
+                  "actual": "+2.9%"
+                }
+              ],
+              "revision": {
+                "period": "2026-09-01",
+                "before": null,
+                "after": 2.566,
+                "delta": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "cpi",
+          "title": "总体 CPI",
+          "seriesId": "CPIAUCSL",
+          "frequency": "monthly",
+          "dimension": "02 月中先行 · 下月底的核心 PCE 会往哪走？",
+          "source": "FRED",
+          "sourceUrl": "https://fred.stlouisfed.org/series/CPIAUCSL",
+          "readings": [
+            {
+              "id": "mom",
+              "label": "环比",
+              "units": "pch",
+              "unit": "%",
+              "precision": 1,
+              "signed": true,
+              "actual": "-0.1%",
+              "value": -0.08296886297098838,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-11-01",
+                  "value": 0.284,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2024-12-01",
+                  "value": 0.34,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 0.427,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 0.225,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 0.033,
+                  "actual": "0.0%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 0.162,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 0.099,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 0.254,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 0.228,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 0.348,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 0.295,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 0.252,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 0.298,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 0.171,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 0.267,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 0.865,
+                  "actual": "+0.9%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 0.64,
+                  "actual": "+0.6%"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 0.473,
+                  "actual": "+0.5%"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": -0.422,
+                  "actual": "-0.4%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 0.074,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 0.396,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 0.649,
+                  "actual": "+0.6%"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 0.35,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": -0.083,
+                  "actual": "-0.1%"
+                }
+              ],
+              "revision": {
+                "period": "2026-10-01",
+                "before": null,
+                "after": 0.35,
+                "delta": null
+              }
+            },
+            {
+              "id": "yoy",
+              "label": "同比",
+              "units": "pc1",
+              "unit": "%",
+              "precision": 1,
+              "signed": true,
+              "actual": "+3.7%",
+              "value": 3.732507237058674,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-10-01",
+                  "value": 2.579,
+                  "actual": "+2.6%"
+                },
+                {
+                  "period": "2024-11-01",
+                  "value": 2.719,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2024-12-01",
+                  "value": 2.871,
+                  "actual": "+2.9%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 2.991,
+                  "actual": "+3.0%"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 2.802,
+                  "actual": "+2.8%"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 2.382,
+                  "actual": "+2.4%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 2.325,
+                  "actual": "+2.3%"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 2.377,
+                  "actual": "+2.4%"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 2.68,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 2.743,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 2.939,
+                  "actual": "+2.9%"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 3.023,
+                  "actual": "+3.0%"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 2.696,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 2.653,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 2.391,
+                  "actual": "+2.4%"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 2.434,
+                  "actual": "+2.4%"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 3.286,
+                  "actual": "+3.3%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 3.779,
+                  "actual": "+3.8%"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 4.167,
+                  "actual": "+4.2%"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 3.464,
+                  "actual": "+3.5%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 3.304,
+                  "actual": "+3.3%"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 3.353,
+                  "actual": "+3.4%"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 3.717,
+                  "actual": "+3.7%"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": 3.733,
+                  "actual": "+3.7%"
+                }
+              ],
+              "revision": {
+                "period": "2026-09-01",
+                "before": null,
+                "after": 3.717,
+                "delta": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "growth",
+      "title": "增长",
+      "metrics": [
+        {
+          "id": "real-gdp",
+          "title": "实际 GDP",
+          "seriesId": "A191RL1Q225SBEA",
+          "frequency": "quarterly",
+          "dimension": "01 经济增长总账 · 实际 GDP 环比折年率 vs GDPNow 实时预测",
+          "source": "FRED",
+          "sourceUrl": "https://fred.stlouisfed.org/series/A191RL1Q225SBEA",
+          "readings": [
+            {
+              "id": "saar",
+              "label": "环比折年率",
+              "units": "lin",
+              "unit": "%",
+              "precision": 1,
+              "signed": true,
+              "actual": "+4.3%",
+              "value": 4.3,
+              "period": "2026-07-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2020-10-01",
+                  "value": 4.6,
+                  "actual": "+4.6%"
+                },
+                {
+                  "period": "2021-01-01",
+                  "value": 6.2,
+                  "actual": "+6.2%"
+                },
+                {
+                  "period": "2021-04-01",
+                  "value": 7.1,
+                  "actual": "+7.1%"
+                },
+                {
+                  "period": "2021-07-01",
+                  "value": 3.2,
+                  "actual": "+3.2%"
+                },
+                {
+                  "period": "2021-10-01",
+                  "value": 6.8,
+                  "actual": "+6.8%"
+                },
+                {
+                  "period": "2022-01-01",
+                  "value": -1.0,
+                  "actual": "-1.0%"
+                },
+                {
+                  "period": "2022-04-01",
+                  "value": 0.6,
+                  "actual": "+0.6%"
+                },
+                {
+                  "period": "2022-07-01",
+                  "value": 2.7,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2022-10-01",
+                  "value": 2.7,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2023-01-01",
+                  "value": 3.4,
+                  "actual": "+3.4%"
+                },
+                {
+                  "period": "2023-04-01",
+                  "value": 2.2,
+                  "actual": "+2.2%"
+                },
+                {
+                  "period": "2023-07-01",
+                  "value": 4.5,
+                  "actual": "+4.5%"
+                },
+                {
+                  "period": "2023-10-01",
+                  "value": 3.6,
+                  "actual": "+3.6%"
+                },
+                {
+                  "period": "2024-01-01",
+                  "value": 1.4,
+                  "actual": "+1.4%"
+                },
+                {
+                  "period": "2024-04-01",
+                  "value": 3.6,
+                  "actual": "+3.6%"
+                },
+                {
+                  "period": "2024-07-01",
+                  "value": 3.2,
+                  "actual": "+3.2%"
+                },
+                {
+                  "period": "2024-10-01",
+                  "value": 2.4,
+                  "actual": "+2.4%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 0.1,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 4.0,
+                  "actual": "+4.0%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 3.9,
+                  "actual": "+3.9%"
+                },
+                {
+                  "period": "2025-10-01",
+                  "value": 0.2,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 2.5,
+                  "actual": "+2.5%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 2.2,
+                  "actual": "+2.2%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 4.3,
+                  "actual": "+4.3%"
+                }
+              ],
+              "revision": {
+                "period": "2026-04-01",
+                "before": null,
+                "after": 2.2,
+                "delta": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "gdpnow",
+          "title": "GDPNow 实时预测",
+          "seriesId": "GDPNOW",
+          "frequency": "quarterly",
+          "dimension": "01 经济增长总账 · 实际 GDP 环比折年率 vs GDPNow 实时预测",
+          "source": "FRED",
+          "sourceUrl": "https://fred.stlouisfed.org/series/GDPNOW",
+          "readings": [
+            {
+              "id": "saar",
+              "label": "实时预测",
+              "units": "lin",
+              "unit": "%",
+              "precision": 1,
+              "signed": true,
+              "actual": "+0.8%",
+              "value": 0.7758,
+              "period": "2026-10-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2021-01-01",
+                  "value": 7.869,
+                  "actual": "+7.9%"
+                },
+                {
+                  "period": "2021-04-01",
+                  "value": 6.426,
+                  "actual": "+6.4%"
+                },
+                {
+                  "period": "2021-07-01",
+                  "value": 0.195,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2021-10-01",
+                  "value": 6.499,
+                  "actual": "+6.5%"
+                },
+                {
+                  "period": "2022-01-01",
+                  "value": 0.373,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2022-04-01",
+                  "value": -1.2,
+                  "actual": "-1.2%"
+                },
+                {
+                  "period": "2022-07-01",
+                  "value": 3.088,
+                  "actual": "+3.1%"
+                },
+                {
+                  "period": "2022-10-01",
+                  "value": 3.529,
+                  "actual": "+3.5%"
+                },
+                {
+                  "period": "2023-01-01",
+                  "value": 1.133,
+                  "actual": "+1.1%"
+                },
+                {
+                  "period": "2023-04-01",
+                  "value": 2.413,
+                  "actual": "+2.4%"
+                },
+                {
+                  "period": "2023-07-01",
+                  "value": 5.405,
+                  "actual": "+5.4%"
+                },
+                {
+                  "period": "2023-10-01",
+                  "value": 2.383,
+                  "actual": "+2.4%"
+                },
+                {
+                  "period": "2024-01-01",
+                  "value": 2.705,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2024-04-01",
+                  "value": 2.613,
+                  "actual": "+2.6%"
+                },
+                {
+                  "period": "2024-07-01",
+                  "value": 2.789,
+                  "actual": "+2.8%"
+                },
+                {
+                  "period": "2024-10-01",
+                  "value": 2.271,
+                  "actual": "+2.3%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": -2.732,
+                  "actual": "-2.7%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 2.902,
+                  "actual": "+2.9%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 3.473,
+                  "actual": "+3.5%"
+                },
+                {
+                  "period": "2025-10-01",
+                  "value": 4.237,
+                  "actual": "+4.2%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 1.239,
+                  "actual": "+1.2%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 1.54,
+                  "actual": "+1.5%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 3.272,
+                  "actual": "+3.3%"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 0.776,
+                  "actual": "+0.8%"
+                }
+              ],
+              "revision": {
+                "period": "2026-07-01",
+                "before": null,
+                "after": 3.272,
+                "delta": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "core-gdp",
+          "title": "核心内需 (PDFP)",
+          "seriesId": "PB0000031Q225SBEA",
+          "frequency": "quarterly",
+          "dimension": "01 经济增长总账 · 实际 GDP、核心内需与 GDPNow 实时预测",
+          "source": "FRED",
+          "sourceUrl": "https://fred.stlouisfed.org/series/PB0000031Q225SBEA",
+          "readings": [
+            {
+              "id": "saar",
+              "label": "环比折年率",
+              "units": "lin",
+              "unit": "%",
+              "precision": 1,
+              "signed": true,
+              "actual": "+5.5%",
+              "value": 5.5,
+              "period": "2026-07-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2020-10-01",
+                  "value": 7.8,
+                  "actual": "+7.8%"
+                },
+                {
+                  "period": "2021-01-01",
+                  "value": 9.4,
+                  "actual": "+9.4%"
+                },
+                {
+                  "period": "2021-04-01",
+                  "value": 12.9,
+                  "actual": "+12.9%"
+                },
+                {
+                  "period": "2021-07-01",
+                  "value": 2.3,
+                  "actual": "+2.3%"
+                },
+                {
+                  "period": "2021-10-01",
+                  "value": 3.7,
+                  "actual": "+3.7%"
+                },
+                {
+                  "period": "2022-01-01",
+                  "value": 1.7,
+                  "actual": "+1.7%"
+                },
+                {
+                  "period": "2022-04-01",
+                  "value": 3.0,
+                  "actual": "+3.0%"
+                },
+                {
+                  "period": "2022-07-01",
+                  "value": 0.5,
+                  "actual": "+0.5%"
+                },
+                {
+                  "period": "2022-10-01",
+                  "value": 0.6,
+                  "actual": "+0.6%"
+                },
+                {
+                  "period": "2023-01-01",
+                  "value": 4.7,
+                  "actual": "+4.7%"
+                },
+                {
+                  "period": "2023-04-01",
+                  "value": 2.5,
+                  "actual": "+2.5%"
+                },
+                {
+                  "period": "2023-07-01",
+                  "value": 3.0,
+                  "actual": "+3.0%"
+                },
+                {
+                  "period": "2023-10-01",
+                  "value": 3.5,
+                  "actual": "+3.5%"
+                },
+                {
+                  "period": "2024-01-01",
+                  "value": 2.3,
+                  "actual": "+2.3%"
+                },
+                {
+                  "period": "2024-04-01",
+                  "value": 3.4,
+                  "actual": "+3.4%"
+                },
+                {
+                  "period": "2024-07-01",
+                  "value": 3.7,
+                  "actual": "+3.7%"
+                },
+                {
+                  "period": "2024-10-01",
+                  "value": 3.4,
+                  "actual": "+3.4%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 2.1,
+                  "actual": "+2.1%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 2.7,
+                  "actual": "+2.7%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 3.2,
+                  "actual": "+3.2%"
+                },
+                {
+                  "period": "2025-10-01",
+                  "value": 1.8,
+                  "actual": "+1.8%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 1.8,
+                  "actual": "+1.8%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 4.6,
+                  "actual": "+4.6%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 5.5,
+                  "actual": "+5.5%"
+                }
+              ],
+              "revision": {
+                "period": "2026-04-01",
+                "before": null,
+                "after": 4.6,
+                "delta": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "real-pce",
+          "title": "实际消费 (Real PCE)",
+          "seriesId": "PCEC96",
+          "frequency": "monthly",
+          "dimension": "02 真实消费与收入 · 剔除涨价后的消费量与收入底气",
+          "source": "FRED",
+          "sourceUrl": "https://fred.stlouisfed.org/series/PCEC96",
+          "readings": [
+            {
+              "id": "mom",
+              "label": "环比",
+              "units": "pch",
+              "unit": "%",
+              "precision": 1,
+              "signed": true,
+              "actual": "+0.3%",
+              "value": 0.3392206170752951,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-12-01",
+                  "value": 0.763,
+                  "actual": "+0.8%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": -0.634,
+                  "actual": "-0.6%"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": -0.092,
+                  "actual": "-0.1%"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 0.683,
+                  "actual": "+0.7%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 0.059,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": -0.137,
+                  "actual": "-0.1%"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 0.39,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 0.475,
+                  "actual": "+0.5%"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 0.233,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 0.169,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-10-01",
+                  "value": 0.182,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 0.167,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": -0.029,
+                  "actual": "0.0%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": -0.083,
+                  "actual": "-0.1%"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 0.208,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 0.259,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 0.318,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 0.342,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 0.413,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 0.134,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 0.61,
+                  "actual": "+0.6%"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 0.117,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": -0.114,
+                  "actual": "-0.1%"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": 0.339,
+                  "actual": "+0.3%"
+                }
+              ],
+              "revision": {
+                "period": "2026-10-01",
+                "before": null,
+                "after": -0.114,
+                "delta": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "real-dpi",
+          "title": "实际可支配收入 (Real DPI)",
+          "seriesId": "DSPIC96",
+          "frequency": "monthly",
+          "dimension": "02 真实消费与收入 · 剔除涨价后的消费量与收入底气",
+          "source": "FRED",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DSPIC96",
+          "readings": [
+            {
+              "id": "mom",
+              "label": "环比",
+              "units": "pch",
+              "unit": "%",
+              "precision": 1,
+              "signed": true,
+              "actual": "+0.3%",
+              "value": 0.2931470774699323,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-12-01",
+                  "value": 0.047,
+                  "actual": "0.0%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": -0.046,
+                  "actual": "0.0%"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 0.01,
+                  "actual": "0.0%"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 0.644,
+                  "actual": "+0.6%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 0.648,
+                  "actual": "+0.6%"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": -0.649,
+                  "actual": "-0.6%"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 0.092,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 0.308,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 0.163,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 0.103,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2025-10-01",
+                  "value": -0.134,
+                  "actual": "-0.1%"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 0.182,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 0.039,
+                  "actual": "0.0%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 0.626,
+                  "actual": "+0.6%"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": -0.206,
+                  "actual": "-0.2%"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 0.092,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": -0.439,
+                  "actual": "-0.4%"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 0.293,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 0.332,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 0.367,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 0.048,
+                  "actual": "0.0%"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": -0.237,
+                  "actual": "-0.2%"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 0.474,
+                  "actual": "+0.5%"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": 0.293,
+                  "actual": "+0.3%"
+                }
+              ],
+              "revision": {
+                "period": "2026-10-01",
+                "before": null,
+                "after": 0.474,
+                "delta": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "retail-control",
+          "title": "零售销售控制组",
+          "seriesId": "RSXFS",
+          "frequency": "monthly",
+          "dimension": "03 商品消费拐点 · 剔除油价与大件噪音，日常商品与电商消费还稳吗？",
+          "source": "FRED",
+          "sourceUrl": "https://fred.stlouisfed.org/series/RSXFS",
+          "readings": [
+            {
+              "id": "mom",
+              "label": "季调环比",
+              "units": "pch",
+              "unit": "%",
+              "precision": 1,
+              "signed": true,
+              "actual": "+0.7%",
+              "value": 0.7323312132106032,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-12-01",
+                  "value": 1.308,
+                  "actual": "+1.3%"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": -0.393,
+                  "actual": "-0.4%"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 0.31,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 0.342,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 0.142,
+                  "actual": "+0.1%"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": -0.293,
+                  "actual": "-0.3%"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 0.998,
+                  "actual": "+1.0%"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 0.863,
+                  "actual": "+0.9%"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 0.154,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": -0.056,
+                  "actual": "-0.1%"
+                },
+                {
+                  "period": "2025-10-01",
+                  "value": 0.598,
+                  "actual": "+0.6%"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 0.032,
+                  "actual": "0.0%"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 0.389,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": -0.497,
+                  "actual": "-0.5%"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 0.775,
+                  "actual": "+0.8%"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 0.871,
+                  "actual": "+0.9%"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 0.296,
+                  "actual": "+0.3%"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 0.862,
+                  "actual": "+0.9%"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 0.229,
+                  "actual": "+0.2%"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": -0.226,
+                  "actual": "-0.2%"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 1.55,
+                  "actual": "+1.6%"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 0.614,
+                  "actual": "+0.6%"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 0.367,
+                  "actual": "+0.4%"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": 0.732,
+                  "actual": "+0.7%"
+                }
+              ],
+              "revision": {
+                "period": "2026-10-01",
+                "before": null,
+                "after": 0.367,
+                "delta": null
+              }
+            }
+          ],
+          "subtract": [
+            "RSMVPD",
+            "RSGASS",
+            "RSBMGESD"
+          ]
+        },
+        {
+          "id": "ism-services-pmi",
+          "title": "ISM 服务业 PMI",
+          "seriesId": "ISM_SVC_PMI",
+          "frequency": "monthly",
+          "dimension": "04 服务业预警 · 整体景气、新订单后劲与成本压力如何？",
+          "source": "ISM",
+          "sourceUrl": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/",
+          "readings": [
+            {
+              "id": "level",
+              "label": "总指数",
+              "units": "lin",
+              "unit": "",
+              "precision": 1,
+              "signed": false,
+              "actual": "55.8",
+              "value": 55.8,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-12-01",
+                  "value": 54.0,
+                  "actual": "54.0"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 52.8,
+                  "actual": "52.8"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 53.5,
+                  "actual": "53.5"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 50.8,
+                  "actual": "50.8"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 51.6,
+                  "actual": "51.6"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 49.9,
+                  "actual": "49.9"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 50.8,
+                  "actual": "50.8"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 50.1,
+                  "actual": "50.1"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 51.9,
+                  "actual": "51.9"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 50.3,
+                  "actual": "50.3"
+                },
+                {
+                  "period": "2025-10-01",
+                  "value": 52.0,
+                  "actual": "52.0"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 52.4,
+                  "actual": "52.4"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 53.8,
+                  "actual": "53.8"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 53.8,
+                  "actual": "53.8"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 56.1,
+                  "actual": "56.1"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 54.0,
+                  "actual": "54.0"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 53.6,
+                  "actual": "53.6"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 54.5,
+                  "actual": "54.5"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 54.0,
+                  "actual": "54.0"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 54.1,
+                  "actual": "54.1"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 55.4,
+                  "actual": "55.4"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 54.9,
+                  "actual": "54.9"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 54.5,
+                  "actual": "54.5"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": 55.8,
+                  "actual": "55.8"
+                }
+              ],
+              "revision": {
+                "period": "2026-10-01",
+                "before": null,
+                "after": 54.5,
+                "delta": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "ism-services-new-orders",
+          "title": "ISM 服务业新订单",
+          "seriesId": "ISM_SVC_NEWORD",
+          "frequency": "monthly",
+          "dimension": "04 服务业预警 · 整体景气、新订单后劲与成本压力如何？",
+          "source": "ISM",
+          "sourceUrl": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/",
+          "readings": [
+            {
+              "id": "level",
+              "label": "新订单",
+              "units": "lin",
+              "unit": "",
+              "precision": 1,
+              "signed": false,
+              "actual": "61.9",
+              "value": 61.9,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-12-01",
+                  "value": 54.4,
+                  "actual": "54.4"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 51.3,
+                  "actual": "51.3"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 52.2,
+                  "actual": "52.2"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 50.4,
+                  "actual": "50.4"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 52.3,
+                  "actual": "52.3"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 46.4,
+                  "actual": "46.4"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 51.3,
+                  "actual": "51.3"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 50.3,
+                  "actual": "50.3"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 56.0,
+                  "actual": "56.0"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 50.4,
+                  "actual": "50.4"
+                },
+                {
+                  "period": "2025-10-01",
+                  "value": 55.0,
+                  "actual": "55.0"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 52.8,
+                  "actual": "52.8"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 56.5,
+                  "actual": "56.5"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 53.1,
+                  "actual": "53.1"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 58.6,
+                  "actual": "58.6"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 60.6,
+                  "actual": "60.6"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 53.5,
+                  "actual": "53.5"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 57.3,
+                  "actual": "57.3"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 55.1,
+                  "actual": "55.1"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 57.2,
+                  "actual": "57.2"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 60.9,
+                  "actual": "60.9"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 59.8,
+                  "actual": "59.8"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 55.9,
+                  "actual": "55.9"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": 61.9,
+                  "actual": "61.9"
+                }
+              ],
+              "revision": {
+                "period": "2026-10-01",
+                "before": null,
+                "after": 55.9,
+                "delta": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "ism-services-prices",
+          "title": "ISM 服务业价格支付",
+          "seriesId": "ISM_SVC_PRICES",
+          "frequency": "monthly",
+          "dimension": "04 服务业预警 · 整体景气、新订单后劲与成本压力如何？",
+          "source": "ISM",
+          "sourceUrl": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/",
+          "readings": [
+            {
+              "id": "level",
+              "label": "价格支付",
+              "units": "lin",
+              "unit": "",
+              "precision": 1,
+              "signed": false,
+              "actual": "68.5",
+              "value": 68.5,
+              "period": "2026-11-01",
+              "syncedAt": "2026-12-24T04:56:56.323032Z",
+              "status": "ok",
+              "error": null,
+              "history": [
+                {
+                  "period": "2024-12-01",
+                  "value": 64.4,
+                  "actual": "64.4"
+                },
+                {
+                  "period": "2025-01-01",
+                  "value": 60.4,
+                  "actual": "60.4"
+                },
+                {
+                  "period": "2025-02-01",
+                  "value": 62.6,
+                  "actual": "62.6"
+                },
+                {
+                  "period": "2025-03-01",
+                  "value": 60.9,
+                  "actual": "60.9"
+                },
+                {
+                  "period": "2025-04-01",
+                  "value": 65.1,
+                  "actual": "65.1"
+                },
+                {
+                  "period": "2025-05-01",
+                  "value": 68.7,
+                  "actual": "68.7"
+                },
+                {
+                  "period": "2025-06-01",
+                  "value": 67.5,
+                  "actual": "67.5"
+                },
+                {
+                  "period": "2025-07-01",
+                  "value": 69.9,
+                  "actual": "69.9"
+                },
+                {
+                  "period": "2025-08-01",
+                  "value": 69.2,
+                  "actual": "69.2"
+                },
+                {
+                  "period": "2025-09-01",
+                  "value": 69.4,
+                  "actual": "69.4"
+                },
+                {
+                  "period": "2025-10-01",
+                  "value": 69.5,
+                  "actual": "69.5"
+                },
+                {
+                  "period": "2025-11-01",
+                  "value": 65.9,
+                  "actual": "65.9"
+                },
+                {
+                  "period": "2025-12-01",
+                  "value": 65.1,
+                  "actual": "65.1"
+                },
+                {
+                  "period": "2026-01-01",
+                  "value": 66.6,
+                  "actual": "66.6"
+                },
+                {
+                  "period": "2026-02-01",
+                  "value": 63.0,
+                  "actual": "63.0"
+                },
+                {
+                  "period": "2026-03-01",
+                  "value": 70.7,
+                  "actual": "70.7"
+                },
+                {
+                  "period": "2026-04-01",
+                  "value": 70.7,
+                  "actual": "70.7"
+                },
+                {
+                  "period": "2026-05-01",
+                  "value": 71.3,
+                  "actual": "71.3"
+                },
+                {
+                  "period": "2026-06-01",
+                  "value": 67.7,
+                  "actual": "67.7"
+                },
+                {
+                  "period": "2026-07-01",
+                  "value": 70.3,
+                  "actual": "70.3"
+                },
+                {
+                  "period": "2026-08-01",
+                  "value": 72.6,
+                  "actual": "72.6"
+                },
+                {
+                  "period": "2026-09-01",
+                  "value": 74.0,
+                  "actual": "74.0"
+                },
+                {
+                  "period": "2026-10-01",
+                  "value": 73.0,
+                  "actual": "73.0"
+                },
+                {
+                  "period": "2026-11-01",
+                  "value": 68.5,
+                  "actual": "68.5"
+                }
+              ],
+              "revision": {
+                "period": "2026-10-01",
+                "before": null,
+                "after": 73.0,
+                "delta": null
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

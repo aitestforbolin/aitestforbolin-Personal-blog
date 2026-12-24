@@ -3,7 +3,7 @@
 const UPSTREAM = "https://nfs.faireconomy.media/ff_calendar_thisweek.json";
 const SOURCE_URL = "https://www.forexfactory.com/calendar";
 const CACHE_SECONDS = 21600;
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 // 按指标系列配置中文标题、分类及各明细指标的名称。
 const SERIES = {
   "CPI": [

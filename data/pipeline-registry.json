@@ -292,14 +292,20 @@
       "id": "us-macro",
       "name": "美国宏观日历与基本面",
       "category": "macro",
-      "triggerMode": "worker",
-      "schedule": "日历直连代理；FRED 北京时间周一至周五23:32（Worker待用户部署）",
-      "summary": "日历代理Forex Factory日程；通胀与就业9项实际值由独立FRED Worker定时同步到KV，首页与明细页共用配置。代码已就绪，FRED Key、KV和Cron待用户配置。",
-      "workflows": [],
+      "triggerMode": "hybrid",
+      "schedule": "日历 Cloudflare Worker 代理；FRED/ISM 工作日北京时间 23:32 / 06:32 Cloudflare Cron 触发 GitHub Actions 采集",
+      "summary": "日历代理 Forex Factory 日程（含 48 小时备用缓存）；基本面 18 项指标 23 个实际值由 Cloudflare Cron 触发 GitHub Actions 从 FRED 官方源与 ISM 种子采集，生成静态快照 data/us-macro-snapshot.json 并通过统一 Pages 发布。",
+      "workflows": [
+        ".github/workflows/update-us-macro-data.yml"
+      ],
       "skills": [],
-      "scripts": [],
+      "scripts": [
+        "scripts/update_us_macro_data.py"
+      ],
       "dataFiles": [
         "data/us-macro-config.json",
+        "data/us-macro-snapshot.json",
+        "data/us-macro-ism-seed.json",
         "data/us-macro-dashboard.json",
         "data/us-macro-history.json"
       ],
@@ -309,32 +315,43 @@
         "index.html#us-macro",
         "index.html#macro-calendar"
       ],
-      "statusSource": null,
+      "statusSource": {
+        "path": "data/us-macro-snapshot.json",
+        "type": "data-timestamp"
+      },
       "stages": [
         {
           "role": "collect",
           "label": "日历Worker代理",
-          "detail": "Forex Factory周更JSON代理与缓存，日程、预期及前值继续独立展示。",
+          "detail": "Forex Factory周更JSON代理与缓存（6小时主缓存 + 48小时备用缓存），日程、预期及前值独立展示。",
           "files": [
             "cloudflare/us-macro-calendar/worker.js",
             "macro-calendar.js"
           ]
         },
         {
-          "role": "collect",
-          "label": "FRED实际值定时同步",
-          "detail": "周一至周五23:32读取9项指标、11个实际值并写入KV；Secret、KV绑定与Cron待用户配置。",
+          "role": "trigger",
+          "label": "Cloudflare Cron 触发",
+          "detail": "工作日北京时间 23:32 / 06:32 由 us-macro-data Worker 派发 GitHub Actions 采集工作流。",
           "files": [
             "cloudflare/us-macro-data/worker.js",
-            "cloudflare/us-macro-data/wrangler.toml",
-            "cloudflare/us-macro-data/README.md",
-            "data/us-macro-config.json"
+            ".github/workflows/update-us-macro-data.yml"
+          ]
+        },
+        {
+          "role": "collect",
+          "label": "GitHub Actions 采集实际值",
+          "detail": "在非 Cloudflare 出口拉取 FRED 官方数据与 ISM 种子，生成 23 项读数静态快照并调用统一 Pages 发布。",
+          "files": [
+            "scripts/update_us_macro_data.py",
+            "data/us-macro-config.json",
+            "data/us-macro-snapshot.json"
           ]
         },
         {
           "role": "output",
-          "label": "通胀与就业两块卡片",
-          "detail": "首页与明细页按配置显示实际值和所属月份；同步失败保留最近成功值，接通前明确标记历史数据。",
+          "label": "宏观基本面看板",
+          "detail": "首页与明细页优先读取静态快照，展示就业、通胀与增长 18 项指标及走势。",
           "files": [
             "us-macro/us-macro.js",
             "us-macro/us-macro.css",

@@ -304,6 +304,11 @@
     const updatedAt = state.generatedAt
       ? new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(state.generatedAt))
       : "刚刚";
+    if (state.dataStatus === "stale") {
+      status.textContent = `上游日历暂时异常，当前展示备用缓存 · 更新于 ${updatedAt}（北京时间）；仅展示日程、预期与前值。`;
+      status.dataset.state = "warning";
+      return;
+    }
     status.textContent = events.length
       ? `Forex Factory 重点日历（含宏观看板关注指标）· 更新于 ${updatedAt}（北京时间）；仅展示日程、预期与前值。`
       : `更新于 ${updatedAt}（北京时间）；当前展示窗口暂无重点事项。`;

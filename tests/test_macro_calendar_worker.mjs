@@ -73,8 +73,8 @@ test("edge cache reuses one normalized key across query strings, paths and HEAD"
     assert.equal(requests.length, 1);
     assert.equal(requests[0].url, "https://nfs.faireconomy.media/ff_calendar_thisweek.json");
     assert.ok(requests[0].options.headers["User-Agent"]);
-    assert.ok(entries.has("https://calendar.example/macro-calendar-v2"));
-    assert.ok(entries.has("https://calendar.example/macro-calendar-stale-v2"));
+    assert.ok(entries.has("https://calendar.example/macro-calendar-v3"));
+    assert.ok(entries.has("https://calendar.example/macro-calendar-stale-v3"));
     const options = await worker.fetch(new Request("https://calendar.example/", { method: "OPTIONS" }));
     assert.equal(options.status, 204);
     assert.equal(options.headers.get("Access-Control-Allow-Origin"), "*");
@@ -109,7 +109,7 @@ test("upstream failure falls back to valid 48h stale cache and cache write failu
     const ok = await worker.fetch(new Request("https://calendar.example/"));
     assert.equal(ok.status, 200);
     // Expire primary 6h cache while keeping 48h stale backup
-    entries.delete("https://calendar.example/macro-calendar-v2");
+    entries.delete("https://calendar.example/macro-calendar-v3");
     let attempts = 0;
     globalThis.fetch = async () => { attempts += 1; return new Response("bad gateway", { status: 502 }); };
     const staleResp = await worker.fetch(new Request("https://calendar.example/"));

@@ -587,9 +587,38 @@ function respond(data, status = 200, head = false) {
   } });
 }
 
+const GITHUB_DISPATCH_URL = "https://api.github.com/repos/aitestforbolin/aitestforbolin-Personal-blog/actions/workflows/update-us-macro-data.yml/dispatches";
+
+async function dispatchMacroWorkflow(controller, env) {
+  const scheduledAt = new Date(controller?.scheduledTime || Date.now()).toISOString();
+  const res = await fetch(GITHUB_DISPATCH_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "Bolin-Brief-Macro-Cron",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      ref: "main",
+      inputs: { scheduled_at: scheduledAt, trigger_source: "cloudflare-cron" },
+    }),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`GitHub dispatch failed (${res.status}): ${text}`);
+  }
+  console.log(JSON.stringify({ event: "us_macro_workflow_dispatched", scheduledAt }));
+}
+
 export default {
   async scheduled(controller, env, ctx) {
-    // 真正的更新仅由 Cron 启动，与用户是否访问网页无关。
+    // 方案 A：配置 GITHUB_TOKEN 后由 Cron 派发 GitHub Actions 在非 Cloudflare 出口采集 FRED/ISM；否则回退本地采集。
+    if (env.GITHUB_TOKEN) {
+      await dispatchMacroWorkflow(controller, env);
+      return;
+    }
     await refresh(env);
   },
   async fetch(request, env) {

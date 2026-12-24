@@ -97,6 +97,12 @@
   };
 
   let toastTimer = null;
+  const unsavedNoteKeys = new Set();
+
+  function noteStatusText(noteKey, savedNote) {
+    if (unsavedNoteKeys.has(noteKey)) return "未保存（本地存储不可用，请复制备份）";
+    return savedNote.trim() ? "已自动保存在本地浏览器" : "输入后自动保存（仅存在本机，不上传公开仓库）";
+  }
 
   function loadNotes() {
     try {
@@ -513,6 +519,11 @@
           delete state.notes[noteKey];
         }
         const saved = saveNotes();
+        if (saved) {
+          unsavedNoteKeys.delete(noteKey);
+        } else {
+          unsavedNoteKeys.add(noteKey);
+        }
         renderGrid();
         if (statusEl) {
           if (!saved) {
@@ -627,7 +638,7 @@
           placeholder="例如：\n1. 先把文件复制到桌面「加工区」\n2. 我的常用输出规格 / 遇到的坑与解法..."
         >${escapeHtml(savedNote)}</textarea>
         <div class="tk-note-foot">
-          <span id="tk-note-status">${savedNote.trim() ? "已自动保存在本地浏览器" : "输入后自动保存（仅存在本机，不上传公开仓库）"}</span>
+          <span id="tk-note-status">${noteStatusText(tool.id, savedNote)}</span>
           <span>可点顶部「导出我的流程笔记」做 Markdown 备份</span>
         </div>
       </section>
@@ -726,7 +737,7 @@
           placeholder="例如：\n1. 我最常用来审议哪类问题\n2. 哪类问题不适合用它..."
         >${escapeHtml(savedNote)}</textarea>
         <div class="tk-note-foot">
-          <span id="tk-note-status">${savedNote.trim() ? "已自动保存在本地浏览器" : "输入后自动保存（仅存在本机，不上传公开仓库）"}</span>
+          <span id="tk-note-status">${noteStatusText(noteKey, savedNote)}</span>
           <span>可点顶部「导出我的流程笔记」做 Markdown 备份</span>
         </div>
       </section>
