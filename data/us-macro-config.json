@@ -18,18 +18,18 @@
         { "id": "initial-claims", "title": "每周初请失业金", "seriesId": "ICSA", "frequency": "weekly", "home": true, "step": "01", "tag": "01 底线", "dimension": "01 先查底线 · 企业开始大规模裁员了吗？", "readings": [
           { "id": "level", "label": "当周", "units": "lin", "unit": "万人", "scale": 0.0001, "precision": 1, "signed": false }
         ] },
-        { "id": "nfp", "title": "非农新增", "seriesId": "PAYEMS", "home": true, "step": "02", "tag": "02 增量", "dimension": "02–03 需求与增量 · 新增够不够强？企业还想不想招人？", "readings": [
+        { "id": "unemployment", "title": "失业率", "seriesId": "UNRATE", "home": true, "step": "02", "tag": "02 供给", "dimension": "02 供给校验 · 劳动力盘子是真强还是有水分？", "readings": [
+          { "id": "level", "label": "当月", "units": "lin", "unit": "%", "precision": 1, "signed": false }
+        ] },
+        { "id": "participation", "title": "劳动参与率", "seriesId": "CIVPART", "step": "02", "tag": "02 供给", "dimension": "02 供给校验 · 劳动力盘子是真强还是有水分？", "readings": [
+          { "id": "level", "label": "当月", "units": "lin", "unit": "%", "precision": 1, "signed": false }
+        ] },
+        { "id": "nfp", "title": "非农新增", "seriesId": "PAYEMS", "home": true, "step": "03", "tag": "03 增量", "dimension": "03–04 需求与增量 · 新增够不够强？企业还想不想招人？", "readings": [
           { "id": "change", "label": "当月新增", "units": "chg", "unit": "万人", "scale": 0.1, "precision": 1, "signed": true }
         ] },
-        { "id": "jolts", "title": "职位空缺数（JOLTS）", "seriesId": "JTSJOL", "step": "03", "tag": "03 需求", "dimension": "02–03 需求与增量 · 新增够不够强？企业还想不想招人？", "readings": [
+        { "id": "jolts", "title": "职位空缺数（JOLTS）", "seriesId": "JTSJOL", "step": "04", "tag": "04 需求", "dimension": "03–04 需求与增量 · 新增够不够强？企业还想不想招人？", "readings": [
           { "id": "level", "label": "当月空缺", "units": "lin", "unit": "万人", "scale": 0.1, "precision": 1, "signed": false },
           { "id": "vu-ratio", "label": "空缺/失业比", "units": "lin", "unit": "个", "divideBy": "UNEMPLOY", "precision": 2, "signed": false }
-        ] },
-        { "id": "unemployment", "title": "失业率", "seriesId": "UNRATE", "home": true, "step": "04", "tag": "04 供给", "dimension": "04 供给校验 · 劳动力盘子是真强还是有水分？", "readings": [
-          { "id": "level", "label": "当月", "units": "lin", "unit": "%", "precision": 1, "signed": false }
-        ] },
-        { "id": "participation", "title": "劳动参与率", "seriesId": "CIVPART", "step": "04", "tag": "04 供给", "dimension": "04 供给校验 · 劳动力盘子是真强还是有水分？", "readings": [
-          { "id": "level", "label": "当月", "units": "lin", "unit": "%", "precision": 1, "signed": false }
         ] },
         { "id": "earnings", "title": "平均时薪", "seriesId": "CES0500000003", "step": "05", "tag": "05 价格", "dimension": "05 滞后验证 · 用工成本与消费能力向通胀传导了吗？", "readings": [
           { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true },

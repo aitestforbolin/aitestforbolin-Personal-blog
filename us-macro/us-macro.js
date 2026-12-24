@@ -685,7 +685,7 @@
     return `<article class="us-macro-chart-card" id="metric-unemployment" data-metric-id="unemployment">
       <div class="us-macro-chart-top">
         <dl class="us-macro-chart-head">
-          <dt><span class="us-macro-step-badge">04</span><span>失业率 × 劳动参与率</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
+          <dt><span class="us-macro-step-badge">02</span><span>失业率 × 劳动参与率</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
           <dd><span class="us-macro-readings">
             <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-primary-dot"></i>失业率</small><strong>${escapeHtml(uReading?.actual ?? "—")}</strong></span>
             <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-secondary-dot"></i>参与率</small><strong>${escapeHtml(pReading?.actual ?? "—")}</strong></span>
@@ -1111,9 +1111,9 @@
       const claims = byId("initial-claims"), nfp = byId("nfp"), jolts = byId("jolts");
       const unemp = byId("unemployment"), part = byId("participation"), earn = byId("earnings");
       if (claims) { parts.push(detailMetricHtml(claims, group.id, historical)); consumed.add("initial-claims"); }
+      if (unemp && part) { parts.push(detailSupplyCombinedHtml(unemp, part, historical)); consumed.add("unemployment"); consumed.add("participation"); }
       if (nfp) { parts.push(detailMetricHtml(nfp, group.id, historical)); consumed.add("nfp"); }
       if (jolts) { parts.push(detailMetricHtml(jolts, group.id, historical)); consumed.add("jolts"); }
-      if (unemp && part) { parts.push(detailSupplyCombinedHtml(unemp, part, historical)); consumed.add("unemployment"); consumed.add("participation"); }
       if (earn) { parts.push(detailMetricHtml(earn, group.id, historical)); consumed.add("earnings"); }
     } else if (group.id === "inflation") {
       const corePce = byId("core-pce"), headPce = byId("headline-pce");
