@@ -1001,13 +1001,9 @@
         <text x="${left - 6}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" class="us-macro-axis-label">${escapeHtml(formatTick(tick, gdpReading))}</text>`;
     }).join("");
 
-    const hotY = yFor(3.2), normTop = yFor(2.6), normBot = yFor(1.9), potY = yFor(2.2), zeroY = yFor(0);
+    const normTop = yFor(2.6), normBot = yFor(1.9), zeroY = yFor(0);
     const zonesSvg = `<rect x="${left}" y="${normTop.toFixed(1)}" width="${plotW}" height="${Math.max(1, normBot - normTop).toFixed(1)}" class="us-macro-band-normal" />
       <text x="${width - right - 2}" y="${(normTop + (normBot - normTop) / 2 + 3).toFixed(1)}" text-anchor="end" class="us-macro-band-label is-normal">温和健康 1.9%–2.6%</text>
-      <line x1="${left}" y1="${potY.toFixed(1)}" x2="${width - right}" y2="${potY.toFixed(1)}" class="us-macro-avg-line" />
-      <text x="${left + 4}" y="${(potY - 3.5).toFixed(1)}" text-anchor="start" class="us-macro-avg-label">潜在增速中枢 2.2%</text>
-      <line x1="${left}" y1="${hotY.toFixed(1)}" x2="${width - right}" y2="${hotY.toFixed(1)}" class="us-macro-ref-line is-warm" />
-      <text x="${width - right}" y="${(hotY - 4).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-warm">&gt;3.2% 明显偏热</text>
       <line x1="${left}" y1="${zeroY.toFixed(1)}" x2="${width - right}" y2="${zeroY.toFixed(1)}" class="us-macro-ref-line is-cold" />
       <text x="${width - right}" y="${(zeroY + 11).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-cold">&lt;0.0% 经济萎缩</text>`;
 
@@ -1096,10 +1092,6 @@
       </div>
       ${statusAndGuideHtml("real-gdp", status, statsHtml, guideHtml)}
       <div class="us-macro-chart-bar">
-        <div class="us-macro-dual-legend">
-          <span><i class="us-macro-legend-dot is-primary-dot"></i>官方实际 GDP</span>
-          <span><i class="us-macro-legend-dot is-forecast-dot"></i>GDPNow 预测</span>
-        </div>
         <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>
       </div>
       <div class="us-macro-chart-wrap" data-chart-wrap>

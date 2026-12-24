@@ -168,8 +168,7 @@ test("home links each metric to detail anchor and detail page renders 12 unified
   assert.match(grid.innerHTML, /data-macro-reading="prices" data-metric-id="ism-services-pmi"/);
   assert.match(grid.innerHTML, /ISM 官网 ↗/);
   assert.match(grid.innerHTML, /温和健康 1\.9%–2\.6%/);
-  assert.match(grid.innerHTML, /潜在增速中枢 2\.2%/);
-  assert.match(grid.innerHTML, /&gt;3\.2% 明显偏热/);
+  assert.match(grid.innerHTML, /&gt; 3\.2% 明显偏热/);
   assert.match(grid.innerHTML, /&lt;0\.0% 经济萎缩/);
   assert.match(grid.innerHTML, /2026年Q3/);
   assert.match(grid.innerHTML, /2026年Q4/);
