@@ -1,0 +1,81 @@
+# 用途：每工作日美东收盘后自动采集美联储 SEP 点阵图与 ZQ 联邦基金期货价格，计算 CME FedWatch 概率并发布静态快照。
+name: Update Fed SEP and FedWatch rates
+
+on:
+  schedule:
+    # 每周一至周五 23:15 UTC（次日北京时间 07:15，美东收盘结算后）
+    - cron: "15 23 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: fed-rates-writer
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  update-fed-rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch Fed SEP, Dot Plot and compute FedWatch probabilities
+        run: python scripts/update_fed_rates.py
+
+      - name: Validate snapshot JSON
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          snap = json.loads(Path("data/fed-rates-snapshot.json").read_text(encoding="utf-8"))
+          assert snap["schemaVersion"] == 1
+          assert snap["status"] == "ok"
+          assert len(snap["sep"]["table"]) >= 5
+          assert len(snap["sep"]["dotPlot"]["points"]) >= 10
+          assert len(snap["fedwatch"]["meetings"]) >= 1
+          print(f"Validated SEP {snap['sep']['releaseDate']} and {len(snap['fedwatch']['meetings'])} FedWatch meetings.")
+          PY
+
+      - name: Commit and push snapshot
+        id: commit
+        run: |
+          if git diff --quiet -- data/fed-rates-snapshot.json; then
+            echo "Fed rates snapshot is already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/fed-rates-snapshot.json
+          git commit -m "Update Fed SEP and CME FedWatch snapshot"
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if git rebase origin/main && git push origin HEAD:main; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git rebase --abort || true
+            sleep $((attempt * 5))
+          done
+
+          echo "::error::Unable to push Fed rates snapshot after 3 attempts."
+          exit 1
+
+      - name: Deploy Fed rates snapshot through unified Pages
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/deploy_pages.py

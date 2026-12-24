@@ -1,0 +1,916 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-24T06:51:13.526391Z",
+  "status": "ok",
+  "sources": {
+    "sep": {
+      "name": "Federal Reserve Summary of Economic Projections",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm",
+      "releaseDate": "2026-12-09"
+    },
+    "fedwatch": {
+      "name": "CME 30-Day Fed Funds Futures (ZQ) + FRED EFFR",
+      "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html",
+      "asOfDate": "2026-12-24"
+    }
+  },
+  "policyRate": {
+    "effr": 4.14,
+    "effrDate": "2026-12-22",
+    "targetLower": 4.0,
+    "targetUpper": 4.25,
+    "targetMidpoint": 4.125,
+    "targetLabel": "4.00%–4.25%"
+  },
+  "sep": {
+    "releaseDate": "2026-12-09",
+    "releaseLabel": "2026年12月",
+    "previousLabel": "2026年9月",
+    "sourceUrl": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm",
+    "horizons": [
+      "2026",
+      "2027",
+      "2028",
+      "2029",
+      "Longer run"
+    ],
+    "focusYear": "2027",
+    "summary": {
+      "headline": "2026年12月 SEP 显示，美联储对 2027 年底联邦基金利率中位数预期为 4.6%（预计加息 2 次，较2026年9月上调 +50bp），中央趋势集中在 4.6–4.9%，长期中性利率（Long Run）为 3.4%。",
+      "stance": "hawkish",
+      "stanceLabel": "偏鹰 · 2027年预计加息 2 次",
+      "focusYear": "2027",
+      "focusMedian": 4.6,
+      "focusPreviousMedian": 4.1,
+      "focusDeltaBps": 50,
+      "focusImpliedMoves": 2,
+      "focusCentralTendency": "4.6–4.9",
+      "focusRange": "3.6–4.9",
+      "longerRunMedian": 3.4,
+      "longerRunPreviousMedian": 3.2,
+      "longerRunDeltaBps": 20,
+      "longerRunCentralTendency": "3.1–3.6",
+      "participants": 18,
+      "takeaways": [
+        "完整利率中位数路径：2026年 4.1% → 2027年 4.6% → 2028年 4.1% → 2029年 3.6% → 长期 3.4%。",
+        "2027 年点阵图共 18 位官员投票，共识高度集中：9人看加息2次（4.50%–4.75%）、8人看加息3次（4.75%–5.00%）；剔除最高/最低各 3 人后的中央趋势为 4.6–4.9%（全区间 3.6–4.9%）。",
+        "Long Run 长期中性利率中位数为 3.4%（较2026年9月上调 +20bp），中央趋势 3.1–3.6%，代表无冲击下的政策终点锚。",
+        "2027 年宏观配套预期：实际GDP 2.5%（前值 2.4%），失业率 4.2%（前值 4.1%），核心PCE 2.7%（前值 2.5%）。"
+      ],
+      "compactBrief": "2027中位数 4.6%（加息2次）· 长期 3.4%"
+    },
+    "table": [
+      {
+        "id": "gdp",
+        "label": "实际 GDP 增速",
+        "englishLabel": "Change in real GDP",
+        "median": {
+          "2026": "2.9",
+          "2027": "2.5",
+          "2028": "2.2",
+          "2029": "2.3",
+          "Longer run": "2.2"
+        },
+        "previousMedian": {
+          "2026": "2.3",
+          "2027": "2.4",
+          "2028": "2.2",
+          "2029": "2.1",
+          "Longer run": "2.0"
+        },
+        "centralTendency": {
+          "2026": "2.8–2.9",
+          "2027": "2.2–2.5",
+          "2028": "2.2–2.4",
+          "2029": "2.1–2.4",
+          "Longer run": "2.0–2.2"
+        },
+        "previousCentralTendency": {
+          "2026": "2.2–2.4",
+          "2027": "2.2–2.6",
+          "2028": "2.1–2.3",
+          "2029": "2.0–2.2",
+          "Longer run": "2.0–2.2"
+        },
+        "range": {
+          "2026": "2.7–3.2",
+          "2027": "1.5–2.7",
+          "2028": "1.6–2.6",
+          "2029": "1.8–2.5",
+          "Longer run": "1.7–2.5"
+        },
+        "previousRange": {
+          "2026": "2.1–2.6",
+          "2027": "2.0–2.9",
+          "2028": "1.8–2.6",
+          "2029": "1.8–2.4",
+          "Longer run": "1.7–2.5"
+        }
+      },
+      {
+        "id": "unemployment",
+        "label": "失业率",
+        "englishLabel": "Unemployment rate",
+        "median": {
+          "2026": "4.1",
+          "2027": "4.2",
+          "2028": "4.2",
+          "2029": "4.2",
+          "Longer run": "4.2"
+        },
+        "previousMedian": {
+          "2026": "4.1",
+          "2027": "4.1",
+          "2028": "4.1",
+          "2029": "4.1",
+          "Longer run": "4.2"
+        },
+        "centralTendency": {
+          "2026": "4.1",
+          "2027": "4.1–4.4",
+          "2028": "4.1–4.5",
+          "2029": "4.0–4.3",
+          "Longer run": "4.0–4.3"
+        },
+        "previousCentralTendency": {
+          "2026": "4.1–4.2",
+          "2027": "4.0–4.2",
+          "2028": "4.0–4.2",
+          "2029": "4.0–4.3",
+          "Longer run": "4.0–4.3"
+        },
+        "range": {
+          "2026": "4.0–4.2",
+          "2027": "4.0–4.6",
+          "2028": "3.9–4.7",
+          "2029": "3.8–4.5",
+          "Longer run": "3.8–4.5"
+        },
+        "previousRange": {
+          "2026": "4.0–4.3",
+          "2027": "4.0–4.5",
+          "2028": "3.9–4.4",
+          "2029": "3.8–4.4",
+          "Longer run": "3.8–4.4"
+        }
+      },
+      {
+        "id": "pce",
+        "label": "PCE 通胀",
+        "englishLabel": "PCE inflation",
+        "median": {
+          "2026": "3.7",
+          "2027": "2.4",
+          "2028": "2.2",
+          "2029": "2.0",
+          "Longer run": "2.0"
+        },
+        "previousMedian": {
+          "2026": "3.7",
+          "2027": "2.3",
+          "2028": "2.1",
+          "2029": "2.0",
+          "Longer run": "2.0"
+        },
+        "centralTendency": {
+          "2026": "3.6–3.7",
+          "2027": "2.2–2.6",
+          "2028": "2.1–2.3",
+          "2029": "2.0–2.1",
+          "Longer run": "2.0"
+        },
+        "previousCentralTendency": {
+          "2026": "3.5–3.7",
+          "2027": "2.2–2.5",
+          "2028": "2.0–2.2",
+          "2029": "2.0",
+          "Longer run": "2.0"
+        },
+        "range": {
+          "2026": "3.2–3.8",
+          "2027": "2.0–2.6",
+          "2028": "2.0–2.4",
+          "2029": "2.0–2.1",
+          "Longer run": "2.0"
+        },
+        "previousRange": {
+          "2026": "2.9–3.8",
+          "2027": "2.0–2.6",
+          "2028": "2.0–2.2",
+          "2029": "2.0",
+          "Longer run": "2.0"
+        }
+      },
+      {
+        "id": "core-pce",
+        "label": "核心 PCE 通胀",
+        "englishLabel": "Core PCE inflation",
+        "median": {
+          "2026": "3.3",
+          "2027": "2.7",
+          "2028": "2.3",
+          "2029": "2.0",
+          "Longer run": ""
+        },
+        "previousMedian": {
+          "2026": "3.4",
+          "2027": "2.5",
+          "2028": "2.2",
+          "2029": "2.0",
+          "Longer run": ""
+        },
+        "centralTendency": {
+          "2026": "3.3–3.4",
+          "2027": "2.6–2.9",
+          "2028": "2.2–2.4",
+          "2029": "2.0–2.1",
+          "Longer run": ""
+        },
+        "previousCentralTendency": {
+          "2026": "3.3–3.4",
+          "2027": "2.3–2.6",
+          "2028": "2.0–2.2",
+          "2029": "2.0",
+          "Longer run": ""
+        },
+        "range": {
+          "2026": "3.1–3.6",
+          "2027": "2.2–3.0",
+          "2028": "2.1–2.4",
+          "2029": "2.0–2.1",
+          "Longer run": ""
+        },
+        "previousRange": {
+          "2026": "2.8–3.5",
+          "2027": "2.1–2.7",
+          "2028": "2.0–2.3",
+          "2029": "2.0–2.1",
+          "Longer run": ""
+        }
+      },
+      {
+        "id": "fed-funds",
+        "label": "联邦基金利率",
+        "englishLabel": "Federal funds rate",
+        "median": {
+          "2026": "4.1",
+          "2027": "4.6",
+          "2028": "4.1",
+          "2029": "3.6",
+          "Longer run": "3.4"
+        },
+        "previousMedian": {
+          "2026": "4.1",
+          "2027": "4.1",
+          "2028": "3.9",
+          "2029": "3.6",
+          "Longer run": "3.2"
+        },
+        "centralTendency": {
+          "2026": "4.1",
+          "2027": "4.6–4.9",
+          "2028": "3.9–4.6",
+          "2029": "3.4–3.9",
+          "Longer run": "3.1–3.6"
+        },
+        "previousCentralTendency": {
+          "2026": "4.1–4.4",
+          "2027": "3.6–4.4",
+          "2028": "3.1–4.1",
+          "2029": "3.1–3.6",
+          "Longer run": "3.0–3.6"
+        },
+        "range": {
+          "2026": "4.1",
+          "2027": "3.6–4.9",
+          "2028": "3.6–4.9",
+          "2029": "3.1–4.1",
+          "Longer run": "3.0–4.0"
+        },
+        "previousRange": {
+          "2026": "3.9–4.4",
+          "2027": "3.1–4.4",
+          "2028": "3.1–4.1",
+          "2029": "2.9–3.9",
+          "Longer run": "2.9–3.9"
+        }
+      }
+    ],
+    "dotPlot": {
+      "horizons": [
+        "2026",
+        "2027",
+        "2028",
+        "2029",
+        "Longer run"
+      ],
+      "medians": {
+        "2026": 4.1,
+        "2027": 4.6,
+        "2028": 4.1,
+        "2029": 3.6,
+        "Longer run": 3.4
+      },
+      "points": [
+        {
+          "horizon": "2027",
+          "rate": 4.875,
+          "count": 8
+        },
+        {
+          "horizon": "2028",
+          "rate": 4.875,
+          "count": 1
+        },
+        {
+          "horizon": "2027",
+          "rate": 4.625,
+          "count": 9
+        },
+        {
+          "horizon": "2028",
+          "rate": 4.625,
+          "count": 3
+        },
+        {
+          "horizon": "2028",
+          "rate": 4.375,
+          "count": 2
+        },
+        {
+          "horizon": "2026",
+          "rate": 4.125,
+          "count": 18
+        },
+        {
+          "horizon": "2028",
+          "rate": 4.125,
+          "count": 5
+        },
+        {
+          "horizon": "2029",
+          "rate": 4.125,
+          "count": 2
+        },
+        {
+          "horizon": "Longer run",
+          "rate": 4.0,
+          "count": 1
+        },
+        {
+          "horizon": "2028",
+          "rate": 3.875,
+          "count": 5
+        },
+        {
+          "horizon": "2029",
+          "rate": 3.875,
+          "count": 6
+        },
+        {
+          "horizon": "Longer run",
+          "rate": 3.875,
+          "count": 2
+        },
+        {
+          "horizon": "2027",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "horizon": "2028",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "horizon": "2029",
+          "rate": 3.625,
+          "count": 4
+        },
+        {
+          "horizon": "Longer run",
+          "rate": 3.625,
+          "count": 3
+        },
+        {
+          "horizon": "Longer run",
+          "rate": 3.5,
+          "count": 3
+        },
+        {
+          "horizon": "2029",
+          "rate": 3.375,
+          "count": 3
+        },
+        {
+          "horizon": "Longer run",
+          "rate": 3.375,
+          "count": 3
+        },
+        {
+          "horizon": "Longer run",
+          "rate": 3.25,
+          "count": 2
+        },
+        {
+          "horizon": "2029",
+          "rate": 3.125,
+          "count": 2
+        },
+        {
+          "horizon": "Longer run",
+          "rate": 3.125,
+          "count": 1
+        },
+        {
+          "horizon": "Longer run",
+          "rate": 3.0,
+          "count": 3
+        }
+      ],
+      "minRate": 2.875,
+      "maxRate": 5.0
+    }
+  },
+  "fedwatch": {
+    "asOfDate": "2026-12-24",
+    "methodology": "基于 CME 30 天联邦基金利率期货（ZQ）最新结算/收盘价与 FRED 有效利率（EFFR），按 CME FedWatch 官方二叉树卷积公式计算。",
+    "summary": {
+      "nextMeetingDate": "2027-01-27",
+      "nextMeetingLabel": "2027年1月27日",
+      "nextShortLabel": "1月27日",
+      "nextTopActionLabel": "加息 1 次",
+      "nextTopRangePct": "4.25%–4.50%",
+      "nextTopProb": 86.0,
+      "nextEaseProb": 0.0,
+      "nextNoChangeProb": 14.0,
+      "nextHikeProb": 86.0,
+      "horizonMeetingDate": "2027-11-17",
+      "horizonMeetingLabel": "2027年11月17日",
+      "horizonShortLabel": "11月17日",
+      "horizonTopActionLabel": "加息 2 次",
+      "horizonTopRangePct": "4.50%–4.75%",
+      "horizonTopProb": 38.4,
+      "compactBrief": "1月27日加息 1 次 86.0% · 11月17日最可能加息 2 次（38.4%）"
+    },
+    "meetings": [
+      {
+        "date": "2027-01-27",
+        "label": "2027年1月27日",
+        "shortLabel": "1月27日",
+        "hasSep": false,
+        "contract": "ZQF27",
+        "yahooSymbol": "ZQF27.CBT",
+        "futuresPrice": 95.83,
+        "impliedAvgRate": 4.17,
+        "impliedPostRate": 4.355,
+        "easeProb": 0.0,
+        "noChangeProb": 14.0,
+        "hikeProb": 86.0,
+        "topBucket": {
+          "steps": 1,
+          "rangeBps": "425-450",
+          "rangePct": "4.25%–4.50%",
+          "actionLabel": "加息 1 次",
+          "prob": 86.0
+        },
+        "buckets": [
+          {
+            "steps": 0,
+            "rangeBps": "400-425",
+            "rangePct": "4.00%–4.25%",
+            "actionLabel": "不变",
+            "prob": 14.0
+          },
+          {
+            "steps": 1,
+            "rangeBps": "425-450",
+            "rangePct": "4.25%–4.50%",
+            "actionLabel": "加息 1 次",
+            "prob": 86.0
+          }
+        ]
+      },
+      {
+        "date": "2027-03-17",
+        "label": "2027年3月17日",
+        "shortLabel": "3月17日",
+        "hasSep": true,
+        "contract": "ZQH27",
+        "yahooSymbol": "ZQH27.CBT",
+        "futuresPrice": 95.56,
+        "impliedAvgRate": 4.44,
+        "impliedPostRate": 4.5432,
+        "easeProb": 0.0,
+        "noChangeProb": 3.5,
+        "hikeProb": 96.5,
+        "topBucket": {
+          "steps": 2,
+          "rangeBps": "450-475",
+          "rangePct": "4.50%–4.75%",
+          "actionLabel": "加息 2 次",
+          "prob": 64.7
+        },
+        "buckets": [
+          {
+            "steps": 0,
+            "rangeBps": "400-425",
+            "rangePct": "4.00%–4.25%",
+            "actionLabel": "不变",
+            "prob": 3.5
+          },
+          {
+            "steps": 1,
+            "rangeBps": "425-450",
+            "rangePct": "4.25%–4.50%",
+            "actionLabel": "加息 1 次",
+            "prob": 31.8
+          },
+          {
+            "steps": 2,
+            "rangeBps": "450-475",
+            "rangePct": "4.50%–4.75%",
+            "actionLabel": "加息 2 次",
+            "prob": 64.7
+          }
+        ]
+      },
+      {
+        "date": "2027-04-28",
+        "label": "2027年4月28日",
+        "shortLabel": "4月28日",
+        "hasSep": false,
+        "contract": "ZQJ27",
+        "yahooSymbol": "ZQJ27.CBT",
+        "futuresPrice": 95.46,
+        "impliedAvgRate": 4.54,
+        "impliedPostRate": 4.62,
+        "easeProb": 0.0,
+        "noChangeProb": 2.4,
+        "hikeProb": 97.6,
+        "topBucket": {
+          "steps": 2,
+          "rangeBps": "450-475",
+          "rangePct": "4.50%–4.75%",
+          "actionLabel": "加息 2 次",
+          "prob": 54.6
+        },
+        "buckets": [
+          {
+            "steps": 0,
+            "rangeBps": "400-425",
+            "rangePct": "4.00%–4.25%",
+            "actionLabel": "不变",
+            "prob": 2.4
+          },
+          {
+            "steps": 1,
+            "rangeBps": "425-450",
+            "rangePct": "4.25%–4.50%",
+            "actionLabel": "加息 1 次",
+            "prob": 23.1
+          },
+          {
+            "steps": 2,
+            "rangeBps": "450-475",
+            "rangePct": "4.50%–4.75%",
+            "actionLabel": "加息 2 次",
+            "prob": 54.6
+          },
+          {
+            "steps": 3,
+            "rangeBps": "475-500",
+            "rangePct": "4.75%–5.00%",
+            "actionLabel": "加息 3 次",
+            "prob": 19.9
+          }
+        ]
+      },
+      {
+        "date": "2027-06-09",
+        "label": "2027年6月9日",
+        "shortLabel": "6月9日",
+        "hasSep": true,
+        "contract": "ZQM27",
+        "yahooSymbol": "ZQM27.CBT",
+        "futuresPrice": 95.31,
+        "impliedAvgRate": 4.69,
+        "impliedPostRate": 4.72,
+        "easeProb": 0.0,
+        "noChangeProb": 1.4,
+        "hikeProb": 98.6,
+        "topBucket": {
+          "steps": 2,
+          "rangeBps": "450-475",
+          "rangePct": "4.50%–4.75%",
+          "actionLabel": "加息 2 次",
+          "prob": 42.0
+        },
+        "buckets": [
+          {
+            "steps": 0,
+            "rangeBps": "400-425",
+            "rangePct": "4.00%–4.25%",
+            "actionLabel": "不变",
+            "prob": 1.4
+          },
+          {
+            "steps": 1,
+            "rangeBps": "425-450",
+            "rangePct": "4.25%–4.50%",
+            "actionLabel": "加息 1 次",
+            "prob": 14.8
+          },
+          {
+            "steps": 2,
+            "rangeBps": "450-475",
+            "rangePct": "4.50%–4.75%",
+            "actionLabel": "加息 2 次",
+            "prob": 42.0
+          },
+          {
+            "steps": 3,
+            "rangeBps": "475-500",
+            "rangePct": "4.75%–5.00%",
+            "actionLabel": "加息 3 次",
+            "prob": 33.8
+          },
+          {
+            "steps": 4,
+            "rangeBps": "500-525",
+            "rangePct": "5.00%–5.25%",
+            "actionLabel": "加息 4 次",
+            "prob": 8.0
+          }
+        ]
+      },
+      {
+        "date": "2027-07-28",
+        "label": "2027年7月28日",
+        "shortLabel": "7月28日",
+        "hasSep": false,
+        "contract": "ZQN27",
+        "yahooSymbol": "ZQN27.CBT",
+        "futuresPrice": 95.28,
+        "impliedAvgRate": 4.72,
+        "impliedPostRate": 4.745,
+        "easeProb": 0.0,
+        "noChangeProb": 1.3,
+        "hikeProb": 98.7,
+        "topBucket": {
+          "steps": 2,
+          "rangeBps": "450-475",
+          "rangePct": "4.50%–4.75%",
+          "actionLabel": "加息 2 次",
+          "prob": 39.3
+        },
+        "buckets": [
+          {
+            "steps": 0,
+            "rangeBps": "400-425",
+            "rangePct": "4.00%–4.25%",
+            "actionLabel": "不变",
+            "prob": 1.3
+          },
+          {
+            "steps": 1,
+            "rangeBps": "425-450",
+            "rangePct": "4.25%–4.50%",
+            "actionLabel": "加息 1 次",
+            "prob": 13.5
+          },
+          {
+            "steps": 2,
+            "rangeBps": "450-475",
+            "rangePct": "4.50%–4.75%",
+            "actionLabel": "加息 2 次",
+            "prob": 39.3
+          },
+          {
+            "steps": 3,
+            "rangeBps": "475-500",
+            "rangePct": "4.75%–5.00%",
+            "actionLabel": "加息 3 次",
+            "prob": 34.6
+          },
+          {
+            "steps": 4,
+            "rangeBps": "500-525",
+            "rangePct": "5.00%–5.25%",
+            "actionLabel": "加息 4 次",
+            "prob": 10.5
+          },
+          {
+            "steps": 5,
+            "rangeBps": "525-550",
+            "rangePct": "5.25%–5.50%",
+            "actionLabel": "加息 5 次",
+            "prob": 0.8
+          }
+        ]
+      },
+      {
+        "date": "2027-09-15",
+        "label": "2027年9月15日",
+        "shortLabel": "9月15日",
+        "hasSep": true,
+        "contract": "ZQU27",
+        "yahooSymbol": "ZQU27.CBT",
+        "futuresPrice": 95.255,
+        "impliedAvgRate": 4.745,
+        "impliedPostRate": 4.745,
+        "easeProb": 0.0,
+        "noChangeProb": 1.3,
+        "hikeProb": 98.7,
+        "topBucket": {
+          "steps": 2,
+          "rangeBps": "450-475",
+          "rangePct": "4.50%–4.75%",
+          "actionLabel": "加息 2 次",
+          "prob": 39.3
+        },
+        "buckets": [
+          {
+            "steps": 0,
+            "rangeBps": "400-425",
+            "rangePct": "4.00%–4.25%",
+            "actionLabel": "不变",
+            "prob": 1.3
+          },
+          {
+            "steps": 1,
+            "rangeBps": "425-450",
+            "rangePct": "4.25%–4.50%",
+            "actionLabel": "加息 1 次",
+            "prob": 13.5
+          },
+          {
+            "steps": 2,
+            "rangeBps": "450-475",
+            "rangePct": "4.50%–4.75%",
+            "actionLabel": "加息 2 次",
+            "prob": 39.3
+          },
+          {
+            "steps": 3,
+            "rangeBps": "475-500",
+            "rangePct": "4.75%–5.00%",
+            "actionLabel": "加息 3 次",
+            "prob": 34.6
+          },
+          {
+            "steps": 4,
+            "rangeBps": "500-525",
+            "rangePct": "5.00%–5.25%",
+            "actionLabel": "加息 4 次",
+            "prob": 10.5
+          },
+          {
+            "steps": 5,
+            "rangeBps": "525-550",
+            "rangePct": "5.25%–5.50%",
+            "actionLabel": "加息 5 次",
+            "prob": 0.8
+          }
+        ]
+      },
+      {
+        "date": "2027-10-27",
+        "label": "2027年10月27日",
+        "shortLabel": "10月27日",
+        "hasSep": false,
+        "contract": "ZQV27",
+        "yahooSymbol": "ZQV27.CBT",
+        "futuresPrice": 95.255,
+        "impliedAvgRate": 4.745,
+        "impliedPostRate": 4.745,
+        "easeProb": 0.0,
+        "noChangeProb": 1.3,
+        "hikeProb": 98.7,
+        "topBucket": {
+          "steps": 2,
+          "rangeBps": "450-475",
+          "rangePct": "4.50%–4.75%",
+          "actionLabel": "加息 2 次",
+          "prob": 39.3
+        },
+        "buckets": [
+          {
+            "steps": 0,
+            "rangeBps": "400-425",
+            "rangePct": "4.00%–4.25%",
+            "actionLabel": "不变",
+            "prob": 1.3
+          },
+          {
+            "steps": 1,
+            "rangeBps": "425-450",
+            "rangePct": "4.25%–4.50%",
+            "actionLabel": "加息 1 次",
+            "prob": 13.5
+          },
+          {
+            "steps": 2,
+            "rangeBps": "450-475",
+            "rangePct": "4.50%–4.75%",
+            "actionLabel": "加息 2 次",
+            "prob": 39.3
+          },
+          {
+            "steps": 3,
+            "rangeBps": "475-500",
+            "rangePct": "4.75%–5.00%",
+            "actionLabel": "加息 3 次",
+            "prob": 34.6
+          },
+          {
+            "steps": 4,
+            "rangeBps": "500-525",
+            "rangePct": "5.00%–5.25%",
+            "actionLabel": "加息 4 次",
+            "prob": 10.5
+          },
+          {
+            "steps": 5,
+            "rangeBps": "525-550",
+            "rangePct": "5.25%–5.50%",
+            "actionLabel": "加息 5 次",
+            "prob": 0.8
+          }
+        ]
+      },
+      {
+        "date": "2027-11-17",
+        "label": "2027年11月17日",
+        "shortLabel": "11月17日",
+        "hasSep": true,
+        "contract": "ZQX27",
+        "yahooSymbol": "ZQX27.CBT",
+        "futuresPrice": 95.28,
+        "impliedAvgRate": 4.72,
+        "impliedPostRate": 4.695,
+        "easeProb": 0.3,
+        "noChangeProb": 3.7,
+        "hikeProb": 96.0,
+        "topBucket": {
+          "steps": 2,
+          "rangeBps": "450-475",
+          "rangePct": "4.50%–4.75%",
+          "actionLabel": "加息 2 次",
+          "prob": 38.4
+        },
+        "buckets": [
+          {
+            "steps": -1,
+            "rangeBps": "375-400",
+            "rangePct": "3.75%–4.00%",
+            "actionLabel": "降息 1 次",
+            "prob": 0.3
+          },
+          {
+            "steps": 0,
+            "rangeBps": "400-425",
+            "rangePct": "4.00%–4.25%",
+            "actionLabel": "不变",
+            "prob": 3.7
+          },
+          {
+            "steps": 1,
+            "rangeBps": "425-450",
+            "rangePct": "4.25%–4.50%",
+            "actionLabel": "加息 1 次",
+            "prob": 18.6
+          },
+          {
+            "steps": 2,
+            "rangeBps": "450-475",
+            "rangePct": "4.50%–4.75%",
+            "actionLabel": "加息 2 次",
+            "prob": 38.4
+          },
+          {
+            "steps": 3,
+            "rangeBps": "475-500",
+            "rangePct": "4.75%–5.00%",
+            "actionLabel": "加息 3 次",
+            "prob": 29.8
+          },
+          {
+            "steps": 4,
+            "rangeBps": "500-525",
+            "rangePct": "5.00%–5.25%",
+            "actionLabel": "加息 4 次",
+            "prob": 8.6
+          },
+          {
+            "steps": 5,
+            "rangeBps": "525-550",
+            "rangePct": "5.25%–5.50%",
+            "actionLabel": "加息 5 次",
+            "prob": 0.6
+          }
+        ]
+      }
+    ]
+  }
+}
