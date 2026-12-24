@@ -65,6 +65,9 @@
         { "id": "gdpnow", "title": "GDPNow 实时预测", "seriesId": "GDPNOW", "frequency": "quarterly", "step": "01", "tag": "01 实时预测", "dimension": "01 经济增长总账 · 实际 GDP 环比折年率 vs GDPNow 实时预测", "readings": [
           { "id": "saar", "label": "实时预测", "units": "lin", "unit": "%", "precision": 1, "signed": true }
         ] },
+        { "id": "core-gdp", "title": "核心内需 (PDFP)", "seriesId": "PB0000031Q225SBEA", "frequency": "quarterly", "step": "01", "tag": "01 真实内需", "dimension": "01 经济增长总账 · 实际 GDP、核心内需与 GDPNow 实时预测", "readings": [
+          { "id": "saar", "label": "环比折年率", "units": "lin", "unit": "%", "precision": 1, "signed": true }
+        ] },
         { "id": "real-pce", "title": "实际消费 (Real PCE)", "seriesId": "PCEC96", "home": true, "step": "02", "tag": "02 消费量", "dimension": "02 真实消费与收入 · 剔除涨价后的消费量与收入底气", "readings": [
           { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true }
         ] },

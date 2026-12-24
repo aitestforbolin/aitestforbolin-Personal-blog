@@ -973,16 +973,16 @@
     </article>`;
   }
 
-  function buildGdpCombinedChartSvg(gdpReading, nowReading, range) {
+  function buildGdpCombinedChartSvg(gdpReading, nowReading, range, primaryTag = "官方实际 GDP") {
     const gdpPts = slicePoints(gdpReading, "quarterly", range);
-    const nowPts = slicePoints(nowReading, "quarterly", 2);
-    const latestNow = nowPts[nowPts.length - 1] || (nowReading?.period && typeof nowReading?.value === "number" ? { period: nowReading.period, value: nowReading.value, actual: nowReading.actual } : null);
+    const nowPts = nowReading ? slicePoints(nowReading, "quarterly", 2) : [];
+    const latestNow = nowReading ? (nowPts[nowPts.length - 1] || (nowReading?.period && typeof nowReading?.value === "number" ? { period: nowReading.period, value: nowReading.value, actual: nowReading.actual } : null)) : null;
     const allPts = gdpPts.map(p => ({ ...p, kind: "gdp" }));
     const lastGdp = allPts[allPts.length - 1];
     const hasForwardNow = Boolean(latestNow && (!lastGdp || latestNow.period > lastGdp.period));
     if (hasForwardNow) allPts.push({ ...latestNow, kind: "now" });
     if (allPts.length < 2) {
-      return `<div class="us-macro-chart-empty">暂无近季序列 · 同步完成后自动展示实际 GDP 与 GDPNow 实时预测走势。</div>`;
+      return `<div class="us-macro-chart-empty">暂无近季序列 · 同步完成后自动展示季度走势。</div>`;
     }
     const width = 460, height = 186, left = 46, right = 14, top = 16, bottom = 28;
     const plotW = width - left - right, plotH = height - top - bottom;
@@ -1044,7 +1044,7 @@
       const hitW = plotW / Math.max(1, allPts.length - 1);
       const hitX = Math.max(left, center - hitW / 2);
       const clippedW = Math.min(width - right - hitX, hitW);
-      const tag = pt.kind === "now" ? "GDPNow 实时预测" : "官方实际 GDP";
+      const tag = pt.kind === "now" ? "GDPNow 实时预测" : primaryTag;
       const readout = `${periodText(pt.period, "quarterly")} · ${tag} ${pt.actual}`;
       return `<rect x="${hitX.toFixed(1)}" y="${top}" width="${Math.max(4, clippedW).toFixed(1)}" height="${plotH}" class="us-macro-hit" tabindex="0" role="img" aria-label="${escapeHtml(readout)}" data-point-index="${idx}" data-readout="${escapeHtml(readout)}" />`;
     }).join("");
@@ -1054,17 +1054,24 @@
     </svg>`;
   }
 
-  function detailGdpCombinedHtml(gdpMetric, nowMetric, historical) {
+  function detailGdpCombinedHtml(gdpMetric, nowMetric, coreGdpMetric, historical) {
     const gReading = gdpMetric.readings?.[0];
     const nReading = nowMetric.readings?.[0];
+    const cReading = coreGdpMetric?.readings?.[0];
+    const tabKey = "real-gdp";
+    const isPdfpTab = Boolean(cReading) && activeReadingByMetric[tabKey] === "pdfp";
     const gPeriod = gReading?.period ? periodText(gReading.period, "quarterly") : (historical ? "历史数据" : "等待同步");
     const nPeriod = nReading?.period ? periodText(nReading.period, "quarterly") : "当季";
-    const defaultReadout = nReading?.actual != null
-      ? `${nPeriod} · GDPNow ${nReading.actual}（官方 ${gPeriod} ${gReading?.actual ?? "—"}）`
-      : `${gPeriod} · 实际 GDP ${gReading?.actual ?? "—"}`;
+    const cPeriod = cReading?.period ? periodText(cReading.period, "quarterly") : gPeriod;
+    const defaultReadout = isPdfpTab
+      ? `${cPeriod} · 核心内需 (PDFP) ${cReading?.actual ?? "—"}`
+      : nReading?.actual != null
+        ? `${nPeriod} · GDPNow ${nReading.actual}（官方 ${gPeriod} ${gReading?.actual ?? "—"}）`
+        : `${gPeriod} · 实际 GDP ${gReading?.actual ?? "—"}`;
     const gdpUrl = gdpMetric.sourceUrl || `https://fred.stlouisfed.org/series/${gdpMetric.seriesId}`;
+    const coreGdpUrl = coreGdpMetric?.sourceUrl || (coreGdpMetric ? `https://fred.stlouisfed.org/series/${coreGdpMetric.seriesId}` : null);
     const nowUrl = nowMetric.sourceUrl || `https://fred.stlouisfed.org/series/${nowMetric.seriesId}`;
-    const status = evaluateStatus("gdp", nReading?.actual != null ? nReading : gReading);
+    const status = evaluateStatus("gdp", isPdfpTab ? cReading : (nReading?.actual != null ? nReading : gReading));
     const statsHtml = `<span class="us-macro-inline-stat">中枢 <b>+2.2%</b></span>`;
     const guideHtml = `<div class="us-macro-nfp-norms">
         <span>切分区间</span>
@@ -1074,7 +1081,11 @@
         <span class="us-macro-norm-chip is-cold">0.0%–1.8% 偏低/放缓（&lt;1.0% 失速预警）</span>
         <span class="us-macro-norm-chip is-hot">&lt; 0.0% 经济萎缩（连负两季=技术性衰退）</span>
       </div>
-      <span class="us-macro-bridge-note">GDP 按季度统计、逐月发布初值/修正值/终值；亚特兰大联储 GDPNow 提供当季实时追踪（季度初忽略剧烈波动，季度末数据出齐后看趋势）。</span>`;
+      <span class="us-macro-bridge-note">核心内需（BEA Table 1.4.1 Line 8，私人国内最终销售 PDFP）剔除库存、净出口与政府支出噪音，直击占 GDP 约 85% 的个人消费与企业固定投资；亚特兰大联储 GDPNow 提供当季实时追踪。</span>`;
+    const tabsHtml = cReading ? `<div class="us-macro-reading-tabs" role="tablist">
+        <button type="button" class="us-macro-tab${!isPdfpTab ? " is-active" : ""}" data-macro-reading="gdp" data-metric-id="${tabKey}">GDP × GDPNow</button>
+        <button type="button" class="us-macro-tab${isPdfpTab ? " is-active" : ""}" data-macro-reading="pdfp" data-metric-id="${tabKey}">核心内需 (PDFP)</button>
+      </div>` : "";
 
     return `<article class="us-macro-chart-card" id="metric-real-gdp" data-metric-id="real-gdp">
       <div class="us-macro-chart-top">
@@ -1082,20 +1093,25 @@
           <dt><span class="us-macro-step-badge">01</span><span>实际 GDP × GDPNow 预测</span><small class="us-macro-home-period">${escapeHtml(gPeriod)} / ${escapeHtml(nPeriod)}</small></dt>
           <dd><span class="us-macro-readings">
             <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-primary-dot"></i>实际 GDP</small><strong>${escapeHtml(gReading?.actual ?? "—")}</strong></span>
+            ${cReading ? `<span class="us-macro-reading"><small>核心内需</small><strong>${escapeHtml(cReading.actual ?? "—")}</strong></span>` : ""}
             <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-forecast-dot"></i>GDPNow</small><strong>${escapeHtml(nReading?.actual ?? "—")}</strong></span>
           </span></dd>
         </dl>
         <div class="us-macro-fred-links">
           <a class="us-macro-fred-link" href="${escapeHtml(gdpUrl)}" target="_blank" rel="noopener noreferrer">BEA ↗</a>
+          ${coreGdpUrl ? `<a class="us-macro-fred-link" href="${escapeHtml(coreGdpUrl)}" target="_blank" rel="noopener noreferrer">PDFP ↗</a>` : ""}
           <a class="us-macro-fred-link" href="${escapeHtml(nowUrl)}" target="_blank" rel="noopener noreferrer">GDPNow ↗</a>
         </div>
       </div>
       ${statusAndGuideHtml("real-gdp", status, statsHtml, guideHtml)}
       <div class="us-macro-chart-bar">
+        ${tabsHtml}
         <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>
       </div>
       <div class="us-macro-chart-wrap" data-chart-wrap>
-        ${gReading ? buildGdpCombinedChartSvg(gReading, nReading, selectedRange) : ""}
+        ${isPdfpTab
+          ? buildGdpCombinedChartSvg(cReading, null, selectedRange, "核心内需 (PDFP)")
+          : (gReading ? buildGdpCombinedChartSvg(gReading, nReading, selectedRange) : "")}
       </div>
     </article>`;
   }
@@ -1134,11 +1150,11 @@
       consumed.add("core-ppi"); consumed.add("ppi");
       consumed.add("real-pce"); consumed.add("real-dpi");
     } else if (group.id === "growth") {
-      const gdp = byId("real-gdp"), gdpNow = byId("gdpnow");
+      const gdp = byId("real-gdp"), gdpNow = byId("gdpnow"), coreGdp = byId("core-gdp");
       const realPce = byId("real-pce"), realDpi = byId("real-dpi");
       const retail = byId("retail-control");
       const ismPmi = byId("ism-services-pmi"), ismOrd = byId("ism-services-new-orders"), ismPr = byId("ism-services-prices");
-      if (gdp && gdpNow) { parts.push(detailGdpCombinedHtml(gdp, gdpNow, historical)); consumed.add("real-gdp"); consumed.add("gdpnow"); }
+      if (gdp && gdpNow) { parts.push(detailGdpCombinedHtml(gdp, gdpNow, coreGdp, historical)); consumed.add("real-gdp"); consumed.add("gdpnow"); if (coreGdp) consumed.add("core-gdp"); }
       if (realPce && realDpi) { parts.push(detailRealConsumptionPairHtml(realPce, realDpi, historical)); consumed.add("real-pce"); consumed.add("real-dpi"); }
       if (retail) { parts.push(detailMetricHtml(retail, group.id, historical)); consumed.add("retail-control"); }
       if (ismPmi && ismOrd) {

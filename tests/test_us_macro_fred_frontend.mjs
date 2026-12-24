@@ -294,6 +294,10 @@ test("employment, inflation and growth render 4+2+4 layout with core-only inflat
   const realPceCard = grid.innerHTML.slice(idxRealPce, idxRetail);
   assert.match(realPceCard, /class="us-macro-line/);
   assert.doesNotMatch(realPceCard, /class="us-macro-bar/);
+  const gdpCard = grid.innerHTML.slice(idxGdp, idxRealPce);
+  assert.match(gdpCard, /<small>核心内需<\/small>/);
+  assert.match(gdpCard, /data-macro-reading="pdfp" data-metric-id="real-gdp"/);
+  assert.match(gdpCard, /PB0000031Q225SBEA/);
 });
 
 
