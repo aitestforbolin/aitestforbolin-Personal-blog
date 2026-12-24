@@ -317,10 +317,11 @@
     }
     const isClaims = metric.id === "initial-claims";
     const isRetailControl = metric.id === "retail-control";
+    const isRealConsumption = metric.id === "real-pce" || metric.id === "real-dpi";
     const isIsmPrices = metric.id === "ism-services-prices";
     const width = wide ? 720 : 440, height = wide ? 196 : 178, left = 50, right = 14, top = 16, bottom = 28;
     const plotW = width - left - right, plotH = height - top - bottom;
-    const isBar = (reading.units === "pch" || reading.units === "chg") && !isRetailControl;
+    const isBar = (reading.units === "pch" || reading.units === "chg") && !isRetailControl && !isRealConsumption;
     const isPce = metric.id === "core-pce" || metric.id === "headline-pce";
     const showFedTarget = isPce && reading.units === "pc1";
     const showPceMomTarget = isPce && reading.units === "pch";
@@ -332,6 +333,7 @@
     const retailAvg3 = isRetailControl ? computePctAverage(reading, 3) : null;
     const values = points.map(point => point.value);
     if (isBar) values.push(0);
+    if (isRealConsumption) values.push(0);
     if (showFedTarget) values.push(2);
     if (showPceMomTarget) values.push(0.17);
     if (isNfp) values.push(15, 20, 25, 30);
@@ -495,8 +497,14 @@
       return `<rect x="${hitX.toFixed(1)}" y="${top}" width="${Math.max(3, clippedW).toFixed(1)}" height="${plotH}" class="us-macro-hit" tabindex="0" role="img" aria-label="${escapeHtml(`${periodText(point.period, metric.frequency)} ${point.actual}`)}" data-point-index="${idx}" data-period="${escapeHtml(point.period)}" data-actual="${escapeHtml(point.actual)}" data-frequency="${escapeHtml(metric.frequency || "monthly")}" />`;
     }).join("");
 
+    const realConsumptionZeroSvg = isRealConsumption ? (() => {
+      const zeroY = yFor(0).toFixed(1);
+      return `<line x1="${left}" y1="${zeroY}" x2="${width - right}" y2="${zeroY}" class="us-macro-ref-line is-cold" />
+        <text x="${width - right}" y="${(Number(zeroY) - 4).toFixed(1)}" text-anchor="end" class="us-macro-ref-label is-cold">0.0% 荣枯线</text>`;
+    })() : "";
+
     return `<svg class="us-macro-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="false">
-      ${gridSvg}${nfpBandsSvg}${earningsZonesSvg}${joltsRefSvg}${claimsBandsSvg}${retailControlZonesSvg}${ismPricesZonesSvg}${fedTargetSvg}${seriesSvg}${xLabelsSvg}${hitsSvg}
+      ${gridSvg}${nfpBandsSvg}${earningsZonesSvg}${joltsRefSvg}${claimsBandsSvg}${retailControlZonesSvg}${ismPricesZonesSvg}${realConsumptionZeroSvg}${fedTargetSvg}${seriesSvg}${xLabelsSvg}${hitsSvg}
     </svg>`;
   }
 
@@ -755,8 +763,6 @@
           <dd><span class="us-macro-readings">
             <span class="us-macro-reading"><small>核心同比</small><strong>${escapeHtml(coreYoy?.actual ?? "—")}</strong></span>
             <span class="us-macro-reading"><small>核心环比</small><strong>${escapeHtml(coreMom?.actual ?? "—")}</strong></span>
-            <span class="us-macro-reading"><small>总体同比</small><strong>${escapeHtml(headYoy?.actual ?? "—")}</strong></span>
-            <span class="us-macro-reading"><small>总体环比</small><strong>${escapeHtml(headMom?.actual ?? "—")}</strong></span>
           </span></dd>
         </dl>
         <div class="us-macro-fred-links">
@@ -801,7 +807,7 @@
     return `<article class="us-macro-chart-card" id="metric-real-pce" data-metric-id="real-pce">
       <div class="us-macro-chart-top">
         <dl class="us-macro-chart-head">
-          <dt><span class="us-macro-step-badge">04</span><span>真实消费 × 真实收入</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
+          <dt><span class="us-macro-step-badge">02</span><span>真实消费 × 真实收入</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
           <dd><span class="us-macro-readings">
             <span class="us-macro-reading"><small>Real PCE</small><strong>${escapeHtml(pceR?.actual ?? "—")}</strong></span>
             <span class="us-macro-reading"><small>Real DPI</small><strong>${escapeHtml(dpiR?.actual ?? "—")}</strong></span>
@@ -939,10 +945,10 @@
         </div>
         <span class="us-macro-bridge-note">先看总指数定扩张/收缩，再看新订单判 1–2 个月后劲：新订单稳在 50 以上且高于总指数说明需求有支撑；若率先跌破 50，哪怕总指数仍在 50 上方，也只是在消化老单子。</span>`;
 
-    return `<article class="us-macro-chart-card is-wide" id="metric-ism-services-pmi" data-metric-id="ism-services-pmi">
+    return `<article class="us-macro-chart-card" id="metric-ism-services-pmi" data-metric-id="ism-services-pmi">
       <div class="us-macro-chart-top">
         <dl class="us-macro-chart-head">
-          <dt><span class="us-macro-step-badge">03</span><span>ISM 服务业 PMI</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
+          <dt><span class="us-macro-step-badge">04</span><span>ISM 服务业 PMI</span><small class="us-macro-home-period">${escapeHtml(periodLabel)}</small></dt>
           <dd><span class="us-macro-readings">
             <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-primary-dot"></i>总指数</small><strong>${escapeHtml(pReading?.actual ?? "—")}</strong></span>
             <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-secondary-dot"></i>新订单</small><strong>${escapeHtml(oReading?.actual ?? "—")}</strong></span>
@@ -1077,7 +1083,7 @@
     return `<article class="us-macro-chart-card" id="metric-real-gdp" data-metric-id="real-gdp">
       <div class="us-macro-chart-top">
         <dl class="us-macro-chart-head">
-          <dt><span class="us-macro-step-badge">02</span><span>实际 GDP × GDPNow 预测</span><small class="us-macro-home-period">${escapeHtml(gPeriod)} / ${escapeHtml(nPeriod)}</small></dt>
+          <dt><span class="us-macro-step-badge">01</span><span>实际 GDP × GDPNow 预测</span><small class="us-macro-home-period">${escapeHtml(gPeriod)} / ${escapeHtml(nPeriod)}</small></dt>
           <dd><span class="us-macro-readings">
             <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-primary-dot"></i>实际 GDP</small><strong>${escapeHtml(gReading?.actual ?? "—")}</strong></span>
             <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-forecast-dot"></i>GDPNow</small><strong>${escapeHtml(nReading?.actual ?? "—")}</strong></span>
@@ -1118,40 +1124,31 @@
     } else if (group.id === "inflation") {
       const corePce = byId("core-pce"), headPce = byId("headline-pce");
       const coreCpi = byId("core-cpi"), cpi = byId("cpi");
-      const corePpi = byId("core-ppi"), ppi = byId("ppi");
-      const realPce = byId("real-pce"), realDpi = byId("real-dpi");
       if (corePce && headPce) {
         parts.push(detailInflationPairHtml(corePce, headPce, {
           step: "01", title: "PCE（核心 / 总体）", statusKind: "pce", showAnnualized: true,
           weightChip: "美联储法定 2.0% 锚点（月率 ≈ 0.17%）",
-          note: "核心 PCE 剔除食品与能源，是美联储实际紧盯的核心趋势；总体 PCE 含食品能源，短期受油价菜价扰动较大。",
+          note: "核心 PCE 剔除食品与能源，是美联储实际紧盯的核心趋势；总体 PCE 可在下方图表标签切换查看。",
         }, historical));
         consumed.add("core-pce"); consumed.add("headline-pce");
       }
       if (coreCpi && cpi) {
         parts.push(detailInflationPairHtml(coreCpi, cpi, {
           step: "02", title: "CPI（核心 / 总体）", statusKind: "cpi", weightChip: "占核心 PCE 约 65%",
-          note: "直通主力：核心商品、房租（权重减半）、在外就餐；忽略 CPI 中的医疗、保险与机票。",
+          note: "直通主力：核心商品、房租（权重减半）、在外就餐；总体 CPI 可在下方图表标签切换查看。",
         }, historical));
         consumed.add("core-cpi"); consumed.add("cpi");
       }
-      if (corePpi && ppi) {
-        parts.push(detailInflationPairHtml(corePpi, ppi, {
-          step: "03", title: "PPI（核心 / 总体）", statusKind: "ppi", weightChip: "占核心 PCE 约 15–18%",
-          note: "直奔报告底部 Table 2 盯 Group 51（医疗）；Group 41（保险）与 Group 30（机票）仅看极端异动。",
-        }, historical));
-        consumed.add("core-ppi"); consumed.add("ppi");
-      }
-      if (realPce && realDpi) {
-        parts.push(detailRealConsumptionPairHtml(realPce, realDpi, historical));
-        consumed.add("real-pce"); consumed.add("real-dpi");
-      }
+      consumed.add("core-ppi"); consumed.add("ppi");
+      consumed.add("real-pce"); consumed.add("real-dpi");
     } else if (group.id === "growth") {
-      const retail = byId("retail-control");
       const gdp = byId("real-gdp"), gdpNow = byId("gdpnow");
+      const realPce = byId("real-pce"), realDpi = byId("real-dpi");
+      const retail = byId("retail-control");
       const ismPmi = byId("ism-services-pmi"), ismOrd = byId("ism-services-new-orders"), ismPr = byId("ism-services-prices");
-      if (retail) { parts.push(detailMetricHtml(retail, group.id, historical)); consumed.add("retail-control"); }
       if (gdp && gdpNow) { parts.push(detailGdpCombinedHtml(gdp, gdpNow, historical)); consumed.add("real-gdp"); consumed.add("gdpnow"); }
+      if (realPce && realDpi) { parts.push(detailRealConsumptionPairHtml(realPce, realDpi, historical)); consumed.add("real-pce"); consumed.add("real-dpi"); }
+      if (retail) { parts.push(detailMetricHtml(retail, group.id, historical)); consumed.add("retail-control"); }
       if (ismPmi && ismOrd) {
         parts.push(detailIsmUnifiedHtml(ismPmi, ismOrd, ismPr, historical));
         consumed.add("ism-services-pmi"); consumed.add("ism-services-new-orders");
@@ -1204,10 +1201,11 @@
   }
 
   function normalizeGroups(data) {
+    const allReceivedMetrics = (data.groups || []).flatMap(group => group.metrics || []);
     return config.groups.map(definition => {
       const received = data.groups?.find(group => group.id === definition.id);
       return { ...definition, metrics: definition.metrics.map(metric => {
-        const found = received?.metrics?.find(item => item.id === metric.id);
+        const found = received?.metrics?.find(item => item.id === metric.id) || allReceivedMetrics.find(item => item.id === metric.id);
         return { ...metric, source: found?.source || metric.source || "FRED",
           sourceUrl: found?.sourceUrl || (metric.source === "ISM" ? "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/" : `https://fred.stlouisfed.org/series/${metric.seriesId}`),
           readings: metric.readings.map(reading => {

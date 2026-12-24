@@ -54,17 +54,16 @@ test("detail page uses the same scope and only reads existing history when the W
   await new Promise(setImmediate);
   assert.match(app.updated.textContent, /历史数据 · 自动更新待接通/);
   assert.match(app.grid.innerHTML, /\+16.5 万人/);
-  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 11);
+  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 10);
   assert.match(app.grid.innerHTML, /class="us-macro-signal-strip"/);
-  assert.match(app.grid.innerHTML, /全部 \(11\)/);
+  assert.match(app.grid.innerHTML, /全部 \(10\)/);
   assert.match(app.grid.innerHTML, /就业 \(4\)/);
-  assert.match(app.grid.innerHTML, /通胀 \(4\)/);
-  assert.match(app.grid.innerHTML, /增长 \(3\)/);
+  assert.match(app.grid.innerHTML, /通胀 \(2\)/);
+  assert.match(app.grid.innerHTML, /增长 \(4\)/);
   assert.match(app.grid.innerHTML, /展开标尺/);
   assert.match(app.grid.innerHTML, /失业率 × 劳动参与率/);
   assert.match(app.grid.innerHTML, /PCE（核心 \/ 总体）/);
   assert.match(app.grid.innerHTML, /CPI（核心 \/ 总体）/);
-  assert.match(app.grid.innerHTML, /PPI（核心 \/ 总体）/);
   assert.match(app.grid.innerHTML, /真实消费 × 真实收入/);
   assert.match(app.grid.innerHTML, /ISM 服务业 PMI/);
   assert.match(app.grid.innerHTML, /实际 GDP × GDPNow 预测/);
@@ -145,7 +144,7 @@ test("home links each metric to detail anchor and detail page renders 12 unified
     return { ok: true, json: async () => liveWithHistory };
   } });
   await new Promise(setImmediate);
-  assert.equal((grid.innerHTML.match(/<svg class="us-macro-svg"/g) || []).length, 11);
+  assert.equal((grid.innerHTML.match(/<svg class="us-macro-svg"/g) || []).length, 10);
   assert.match(grid.innerHTML, /class="us-macro-guide-body" hidden/);
   assert.match(grid.innerHTML, /class="us-macro-status-pill /);
   assert.match(grid.innerHTML, /is-dual-left/);
@@ -178,7 +177,6 @@ test("home links each metric to detail anchor and detail page renders 12 unified
   assert.match(grid.innerHTML, /近3M年化 <b>\+3\.7%<\/b>/);
   assert.match(grid.innerHTML, /近6M年化 <b>\+3\.7%<\/b>/);
   assert.match(grid.innerHTML, /占核心 PCE 约 65%/);
-  assert.match(grid.innerHTML, /占核心 PCE 约 15–18%/);
   assert.match(grid.innerHTML, /data-macro-reading="vu-ratio"/);
   assert.match(grid.innerHTML, /data-macro-reading="core:yoy"/);
   assert.match(grid.innerHTML, /data-macro-reading="real-pce"/);
@@ -201,7 +199,7 @@ test("home links each metric to detail anchor and detail page renders 12 unified
   assert.match(grid.innerHTML, /65 成本飙升/);
   assert.match(grid.innerHTML, /70 高压警报/);
   clickHandler({ target: { closest: (sel) => sel === "[data-macro-section]" ? { getAttribute: () => "growth" } : null } });
-  assert.equal((grid.innerHTML.match(/<svg class="us-macro-svg"/g) || []).length, 3);
+  assert.equal((grid.innerHTML.match(/<svg class="us-macro-svg"/g) || []).length, 4);
   clickHandler({ target: { closest: (sel) => sel === "[data-macro-toggle-guides]" ? { getAttribute: () => "" } : null } });
   assert.doesNotMatch(grid.innerHTML, /class="us-macro-guide-body" hidden/);
   assert.match(grid.innerHTML, /收起标尺/);
@@ -246,17 +244,23 @@ test("nfp dynamically computes 3-month and 12-month averages and shows historica
   }
 });
 
-test("employment renders four cards in 2x2 order (claims, unemployment, nfp, jolts) and omits earnings", async () => {
+test("employment, inflation and growth render 4+2+4 layout with core-only inflation headlines and Real PCE line chart", async () => {
   const grid = { innerHTML: "" }, updated = { textContent: "" }, quality = { textContent: "" };
   const root = { querySelector(selector) { return selector === "[data-us-macro-updated]" ? updated : selector === "[data-us-macro-quality]" ? quality : grid; } };
   const document = { hidden: false, querySelector(selector) { return selector === "[data-us-macro-page]" ? root : null; }, addEventListener() {} };
+  const pceHistory = [
+    { period: "2026-08-01", value: 0.2, actual: "+0.2%" },
+    { period: "2026-09-01", value: -0.1, actual: "-0.1%" },
+    { period: "2026-10-01", value: 0.3, actual: "+0.3%" },
+  ];
   const live = {
     schemaVersion: 3, status: "healthy", lastSuccessAt: "2026-12-15T08:17:00Z",
     groups: config.groups.map(group => ({ ...group, metrics: [
       ...group.metrics.map(metric => ({
         ...metric, sourceUrl: `https://fred.stlouisfed.org/series/${metric.seriesId}`,
         readings: metric.readings.map(reading => ({
-          ...reading, actual: "+0.3%", period: "2026-10-01", status: "ok", history: [],
+          ...reading, actual: "+0.3%", period: "2026-10-01", status: "ok",
+          history: metric.id === "real-pce" || metric.id === "real-dpi" ? pceHistory : [],
         })),
       })),
       ...(group.id === "employment" ? [{ id: "earnings", title: "平均时薪", seriesId: "CES0500000003", readings: [{ id: "yoy", label: "同比", actual: "+3.0%", period: "2026-10-01", status: "ok", history: [] }] }] : []),
@@ -267,12 +271,30 @@ test("employment renders four cards in 2x2 order (claims, unemployment, nfp, jol
     return { ok: true, json: async () => live };
   } });
   await new Promise(setImmediate);
+  // Employment 2x2 order and earnings omission
   const idxClaims = grid.innerHTML.indexOf('id="metric-initial-claims"');
   const idxUnemp = grid.innerHTML.indexOf('id="metric-unemployment"');
   const idxNfp = grid.innerHTML.indexOf('id="metric-nfp"');
   const idxJolts = grid.innerHTML.indexOf('id="metric-jolts"');
   assert.ok(idxClaims > -1 && idxClaims < idxUnemp && idxUnemp < idxNfp && idxNfp < idxJolts);
   assert.equal(grid.innerHTML.indexOf('id="metric-earnings"'), -1);
+
+  // Inflation: PPI removed, headline shows core only, tabs keep headline toggles
+  assert.equal(grid.innerHTML.indexOf('id="metric-core-ppi"'), -1);
+  assert.doesNotMatch(grid.innerHTML, /<small>总体同比<\/small>/);
+  assert.doesNotMatch(grid.innerHTML, /<small>总体环比<\/small>/);
+  assert.match(grid.innerHTML, /data-macro-reading="headline:yoy"/);
+  assert.match(grid.innerHTML, /data-macro-reading="headline:mom"/);
+
+  // Growth 2x2 order: GDP -> Real PCE -> Retail -> ISM, and Real PCE uses line chart
+  const idxGdp = grid.innerHTML.indexOf('id="metric-real-gdp"');
+  const idxRealPce = grid.innerHTML.indexOf('id="metric-real-pce"');
+  const idxRetail = grid.innerHTML.indexOf('id="metric-retail-control"');
+  const idxIsm = grid.innerHTML.indexOf('id="metric-ism-services-pmi"');
+  assert.ok(idxGdp > -1 && idxGdp < idxRealPce && idxRealPce < idxRetail && idxRetail < idxIsm);
+  const realPceCard = grid.innerHTML.slice(idxRealPce, idxRetail);
+  assert.match(realPceCard, /class="us-macro-line/);
+  assert.doesNotMatch(realPceCard, /class="us-macro-bar/);
 });
 
 

@@ -41,31 +41,17 @@
           { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true },
           { "id": "yoy", "label": "同比", "units": "pc1", "unit": "%", "precision": 1, "signed": true }
         ] },
-        { "id": "headline-pce", "title": "总体 PCE", "seriesId": "PCEPI", "step": "02", "tag": "02 锚点", "dimension": "01 最终锚点 · 美联储盯的「价」降温了吗？", "readings": [
+        { "id": "headline-pce", "title": "总体 PCE", "seriesId": "PCEPI", "step": "01", "tag": "01 锚点", "dimension": "01 最终锚点 · 美联储盯的「价」降温了吗？", "readings": [
           { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true },
           { "id": "yoy", "label": "同比", "units": "pc1", "unit": "%", "precision": 1, "signed": true }
         ] },
-        { "id": "core-cpi", "title": "核心 CPI", "seriesId": "CPILFESL", "home": true, "step": "03", "tag": "03 先行", "dimension": "02 月中先行 · 下月底的核心 PCE 会往哪走？", "readings": [
+        { "id": "core-cpi", "title": "核心 CPI", "seriesId": "CPILFESL", "home": true, "step": "02", "tag": "02 先行", "dimension": "02 月中先行 · 下月底的核心 PCE 会往哪走？", "readings": [
           { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true },
           { "id": "yoy", "label": "同比", "units": "pc1", "unit": "%", "precision": 1, "signed": true }
         ] },
-        { "id": "cpi", "title": "总体 CPI", "seriesId": "CPIAUCSL", "step": "03", "tag": "03 先行", "dimension": "02 月中先行 · 下月底的核心 PCE 会往哪走？", "readings": [
+        { "id": "cpi", "title": "总体 CPI", "seriesId": "CPIAUCSL", "step": "02", "tag": "02 先行", "dimension": "02 月中先行 · 下月底的核心 PCE 会往哪走？", "readings": [
           { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true },
           { "id": "yoy", "label": "同比", "units": "pc1", "unit": "%", "precision": 1, "signed": true }
-        ] },
-        { "id": "core-ppi", "title": "核心 PPI", "seriesId": "PPIFES", "step": "04", "tag": "04 先行", "dimension": "02 月中先行 · 下月底的核心 PCE 会往哪走？", "readings": [
-          { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true },
-          { "id": "yoy", "label": "同比", "units": "pc1", "unit": "%", "precision": 1, "signed": true }
-        ] },
-        { "id": "ppi", "title": "总体 PPI", "seriesId": "PPIFIS", "step": "04", "tag": "04 先行", "dimension": "02 月中先行 · 下月底的核心 PCE 会往哪走？", "readings": [
-          { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true },
-          { "id": "yoy", "label": "同比", "units": "pc1", "unit": "%", "precision": 1, "signed": true }
-        ] },
-        { "id": "real-pce", "title": "实际消费 (Real PCE)", "seriesId": "PCEC96", "home": true, "step": "05", "tag": "05 消费量", "dimension": "03 量价与收入校验 · 是真消费，还是只涨价不增量？", "readings": [
-          { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true }
-        ] },
-        { "id": "real-dpi", "title": "实际可支配收入 (Real DPI)", "seriesId": "DSPIC96", "step": "06", "tag": "06 真收入", "dimension": "03 量价与收入校验 · 是真消费，还是只涨价不增量？", "readings": [
-          { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true }
         ] }
       ]
     },
@@ -73,23 +59,29 @@
       "id": "growth",
       "title": "增长",
       "metrics": [
-        { "id": "retail-control", "title": "零售销售控制组", "seriesId": "RSXFS", "subtract": ["RSMVPD", "RSGASS", "RSBMGESD"], "home": true, "step": "01", "tag": "01 商品拐点", "dimension": "01 商品消费拐点 · 剔除油价与大件噪音，日常商品与电商消费还稳吗？", "readings": [
-          { "id": "mom", "label": "季调环比", "units": "pch", "unit": "%", "precision": 1, "signed": true }
-        ] },
-        { "id": "ism-services-pmi", "title": "ISM 服务业 PMI", "source": "ISM", "seriesId": "ISM_SVC_PMI", "ismKey": "pmi", "home": true, "step": "02", "tag": "02 服务景气", "dimension": "02 服务业预警 · 整体景气、新订单后劲与成本压力如何？", "readings": [
-          { "id": "level", "label": "总指数", "units": "lin", "unit": "", "precision": 1, "signed": false }
-        ] },
-        { "id": "ism-services-new-orders", "title": "ISM 服务业新订单", "source": "ISM", "seriesId": "ISM_SVC_NEWORD", "ismKey": "new_orders", "step": "02", "tag": "02 服务需求", "dimension": "02 服务业预警 · 整体景气、新订单后劲与成本压力如何？", "readings": [
-          { "id": "level", "label": "新订单", "units": "lin", "unit": "", "precision": 1, "signed": false }
-        ] },
-        { "id": "ism-services-prices", "title": "ISM 服务业价格支付", "source": "ISM", "seriesId": "ISM_SVC_PRICES", "ismKey": "prices", "home": true, "step": "03", "tag": "03 服务成本", "dimension": "02 服务业预警 · 整体景气、新订单后劲与成本压力如何？", "readings": [
-          { "id": "level", "label": "价格支付", "units": "lin", "unit": "", "precision": 1, "signed": false }
-        ] },
-        { "id": "real-gdp", "title": "实际 GDP", "seriesId": "A191RL1Q225SBEA", "frequency": "quarterly", "home": true, "step": "04", "tag": "04 经济总账", "dimension": "03 经济增长总账 · 实际 GDP 环比折年率 vs GDPNow 实时预测", "readings": [
+        { "id": "real-gdp", "title": "实际 GDP", "seriesId": "A191RL1Q225SBEA", "frequency": "quarterly", "home": true, "step": "01", "tag": "01 经济总账", "dimension": "01 经济增长总账 · 实际 GDP 环比折年率 vs GDPNow 实时预测", "readings": [
           { "id": "saar", "label": "环比折年率", "units": "lin", "unit": "%", "precision": 1, "signed": true }
         ] },
-        { "id": "gdpnow", "title": "GDPNow 实时预测", "seriesId": "GDPNOW", "frequency": "quarterly", "step": "04", "tag": "04 实时预测", "dimension": "03 经济增长总账 · 实际 GDP 环比折年率 vs GDPNow 实时预测", "readings": [
+        { "id": "gdpnow", "title": "GDPNow 实时预测", "seriesId": "GDPNOW", "frequency": "quarterly", "step": "01", "tag": "01 实时预测", "dimension": "01 经济增长总账 · 实际 GDP 环比折年率 vs GDPNow 实时预测", "readings": [
           { "id": "saar", "label": "实时预测", "units": "lin", "unit": "%", "precision": 1, "signed": true }
+        ] },
+        { "id": "real-pce", "title": "实际消费 (Real PCE)", "seriesId": "PCEC96", "home": true, "step": "02", "tag": "02 消费量", "dimension": "02 真实消费与收入 · 剔除涨价后的消费量与收入底气", "readings": [
+          { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true }
+        ] },
+        { "id": "real-dpi", "title": "实际可支配收入 (Real DPI)", "seriesId": "DSPIC96", "step": "02", "tag": "02 真收入", "dimension": "02 真实消费与收入 · 剔除涨价后的消费量与收入底气", "readings": [
+          { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true }
+        ] },
+        { "id": "retail-control", "title": "零售销售控制组", "seriesId": "RSXFS", "subtract": ["RSMVPD", "RSGASS", "RSBMGESD"], "home": true, "step": "03", "tag": "03 商品拐点", "dimension": "03 商品消费拐点 · 剔除油价与大件噪音，日常商品与电商消费还稳吗？", "readings": [
+          { "id": "mom", "label": "季调环比", "units": "pch", "unit": "%", "precision": 1, "signed": true }
+        ] },
+        { "id": "ism-services-pmi", "title": "ISM 服务业 PMI", "source": "ISM", "seriesId": "ISM_SVC_PMI", "ismKey": "pmi", "home": true, "step": "04", "tag": "04 服务景气", "dimension": "04 服务业预警 · 整体景气、新订单后劲与成本压力如何？", "readings": [
+          { "id": "level", "label": "总指数", "units": "lin", "unit": "", "precision": 1, "signed": false }
+        ] },
+        { "id": "ism-services-new-orders", "title": "ISM 服务业新订单", "source": "ISM", "seriesId": "ISM_SVC_NEWORD", "ismKey": "new_orders", "step": "04", "tag": "04 服务需求", "dimension": "04 服务业预警 · 整体景气、新订单后劲与成本压力如何？", "readings": [
+          { "id": "level", "label": "新订单", "units": "lin", "unit": "", "precision": 1, "signed": false }
+        ] },
+        { "id": "ism-services-prices", "title": "ISM 服务业价格支付", "source": "ISM", "seriesId": "ISM_SVC_PRICES", "ismKey": "prices", "home": true, "step": "04", "tag": "04 服务成本", "dimension": "04 服务业预警 · 整体景气、新订单后劲与成本压力如何？", "readings": [
+          { "id": "level", "label": "价格支付", "units": "lin", "unit": "", "precision": 1, "signed": false }
         ] }
       ]
     }
