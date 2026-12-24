@@ -564,10 +564,9 @@
         </div>`;
     } else if (metric.id === "retail-control" && activeReading) {
       const avg3 = computePctAverage(activeReading, 3);
-      const { ann3 } = computeAnnualizedRate(activeReading);
       const revText = formatRevision(activeReading);
-      status = evaluateStatus("retail-control", activeReading);
-      statsHtml = `<span class="us-macro-inline-stat is-highlight">3M均 <b>${escapeHtml(avg3 ? `${avg3.text}${ann3 ? ` (年化${ann3.text})` : ""}` : "—")}</b></span>
+      status = { label: "名义高频参考", tone: "is-muted" };
+      statsHtml = `<span class="us-macro-inline-stat is-highlight">3M均 <b>${escapeHtml(avg3 ? avg3.text : "—")}</b></span>
         <span class="us-macro-inline-stat">上月修正 <b>${escapeHtml(revText)}</b></span>`;
       guideBodyHtml = `<div class="us-macro-nfp-norms">
           <span>标尺分区</span>
@@ -802,7 +801,10 @@
     const pceUrl = pceMetric.sourceUrl || `https://fred.stlouisfed.org/series/${pceMetric.seriesId}`;
     const dpiUrl = dpiMetric.sourceUrl || `https://fred.stlouisfed.org/series/${dpiMetric.seriesId}`;
     const status = evaluateStatus("real-pce", pceR);
-    const guideHtml = `<span class="us-macro-bridge-note">量价与收入校验：Real PCE 是剔除涨价后的真实消费支出环比，对照 Real DPI（税后真收入）判断是否只涨价不增量（留意一次性医保退费等非经常项）。</span>`;
+    const { ann3, ann6 } = pceR ? computeAnnualizedRate(pceR) : { ann3: null, ann6: null };
+    const statsHtml = pceR ? `<span class="us-macro-inline-stat is-highlight">近3M年化 <b>${escapeHtml(ann3 ? ann3.text : "—")}</b></span>
+      <span class="us-macro-inline-stat is-highlight">近6M年化 <b>${escapeHtml(ann6 ? ann6.text : "—")}</b></span>` : "";
+    const guideHtml = `<span class="us-macro-bridge-note">量价与收入校验：Real PCE 是剔除涨价后的真实消费支出环比，对照 Real DPI（税后真收入）判断是否只涨价不增量；近3M/6M年化可直接对照 01 的 +2.2% 增长中枢。</span>`;
 
     return `<article class="us-macro-chart-card" id="metric-real-pce" data-metric-id="real-pce">
       <div class="us-macro-chart-top">
@@ -818,7 +820,7 @@
           <a class="us-macro-fred-link" href="${escapeHtml(dpiUrl)}" target="_blank" rel="noopener noreferrer">DSPIC96 ↗</a>
         </div>
       </div>
-      ${statusAndGuideHtml("real-pce", status, "", guideHtml)}
+      ${statusAndGuideHtml("real-pce", status, statsHtml, guideHtml)}
       <div class="us-macro-chart-bar">
         ${tabsHtml}
         <span class="us-macro-chart-readout" data-chart-readout data-default-readout="${escapeHtml(defaultReadout)}">${escapeHtml(defaultReadout)}</span>
@@ -952,12 +954,11 @@
           <dd><span class="us-macro-readings">
             <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-primary-dot"></i>总指数</small><strong>${escapeHtml(pReading?.actual ?? "—")}</strong></span>
             <span class="us-macro-reading"><small><i class="us-macro-legend-dot is-secondary-dot"></i>新订单</small><strong>${escapeHtml(oReading?.actual ?? "—")}</strong></span>
-            ${prReading ? `<span class="us-macro-reading"><small>价格支付</small><strong>${escapeHtml(prReading.actual ?? "—")}</strong></span>` : ""}
           </span></dd>
         </dl>
         <a class="us-macro-fred-link" href="${escapeHtml(ismUrl)}" target="_blank" rel="noopener noreferrer">ISM 官网 ↗</a>
       </div>
-      ${statusAndGuideHtml("ism-services-pmi", status, "", guideHtml)}
+      ${statusAndGuideHtml("ism-services-pmi", status ? { ...status, tone: isPricesTab ? status.tone : "is-muted" } : null, "", guideHtml)}
       <div class="us-macro-chart-bar">
         <div class="us-macro-reading-tabs" role="tablist">
           <button type="button" class="us-macro-tab${!isPricesTab ? " is-active" : ""}" data-macro-reading="activity" data-metric-id="${tabKey}">景气与后劲（总指数 × 新订单）</button>
@@ -1074,7 +1075,7 @@
     const gdpUrl = gdpMetric.sourceUrl || `https://fred.stlouisfed.org/series/${gdpMetric.seriesId}`;
     const coreGdpUrl = coreGdpMetric?.sourceUrl || (coreGdpMetric ? `https://fred.stlouisfed.org/series/${coreGdpMetric.seriesId}` : null);
     const nowUrl = nowMetric.sourceUrl || `https://fred.stlouisfed.org/series/${nowMetric.seriesId}`;
-    const status = evaluateStatus("gdp", isPdfpTab ? cReading : (nReading?.actual != null ? nReading : gReading));
+    const status = evaluateStatus("gdp", cReading?.actual != null ? cReading : gReading);
     const statsHtml = `<span class="us-macro-inline-stat">中枢 <b>+2.2%</b></span>`;
     const guideHtml = `<div class="us-macro-nfp-norms">
         <span>切分区间</span>
@@ -1261,10 +1262,18 @@
         </div>
       </div>`;
       const visibleGroups = activeSection === "all" ? groupCards : groupCards.filter(item => item.group.id === activeSection);
-      const sectionsHtml = visibleGroups.map(({ group, cards }) => `<section class="us-macro-detail-group" id="macro-${escapeHtml(group.id)}">
-        <header class="us-macro-detail-group-head"><h2>${escapeHtml(group.title)}</h2><span class="us-macro-group-count">${cards.length} 张图表</span></header>
-        <div class="us-macro-detail-grid">${cards.join("")}</div>
-      </section>`).join("");
+      const sectionsHtml = visibleGroups.map(({ group, cards }) => {
+        const bodyHtml = group.id === "growth" && cards.length >= 4
+          ? `<div class="us-macro-tier-head"><span class="us-macro-tier-title">真实硬数据 · 定大方向</span><span class="us-macro-tier-note">剔除通胀后的 Real 口径，同一把年化尺子对照</span></div>
+            <div class="us-macro-detail-grid">${cards.slice(0, 2).join("")}</div>
+            <div class="us-macro-tier-head is-secondary"><span class="us-macro-tier-title">高频前瞻 · 辅助参考</span><span class="us-macro-tier-note">填补月底 Real PCE 出炉前的空窗，不作最终定性</span></div>
+            <div class="us-macro-detail-grid is-secondary">${cards.slice(2).join("")}</div>`
+          : `<div class="us-macro-detail-grid">${cards.join("")}</div>`;
+        return `<section class="us-macro-detail-group" id="macro-${escapeHtml(group.id)}">
+          <header class="us-macro-detail-group-head"><h2>${escapeHtml(group.title)}</h2><span class="us-macro-group-count">${cards.length} 张图表</span></header>
+          ${bodyHtml}
+        </section>`;
+      }).join("");
       root.querySelector("[data-us-macro-groups]").innerHTML = signalStrip + toolbar + sectionsHtml;
       scrollToHashOnce();
     }
