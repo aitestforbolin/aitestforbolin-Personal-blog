@@ -291,22 +291,8 @@
 
     const deltaSign = sum.focusDeltaBps > 0 ? `+${sum.focusDeltaBps}bp` : sum.focusDeltaBps < 0 ? `${sum.focusDeltaBps}bp` : "持平";
     const lrDelta = sum.longerRunDeltaBps > 0 ? `较上期 +${sum.longerRunDeltaBps}bp` : sum.longerRunDeltaBps < 0 ? `较上期 ${sum.longerRunDeltaBps}bp` : "与上期持平";
-    const headlineCls =
-      sum.stance === "dovish"
-        ? "sep-headline-box sep-headline-box--dovish"
-        : sum.stance === "neutral"
-          ? "sep-headline-box sep-headline-box--neutral"
-          : "sep-headline-box";
 
     container.innerHTML = `
-      <div class="${headlineCls}">
-        <div class="sep-headline-top">
-          <span class="${stancePillClass(sum.stance)}">${esc(sum.stanceLabel)}</span>
-          <span style="font-size:0.82rem;color:var(--muted);">一分钟速读 · 无需重读原文</span>
-        </div>
-        <p class="sep-headline-text">${esc(sum.headline)}</p>
-      </div>
-
       <div class="sep-kpi-grid">
         <div class="sep-kpi">
           <div class="sep-kpi-label">${esc(sum.focusYear)} 年利率中位数</div>
@@ -329,10 +315,6 @@
           <div class="sep-kpi-sub">全区间 ${esc(sum.focusRange)}%</div>
         </div>
       </div>
-
-      <ul class="sep-takeaways">
-        ${sum.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}
-      </ul>
 
       <div class="sep-subhead">
         <h3>点阵图（FOMC 官员利率预期分布）</h3>
