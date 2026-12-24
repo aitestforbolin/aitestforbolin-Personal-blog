@@ -30,10 +30,6 @@
         { "id": "jolts", "title": "职位空缺数（JOLTS）", "seriesId": "JTSJOL", "step": "04", "tag": "04 需求", "dimension": "03–04 需求与增量 · 新增够不够强？企业还想不想招人？", "readings": [
           { "id": "level", "label": "当月空缺", "units": "lin", "unit": "万人", "scale": 0.1, "precision": 1, "signed": false },
           { "id": "vu-ratio", "label": "空缺/失业比", "units": "lin", "unit": "个", "divideBy": "UNEMPLOY", "precision": 2, "signed": false }
-        ] },
-        { "id": "earnings", "title": "平均时薪", "seriesId": "CES0500000003", "step": "05", "tag": "05 价格", "dimension": "05 滞后验证 · 用工成本与消费能力向通胀传导了吗？", "readings": [
-          { "id": "mom", "label": "环比", "units": "pch", "unit": "%", "precision": 1, "signed": true },
-          { "id": "yoy", "label": "同比", "units": "pc1", "unit": "%", "precision": 1, "signed": true }
         ] }
       ]
     },

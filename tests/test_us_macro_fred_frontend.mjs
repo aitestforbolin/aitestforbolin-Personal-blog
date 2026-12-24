@@ -54,10 +54,10 @@ test("detail page uses the same scope and only reads existing history when the W
   await new Promise(setImmediate);
   assert.match(app.updated.textContent, /历史数据 · 自动更新待接通/);
   assert.match(app.grid.innerHTML, /\+16.5 万人/);
-  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 12);
+  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 11);
   assert.match(app.grid.innerHTML, /class="us-macro-signal-strip"/);
-  assert.match(app.grid.innerHTML, /全部 \(12\)/);
-  assert.match(app.grid.innerHTML, /就业 \(5\)/);
+  assert.match(app.grid.innerHTML, /全部 \(11\)/);
+  assert.match(app.grid.innerHTML, /就业 \(4\)/);
   assert.match(app.grid.innerHTML, /通胀 \(4\)/);
   assert.match(app.grid.innerHTML, /增长 \(3\)/);
   assert.match(app.grid.innerHTML, /展开标尺/);
@@ -145,7 +145,7 @@ test("home links each metric to detail anchor and detail page renders 12 unified
     return { ok: true, json: async () => liveWithHistory };
   } });
   await new Promise(setImmediate);
-  assert.equal((grid.innerHTML.match(/<svg class="us-macro-svg"/g) || []).length, 12);
+  assert.equal((grid.innerHTML.match(/<svg class="us-macro-svg"/g) || []).length, 11);
   assert.match(grid.innerHTML, /class="us-macro-guide-body" hidden/);
   assert.match(grid.innerHTML, /class="us-macro-status-pill /);
   assert.match(grid.innerHTML, /is-dual-left/);
@@ -192,7 +192,7 @@ test("home links each metric to detail anchor and detail page renders 12 unified
   assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/A191RL1Q225SBEA/);
   assert.match(grid.innerHTML, /https:\/\/fred\.stlouisfed\.org\/series\/GDPNOW/);
   assert.match(grid.innerHTML, /2026年10月17日/);
-  assert.match(grid.innerHTML, /data-macro-reading="yoy"/);
+  assert.match(grid.innerHTML, /data-macro-reading="core:yoy"/);
 
   // 交互校验：切换到 ISM 价格支付 Tab、过滤增长板块（3 张卡）与全局展开标尺
   assert.ok(clickHandler);
@@ -246,36 +246,33 @@ test("nfp dynamically computes 3-month and 12-month averages and shows historica
   }
 });
 
-test("earnings defaults to YoY chart with 3.0% cold and 3.5% warm dashed reference lines", async () => {
+test("employment renders four cards in 2x2 order (claims, unemployment, nfp, jolts) and omits earnings", async () => {
   const grid = { innerHTML: "" }, updated = { textContent: "" }, quality = { textContent: "" };
   const root = { querySelector(selector) { return selector === "[data-us-macro-updated]" ? updated : selector === "[data-us-macro-quality]" ? quality : grid; } };
   const document = { hidden: false, querySelector(selector) { return selector === "[data-us-macro-page]" ? root : null; }, addEventListener() {} };
-  const wageHistory = [
-    { period: "2026-08-01", value: 3.1, actual: "+3.1%" },
-    { period: "2026-09-01", value: 3.3, actual: "+3.3%" },
-    { period: "2026-10-01", value: 3.6, actual: "+3.6%" },
-  ];
   const live = {
     schemaVersion: 3, status: "healthy", lastSuccessAt: "2026-12-15T08:17:00Z",
-    groups: config.groups.map(group => ({ ...group, metrics: group.metrics.map(metric => ({
-      ...metric, sourceUrl: `https://fred.stlouisfed.org/series/${metric.seriesId}`,
-      readings: metric.readings.map(reading => ({
-        ...reading, actual: reading.id === "yoy" ? "+3.6%" : "+0.3%", period: "2026-10-01", status: "ok",
-        history: metric.id === "earnings" ? wageHistory : [],
+    groups: config.groups.map(group => ({ ...group, metrics: [
+      ...group.metrics.map(metric => ({
+        ...metric, sourceUrl: `https://fred.stlouisfed.org/series/${metric.seriesId}`,
+        readings: metric.readings.map(reading => ({
+          ...reading, actual: "+0.3%", period: "2026-10-01", status: "ok", history: [],
+        })),
       })),
-    })) })),
+      ...(group.id === "employment" ? [{ id: "earnings", title: "平均时薪", seriesId: "CES0500000003", readings: [{ id: "yoy", label: "同比", actual: "+3.0%", period: "2026-10-01", status: "ok", history: [] }] }] : []),
+    ] })),
   };
   vm.runInNewContext(source, { document, Intl, Date, AbortSignal, setInterval() {}, async fetch(url) {
     if (url.endsWith("us-macro-config.json")) return { ok: true, json: async () => config };
     return { ok: true, json: async () => live };
   } });
   await new Promise(setImmediate);
-  assert.match(grid.innerHTML, /class="us-macro-tab is-active" data-macro-reading="yoy" data-metric-id="earnings"/);
-  assert.match(grid.innerHTML, /us-macro-ref-line is-warm/);
-  assert.match(grid.innerHTML, /us-macro-ref-line is-cold/);
-  assert.match(grid.innerHTML, /3\.5% 偏热/);
-  assert.match(grid.innerHTML, /3\.0% 偏冷/);
-  assert.match(grid.innerHTML, /3\.0%–3\.5% 舒适均衡区/);
+  const idxClaims = grid.innerHTML.indexOf('id="metric-initial-claims"');
+  const idxUnemp = grid.innerHTML.indexOf('id="metric-unemployment"');
+  const idxNfp = grid.innerHTML.indexOf('id="metric-nfp"');
+  const idxJolts = grid.innerHTML.indexOf('id="metric-jolts"');
+  assert.ok(idxClaims > -1 && idxClaims < idxUnemp && idxUnemp < idxNfp && idxNfp < idxJolts);
+  assert.equal(grid.innerHTML.indexOf('id="metric-earnings"'), -1);
 });
 
 
