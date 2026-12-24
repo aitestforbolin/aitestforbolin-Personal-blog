@@ -240,11 +240,13 @@ test("scheduled event collects with no browser visit; overdue invocations remain
   assert.equal(body.error, "sync_overdue");
 });
 
-test("next planned synchronization skips Saturday and Sunday in Shanghai", () => {
+test("next planned synchronization supports dual daily hours and skips UTC weekends", () => {
   assert.equal(nextSyncAt("2026-12-19T15:32:00Z", config.schedule), "2026-12-21T15:32:00.000Z");
-  assert.equal(nextSyncAt("2026-12-18T15:32:00Z", config.schedule), "2026-12-21T15:32:00.000Z");
+  assert.equal(nextSyncAt("2026-12-18T15:32:00Z", config.schedule), "2026-12-18T22:32:00.000Z");
+  assert.equal(nextSyncAt("2026-12-18T22:32:00Z", config.schedule), "2026-12-21T15:32:00.000Z");
   assert.equal(nextSyncAt("2026-12-15T15:31:00Z", config.schedule), "2026-12-15T15:32:00.000Z");
-  assert.equal(config.schedule.cron, "32 15 * * 2-6");
+  assert.equal(nextSyncAt("2026-12-15T15:32:00Z", config.schedule), "2026-12-15T22:32:00.000Z");
+  assert.equal(config.schedule.cron, "32 15,22 * * 2-6");
 });
 
 test("collects chronological history and auto-upgrades legacy snapshots once", async t => {
@@ -263,7 +265,7 @@ test("collects chronological history and auto-upgrades legacy snapshots once", a
   const before = calls.length;
   const upgraded = await (await worker.fetch(new Request("https://macro.example/"), env)).json();
   assert.ok(calls.length > before);
-  assert.equal(upgraded.snapshotVersion, 7);
+  assert.equal(upgraded.snapshotVersion, 8);
   assert.equal(upgraded.totalReadings, 28);
   const afterUpgrade = calls.length;
   await worker.fetch(new Request("https://macro.example/"), env);

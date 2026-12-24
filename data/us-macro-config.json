@@ -2,9 +2,10 @@
   "schemaVersion": 1,
   "workerUrl": "https://us-macro-data.sth9z8wwrp.workers.dev/",
   "schedule": {
-    "label": "周一至周五23:32",
+    "label": "工作日23:32 / 次日06:32",
     "timeZone": "Asia/Shanghai",
-    "cron": "32 15 * * 2-6",
+    "cron": "32 15,22 * * 2-6",
+    "utcHours": [15, 22],
     "utcHour": 15,
     "utcMinute": 32,
     "utcWeekdays": [1, 2, 3, 4, 5]

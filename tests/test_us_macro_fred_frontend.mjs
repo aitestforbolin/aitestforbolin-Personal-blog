@@ -46,7 +46,7 @@ test("home shows three groups, ten flagship metrics and twelve actual values", a
   assert.match(app.grid.innerHTML, /2026年10月/);
   assert.match(app.grid.innerHTML, /\+16.5 万人/);
   assert.doesNotMatch(app.grid.innerHTML, /预期|前值|经济增长|趋势/);
-  assert.match(app.updated.textContent, /FRED & ISM · 周一至周五23:32同步/);
+  assert.match(app.updated.textContent, /FRED & ISM · 工作日23:32 \/ 次日06:32同步/);
 });
 
 test("detail page uses the same scope and only reads existing history when the Worker is unavailable", async () => {

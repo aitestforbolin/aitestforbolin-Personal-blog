@@ -5,8 +5,8 @@ compatibility_date = "2026-12-15"
 workers_dev = true
 
 [triggers]
-# UTC 周一至周五 15:32，即北京时间周一至周五 23:32。
-crons = ["32 15 * * 2-6"]
+# UTC 周一至周五 15:32 与 22:32，即北京时间周一至周五 23:32 及次日 06:32（仅占 1 条 Cron 配额）。
+crons = ["32 15,22 * * 2-6"]
 
 [[kv_namespaces]]
 binding = "MACRO_KV"

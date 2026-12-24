@@ -1,9 +1,9 @@
-// 用途：北京时间周一至周五23:32按配置同步 FRED 实际值，写入 KV 供网页读取。
+// 用途：按配置在美东工作日（北京时间23:32与次日06:32）同步 FRED/ISM 实际值，写入 KV 供网页读取。
 const CONFIG_URL = "https://raw.githubusercontent.com/aitestforbolin/aitestforbolin-Personal-blog/main/data/us-macro-config.json";
 const ISM_SEED_URL = "https://raw.githubusercontent.com/aitestforbolin/aitestforbolin-Personal-blog/main/data/us-macro-ism-seed.json";
 const ISM_REPORT_BASE = "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/";
 const SNAPSHOT_KEY = "us-macro:latest:v1";
-const SNAPSHOT_VERSION = 7;
+const SNAPSHOT_VERSION = 8;
 const HISTORY_LIMIT = 24;
 const HISTORY_LIMIT_WEEKLY = 104;
 const VALID_UNITS = new Set(["lin", "chg", "ch1", "pch", "pc1", "pca", "cch", "cca", "log"]);
@@ -35,10 +35,19 @@ async function getJson(url) {
   }
 }
 
+function scheduleUtcHours(schedule) {
+  const raw = Array.isArray(schedule?.utcHours) && schedule.utcHours.length
+    ? schedule.utcHours
+    : Number.isInteger(schedule?.utcHour) ? [schedule.utcHour] : [];
+  if (!raw.length || raw.some(hour => !Number.isInteger(hour) || hour < 0 || hour > 23)) return [];
+  return [...new Set(raw)].sort((a, b) => a - b);
+}
+
 export function validateConfig(config) {
   if (config?.schemaVersion !== 1 || !Array.isArray(config.groups) || !config.groups.length) throw new SourceError("invalid_config");
   const schedule = config.schedule;
-  if (!schedule?.label || !Number.isInteger(schedule.utcHour) || schedule.utcHour < 0 || schedule.utcHour > 23 || !Number.isInteger(schedule.utcMinute) || schedule.utcMinute < 0 || schedule.utcMinute > 59 || !Array.isArray(schedule.utcWeekdays) || !schedule.utcWeekdays.length || schedule.utcWeekdays.some(day => !Number.isInteger(day) || day < 0 || day > 6)) throw new SourceError("invalid_schedule");
+  const utcHours = scheduleUtcHours(schedule);
+  if (!schedule?.label || !utcHours.length || !Number.isInteger(schedule.utcMinute) || schedule.utcMinute < 0 || schedule.utcMinute > 59 || !Array.isArray(schedule.utcWeekdays) || !schedule.utcWeekdays.length || schedule.utcWeekdays.some(day => !Number.isInteger(day) || day < 0 || day > 6)) throw new SourceError("invalid_schedule");
   const ids = new Set(), groups = new Set();
   let count = 0, hasIsm = false;
   for (const group of config.groups) {
@@ -68,9 +77,13 @@ export function validateConfig(config) {
 // 按实际计划计算下一次执行时间，周六与周日不会触发停更判断。
 export function nextSyncAt(checkedAt, schedule) {
   const start = new Date(checkedAt);
+  const utcHours = scheduleUtcHours(schedule);
+  if (!utcHours.length) throw new SourceError("invalid_schedule");
   for (let offset = 0; offset <= 7; offset += 1) {
-    const candidate = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate() + offset, schedule.utcHour, schedule.utcMinute));
-    if (candidate > start && schedule.utcWeekdays.includes(candidate.getUTCDay())) return candidate.toISOString();
+    for (const hour of utcHours) {
+      const candidate = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate() + offset, hour, schedule.utcMinute));
+      if (candidate > start && schedule.utcWeekdays.includes(candidate.getUTCDay())) return candidate.toISOString();
+    }
   }
   throw new SourceError("invalid_schedule");
 }
