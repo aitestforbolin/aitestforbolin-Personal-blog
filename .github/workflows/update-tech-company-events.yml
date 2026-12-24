@@ -10,9 +10,7 @@ on:
       - data/tech-company-events-curated.json
       - scripts/update_tech_company_events.py
       - .github/workflows/update-tech-company-events.yml
-  schedule:
-    # 05:50 Asia/Shanghai every day; refreshes events before the 07:00 briefing.
-    - cron: "50 21 * * *"
+  # 定时触发已迁移至 Cloudflare Worker（trigger-market-briefing，复用早报采集时刻），此处仅保留手动与配置变更触发。
   workflow_dispatch:
 
 # 声明任务执行所需的仓库与部署权限。

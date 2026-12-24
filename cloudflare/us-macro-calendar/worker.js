@@ -38,7 +38,7 @@ const SERIES = {
       "PCE Price Index m/m": "总体PCE环比",
       "PCE Price Index y/y": "总体PCE同比",
       "Personal Spending m/m": "个人消费支出(PCE)环比",
-      "Personal Income m/m": "个人收入(DPI)环比"
+      "Personal Income m/m": "个人收入环比"
     }
   ],
   "NFP": [
@@ -250,11 +250,73 @@ export async function buildPayload(rows, now = new Date()) {
     sourcePolicy: "Forex Factory weekly JSON: USD Medium/High events plus all dashboard-tracked indicators; schedule, Forecast and Previous only.", events };
 }
 
+const STALE_CACHE_SECONDS = 172800; // 48 hours
+
 // 统一生成带跨域与缓存响应头的 JSON 返回值。
 function jsonResponse(body, status, cacheControl) {
   return new Response(JSON.stringify(body), { status, headers: {
     ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": cacheControl,
   } });
+}
+
+class CalendarError extends Error {
+  constructor(code, detail = "") { super(code); this.code = code; this.detail = detail; }
+}
+
+// 校验备用旧日历是否仍在 48 小时有效窗口内，避免跨周展示已过期的旧日历。
+function isStaleBackupValid(payload, nowMs = Date.now()) {
+  if (!payload || typeof payload.generatedAt !== "string") return false;
+  const generatedMs = Date.parse(payload.generatedAt);
+  if (!Number.isFinite(generatedMs) || nowMs - generatedMs > STALE_CACHE_SECONDS * 1000) return false;
+  if (Array.isArray(payload.events) && payload.events.length > 0) {
+    const latestEventMs = Math.max(...payload.events.map(e => Date.parse(e?.scheduledAt || "")).filter(Number.isFinite));
+    if (Number.isFinite(latestEventMs) && nowMs > latestEventMs + STALE_CACHE_SECONDS * 1000) return false;
+  }
+  return true;
+}
+
+async function fetchUpstreamOnce() {
+  let upstream;
+  try {
+    upstream = await fetch(UPSTREAM, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; PersonalMacroCalendar/3.0)", Accept: "application/json" },
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch (error) {
+    const isTimeout = error?.name === "TimeoutError" || error?.name === "AbortError";
+    throw new CalendarError(isTimeout ? "upstream_timeout" : "upstream_network_error", String(error?.message || ""));
+  }
+  if (!upstream.ok) {
+    if (upstream.body) await upstream.body.cancel();
+    throw new CalendarError(`upstream_http_${upstream.status}`, `HTTP ${upstream.status}`);
+  }
+  let raw;
+  try {
+    raw = await upstream.json();
+  } catch (error) {
+    throw new CalendarError("upstream_json_parse_error", String(error?.message || ""));
+  }
+  try {
+    return await buildPayload(raw);
+  } catch (error) {
+    throw new CalendarError("payload_build_error", String(error?.message || ""));
+  }
+}
+
+async function fetchUpstreamWithRetry() {
+  try {
+    return await fetchUpstreamOnce();
+  } catch (firstError) {
+    const retryable = firstError instanceof CalendarError && (
+      firstError.code === "upstream_timeout" ||
+      firstError.code === "upstream_network_error" ||
+      firstError.code === "upstream_http_429" ||
+      /^upstream_http_5\d\d$/.test(firstError.code)
+    );
+    if (!retryable) throw firstError;
+    await new Promise(resolve => setTimeout(resolve, 400));
+    return await fetchUpstreamOnce();
+  }
 }
 
 export default {
@@ -266,25 +328,60 @@ export default {
     }
     // One key per Worker host, regardless of path/query; cache-busting cannot bypass the edge cache.
     // 同一 Worker 主机共用缓存键，查询参数无法绕过边缘缓存。
-    const cacheKey = new Request(new URL(`/macro-calendar-${CACHE_VERSION}`, request.url).origin + `/macro-calendar-${CACHE_VERSION}`);
+    const origin = new URL(`/macro-calendar-${CACHE_VERSION}`, request.url).origin;
+    const cacheKey = new Request(`${origin}/macro-calendar-${CACHE_VERSION}`);
+    const staleKey = new Request(`${origin}/macro-calendar-stale-${CACHE_VERSION}`);
     const cache = caches.default;
-    let response = await cache.match(cacheKey);
-    // 缓存未命中时请求上游，转换成功后保存六小时边缘缓存。
+    let response = null;
+    try {
+      response = await cache.match(cacheKey);
+    } catch (error) {
+      console.warn(JSON.stringify({ event: "macro_calendar_cache_read_error", message: String(error?.message || error) }));
+    }
+
+    // 缓存未命中时请求上游（短暂失败重试一次），成功后分别写入 6 小时正常缓存与 48 小时备用缓存。
     if (!response) {
       try {
-        const upstream = await fetch(UPSTREAM, {
-          headers: { "User-Agent": "Mozilla/5.0 (compatible; PersonalMacroCalendar/3.0)", Accept: "application/json" },
-          signal: AbortSignal.timeout(15000),
-        });
-        if (!upstream.ok) throw new Error(`Upstream HTTP ${upstream.status}`);
-        const payload = await buildPayload(await upstream.json());
+        const payload = await fetchUpstreamWithRetry();
         response = jsonResponse(payload, 200, `public, max-age=300, s-maxage=${CACHE_SECONDS}`);
-        // Cache API uses s-maxage to retain the shared response for six hours.
-        await cache.put(cacheKey, response.clone());
-      // 上游失败时返回不可用状态，且不缓存错误响应。
-      } catch {
-        response = jsonResponse({ schemaVersion: 2, status: "unavailable", events: [],
-          message: "Forex Factory 日历暂时不可用，请稍后重试。" }, 502, "no-store");
+        // 缓存写入失败不影响已成功获取的日历返回。
+        try {
+          await cache.put(cacheKey, response.clone());
+          const staleResponse = jsonResponse(payload, 200, `public, max-age=300, s-maxage=${STALE_CACHE_SECONDS}`);
+          await cache.put(staleKey, staleResponse);
+        } catch (cacheError) {
+          console.warn(JSON.stringify({ event: "macro_calendar_cache_write_error", message: String(cacheError?.message || cacheError) }));
+        }
+      } catch (error) {
+        const code = error instanceof CalendarError ? error.code : "unknown_error";
+        const detail = error instanceof CalendarError ? error.detail : String(error?.message || error);
+        console.error(JSON.stringify({ event: "macro_calendar_upstream_error", error: code, detail }));
+
+        // 上游失败时尝试回退到 48 小时内有效周期的旧日历，并标注更新时间。
+        let fallbackPayload = null;
+        try {
+          const cachedStale = await cache.match(staleKey);
+          if (cachedStale) {
+            const candidate = await cachedStale.json();
+            if (isStaleBackupValid(candidate)) fallbackPayload = candidate;
+          }
+        } catch (staleError) {
+          console.warn(JSON.stringify({ event: "macro_calendar_stale_read_error", message: String(staleError?.message || staleError) }));
+        }
+
+        if (fallbackPayload) {
+          response = jsonResponse({
+            ...fallbackPayload,
+            status: "stale",
+            staleFallback: true,
+            lastUpdatedAt: fallbackPayload.generatedAt,
+            fallbackError: code,
+          }, 200, "public, max-age=60");
+        } else {
+          // 上游失败且无可用旧缓存时返回不可用状态，且不缓存错误响应。
+          response = jsonResponse({ schemaVersion: 2, status: "unavailable", error: code, events: [],
+            message: "Forex Factory 日历暂时不可用，请稍后重试。" }, 502, "no-store");
+        }
       }
     }
     return request.method === "HEAD" ? new Response(null, { status: response.status, headers: response.headers }) : response;

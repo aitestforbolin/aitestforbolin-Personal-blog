@@ -200,16 +200,22 @@ test("configuration source failure marks the stored snapshot stale without delet
   assert.equal(reading(stored, "cpi").actual, "+0.3%");
 });
 
-test("public GET initializes once and subsequent reads do not call FRED", async t => {
+test("public GET is strictly read-only and never triggers FRED collection", async t => {
   const { env, calls } = setup(t);
-  const first = await worker.fetch(new Request("https://macro.example/"), env);
-  assert.equal(first.status, 200);
+  // Before first scheduled sync, GET returns 503 awaiting_first_sync without calling upstream.
+  const empty = await worker.fetch(new Request("https://macro.example/"), env);
+  assert.equal(empty.status, 503);
+  assert.equal((await empty.json()).status, "awaiting_first_sync");
+  assert.equal(calls.length, 0);
+
+  // Populate KV via scheduled sync, then verify GET & HEAD read KV only.
+  await refresh(env);
   const count = calls.length;
-  const second = await worker.fetch(new Request("https://macro.example/?fresh=1"), env);
-  assert.equal(second.status, 200);
+  const first = await worker.fetch(new Request("https://macro.example/?fresh=1"), env);
+  assert.equal(first.status, 200);
   assert.equal(calls.length, count);
-  assert.equal((await second.json()).status, "healthy");
-  assert.equal(second.headers.get("Access-Control-Allow-Origin"), "*");
+  assert.equal((await first.json()).status, "healthy");
+  assert.equal(first.headers.get("Access-Control-Allow-Origin"), "*");
   const head = await worker.fetch(new Request("https://macro.example/", { method: "HEAD" }), env);
   assert.equal(await head.text(), "");
 });
@@ -248,7 +254,7 @@ test("next planned synchronization supports dual daily hours and skips UTC weeke
   assert.equal(config.schedule.cron, "32 15,22 * * 2-6");
 });
 
-test("collects chronological history and auto-upgrades legacy snapshots once", async t => {
+test("collects chronological history and GET never triggers refresh even on legacy snapshotVersion", async t => {
   const { env, values, calls } = setup(t);
   const first = await refresh(env);
   const cpi = reading(first, "cpi");
@@ -257,17 +263,38 @@ test("collects chronological history and auto-upgrades legacy snapshots once", a
   assert.deepEqual(cpi.history[0], { period: "2026-10-01", value: 0.3, actual: "+0.3%" });
   assert.equal(calls.find(url => url.searchParams.get("series_id") === "CPIAUCSL").searchParams.get("limit"), "28");
 
-  // Simulate an older KV snapshot version: first GET upgrades once, second GET reads KV only.
+  // Simulate an older KV snapshot version: GET must still read KV only without launching a refresh.
   const legacy = JSON.parse(values.get(key));
   delete legacy.snapshotVersion;
   values.set(key, JSON.stringify(legacy));
   const before = calls.length;
-  const upgraded = await (await worker.fetch(new Request("https://macro.example/"), env)).json();
-  assert.ok(calls.length > before);
-  assert.equal(upgraded.snapshotVersion, 8);
-  assert.equal(upgraded.totalReadings, 23);
-  const afterUpgrade = calls.length;
-  await worker.fetch(new Request("https://macro.example/"), env);
-  assert.equal(calls.length, afterUpgrade);
+  const resp = await worker.fetch(new Request("https://macro.example/"), env);
+  assert.equal(resp.status, 200);
+  assert.equal(calls.length, before);
+});
+
+test("global subrequest budget caps retries at 45 and ISM login redirect is classified", async t => {
+  const values = new Map(), calls = [];
+  const env = { FRED_API_KEY: "test-private-key", MACRO_KV: {
+    async get(name) { return values.has(name) ? JSON.parse(values.get(name)) : null; },
+    async put(name, value) { values.set(name, value); },
+  } };
+  t.mock.method(globalThis, "fetch", async input => {
+    const url = new URL(input);
+    calls.push(url);
+    if (url.hostname === "raw.githubusercontent.com") {
+      if (url.pathname.endsWith("us-macro-ism-seed.json")) return Response.json(ismSeed);
+      return Response.json(config);
+    }
+    if (url.hostname === "www.ismworld.org") {
+      return new Response("", { status: 302, headers: { Location: "https://ecommerce.ismworld.org/SSO/Login.aspx" } });
+    }
+    return new Response("CF 520", { status: 520 });
+  });
+  await refresh(env);
+  assert.ok(calls.length <= 45, `Expected <= 45 subrequests, got ${calls.length}`);
+  const check = JSON.parse(values.get("us-macro:check:v1"));
+  assert.ok(check.subrequestsUsed <= 45);
+  assert.equal(check.errorCounts.upstream_http_520 > 0, true);
 });
 

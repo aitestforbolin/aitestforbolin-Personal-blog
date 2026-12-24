@@ -31,7 +31,7 @@ test("USD High/Medium filtering, dashboard-tracked Low passthrough, SERIES group
   const pce = payload.events.find(event => event.legacy.title === "PCE");
   assert.equal(pce.metrics.length, 3);
   assert.ok(pce.metrics.some(m => m.label === "个人消费支出(PCE)环比"));
-  assert.ok(pce.metrics.some(m => m.label === "个人收入(DPI)环比"));
+  assert.ok(pce.metrics.some(m => m.label === "个人收入环比"));
   const claims = payload.events.find(event => event.legacy.title === "Jobless Claims");
   assert.equal(claims.title, "美国每周初请失业金");
   assert.equal(payload.events.some(event => event.title.includes("Crude Oil")), false);
@@ -74,6 +74,7 @@ test("edge cache reuses one normalized key across query strings, paths and HEAD"
     assert.equal(requests[0].url, "https://nfs.faireconomy.media/ff_calendar_thisweek.json");
     assert.ok(requests[0].options.headers["User-Agent"]);
     assert.ok(entries.has("https://calendar.example/macro-calendar-v2"));
+    assert.ok(entries.has("https://calendar.example/macro-calendar-stale-v2"));
     const options = await worker.fetch(new Request("https://calendar.example/", { method: "OPTIONS" }));
     assert.equal(options.status, 204);
     assert.equal(options.headers.get("Access-Control-Allow-Origin"), "*");
@@ -81,7 +82,7 @@ test("edge cache reuses one normalized key across query strings, paths and HEAD"
   } finally { globalThis.fetch = originalFetch; globalThis.caches = originalCaches; }
 });
 
-test("upstream HTTP, network and JSON failures return uncached 502 with CORS", async () => {
+test("upstream HTTP, network and JSON failures return uncached 502 with CORS when no stale backup exists", async () => {
   const originalFetch = globalThis.fetch, originalCaches = globalThis.caches;
   globalThis.caches = { default: { async match() {}, async put() { assert.fail("errors must never be cached"); } } };
   try {
@@ -91,7 +92,39 @@ test("upstream HTTP, network and JSON failures return uncached 502 with CORS", a
       assert.equal(response.status, 502);
       assert.equal(response.headers.get("Cache-Control"), "no-store");
       assert.equal(response.headers.get("Access-Control-Allow-Origin"), "*");
-      assert.equal((await response.json()).status, "unavailable");
+      const body = await response.json();
+      assert.equal(body.status, "unavailable");
+      assert.ok(body.error);
     }
+  } finally { globalThis.fetch = originalFetch; globalThis.caches = originalCaches; }
+});
+
+test("upstream failure falls back to valid 48h stale cache and cache write failure does not break 200", async () => {
+  const originalFetch = globalThis.fetch, originalCaches = globalThis.caches;
+  const entries = new Map();
+  const futureDate = new Date(Date.now() + 3600 * 1000).toISOString();
+  globalThis.caches = { default: { async match(key) { return entries.get(key.url)?.clone(); }, async put(key, response) { entries.set(key.url, response); } } };
+  globalThis.fetch = async () => Response.json([row({ date: futureDate })]);
+  try {
+    const ok = await worker.fetch(new Request("https://calendar.example/"));
+    assert.equal(ok.status, 200);
+    // Expire primary 6h cache while keeping 48h stale backup
+    entries.delete("https://calendar.example/macro-calendar-v2");
+    let attempts = 0;
+    globalThis.fetch = async () => { attempts += 1; return new Response("bad gateway", { status: 502 }); };
+    const staleResp = await worker.fetch(new Request("https://calendar.example/"));
+    assert.equal(attempts, 2); // retried once
+    assert.equal(staleResp.status, 200);
+    const staleBody = await staleResp.json();
+    assert.equal(staleBody.status, "stale");
+    assert.equal(staleBody.staleFallback, true);
+    assert.ok(staleBody.lastUpdatedAt);
+    assert.equal(staleBody.events.length, 1);
+
+    // Cache write error must not prevent returning freshly fetched calendar
+    globalThis.caches = { default: { async match() { return null; }, async put() { throw new Error("cache quota"); } } };
+    globalThis.fetch = async () => Response.json([row({ date: futureDate })]);
+    const writeErrResp = await worker.fetch(new Request("https://calendar.example/"));
+    assert.equal(writeErrResp.status, 200);
   } finally { globalThis.fetch = originalFetch; globalThis.caches = originalCaches; }
 });

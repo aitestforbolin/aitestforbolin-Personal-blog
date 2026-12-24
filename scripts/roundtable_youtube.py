@@ -5,6 +5,7 @@ from __future__ import annotations
 
 # 1. 依赖与输出契约配置：引入标准库与提示词，锁定上海时区、15分钟短视频阈值、gemini-4-hydrogen 模型及严格 JSON 结构。
 import json
+import os
 import re
 import time
 from datetime import datetime, timedelta, timezone
@@ -213,7 +214,7 @@ def layer_unavailable(exc, mode):
 
 # 4. 提取器初始化与 10 天缓存管理：加载并清理 10 天内的提炼缓存与每日调用统计，提供当日额度汇总和缓存持久化。
 class YoutubeExtractor:
-    def __init__(self, path, now, api_key, fetch_page=None, *, max_videos=6, retry_failed=False, retry_video_ids=None, sleeper=time.sleep, clock=time.monotonic, generate=None):
+    def __init__(self, path, now, api_key, fetch_page=None, *, max_videos=6, retry_failed=False, retry_video_ids=None, sleeper=time.sleep, clock=time.monotonic, generate=None, max_seconds=None):
         if not isinstance(max_videos, int) or not 0 <= max_videos <= 8:
             raise ValueError('Daily video limit must be 0..8')
         self.path, self.now, self.key = path, now, api_key
@@ -221,6 +222,7 @@ class YoutubeExtractor:
         self.retry_video_ids = set(retry_video_ids or [])
         self.sleep, self.clock, self.generate = sleeper, clock, generate or self._generate
         self.started = self.clock()
+        self.max_seconds = int(os.getenv('ROUNDTABLE_MAX_SECONDS', '1200')) if max_seconds is None else max_seconds
         self.last_end, self.stop_reason = None, ''
         self.unsupported_layers = set()
         self.stats = {
@@ -413,10 +415,14 @@ class YoutubeExtractor:
                     record['fallbackReason'] = mode + '_layer_unavailable'
                     mode = next_mode()
                     continue
-                if code in (429, 503) and retry < 2:
-                    self.sleep((15, 30)[retry])
-                    retry += 1
-                    continue
+                if code in (429, 500, 502, 503, 504) and retry < 2:
+                    delay = (15, 30)[retry]
+                    if self.max_seconds and (self.clock() - self.started + delay) >= self.max_seconds:
+                        self.stop_reason = f'已达到总耗时上限（{self.max_seconds}秒），停止重试以预留写稿窗口'
+                    else:
+                        self.sleep(delay)
+                        retry += 1
+                        continue
                 if code in (401, 403):
                     self.stop_reason = f'API 返回 {code}；认证失败，停止后续调用'
                 # 不输出原始 HTTP 异常正文，避免日志暴露密钥或整条请求。

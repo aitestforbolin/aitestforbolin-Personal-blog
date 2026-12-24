@@ -18,14 +18,18 @@ def assemble(comment, packet):
     if not isinstance(comment["view"], list) or not comment["view"]:
         raise ValueError("Commentary is missing")
 
-    usable = isinstance(packet, dict) and packet.get("tradingDate") == date
+    usable = (
+        isinstance(packet, dict)
+        and packet.get("tradingDate") == date
+        and (packet.get("previousTradingDate") in (None, previous))
+    )
 
     markets = packet.get("markets", []) if usable else []
 
-    # 只保留与 GPT 分析日期一致的美股行情
+    # 只保留与 GPT 分析最新交易日及上一交易日均严格一致的美股行情
     markets = [
         row for row in markets
-        if row.get("priceDate") == date
+        if row.get("priceDate") == date and row.get("previousCloseDate") == previous
     ]
 
     return {

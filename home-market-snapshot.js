@@ -17,7 +17,13 @@ const quoteTime = new Intl.DateTimeFormat("zh-CN", {
 });
 let connected = false;
 
-grid.replaceChildren(...markets.map(({symbol, name, unit, href}) => {
+function sourceLabel(source) {
+  return source === "cnbc" ? "CNBC" : "Yahoo Finance";
+}
+
+const sourceSummary = [...new Set(markets.map(({source}) => sourceLabel(source)))].join(" / ");
+
+grid.replaceChildren(...markets.map(({symbol, name, unit, source, href}) => {
   const link = document.createElement("a");
   link.className = "market-quote-card";
   link.href = href || ("https://finance.yahoo.com/quote/" + encodeURIComponent(symbol) + "/");
@@ -30,6 +36,7 @@ grid.replaceChildren(...markets.map(({symbol, name, unit, href}) => {
   detail.textContent = symbol;
   cards.set(symbol, {
     unit,
+    source: source || "yahoo",
     detail,
     value: link.querySelector(".market-quote-value"),
     change: link.querySelector(".market-quote-change"),
@@ -40,7 +47,7 @@ root.setAttribute("aria-busy", "false");
 
 function updateStatus() {
   const connection = connected ? "推送已连接" : "正在连接推送";
-  status.textContent = "Yahoo Finance · " + connection + " · " + quotes.size + "/" + markets.length + " 项有报价";
+  status.textContent = sourceSummary + " · " + connection + " · " + quotes.size + "/" + markets.length + " 项有报价";
 }
 
 function showQuote(quote, streamed = false) {
@@ -56,7 +63,8 @@ function showQuote(quote, streamed = false) {
   const formatted = quote.price.toLocaleString("en-US", {minimumFractionDigits: digits, maximumFractionDigits: digits});
   card.value.textContent = (card.unit === "USD" ? "$" : "") + formatted + (isYield ? "%" : "");
   card.detail.textContent = quote.symbol + " · " + quoteTime.format(quote.time);
-  card.detail.title = (streamed ? "Yahoo Finance 推送" : "Yahoo Finance 最新可用报价") + " · 北京时间";
+  const label = sourceLabel(card.source);
+  card.detail.title = (streamed ? label + " 推送" : label + " 最新可用报价") + " · 北京时间";
   const change = isYield ? quote.changeBp : quote.changePercent;
   card.change.textContent = Number.isFinite(change)
     ? (change > 0 ? "+" : "") + change.toFixed(isYield ? 1 : 2) + (isYield ? " bp" : "%")

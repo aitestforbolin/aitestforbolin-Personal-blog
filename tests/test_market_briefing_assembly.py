@@ -36,8 +36,28 @@ class AssemblyTests(unittest.TestCase):
         row = {"id": "SPX", "symbol": "^GSPC", "price": 100,
             "priceDate": "2026-12-02", "previousCloseDate": "2026-12-01",
             "changePercent": 1.23}
-        result = assemble(self.comment, {"tradingDate": "2026-12-02", "markets": [row]})
+        result = assemble(self.comment, {"tradingDate": "2026-12-02", "previousTradingDate": "2026-12-01", "markets": [row]})
         self.assertEqual(result["markets"][0], row)
+
+    def test_mismatched_previous_close_date_is_rejected(self):
+        good = {"id": "SPX", "symbol": "^GSPC", "price": 100,
+            "priceDate": "2026-12-02", "previousCloseDate": "2026-12-01",
+            "changePercent": 1.23}
+        bad = {"id": "SOX", "symbol": "^SOX", "price": 200,
+            "priceDate": "2026-12-02", "previousCloseDate": "2026-11-30",
+            "changePercent": -2.91}
+        result = assemble(self.comment, {
+            "tradingDate": "2026-12-02", "previousTradingDate": "2026-12-01",
+            "markets": [good, bad],
+        })
+        self.assertEqual(result["markets"], [good])
+        # Packet-level previousTradingDate mismatch drops all markets while preserving commentary.
+        bad_packet = assemble(self.comment, {
+            "tradingDate": "2026-12-02", "previousTradingDate": "2026-11-30",
+            "markets": [good],
+        })
+        self.assertEqual(bad_packet["markets"], [])
+        self.assertEqual(bad_packet["view"], self.comment["view"])
 
     def test_assembly_does_not_claim_publication_before_commit(self):
         with tempfile.TemporaryDirectory() as tmp:

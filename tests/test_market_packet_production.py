@@ -53,7 +53,7 @@ class ProductionTests(unittest.TestCase):
         with patch.object(PACKET, "market_row", side_effect=ValueError("unavailable")):
             packet = PACKET.build_packet(instant("2026-12-05T17:30"))
         self.assertEqual(packet["tradingDate"], "2026-12-04")
-        self.assertIsNone(packet["previousTradingDate"])
+        self.assertEqual(packet["previousTradingDate"], "2026-12-03")
         self.assertEqual(packet["markets"], [])
         self.assertEqual(len(packet["validation"]["warnings"]), 16)
 

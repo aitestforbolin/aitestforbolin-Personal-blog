@@ -348,8 +348,8 @@
       "id": "tech-company-events",
       "name": "AI/云/半导体财报追踪",
       "category": "macro",
-      "triggerMode": "actions",
-      "schedule": "GitHub Actions 每日一次（UTC 21:50 / 北京 05:50）",
+      "triggerMode": "hybrid",
+      "schedule": "Cloudflare Worker 复用早报时刻触发（周二至周六 UTC 00:17 / 北京 08:17）+ 手动触发",
       "summary": "只追踪配置中的 21 家核心公司官方财报与 Nasdaq 补充日程，统一换算北京时间并保留人工核实记录。",
       "workflows": [
         ".github/workflows/update-tech-company-events.yml"
@@ -778,6 +778,60 @@
           "files": [
             "new-findings/",
             "index.html#new-findings"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "youtube-discovery",
+      "name": "YouTube 宝藏发现（常青视频库）",
+      "category": "content",
+      "triggerMode": "actions",
+      "schedule": "每月 1 日 UTC 22:00（北京时间 06:00）自动刷新 + 手动触发",
+      "summary": "通过 YouTube Data API v3 每月刷新配置频道的历史高播放常青视频库（2.5–30 分钟），校验提交后调用统一 Pages 部署。",
+      "workflows": [
+        ".github/workflows/update-youtube-discovery.yml"
+      ],
+      "skills": [],
+      "scripts": [
+        "scripts/update_youtube_discovery.py"
+      ],
+      "dataFiles": [
+        "data/youtube-discovery.json"
+      ],
+      "branches": [],
+      "pages": [
+        "discover/"
+      ],
+      "statusSource": {
+        "path": "data/youtube-discovery.json",
+        "type": "data-timestamp"
+      },
+      "stages": [
+        {
+          "role": "trigger",
+          "label": "每月定时刷新",
+          "detail": "每月 1 日北京时间 06:00 启动 GitHub Actions，支持手动 workflow_dispatch",
+          "files": [
+            ".github/workflows/update-youtube-discovery.yml"
+          ]
+        },
+        {
+          "role": "collect",
+          "label": "抓取常青视频库",
+          "detail": "调用 YouTube Data API v3 筛选 2.5–30 分钟高播放视频并写入 JSON",
+          "files": [
+            "scripts/update_youtube_discovery.py",
+            "data/youtube-discovery.json"
+          ]
+        },
+        {
+          "role": "output",
+          "label": "发现页展示",
+          "detail": "提交变化后通过统一 Pages 部署并更新 discover/ 页面",
+          "files": [
+            "discover/",
+            "data/youtube-discovery.json"
           ]
         }
       ]

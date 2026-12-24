@@ -52,6 +52,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 # 所有栏目共用同一个锁；保留运行中任务并允许多个请求排队。
 concurrency:
@@ -64,6 +65,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -120,8 +123,47 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: ./_site
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
+      - name: Verify Pages artifact visibility and uniqueness
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json, os, time
+          from urllib.parse import urlencode
+          from urllib.request import Request, urlopen
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          run_id = os.environ["GITHUB_RUN_ID"]
+          name = os.environ["PAGES_ARTIFACT_NAME"]
+          token = os.environ["GH_TOKEN"]
+          url = f"https://api.github.com/repos/{repo}/actions/runs/{run_id}/artifacts?{urlencode({'name': name})}"
+
+          deadline = time.monotonic() + 30
+          last_count = None
+          while True:
+              req = Request(url, headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              })
+              with urlopen(req, timeout=10) as resp:
+                  payload = json.load(resp)
+              active = [a for a in payload.get("artifacts", []) if not a.get("expired")]
+              last_count = len(active)
+              if last_count == 1:
+                  print(f"Verified unique artifact {name} (id={active[0]['id']}).")
+                  break
+              if last_count > 1:
+                  raise SystemExit(f"Expected 1 artifact named {name}, found {last_count}.")
+              if time.monotonic() >= deadline:
+                  raise SystemExit(f"Timed out waiting 30s for artifact {name} (last count: {last_count}).")
+              time.sleep(2)
+          PY
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
 
 

@@ -110,12 +110,15 @@
   }
 
   function saveNotes() {
+    let ok = true;
     try {
       window.localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(state.notes));
     } catch (_) {
+      ok = false;
       showToast("浏览器本地存储不可用，建议直接复制备份笔记");
     }
     updateSummary();
+    return ok;
   }
 
   function escapeHtml(str) {
@@ -509,10 +512,14 @@
         } else {
           delete state.notes[noteKey];
         }
-        saveNotes();
+        const saved = saveNotes();
         renderGrid();
         if (statusEl) {
-          statusEl.textContent = val.trim() ? "已自动保存 ✓" : "已清空";
+          if (!saved) {
+            statusEl.textContent = "未保存（本地存储不可用，请复制备份）";
+          } else {
+            statusEl.textContent = val.trim() ? "已自动保存 ✓" : "已清空";
+          }
         }
       });
     }

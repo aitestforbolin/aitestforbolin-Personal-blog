@@ -3,12 +3,15 @@ const CONFIG_URL = "https://raw.githubusercontent.com/aitestforbolin/aitestforbo
 const ISM_SEED_URL = "https://raw.githubusercontent.com/aitestforbolin/aitestforbolin-Personal-blog/main/data/us-macro-ism-seed.json";
 const ISM_REPORT_BASE = "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/";
 const SNAPSHOT_KEY = "us-macro:latest:v1";
-const SNAPSHOT_VERSION = 8;
+const CHECK_KEY = "us-macro:check:v1";
+const SNAPSHOT_VERSION = 9;
 const HISTORY_LIMIT = 24;
 const HISTORY_LIMIT_WEEKLY = 104;
+const MAX_SUBREQUESTS = 45;
+const MAX_CONCURRENCY = 4;
 const VALID_UNITS = new Set(["lin", "chg", "ch1", "pch", "pc1", "pca", "cch", "cca", "log"]);
 const VALID_DISPLAY_UNITS = new Set(["", "%", "万人", "亿人", "小时", "个"]);
-const RETRY_DELAYS = [0, 1500, 4000];
+const RETRY_BACKOFF_MS = [1200, 3000];
 const MONTH_SLUGS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 const MONTH_ABBR = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" };
 
@@ -17,9 +20,54 @@ class SourceError extends Error {
   constructor(code, retryable = false) { super(code); this.retryable = retryable; }
 }
 
-async function getJson(url) {
-  for (let attempt = 0; attempt < RETRY_DELAYS.length; attempt += 1) {
-    if (RETRY_DELAYS[attempt]) await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt]));
+// 全局子请求预算：Cloudflare Workers Free 单次执行最多 50 个外部子请求，严格控制在 45 以内。
+function createBudget(limit = MAX_SUBREQUESTS) {
+  let used = 0;
+  return {
+    get used() { return used; },
+    get limit() { return limit; },
+    remaining() { return Math.max(0, limit - used); },
+    consume() {
+      if (used >= limit) throw new SourceError("subrequest_budget_exhausted", false);
+      used += 1;
+    },
+  };
+}
+
+// 按实际 HTTP 请求限制并发，避免组合指标（如零售控制组 4 条序列）瞬间拉高并发连接数。
+function createLimiter(maxConcurrent = MAX_CONCURRENCY) {
+  let active = 0;
+  const queue = [];
+  return async function run(fn) {
+    if (active >= maxConcurrent) {
+      await new Promise(resolve => queue.push(resolve));
+    }
+    active += 1;
+    try {
+      return await fn();
+    } finally {
+      active -= 1;
+      if (queue.length) queue.shift()();
+    }
+  };
+}
+
+function classifyFetchError(error) {
+  if (error instanceof SourceError) return error;
+  const name = error?.name || "";
+  const msg = String(error?.message || "");
+  if (name === "TimeoutError" || name === "AbortError" || /timeout|timed out|aborted/i.test(msg)) {
+    return new SourceError("upstream_timeout", true);
+  }
+  if (/too many subrequests/i.test(msg)) {
+    return new SourceError("subrequest_budget_exhausted", false);
+  }
+  return new SourceError("network_error", true);
+}
+
+async function fetchJsonOnce(url, budget, limiter) {
+  budget.consume();
+  return limiter(async () => {
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(12000), headers: { Accept: "application/json" } });
       if (!response.ok) {
@@ -27,12 +75,11 @@ async function getJson(url) {
         throw new SourceError(`upstream_http_${response.status}`, response.status === 429 || response.status >= 500);
       }
       try { return await response.json(); }
-      catch { throw new SourceError("invalid_json"); }
+      catch { throw new SourceError("invalid_json", false); }
     } catch (error) {
-      const safe = error instanceof SourceError ? error : new SourceError("network_or_timeout", true);
-      if (!safe.retryable || attempt === RETRY_DELAYS.length - 1) throw safe;
+      throw classifyFetchError(error);
     }
-  }
+  });
 }
 
 function scheduleUtcHours(schedule) {
@@ -105,19 +152,87 @@ function findPrevious(snapshot, metricId, reading) {
   return null;
 }
 
-async function fetchValidObservations(seriesId, units, limit, apiKey, seriesCache) {
-  const cacheKey = `${seriesId}:${units}:${limit}`;
-  if (seriesCache?.has(cacheKey)) return seriesCache.get(cacheKey);
-  const promise = (async () => {
-    const url = new URL("https://api.stlouisfed.org/fred/series/observations");
-    url.search = new URLSearchParams({ series_id: seriesId, api_key: apiKey, file_type: "json", sort_order: "desc", limit: String(limit), units });
-    const payload = await getJson(url.toString());
-    // FRED 用 '.' 表示缺失，必须跳过，不能转换成 0。
-    return (payload.observations || [])
-      .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && typeof item.value === "string" && item.value.trim() && Number.isFinite(Number(item.value)));
-  })();
-  if (seriesCache) seriesCache.set(cacheKey, promise);
-  return promise;
+// 收集本轮需要请求的所有唯一 FRED 序列，优先完成全量首轮采集，再用剩余子请求预算仅重试失败项。
+function collectFredRequests(config) {
+  const specs = new Map();
+  const add = (seriesId, units, limit) => {
+    const key = `${seriesId}:${units}:${limit}`;
+    if (!specs.has(key)) specs.set(key, { key, seriesId, units, limit });
+  };
+  for (const group of config.groups) {
+    for (const metric of group.metrics) {
+      if (metric.source === "ISM") continue;
+      const historyLimit = metric.frequency === "weekly" ? HISTORY_LIMIT_WEEKLY : HISTORY_LIMIT;
+      for (const reading of metric.readings) {
+        if (Array.isArray(metric.subtract) && metric.subtract.length) {
+          const fetchLimit = historyLimit + 16;
+          for (const id of [metric.seriesId, ...metric.subtract]) add(id, "lin", fetchLimit);
+        } else if (reading.divideBy) {
+          add(metric.seriesId, reading.units, historyLimit + 4);
+          add(reading.divideBy, "lin", historyLimit + 6);
+        } else {
+          add(metric.seriesId, reading.units, historyLimit + 4);
+        }
+      }
+    }
+  }
+  return [...specs.values()];
+}
+
+async function fetchFredSeriesOnce(spec, apiKey, budget, limiter) {
+  const url = new URL("https://api.stlouisfed.org/fred/series/observations");
+  url.search = new URLSearchParams({
+    series_id: spec.seriesId, api_key: apiKey, file_type: "json",
+    sort_order: "desc", limit: String(spec.limit), units: spec.units,
+  });
+  const payload = await fetchJsonOnce(url.toString(), budget, limiter);
+  // FRED 用 '.' 表示缺失，必须跳过，不能转换成 0。
+  return (payload.observations || [])
+    .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && typeof item.value === "string" && item.value.trim() && Number.isFinite(Number(item.value)));
+}
+
+async function fetchFredFirstPass(config, apiKey, budget, limiter) {
+  const specs = collectFredRequests(config);
+  const resolved = new Map();
+  const failed = new Map();
+
+  // 第一轮：每条 FRED 序列仅请求 1 次，确保所有指标先完成首轮探测而不被早期重试挤占预算。
+  await Promise.all(specs.map(async spec => {
+    try {
+      const obs = await fetchFredSeriesOnce(spec, apiKey, budget, limiter);
+      resolved.set(spec.key, obs);
+    } catch (error) {
+      failed.set(spec.key, { spec, error: classifyFetchError(error) });
+    }
+  }));
+
+  return { resolved, failed };
+}
+
+async function retryFailedFredSeries(pool, apiKey, budget, limiter) {
+  // 重试轮：仅在剩余子请求预算充足时，对可重试的失败项进行最多两轮有限重试。
+  for (const delayMs of RETRY_BACKOFF_MS) {
+    const retryable = [...pool.failed.values()].filter(entry => entry.error.retryable);
+    if (!retryable.length || budget.remaining() <= 0) break;
+    if (delayMs > 0) await new Promise(resolve => setTimeout(resolve, delayMs));
+    await Promise.all(retryable.map(async entry => {
+      if (budget.remaining() <= 0) return;
+      try {
+        const obs = await fetchFredSeriesOnce(entry.spec, apiKey, budget, limiter);
+        pool.resolved.set(entry.spec.key, obs);
+        pool.failed.delete(entry.spec.key);
+      } catch (error) {
+        pool.failed.set(entry.spec.key, { spec: entry.spec, error: classifyFetchError(error) });
+      }
+    }));
+  }
+}
+
+function getSeriesFromPool(pool, seriesId, units, limit) {
+  const key = `${seriesId}:${units}:${limit}`;
+  if (pool.resolved.has(key)) return pool.resolved.get(key);
+  const failure = pool.failed.get(key);
+  throw failure ? failure.error : new SourceError("series_not_fetched");
 }
 
 function transformDerivedSeries(chronological, units) {
@@ -190,16 +305,23 @@ export function parseIsmServicesHtml(html) {
   return result;
 }
 
-async function fetchIsmPageWithCookies(startUrl) {
+async function fetchIsmPageWithCookies(startUrl, budget, limiter) {
   const cookies = new Map();
   let url = startUrl;
-  for (let hop = 0; hop < 4; hop += 1) {
-    const headers = {
-      "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-      Accept: "text/html,application/xhtml+xml",
-    };
-    if (cookies.size) headers.Cookie = [...cookies.entries()].map(([k, v]) => `${k}=${v}`).join("; ");
-    const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(12000), headers });
+  for (let hop = 0; hop < 3; hop += 1) {
+    budget.consume();
+    const response = await limiter(async () => {
+      const headers = {
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        Accept: "text/html,application/xhtml+xml",
+      };
+      if (cookies.size) headers.Cookie = [...cookies.entries()].map(([k, v]) => `${k}=${v}`).join("; ");
+      try {
+        return await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(12000), headers });
+      } catch (error) {
+        throw classifyFetchError(error);
+      }
+    });
     const setCookies = typeof response.headers.getSetCookie === "function"
       ? response.headers.getSetCookie()
       : (response.headers.get("set-cookie") ? [response.headers.get("set-cookie")] : []);
@@ -211,23 +333,27 @@ async function fetchIsmPageWithCookies(startUrl) {
     if (response.status >= 300 && response.status < 400) {
       if (response.body) await response.body.cancel();
       const loc = response.headers.get("location");
-      if (!loc) return null;
-      url = new URL(loc, url).toString();
+      if (!loc) return { html: null, error: "ism_redirect_missing_location" };
+      const nextUrl = new URL(loc, url).toString();
+      if (/ecommerce\.ismworld\.org|\/SSO\/Login/i.test(nextUrl)) {
+        return { html: null, error: "ism_login_redirect" };
+      }
+      url = nextUrl;
       continue;
     }
     if (!response.ok) {
       if (response.body) await response.body.cancel();
-      return null;
+      return { html: null, error: `ism_http_${response.status}` };
     }
-    return await response.text();
+    return { html: await response.text(), error: null };
   }
-  return null;
+  return { html: null, error: "ism_too_many_redirects" };
 }
 
-async function loadIsmServicesBundle(nowIso) {
+async function loadIsmServicesBundle(nowIso, budget, limiter) {
   const seed = { pmi: new Map(), new_orders: new Map(), prices: new Map() };
   try {
-    const payload = await getJson(ISM_SEED_URL);
+    const payload = await fetchJsonOnce(ISM_SEED_URL, budget, limiter);
     for (const key of ["pmi", "new_orders", "prices"]) {
       for (const item of payload?.series?.[key] || []) {
         if (/^\d{4}-\d{2}-\d{2}$/.test(item?.period) && Number.isFinite(Number(item?.value))) {
@@ -242,30 +368,48 @@ async function loadIsmServicesBundle(nowIso) {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - offset, 1));
     return MONTH_SLUGS[d.getUTCMonth()];
   });
+  // 依次尝试最近两个月报告页及总览页作为可验证的备用来源，遇到登录重定向或预算不足立即停止。
+  const candidateUrls = [
+    ...slugs.map(slug => `${ISM_REPORT_BASE}${slug}/`),
+    ISM_REPORT_BASE,
+  ];
   let live = { pmi: new Map(), new_orders: new Map(), prices: new Map() };
   let liveOk = false;
-  for (const slug of slugs) {
+  let lastError = "ism_upstream_unavailable";
+  for (const targetUrl of candidateUrls) {
+    if (budget.remaining() <= 0) {
+      lastError = "subrequest_budget_exhausted";
+      break;
+    }
     try {
-      const html = await fetchIsmPageWithCookies(`${ISM_REPORT_BASE}${slug}/`);
+      const { html, error } = await fetchIsmPageWithCookies(targetUrl, budget, limiter);
+      if (error) {
+        lastError = error;
+        continue;
+      }
       const parsed = parseIsmServicesHtml(html);
       if (parsed.pmi.size > 0) {
         live = parsed;
         liveOk = true;
+        lastError = null;
         break;
       }
-    } catch { /* try fallback month */ }
+      lastError = "ism_html_parse_failed";
+    } catch (error) {
+      lastError = error instanceof SourceError ? error.message : "ism_upstream_unavailable";
+    }
   }
-  return { seed, live, liveOk };
+  return { seed, live, liveOk, error: lastError };
 }
 
-async function collectReading(metric, reading, previous, checkedAt, apiKey, seriesCache, ismBundle) {
+function collectReading(metric, reading, previous, checkedAt, fredPool, ismBundle) {
   const definition = { ...reading, seriesId: metric.seriesId, subtract: metric.subtract || null };
   const old = findPrevious(previous, metric.id, definition);
   const historyLimit = metric.frequency === "weekly" ? HISTORY_LIMIT_WEEKLY : HISTORY_LIMIT;
   try {
     let valid;
     if (metric.source === "ISM") {
-      if (!ismBundle?.liveOk && old?.actual != null) throw new SourceError("ism_upstream_unavailable");
+      if (!ismBundle?.liveOk && old?.actual != null) throw new SourceError(ismBundle?.error || "ism_upstream_unavailable");
       const merged = new Map();
       for (const [p, v] of ismBundle?.seed?.[metric.ismKey] || []) merged.set(p, v);
       for (const item of Array.isArray(old?.history) ? old.history : []) {
@@ -278,7 +422,7 @@ async function collectReading(metric, reading, previous, checkedAt, apiKey, seri
         .map(([date, val]) => ({ date, value: String(val) }));
     } else if (Array.isArray(metric.subtract) && metric.subtract.length) {
       const fetchLimit = historyLimit + 16;
-      const lists = await Promise.all([metric.seriesId, ...metric.subtract].map(id => fetchValidObservations(id, "lin", fetchLimit, apiKey, seriesCache)));
+      const lists = [metric.seriesId, ...metric.subtract].map(id => getSeriesFromPool(fredPool, id, "lin", fetchLimit));
       const [baseList, ...subLists] = lists;
       const subMaps = subLists.map(list => new Map(list.map(item => [item.date, Number(item.value)])));
       const chronological = baseList
@@ -287,17 +431,15 @@ async function collectReading(metric, reading, previous, checkedAt, apiKey, seri
         .reverse();
       valid = transformDerivedSeries(chronological, reading.units).slice(0, historyLimit);
     } else if (reading.divideBy) {
-      const [numList, denList] = await Promise.all([
-        fetchValidObservations(metric.seriesId, reading.units, historyLimit + 4, apiKey, seriesCache),
-        fetchValidObservations(reading.divideBy, "lin", historyLimit + 6, apiKey, seriesCache),
-      ]);
+      const numList = getSeriesFromPool(fredPool, metric.seriesId, reading.units, historyLimit + 4);
+      const denList = getSeriesFromPool(fredPool, reading.divideBy, "lin", historyLimit + 6);
       const denMap = new Map(denList.map(item => [item.date, Number(item.value)]));
       valid = numList
         .filter(item => denMap.has(item.date) && denMap.get(item.date) > 0)
         .map(item => ({ date: item.date, value: String(Number(item.value) / denMap.get(item.date)) }))
         .slice(0, historyLimit);
     } else {
-      valid = (await fetchValidObservations(metric.seriesId, reading.units, historyLimit + 4, apiKey, seriesCache)).slice(0, historyLimit);
+      valid = getSeriesFromPool(fredPool, metric.seriesId, reading.units, historyLimit + 4).slice(0, historyLimit);
     }
     const observation = valid[0];
     if (!observation) throw new SourceError("no_valid_observation");
@@ -319,46 +461,120 @@ async function collectReading(metric, reading, previous, checkedAt, apiKey, seri
   }
 }
 
+function summarizeErrors(results) {
+  const counts = {};
+  for (const item of results) {
+    if (item.error) counts[item.error] = (counts[item.error] || 0) + 1;
+  }
+  return counts;
+}
+
+function hasUsableReadings(snapshot) {
+  return Boolean(snapshot?.groups?.some(group => group.metrics?.some(metric => metric.readings?.some(reading => reading.actual != null))));
+}
+
+function markSnapshotStale(snapshot, checkedAt, nextSync, errorCode) {
+  return {
+    ...snapshot,
+    checkedAt,
+    nextSyncAt: nextSync,
+    status: "stale",
+    error: errorCode,
+    groups: (snapshot.groups || []).map(group => ({
+      ...group,
+      metrics: (group.metrics || []).map(metric => ({
+        ...metric,
+        readings: (metric.readings || []).map(reading => ({
+          ...reading,
+          status: reading.actual === null ? "unavailable" : "stale",
+        })),
+      })),
+    })),
+  };
+}
+
 export async function refresh(env) {
   if (!env.MACRO_KV) throw new SourceError("missing_kv");
   if (!env.FRED_API_KEY) throw new SourceError("missing_fred_key");
   const checkedAt = new Date().toISOString();
   const previous = await env.MACRO_KV.get(SNAPSHOT_KEY, "json");
+  const budget = createBudget(MAX_SUBREQUESTS);
+  const limiter = createLimiter(MAX_CONCURRENCY);
+
   try {
-    const config = validateConfig(await getJson(CONFIG_URL));
-    // 分批处理，最多四个上游连接并行，避免超过 Workers 的六连接限制。
-    const seriesCache = new Map();
+    const config = validateConfig(await fetchJsonOnce(CONFIG_URL, budget, limiter));
     const hasIsm = config.groups.some(group => group.metrics.some(metric => metric.source === "ISM"));
-    const ismBundle = hasIsm ? await loadIsmServicesBundle(checkedAt) : null;
-    const tasks = config.groups.flatMap(group => group.metrics.flatMap(metric => metric.readings.map(reading => ({ metric, reading }))));
+    // 第一轮先完成全部 FRED 与 ISM 首轮采集，再用剩余预算仅重试失败的 FRED 序列。
+    const fredPool = await fetchFredFirstPass(config, env.FRED_API_KEY, budget, limiter);
+    const ismBundle = hasIsm ? await loadIsmServicesBundle(checkedAt, budget, limiter) : null;
+    await retryFailedFredSeries(fredPool, env.FRED_API_KEY, budget, limiter);
+
     const results = [];
-    for (let index = 0; index < tasks.length; index += 4) {
-      results.push(...await Promise.all(tasks.slice(index, index + 4).map(({ metric, reading }) => collectReading(metric, reading, previous, checkedAt, env.FRED_API_KEY, seriesCache, ismBundle))));
-    }
-    let offset = 0;
-    const groups = config.groups.map(group => ({ id: group.id, title: group.title, metrics: group.metrics.map(metric => ({
-      id: metric.id, title: metric.title, seriesId: metric.seriesId,
-      ...(metric.subtract ? { subtract: metric.subtract } : {}),
-      frequency: metric.frequency || "monthly", dimension: metric.dimension || null,
-      source: metric.source || "FRED",
-      sourceUrl: metric.source === "ISM" ? ISM_REPORT_BASE : `https://fred.stlouisfed.org/series/${metric.seriesId}`,
-      readings: metric.readings.map(() => results[offset++]),
-    })) }));
+    const groups = config.groups.map(group => ({
+      id: group.id, title: group.title,
+      metrics: group.metrics.map(metric => {
+        const readings = metric.readings.map(reading => {
+          const item = collectReading(metric, reading, previous, checkedAt, fredPool, ismBundle);
+          results.push(item);
+          return item;
+        });
+        return {
+          id: metric.id, title: metric.title, seriesId: metric.seriesId,
+          ...(metric.subtract ? { subtract: metric.subtract } : {}),
+          frequency: metric.frequency || "monthly", dimension: metric.dimension || null,
+          source: metric.source || "FRED",
+          sourceUrl: metric.source === "ISM" ? ISM_REPORT_BASE : `https://fred.stlouisfed.org/series/${metric.seriesId}`,
+          readings,
+        };
+      }),
+    }));
+
     const successful = results.filter(item => item.status === "ok").length;
     const available = results.filter(item => item.actual !== null).length;
-    const snapshot = { schemaVersion: 3, snapshotVersion: SNAPSHOT_VERSION, source: "FRED", schedule: config.schedule, checkedAt,
-      nextSyncAt: nextSyncAt(checkedAt, config.schedule),
+    const errorCounts = summarizeErrors(results);
+    const nextSync = nextSyncAt(checkedAt, config.schedule);
+
+    const checkRecord = {
+      checkedAt,
+      status: successful === results.length ? "healthy" : successful ? "partial" : "failed",
+      successfulReadings: successful,
+      totalReadings: results.length,
+      subrequestsUsed: budget.used,
+      subrequestLimit: budget.limit,
+      ismStatus: ismBundle ? (ismBundle.liveOk ? "ok" : ismBundle.error) : "disabled",
+      errorCounts,
+    };
+    await env.MACRO_KV.put(CHECK_KEY, JSON.stringify(checkRecord));
+
+    // 防止失败同步覆盖已有成功快照：当本轮 0 项成功且已有可用历史数据时，保留原成功快照并仅更新检查记录。
+    if (successful === 0 && hasUsableReadings(previous)) {
+      const preserved = markSnapshotStale(previous, checkedAt, nextSync, Object.keys(errorCounts)[0] || "all_sources_failed");
+      await env.MACRO_KV.put(SNAPSHOT_KEY, JSON.stringify(preserved));
+      console.log(JSON.stringify({ event: "us_macro_sync", ...checkRecord, preservedPrevious: true }));
+      return preserved;
+    }
+
+    const snapshot = {
+      schemaVersion: 3, snapshotVersion: SNAPSHOT_VERSION, source: "FRED", schedule: config.schedule, checkedAt,
+      nextSyncAt: nextSync,
       lastSuccessAt: successful ? checkedAt : previous?.lastSuccessAt ?? null,
       lastCompleteSuccessAt: successful === results.length ? checkedAt : previous?.lastCompleteSuccessAt ?? null,
       status: successful === results.length ? "healthy" : successful ? "partial" : available ? "stale" : "unavailable",
-      successfulReadings: successful, totalReadings: results.length, groups };
+      successfulReadings: successful, totalReadings: results.length, groups,
+    };
     await env.MACRO_KV.put(SNAPSHOT_KEY, JSON.stringify(snapshot));
-    console.log(JSON.stringify({ event: "us_macro_sync", status: snapshot.status, successful, total: results.length }));
+    console.log(JSON.stringify({ event: "us_macro_sync", ...checkRecord, preservedPrevious: false }));
     return snapshot;
   } catch (error) {
     const code = error instanceof SourceError ? error.message : "sync_failed";
-    if (previous) await env.MACRO_KV.put(SNAPSHOT_KEY, JSON.stringify({ ...previous, checkedAt, nextSyncAt: nextSyncAt(checkedAt, previous.schedule), status: "stale", error: code,
-      groups: previous.groups.map(group => ({ ...group, metrics: group.metrics.map(metric => ({ ...metric, readings: metric.readings.map(reading => ({ ...reading, status: reading.actual === null ? "unavailable" : "stale" })) })) })) }));
+    await env.MACRO_KV.put(CHECK_KEY, JSON.stringify({
+      checkedAt, status: "error", error: code, subrequestsUsed: budget.used, subrequestLimit: budget.limit,
+    }));
+    if (previous) {
+      const nextSync = previous.schedule ? nextSyncAt(checkedAt, previous.schedule) : previous.nextSyncAt;
+      await env.MACRO_KV.put(SNAPSHOT_KEY, JSON.stringify(markSnapshotStale(previous, checkedAt, nextSync, code)));
+    }
+    console.log(JSON.stringify({ event: "us_macro_sync_error", error: code, subrequestsUsed: budget.used }));
     throw new SourceError(code);
   }
 }
@@ -373,7 +589,7 @@ function respond(data, status = 200, head = false) {
 
 export default {
   async scheduled(controller, env, ctx) {
-    // 真正的更新由 Cron 启动，与用户是否访问网页无关。
+    // 真正的更新仅由 Cron 启动，与用户是否访问网页无关。
     await refresh(env);
   },
   async fetch(request, env) {
@@ -383,11 +599,8 @@ export default {
     if (!["/", "/health"].includes(path)) return respond({ error: "not_found" }, 404);
     try {
       if (!env.MACRO_KV || !env.FRED_API_KEY) return respond({ schemaVersion: 3, status: "awaiting_configuration", message: "宏观自动更新尚未配置完成。" }, 503, request.method === "HEAD");
+      // 网页 GET 仅读取 KV，版本升级也不再由普通访问触发全量采集，彻底消除并发写覆盖。
       let snapshot = await env.MACRO_KV.get(SNAPSHOT_KEY, "json");
-      // 初次配置好 Key 或指标清单升级后，访问一次正式地址即可自动补齐；以后只读 KV。
-      const missingHistory = snapshot?.groups?.some(group => group.metrics?.some(metric => metric.readings?.some(reading => reading.actual != null && !Array.isArray(reading.history))));
-      const needsUpgrade = !snapshot || snapshot.snapshotVersion !== SNAPSHOT_VERSION || missingHistory;
-      if (needsUpgrade && request.method === "GET") snapshot = await refresh(env);
       if (!snapshot) return respond({ schemaVersion: 3, status: "awaiting_first_sync" }, 503, request.method === "HEAD");
       if (Date.now() > Date.parse(snapshot.nextSyncAt) + 3600000) snapshot = { ...snapshot, status: "stale", error: "sync_overdue" };
       return respond(snapshot, snapshot.status === "unavailable" ? 503 : 200, request.method === "HEAD");
