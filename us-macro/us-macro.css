@@ -1445,10 +1445,28 @@
 }
 .us-macro-inline-stat {
   color: var(--muted);
-  font-size: 0.71rem;
+  font-size: 0.74rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.us-macro-inline-stat b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.us-macro-inline-stat.is-highlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.16rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(24, 34, 46, 0.065);
+  border: 1px solid rgba(24, 34, 46, 0.13);
+  color: #364152;
+}
+.us-macro-inline-stat.is-highlight b {
+  color: #111827;
+  font-weight: 700;
 }
 .us-macro-guide-btn {
   flex-shrink: 0;

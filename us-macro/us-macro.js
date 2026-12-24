@@ -303,7 +303,7 @@
 
   function slicePoints(reading, frequency, range) {
     const limit = frequency === "weekly" ? Math.round(range * 4.35)
-      : frequency === "quarterly" ? (range <= 6 ? 4 : range <= 12 ? 8 : 12)
+      : frequency === "quarterly" ? (range <= 6 ? 3 : range <= 12 ? 4 : 8)
       : range;
     return (Array.isArray(reading?.history) ? reading.history : [])
       .filter(item => item && typeof item.value === "number" && Number.isFinite(item.value))
@@ -531,8 +531,8 @@
     if (metric.id === "nfp" && activeReading) {
       const { avg3, avg12 } = computeNfpAverages(activeReading);
       status = evaluateStatus("nfp", activeReading);
-      statsHtml = `<span class="us-macro-inline-stat">3M均 <b>${escapeHtml(avg3 ? avg3.text : "—")}</b></span>
-        <span class="us-macro-inline-stat">12M均 <b>${escapeHtml(avg12 ? avg12.text : "—")}</b></span>`;
+      statsHtml = `<span class="us-macro-inline-stat is-highlight">3M均 <b>${escapeHtml(avg3 ? avg3.text : "—")}</b></span>
+        <span class="us-macro-inline-stat is-highlight">12M均 <b>${escapeHtml(avg12 ? avg12.text : "—")}</b></span>`;
       guideBodyHtml = `<div class="us-macro-nfp-norms">
           <span>历史常态参考</span>
           <span class="us-macro-norm-chip is-normal">正常增速 15–20 万人/月</span>
@@ -567,7 +567,7 @@
       const { ann3 } = computeAnnualizedRate(activeReading);
       const revText = formatRevision(activeReading);
       status = evaluateStatus("retail-control", activeReading);
-      statsHtml = `<span class="us-macro-inline-stat">3M均 <b>${escapeHtml(avg3 ? `${avg3.text}${ann3 ? ` (年化${ann3.text})` : ""}` : "—")}</b></span>
+      statsHtml = `<span class="us-macro-inline-stat is-highlight">3M均 <b>${escapeHtml(avg3 ? `${avg3.text}${ann3 ? ` (年化${ann3.text})` : ""}` : "—")}</b></span>
         <span class="us-macro-inline-stat">上月修正 <b>${escapeHtml(revText)}</b></span>`;
       guideBodyHtml = `<div class="us-macro-nfp-norms">
           <span>标尺分区</span>
@@ -747,8 +747,8 @@
     let statsHtml = "";
     if (options.showAnnualized && coreMom) {
       const { ann3, ann6 } = computeAnnualizedRate(coreMom);
-      statsHtml = `<span class="us-macro-inline-stat">近3M年化 <b>${escapeHtml(ann3 ? ann3.text : "—")}</b></span>
-        <span class="us-macro-inline-stat">近6M年化 <b>${escapeHtml(ann6 ? ann6.text : "—")}</b></span>`;
+      statsHtml = `<span class="us-macro-inline-stat is-highlight">近3M年化 <b>${escapeHtml(ann3 ? ann3.text : "—")}</b></span>
+        <span class="us-macro-inline-stat is-highlight">近6M年化 <b>${escapeHtml(ann6 ? ann6.text : "—")}</b></span>`;
     }
     const status = evaluateStatus(options.statusKind, coreYoy);
     const guideHtml = `<div class="us-macro-nfp-norms">
@@ -974,12 +974,14 @@
   }
 
   function buildGdpCombinedChartSvg(gdpReading, nowReading, range, primaryTag = "官方实际 GDP") {
-    const gdpPts = slicePoints(gdpReading, "quarterly", range);
+    const targetQuarters = range <= 6 ? 3 : range <= 12 ? 4 : 8;
+    const gdpPtsRaw = slicePoints(gdpReading, "quarterly", range);
     const nowPts = nowReading ? slicePoints(nowReading, "quarterly", 2) : [];
     const latestNow = nowReading ? (nowPts[nowPts.length - 1] || (nowReading?.period && typeof nowReading?.value === "number" ? { period: nowReading.period, value: nowReading.value, actual: nowReading.actual } : null)) : null;
+    const lastRaw = gdpPtsRaw[gdpPtsRaw.length - 1];
+    const hasForwardNow = Boolean(latestNow && (!lastRaw || latestNow.period > lastRaw.period));
+    const gdpPts = hasForwardNow ? gdpPtsRaw.slice(-Math.max(2, targetQuarters - 1)) : gdpPtsRaw;
     const allPts = gdpPts.map(p => ({ ...p, kind: "gdp" }));
-    const lastGdp = allPts[allPts.length - 1];
-    const hasForwardNow = Boolean(latestNow && (!lastGdp || latestNow.period > lastGdp.period));
     if (hasForwardNow) allPts.push({ ...latestNow, kind: "now" });
     if (allPts.length < 2) {
       return `<div class="us-macro-chart-empty">暂无近季序列 · 同步完成后自动展示季度走势。</div>`;
@@ -1030,8 +1032,9 @@
       nowConnectorSvg = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="us-macro-line is-forecast" stroke-dasharray="4 3" />`;
     }
 
-    const labelIndices = new Set([0, allPts.length - 1]);
-    if (allPts.length >= 4) labelIndices.add(Math.floor((allPts.length - 1) / 2));
+    const labelIndices = allPts.length <= 5
+      ? new Set(allPts.map((_, idx) => idx))
+      : new Set([0, Math.floor((allPts.length - 1) / 2), allPts.length - 1]);
     const xLabelsSvg = [...labelIndices].sort((a, b) => a - b).map(idx => {
       const x = xFor(idx);
       const anchor = idx === 0 ? "start" : idx === allPts.length - 1 ? "end" : "middle";
