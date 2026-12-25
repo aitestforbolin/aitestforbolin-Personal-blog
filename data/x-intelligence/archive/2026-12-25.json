@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 2,
+  "status": "success",
+  "reportDate": "2026-12-25",
+  "generatedAt": "2026-12-25T09:15:24.312234+08:00",
+  "sourceGeneratedAt": "2026-12-25T00:46:05.228754+00:00",
+  "sourcePostCount": 82,
+  "sourceListCount": 1,
+  "executionLineage": {
+    "runId": "x-intelligence:manual-51696373863",
+    "requestId": "manual-51696373863",
+    "triggerSha": "b368fa7ab2faf67365dbc6cf3348753a96a3d0cc",
+    "githubRunId": 51696373863,
+    "scheduledAt": "2026-12-25T00:45:50.000Z",
+    "startedAt": "2026-12-25T00:46:05.221923+00:00",
+    "sourceCheckedAt": "2026-12-25T00:46:07.992300+00:00",
+    "sourceUpdatedAt": "2026-12-24T22:54:11+00:00",
+    "completedAt": "2026-12-25T00:46:07.992367+00:00",
+    "publishedAt": "2026-12-25T09:15:24.312234+08:00"
+  },
+  "executionStatus": {
+    "collection": "success",
+    "validation": "success",
+    "publication": {
+      "status": "success"
+    }
+  },
+  "overview": "今天的主线是 Butter Router V3 与 Evernode 安全事件、加密 ETF 清退及财库公司激励争议。AI 侧关注 Antigravity 配额重置、前沿模型监管倡议与 Agent 工作方式；整理 5 项安全处置、持仓奖励、借贷优惠和 VIP 活动事项。",
+  "homeHighlights": [
+    "曾授权 Butter Router V3 的用户需检查并撤销旧授权，合约被列入黑名单不等于旧授权失效。",
+    "Evernode 提醒主机运营者关闭主机并重设 Xahau 账户密钥；单纯在 Xaman 持有 EVERS 的用户不在此次影响范围。",
+    "Antigravity 宣布额外重置 Gemini 配额，原有每周刷新时间保持不变。",
+    "深潮称 21shares 将清退六只美国上市加密 ETF，讨论长尾产品收入不足。"
+  ],
+  "actionItems": [
+    {
+      "title": "Butter Router V3 撤销旧授权",
+      "type": "其他",
+      "project": "Butter Network",
+      "detail": "币安提醒立即停止使用 Butter Network 和 Router V3，并在钱包授权管理中逐链检查 Ethereum、BNB Chain、Arbitrum、Base、Polygon，撤销对 0xEE030ec6F4307411607E55aCD08e628Ae6655B86 的授权。黑名单只能阻止新授权，旧授权仍有效。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/binancezh/status/2136123507826479498",
+        "https://x.com/0xStudy/status/2136070678986256672"
+      ]
+    },
+    {
+      "title": "Evernode 主机停机与账户迁移",
+      "type": "其他",
+      "project": "Evernode",
+      "detail": "官方要求主机运营者关闭主机，将主机使用的 Xahau 账户视作已泄露，重新设置密钥，或把全部资金及注册代币迁至新账户。PANews 补充称，未运行节点、仅在 Xaman 钱包持有 EVERS 的普通用户不受影响。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/PANewsCN/status/2135909123766301072"
+      ]
+    },
+    {
+      "title": "币安 U 持仓空投续期",
+      "type": "空投",
+      "project": "Binance / U",
+      "detail": "官方称 12 月 25 日起，任意账户持有 U 可享基础 APR，增持或交易 U 交易对分别享 1.5 倍，同时满足两者享 2.0 倍。素材未给出基础 APR、截止时间或完整资格；U 是帖中代币名称，不能泛指所有稳定币。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/binancezh/status/2136061832729391440"
+      ]
+    },
+    {
+      "title": "币安轻享贷圣诞优惠",
+      "type": "其他",
+      "project": "Binance",
+      "detail": "官方称服务费五折至 0.5%、最高借币额度提升至 5,000 USDT，前 30 天不因价格波动触发强平，BTC 抵押品仍可赚币。素材未给出活动截止及完整借贷期限，30 天保护不等于全程无清算风险。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/binancezh/status/2135932453084967089"
+      ]
+    },
+    {
+      "title": "币安 VIP 迪拜高球邀约",
+      "type": "活动",
+      "project": "Binance VIP",
+      "detail": "官方推出 Hero 迪拜沙漠精英赛 VIP 邀约，包括同职业球手挥杆、包厢观赛及限量 500 份高尔夫装备礼遇。具体资格、费用及截止时间未在素材文字中展开。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/binancezh/status/2135980123874799732"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "crypto",
+      "name": "币圈 / Web3",
+      "items": [
+        {
+          "title": "Butter Router V3 旧授权遭利用",
+          "summary": "Blockaid 称攻击影响约 179 个已授权钱包、当时损失约 280 万美元。币安称问题合约不在其跨链供应商范围，暂未发现无私钥钱包用户损失，但仍要求用户撤销旧授权。",
+          "sourceUrls": [
+            "https://x.com/binancezh/status/2136123507826479498",
+            "https://x.com/0xStudy/status/2136070678986256672"
+          ]
+        },
+        {
+          "title": "Evernode 提醒主机运营者停机",
+          "summary": "Evernode 官方警告网络正受攻击，要求主机运营者关闭主机并处理相关 Xahau 账户；PANews 澄清，单纯在 Xaman 持有 EVERS 且不运营节点的用户不在此次影响范围。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2135909123766301072"
+          ]
+        },
+        {
+          "title": "21shares 清退长尾加密 ETF",
+          "summary": "深潮称 21shares 宣布关闭六只美国上市加密 ETF，加上此前 ProShares 两只产品，明年首周将有八只退出；报道将此归因于资产和费用收入集中于少数头部产品。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2136108806883164333",
+            "https://x.com/TechFlowPost/status/2135914635400183875",
+            "https://x.com/PANewsCN/status/2136038979422339161"
+          ]
+        },
+        {
+          "title": "Hyperliquid 团队代币拟于一月分配",
+          "summary": "PANews 转述联创 iliensinc 社群消息称，Hyperliquid Labs 将解除质押 22.6 万枚 HYPE，并计划在 2027 年 1 月 6 日分配给团队成员；分配安排本身不等于已卖出。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2136027727912386712"
+          ]
+        },
+        {
+          "title": "Tom Lee 薪酬门槛引发讨论",
+          "summary": "PANews 转述 Tom Lee 称大部分薪酬与五年业绩目标挂钩；深潮和 BlockBeats 则指出，部分奖励按 ETH 持仓比例考核，达标仍须满足持续任职与归属条件。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2135928373566451784",
+            "https://x.com/TechFlowPost/status/2135926433662873819",
+            "https://x.com/BlockBeatsAsia/status/2135966951612813789"
+          ]
+        },
+        {
+          "title": "Coinbase 展望强调稳定币与 RWA",
+          "summary": "BlockBeats 转述 Coinbase 展望称，稳定币转账、RWA 规模与非加密资产永续成交增长，与原生加密市场萎缩形成对照；报道中的历史价格方向吻合率不能视作未来保证。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2136001680537948249",
+            "https://x.com/BlockBeatsAsia/status/2135933496946282930",
+            "https://x.com/BlockBeatsAsia/status/2136039191645466831"
+          ]
+        },
+        {
+          "title": "Yano 预测 Agent 与传统资产上链",
+          "summary": "深潮整理 Yano 的 2027 预测，涉及 RWA 永续、链上股票发行、Agent 交易及传统券商路由；这些为个人展望，所列规模目标及事件均未实现。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2136054294373937213"
+          ]
+        },
+        {
+          "title": "Tideline 新增数据面板",
+          "summary": "雨中狂睡宣布更新小面板；引用帖介绍 Hyperliquid 持仓、资金费率、地址筛选及交易回放，并支持关联个人 Agent。新面板具体变化在素材文字中未展开。",
+          "sourceUrls": [
+            "https://x.com/0xSleepinRain/status/2136039808741126371"
+          ]
+        },
+        {
+          "title": "币安 U 空投与借贷优惠更新",
+          "summary": "币安宣布 U 持仓奖励自 12 月 25 日续期，并推出轻享贷限时服务费折扣和额度提升；基础 APR 及活动截止未在帖子文字中披露。",
+          "sourceUrls": [
+            "https://x.com/binancezh/status/2136061832729391440",
+            "https://x.com/binancezh/status/2135932453084967089"
+          ]
+        },
+        {
+          "title": "CZ 认为 Agent 商业需要货币",
+          "summary": "深潮转述 CZ 访谈称，AI 提升效率和生产力，但智能体交易与交互仍需货币，因而看好加密新用例；其对市场见底的描述属于个人判断。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2136046992165917099"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "name": "AI / 科技",
+      "items": [
+        {
+          "title": "Antigravity 额外重置 Gemini 配额",
+          "summary": "Antigravity 官方引用 Varun Mohan 消息宣布假日配额重置，并强调原有每周刷新时间不变；如果数日后原本应刷新，仍会按原计划发生。",
+          "sourceUrls": [
+            "https://x.com/antigravity/status/2136234006907883978"
+          ]
+        },
+        {
+          "title": "Sam Altman 提议联邦 AI 监管机构",
+          "summary": "素材引用的 Altman 原帖称 OpenAI 已主动放缓能力提升，建议设联邦机构监管少数最先进系统，并以安全论证约束能力上限；这是倡议，尚非已成立机构或生效规则。",
+          "sourceUrls": [
+            "https://x.com/_FORAB/status/2135901649558437934"
+          ]
+        },
+        {
+          "title": "腾讯 QClaw 据报停止运营",
+          "summary": "PANews 称腾讯电脑管家团队基于 OpenClaw 的本地助手 QClaw，已于 12 月 24 日零点停运，从三月内测至今约九个月；素材未附可读官方公告正文。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2135944090873430055"
+          ]
+        },
+        {
+          "title": "Hermes Agent 调度与云端任务受讨论",
+          "summary": "宝玉预测 Coding Agent 更云端化、个人化，并减少人工会话管理及代码审查；brucexu 称已用 Hermes Agent 调度数月。取消审查只是预测，不能视作通行做法。",
+          "sourceUrls": [
+            "https://x.com/brucexu_eth/status/2136067652108042626"
+          ]
+        },
+        {
+          "title": "brucexu 反思跨领域 AI 自信",
+          "summary": "brucexu 认为熟悉领域能提出细致需求并辨认错误，陌生领域却容易被输出震撼、跟着 AI 选项走；其担心缺乏专业基础会削弱主动判断与学习。",
+          "sourceUrls": [
+            "https://x.com/brucexu_eth/status/2136055065144152439"
+          ]
+        },
+        {
+          "title": "Google 展示 Chrome 恐龙机器人",
+          "summary": "PANews 转述谷歌演示称，以 Chrome 小恐龙为原型的实体机器人借 Gemini Helium 和 Antigravity 完成零件设计、布线规划与步行模拟；素材未提供更详细性能验证。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2135903316244865149"
+          ]
+        },
+        {
+          "title": "brucexu 用闲置 Kindle 展示面板",
+          "summary": "brucexu 称借 AI 把闲置 Kindle 用作 Dashboard，原想开发操作系统，后采用网页方案；素材只展示个人案例，未提供完整操作步骤或兼容范围。",
+          "sourceUrls": [
+            "https://x.com/brucexu_eth/status/2135931439015481350"
+          ]
+        },
+        {
+          "title": "孙正义看好 Agent 时代 CPU 需求",
+          "summary": "BlockBeats 转述孙正义访谈称，智能体代码执行和工具调用使 CPU 更重要，并将其联系到 Arm 优势；这是其技术与投资方向判断，而非 GPU 需求消失。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2136079946149937366"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "macro",
+      "name": "宏观 / 美股",
+      "items": [
+        {
+          "title": "BitMine 股权激励与股东回报受审视",
+          "summary": "BlockBeats 与深潮比较 Tom Lee 披露薪酬及 ETH 浮亏，质疑用持币占比作为部分考核指标；Tom Lee 则主张看五年营收和股价目标，授予日价值不等于已实收现金。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2135966951612813789",
+            "https://x.com/TechFlowPost/status/2135926433662873819",
+            "https://x.com/PANewsCN/status/2135928373566451784"
+          ]
+        },
+        {
+          "title": "孙正义类比科网泡沫后的 AI 机会",
+          "summary": "深潮转述孙正义称，当前芯片、零部件和电力企业已有盈利，与其对 2000 年的类比不同；他看好模型公司越过盈亏平衡后的机会，也承认短期股价无人能确定。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2136007814233424065"
+          ]
+        },
+        {
+          "title": "GoPro 股东 Togi 寻求董事席位",
+          "summary": "PANews 称 Togi 公开加仓、自称持股升至 1%，并要求进入 GoPro 董事会；这些持股比例来自其本人表述，素材没有独立持股披露确认。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2135966507360469054"
+          ]
+        },
+        {
+          "title": "ANT 大额空头浮亏持续受关注",
+          "summary": "PANews 追踪 43 个大额空头地址，并称可核实成本的 38 个百万美元级空头中仅两家浮盈；另一监测帖记录头部空单浮亏，均为特定时点仓位，不能推导未来方向。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2135997555284775166",
+            "https://x.com/PANewsCN/status/2135927154533957695"
+          ]
+        }
+      ]
+    }
+  ]
+}
