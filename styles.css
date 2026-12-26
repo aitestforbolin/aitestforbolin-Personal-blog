@@ -444,8 +444,26 @@ h2 {
   font-size: 0.98rem;
 }
 
+.market-prices-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
 .market-prices-head .market-link-button {
   margin-top: 0;
+}
+
+.market-link-button.is-secondary {
+  background: rgba(255, 253, 248, 0.9);
+  color: var(--ink, #1c1917);
+  border: 1px solid rgba(28, 25, 23, 0.22);
+}
+
+.market-link-button.is-secondary:hover {
+  background: rgba(28, 25, 23, 0.06);
 }
 
 .market-asset-panel {

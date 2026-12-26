@@ -98,14 +98,19 @@
               行情来自 Yahoo Finance 与 CNBC（美债收益率），报价时间为北京时间。点击任一资产可查看对应来源报价页。
             </p>
           </div>
-          <a
-            class="market-link-button"
-            href="https://finance.yahoo.com/markets/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            打开 Yahoo Finance
-          </a>
+          <div class="market-prices-actions" id="daily-market-status">
+            <a class="market-link-button" href="daily-market-status/">
+              查看每日市场早报 →
+            </a>
+            <a
+              class="market-link-button is-secondary"
+              href="https://finance.yahoo.com/markets/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              打开 Yahoo Finance
+            </a>
+          </div>
         </div>
 
         <div class="market-snapshot" data-market-snapshot aria-busy="true">
@@ -116,22 +121,6 @@
             <span data-market-snapshot-status>正在连接</span>
             <span>部分行情可能延迟</span>
           </div>
-        </div>
-      </section>
-
-      <section
-        class="section daily-brief-entry"
-        id="daily-market-status"
-        aria-labelledby="daily-market-status-title"
-        data-channel="daily-market-status"
-      >
-        <div class="daily-brief-copy">
-          <p class="eyebrow">Daily Market Brief</p>
-          <h2 id="daily-market-status-title">每日市场早报</h2>
-          <p>看过盘面，再看最新完整美股交易日的关键驱动与市场判断。</p>
-        </div>
-        <div class="daily-brief-actions">
-          <a class="button primary" href="daily-market-status/">查看最新早报 →</a>
         </div>
       </section>
 
