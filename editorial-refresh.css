@@ -270,7 +270,6 @@ h2 {
 
 .button,
 .market-link-button,
-.btc-etf-source-link,
 .contact-links a {
   min-height: 44px;
   border-radius: 6px;
@@ -479,15 +478,13 @@ h2 {
   padding-bottom: 17px;
   border-bottom: 1px solid rgba(24, 25, 22, 0.16);
 }
-.macro-calendar-panel,
-.btc-etf-panel {
+.macro-calendar-panel {
   border-color: var(--line);
   border-radius: 10px;
   background: rgba(251, 250, 246, 0.94);
   box-shadow: none;
 }
-.macro-calendar-panel,
-.btc-etf-panel {
+.macro-calendar-panel {
   padding: 18px;
 }
 
@@ -501,9 +498,7 @@ h2 {
 }
 
 .market-asset-panel,
-.market-quote.prominent,
-.btc-etf-stat,
-.btc-etf-chart {
+.market-quote.prominent {
   border-color: rgba(24, 25, 22, 0.14);
   border-radius: 7px;
   background: #fffefa;
@@ -598,20 +593,6 @@ h2 {
   color: var(--accent-dark);
 }
 
-.btc-etf-source-link {
-  border-color: rgba(24, 25, 22, 0.34);
-  background: transparent;
-  color: var(--ink);
-}
-
-.btc-etf-summary {
-  gap: 10px;
-}
-
-.btc-etf-stat {
-  box-shadow: none;
-}
-
 .about,
 .contact {
   grid-template-columns: 0.7fr 1.3fr;
@@ -640,8 +621,7 @@ h2 {
 }
 
 .market-quote strong,
-.macro-date,
-.btc-etf-stat strong {
+.macro-date {
   font-variant-numeric: tabular-nums;
 }
 

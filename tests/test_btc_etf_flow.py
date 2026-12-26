@@ -18,6 +18,7 @@ class BtcEtfFlowTests(unittest.TestCase):
         with patch.object(etf, "fetch_text", return_value=json.dumps({"rows": rows})) as fetch:
             payload = etf.build_payload()
 
+        self.assertEqual(set(payload.keys()), {"updated_at", "latest", "rows"})
         self.assertEqual(payload["latest"], {
             "date": "2026-11-07", "total": -7.0, "streak_days": 7
         })
@@ -41,6 +42,29 @@ class BtcEtfFlowTests(unittest.TestCase):
             ):
                 etf.main()
             self.assertEqual(output.read_text(), "previous dataset\n")
+
+    def test_unchanged_dataset_skips_write(self):
+        rows = [
+            {"date": f"2026-11-{day:02d}", "total": float(day)}
+            for day in range(1, 8)
+        ]
+        existing_payload = {
+            "updated_at": "2026-11-07T06:30:00+00:00",
+            "latest": {"date": "2026-11-07", "total": 7.0, "streak_days": 7},
+            "rows": [
+                {"date": f"2026-11-{day:02d}", "total": float(day)}
+                for day in range(7, 2, -1)
+            ],
+        }
+        original_text = json.dumps(existing_payload, ensure_ascii=False, indent=2) + "\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "btc-etf-flow.json"
+            output.write_text(original_text, encoding="utf-8")
+            with patch.object(etf, "OUTPUT", output), patch.object(
+                etf, "fetch_text", return_value=json.dumps({"rows": rows})
+            ):
+                etf.main()
+            self.assertEqual(output.read_text(encoding="utf-8"), original_text)
 
     def test_direct_source_fallback_reads_total_without_fund_requirements(self):
         lines = ["Date", "IBIT", "FBTC", "Total"]

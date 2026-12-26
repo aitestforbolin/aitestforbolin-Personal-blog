@@ -428,7 +428,7 @@
       "category": "market",
       "triggerMode": "actions",
       "schedule": "GitHub Actions 周二至周六（UTC 06:30, 10:30）",
-      "summary": "定时抓取比特币现货 ETF 每日净流入/流出数据，供首页信号卡片和每日早报页引用。",
+      "summary": "定时抓取比特币现货 ETF 每日净流入/流出数据，供首页信号卡片展示。",
       "workflows": [
         ".github/workflows/update-btc-etf-flow.yml"
       ],
@@ -441,8 +441,7 @@
       ],
       "branches": [],
       "pages": [
-        "index.html",
-        "daily-market-status/"
+        "index.html"
       ],
       "statusSource": {
         "path": "data/btc-etf-flow.json",
@@ -461,7 +460,7 @@
         {
           "role": "output",
           "label": "数据与前端信号",
-          "detail": "写入 JSON 并在首页与早报页展示",
+          "detail": "写入精简 JSON 并在首页信号卡片展示",
           "files": [
             "data/btc-etf-flow.json",
             "btc-etf-flow-signal.js",

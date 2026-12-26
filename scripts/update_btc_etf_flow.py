@@ -184,9 +184,6 @@ def build_payload() -> dict[str, object]:
     latest = output_rows[0]
     return {
         "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "source": "Farside Investors",
-        "source_url": FARSIDE_URL,
-        "unit": "US$m",
         "latest": {
             "date": latest["date"],
             "total": latest["total"],
@@ -196,7 +193,24 @@ def build_payload() -> dict[str, object]:
     }
 
 
-# 总计未齐时保留旧文件，数据完整时保存新的资金流 JSON。
+# 对比新旧有效载荷，数据未变且结构一致时跳过写入，避免空刷 commit 和全站部署。
+def is_unchanged(existing_path: Path, payload: dict[str, object]) -> bool:
+    if not existing_path.exists():
+        return False
+    try:
+        existing = json.loads(existing_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    if not isinstance(existing, dict):
+        return False
+    return (
+        set(existing.keys()) == set(payload.keys())
+        and existing.get("latest") == payload.get("latest")
+        and existing.get("rows") == payload.get("rows")
+    )
+
+
+# 总计未齐时保留旧文件；数据无实质变化时跳过写入，避免空提交与重复部署。
 def main() -> None:
     try:
         payload = build_payload()
@@ -204,7 +218,11 @@ def main() -> None:
         print(f"{error}. Keeping the previous dataset; a later run will retry.")
         return
 
-    # 只有汇总数据完整时才覆盖网站数据文件。
+    if is_unchanged(OUTPUT, payload):
+        print("BTC ETF flow data is unchanged. Skipping write.")
+        return
+
+    # 只有汇总数据完整且发生实质变化时才覆盖网站数据文件。
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
