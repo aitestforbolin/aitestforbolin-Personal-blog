@@ -729,8 +729,7 @@
         "data/roundtable/seen_ledger.json",
         "data/roundtable/publish_request.json",
         "data/roundtable.json",
-        "data/roundtable/episodes/",
-        "roundtable/feed.xml"
+        "data/roundtable/episodes/"
       ],
       "branches": [
         "roundtable-audio-cdn"
@@ -747,16 +746,15 @@
         {
           "role": "trigger",
           "label": "Cloudflare 定时触发",
-          "detail": "工作日北京时间16:00调用workflow_dispatch启动采集",
+          "detail": "工作日北京时间16:00由Cloudflare后台Worker调用workflow_dispatch启动采集",
           "files": [
-            "cloudflare/roundtable-trigger/index.js",
             ".github/workflows/build-roundtable-packet.yml"
           ]
         },
         {
           "role": "collect",
           "label": "素材采集与提炼",
-          "detail": "采集RSS正文与YouTube回放，Gemini提炼观点并保存素材包",
+          "detail": "抓取两频道24小时内YouTube直播回放（RSS+官方API兜底），Gemini提炼4字段素材包",
           "files": [
             "scripts/build_roundtable_packet.py",
             "scripts/roundtable_youtube.py",
@@ -765,8 +763,8 @@
         },
         {
           "role": "agent",
-          "label": "GPT 编写三人对话",
-          "detail": "工作日北京时间16:30按最新Skill核验素材、选题并提交发布请求",
+          "label": "GPT 编写双人脱水内参",
+          "detail": "工作日北京时间16:30按最新Skill核验素材、国内为主轴撰写并提交发布请求",
           "files": [
             ".agents/skills/roundtable-podcast-publisher/SKILL.md",
             "data/roundtable/publish_request.json"
@@ -775,7 +773,7 @@
         {
           "role": "publish",
           "label": "音频合成与发布",
-          "detail": "发布请求触发Actions合成三人音频，更新节目归档与RSS",
+          "detail": "发布请求触发Actions合成双人音频（三级动态静音），更新节目归档与索引",
           "files": [
             ".github/workflows/publish-roundtable-episode.yml",
             "scripts/publish_roundtable_episode.py"
@@ -784,12 +782,11 @@
         },
         {
           "role": "output",
-          "label": "播放器与订阅",
-          "detail": "首页与圆桌页面展示音频、逐字稿、章节和RSS订阅",
+          "label": "网页播放器与审计",
+          "detail": "首页与圆桌专页展示音频播放器、章节跳转、原片时间戳导航与抽取审计",
           "files": [
             "data/roundtable.json",
-            "roundtable/",
-            "roundtable/feed.xml"
+            "roundtable/"
           ]
         }
       ]

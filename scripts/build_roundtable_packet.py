@@ -128,11 +128,52 @@ def parse_youtube(xml_bytes: bytes, meta: dict, now: datetime) -> list[dict]:
     return items
 
 
-def collect_feeds(sources: list[dict], parser, now: datetime, url_key: str):
+def fetch_youtube_playlist_items(meta: dict, now: datetime, api_key: str) -> list[dict]:
+    """Fallback to official YouTube Data API uploads playlist (UC->UU, 1 quota unit) when RSS is throttled."""
+    channel_id = (meta.get("channelId") or "").strip()
+    if not (api_key and channel_id.startswith("UC")):
+        raise ValueError("missing api_key or UC channelId")
+    playlist_id = "UU" + channel_id[2:]
+    query = urlencode({
+        "part": "snippet",
+        "playlistId": playlist_id,
+        "maxResults": 10,
+        "key": api_key,
+    })
+    payload = json.loads(fetch_bytes("https://www.googleapis.com/youtube/v3/playlistItems?" + query))
+    items, start = [], now - timedelta(hours=24)
+    for row in payload.get("items", []):
+        snippet = row.get("snippet") or {}
+        vid = (snippet.get("resourceId") or {}).get("videoId") or ""
+        title = (snippet.get("title") or "").strip()
+        pub = parse_time(snippet.get("publishedAt") or "")
+        if re.fullmatch(r"[A-Za-z0-9_-]{11}", vid) and title and pub and start <= pub <= now:
+            url = f"https://www.youtube.com/watch?v={vid}"
+            items.append({
+                "videoId": vid,
+                "fingerprint": item_fingerprint(url, title),
+                "sourceId": meta["id"],
+                "sourceName": meta["name"],
+                "sourceType": "seed_youtube",
+                "lens": meta.get("lens", ""),
+                "title": title,
+                "url": url,
+                "publishedAt": pub.isoformat(),
+                "summary": "",
+            })
+    return items
+
+
+def collect_feeds(sources: list[dict], parser, now: datetime, url_key: str, api_key: str = ""):
     def one(meta):
         try:
             return parser(fetch_bytes(meta[url_key]), meta, now), None
         except Exception as exc:
+            if api_key and meta.get("channelId"):
+                try:
+                    return fetch_youtube_playlist_items(meta, now, api_key), None
+                except Exception as api_exc:
+                    return [], f"{meta['id']}: {type(exc).__name__} (API fallback: {type(api_exc).__name__})"
             return [], f"{meta['id']}: {type(exc).__name__}"
 
     with ThreadPoolExecutor(max_workers=6) as pool:
@@ -205,9 +246,10 @@ def main() -> int:
     cfg = load_json(SOURCES_PATH, {})
     ledger = prune_ledger(load_json(LEDGER_PATH, {}), now)
 
-    yt, yt_errors = collect_feeds(cfg.get("seedYoutubeChannels", []), parse_youtube, now, "feedUrl")
+    yt_api_key = os.getenv("YOUTUBE_API_KEY", "")
+    yt, yt_errors = collect_feeds(cfg.get("seedYoutubeChannels", []), parse_youtube, now, "feedUrl", api_key=yt_api_key)
 
-    yt_eligible = filter_youtube(dedupe(yt, ledger), os.getenv("YOUTUBE_API_KEY", ""))
+    yt_eligible = filter_youtube(dedupe(yt, ledger), yt_api_key)
     extractor = YoutubeExtractor(
         CACHE_PATH,
         datetime.now(SHANGHAI),

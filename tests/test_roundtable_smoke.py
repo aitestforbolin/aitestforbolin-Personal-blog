@@ -169,6 +169,25 @@ class PacketTests(unittest.TestCase):
         bad['items'][0]['scope'] = 'tech_global'
         self.assertFalse(yt.validate(bad, 0, 4500))
 
+    def test_rss_failure_falls_back_to_playlist_api(self):
+        now = packet.stamp('2026-12-26T12:00:00+08:00')
+        src = [{'id': 'wongkim728', 'name': '王剑', 'channelId': 'UC8UCbiPrm2zN9nZHKdTevZA', 'feedUrl': 'https://www.youtube.com/feeds/videos.xml?channel_id=UC8UCbiPrm2zN9nZHKdTevZA'}]
+        api_payload = json.dumps({'items': [{'snippet': {
+            'resourceId': {'videoId': 'EF5lhbIMhGs'},
+            'title': '今日直播',
+            'publishedAt': '2026-12-26T02:00:00Z',
+        }}]}).encode('utf-8')
+        def fake_fetch(url, *a, **kw):
+            if 'feeds/videos.xml' in url:
+                raise RuntimeError('404 throttled')
+            assert 'playlistId=UU8UCbiPrm2zN9nZHKdTevZA' in url
+            return api_payload
+        with patch.object(packet, 'fetch_bytes', side_effect=fake_fetch):
+            rows, errs = packet.collect_feeds(src, packet.parse_youtube, now, 'feedUrl', api_key='fake-key')
+        self.assertEqual(errs, [])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['videoId'], 'EF5lhbIMhGs')
+
 
 class PublishTests(unittest.TestCase):
     def fixture(self):
