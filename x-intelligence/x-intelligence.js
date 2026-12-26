@@ -70,7 +70,8 @@
   const CATEGORY_LABELS = {
     crypto: { name: "币圈 / Web3", eyebrow: "Crypto" },
     ai: { name: "AI / 科技", eyebrow: "AI & Tech" },
-    macro: { name: "宏观 / 美股", eyebrow: "Macro & US Stocks" }
+    macro: { name: "宏观 / 美股", eyebrow: "Macro & US Stocks" },
+    other: { name: "其他值得看", eyebrow: "Other" }
   };
 
   // 旧版（schemaVersion 1）存档没有 categories，将 topics / watchlist 转成同样的阅读结构。
@@ -116,7 +117,13 @@
 
   function renderCategories(categories) {
     const node = root.querySelector("[data-x-categories]");
-    node.innerHTML = categories.map(function (category, index) {
+    const visible = categories.filter(function (category) {
+      if (category.id === "other") {
+        return Array.isArray(category.items) && category.items.length > 0;
+      }
+      return true;
+    });
+    node.innerHTML = visible.map(function (category, index) {
       const label = CATEGORY_LABELS[category.id] || {};
       const items = Array.isArray(category.items) ? category.items : [];
       const titleId = "x-category-" + escapeHtml(category.id || String(index));

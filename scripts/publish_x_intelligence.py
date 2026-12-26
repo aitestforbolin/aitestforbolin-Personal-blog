@@ -11,7 +11,13 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 CONTENT_FIELDS = ("overview", "homeHighlights", "actionItems", "categories")
-CATEGORIES = (("crypto", "币圈 / Web3"), ("ai", "AI / 科技"), ("macro", "宏观 / 美股"))
+CATEGORIES = (
+    ("crypto", "币圈 / Web3"),
+    ("ai", "AI / 科技"),
+    ("macro", "宏观 / 美股"),
+    ("other", "其他值得看"),
+)
+CORE_CATEGORIES = CATEGORIES[:3]
 
 
 # 条件不满足时立即报错，终止不合规内容的发布。
@@ -70,8 +76,9 @@ def validate_writing(request, packet):
         validate_item(item, ("title", "type", "project", "detail"))
         require("deadline" in item and (item["deadline"] is None or isinstance(item["deadline"], str)), "deadline must be text or null")
     categories = request["categories"]
-    require(isinstance(categories, list) and len(categories) == 3, "expected crypto, ai and macro categories")
-    for category, (category_id, name) in zip(categories, CATEGORIES):
+    require(isinstance(categories, list) and len(categories) in (3, 4), "expected crypto, ai, macro (and optional other) categories")
+    expected = CATEGORIES if len(categories) == 4 else CORE_CATEGORIES
+    for category, (category_id, name) in zip(categories, expected):
         require(isinstance(category, dict) and category.get("id") == category_id and category.get("name") == name, "invalid category order or name")
         require(isinstance(category.get("items"), list), "category items must be an array")
         for item in category["items"]:

@@ -48,6 +48,13 @@ class XPublicationTests(unittest.TestCase):
         self.assertEqual(payload["sourcePostCount"], 1)
         self.assertEqual(payload["sourceGeneratedAt"], packet["generatedAt"])
         self.assertEqual(payload["executionLineage"]["requestId"], request["requestId"])
+        self.assertEqual(len(payload["categories"]), 4)
+
+    def test_three_category_submission_still_accepted(self):
+        now, request, packet = fixture()
+        request["categories"] = request["categories"][:3]
+        payload = publisher.build_publication(request, packet, now)
+        self.assertEqual(len(payload["categories"]), 3)
 
     def test_all_item_sources_must_exist_in_input(self):
         for target in ("category", "opportunity"):
