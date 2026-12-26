@@ -707,14 +707,11 @@
       "category": "content",
       "triggerMode": "hybrid",
       "schedule": "工作日北京时间16:00 Cloudflare采集 → 16:30 GPT写稿 → Actions合成发布",
-      "summary": "Cloudflare定时采集RSS与YouTube素材，Gemini提炼观点；GPT定时编写三人对话并提交发布请求，由Actions合成音频、更新节目与RSS。",
+      "summary": "Cloudflare定时采集中文YouTube频道素材，Gemini Standard提炼观点；GPT定时编写双人顺向接力文稿并提交发布请求，由Actions合成音频、更新节目与RSS。",
       "workflows": [
         ".github/workflows/build-roundtable-packet.yml",
         ".github/workflows/publish-roundtable-episode.yml",
-        ".github/workflows/check-roundtable-contracts.yml",
-        ".github/workflows/test-single-youtube.yml",
-        ".github/workflows/diagnose-roundtable-youtube.yml",
-        ".github/workflows/diagnose-roundtable-youtube-slices.yml"
+        ".github/workflows/check-roundtable-contracts.yml"
       ],
       "skills": [
         ".agents/skills/roundtable-podcast-publisher/SKILL.md"
@@ -723,9 +720,7 @@
         "scripts/build_roundtable_packet.py",
         "scripts/roundtable_youtube.py",
         "scripts/roundtable_youtube_prompt.py",
-        "scripts/publish_roundtable_episode.py",
-        "scripts/diagnose_roundtable_youtube.py",
-        "scripts/diagnose_roundtable_youtube_slices.py"
+        "scripts/publish_roundtable_episode.py"
       ],
       "dataFiles": [
         "data/roundtable/sources.json",

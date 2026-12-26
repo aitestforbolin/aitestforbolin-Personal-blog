@@ -79,9 +79,10 @@
       if (v.cacheHit) text(badges, "span", "缓存 · 本次零调用", "rt-audit-badge");
       const tier = String(v.serviceTier || "").toLowerCase();
       const downgrade = v.requestedTier === "flex" && tier === "standard";
+      const tierClass = downgrade || (tier !== "flex" && tier !== "standard") ? "is-warning" : (tier === "flex" ? "is-flex" : "");
       text(badges, "span", downgrade ? `Flex → Standard · 重试${v.retryCount}次` :
         `${tier === "flex" ? "Flex" : tier === "standard" ? "Standard" : "层级未报告"}${v.retryCount ? ` · 重试${v.retryCount}次` : ""}`,
-        `rt-audit-badge ${tier === "flex" ? "is-flex" : "is-warning"}`);
+        `rt-audit-badge${tierClass ? ` ${tierClass}` : ""}`);
       const tokens = v.tokens || {};
       const row = text(card, "p", "", "rt-audit-tokens");
       text(row, "span", `总计 ${num(tokens.total)} ｜ 输入 ${num(tokens.prompt)} · `);

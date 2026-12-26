@@ -68,9 +68,10 @@ class ExtractionTests(unittest.TestCase):
             result = engine.extract(video())
             self.assertEqual(result['extractStatus'], 'ok')
             self.assertEqual([c.args[0] for c in sleep.call_args_list], [15, 30])
-            self.assertEqual([c.kwargs['tier'] for c in generate.call_args_list], ['flex','flex','standard'])
+            self.assertEqual([c.kwargs['tier'] for c in generate.call_args_list], ['standard','standard','standard'])
             self.assertTrue(all(c.kwargs['thinking_level'] == 'LOW' for c in generate.call_args_list))
             audit = result['extractionTelemetry']
+            self.assertEqual(audit['requestedTier'], 'standard')
             self.assertEqual(audit['tokens']['thoughts'], 321)
             self.assertEqual(audit['retryCount'], 2)
             self.assertEqual(audit['unknownUsageCalls'], 2)

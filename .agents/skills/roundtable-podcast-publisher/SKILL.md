@@ -79,4 +79,4 @@ description: Write 每日频道脱水内参 from the current Chinese YouTube-onl
 
 ## 技术审计口径
 
-采集端每视频写`extractionTelemetry`，保留最终成功的模式/层级、最初请求Flex、所有尝试的LOW配置、已报告Token和重试。发布脚本按`usedFingerprints`确定性注入`extractionAudit`，压缩比用所选原片秒数/成品实测秒数。缓存保留原抽取用量，同时单列本次零调用、零Token；API失败未返回用量记为unknown，不编造费用或Token。旧节目无审计字段时详情页隐藏面板。
+采集端每视频写`extractionTelemetry`，保留最终成功的模式/层级、最初请求层级（默认Standard）、所有尝试的LOW配置、已报告Token和重试。发布脚本按`usedFingerprints`确定性注入`extractionAudit`，压缩比用所选原片秒数/成品实测秒数。缓存保留原抽取用量，同时单列本次零调用、零Token；API失败未返回用量记为unknown，不编造费用或Token。旧节目无审计字段时详情页隐藏面板。
