@@ -147,7 +147,7 @@ def validation_errors(value, start, end):
 
 def extraction_telemetry(calls, cache_hit=False):
     # Token 累计所有实际尝试，包括返回了用量的失败或媒体回退；缓存另标本次零调用。
-    successful = [c for c in calls if c.get('extraction', {}).get('extractStatus') == 'ok']
+    successful = [c for c in calls if c.get('extractOk') or c.get('extraction', {}).get('extractStatus') == 'ok']
     final = successful[-1] if successful else (calls[-1] if calls else {})
     def count(key):
         return sum((c.get('usageMetadata') or {}).get(key) or c.get(key) or 0 for c in calls)
@@ -244,7 +244,7 @@ class YoutubeExtractor:
             data = json.loads(path.read_text(encoding='utf-8'))
         except FileNotFoundError:
             data = {}
-        cutoff = now - timedelta(days=10)
+        cutoff = now - timedelta(days=3)
         self.entries = {
             fp: entry
             for fp, entry in data.get('entries', {}).items()
@@ -273,7 +273,17 @@ class YoutubeExtractor:
         }
 
     def persist(self):
-        save_json(self.path, {'schemaVersion': 3, 'retentionDays': 10, 'updatedAt': self.current_time().isoformat(), 'entries': self.entries, 'dailyUsage': self.daily_usage})
+        clean_entries = {}
+        for fp, entry in self.entries.items():
+            if not isinstance(entry, dict):
+                continue
+            clean_calls = [
+                {k: v for k, v in call.items() if k not in ('extraction', 'rawExtraction')}
+                for call in entry.get('calls', [])
+                if isinstance(call, dict)
+            ]
+            clean_entries[fp] = {**entry, 'calls': clean_calls}
+        save_json(self.path, {'schemaVersion': 3, 'retentionDays': 3, 'updatedAt': self.current_time().isoformat(), 'entries': clean_entries, 'dailyUsage': self.daily_usage})
 
     # 5. Gemini 底层单次调用：以 180 秒超时调用 gemini-helium，默认配置 Standard 层级、LOW 思考深度及字幕/音频/低帧率元数据。
     @staticmethod
@@ -395,13 +405,12 @@ class YoutubeExtractor:
                     record['fallbackReason'] = mode + '_prompt_tokens_below_1000'
                     mode = next_mode()
                     continue
-                raw_value = value
                 value, timestamp_warnings = normalize_timestamps(value, start, end)
                 if timestamp_warnings:
-                    record.update(rawExtraction=raw_value, timestampWarnings=timestamp_warnings)
+                    record['timestampWarnings'] = timestamp_warnings
                 errors = validation_errors(value, start, end)
                 if mode == 'transcript' and isinstance(value, dict) and value.get('extractStatus') == 'failed' and layer_unavailable(ValueError(value.get('extractError', '')), mode):
-                    record.update(rawExtraction=value, fallbackReason='transcript_unavailable')
+                    record['fallbackReason'] = 'transcript_unavailable'
                     mode = next_mode()
                     continue
                 record['mode_used'] = mode
@@ -409,9 +418,9 @@ class YoutubeExtractor:
                     label = record[field]
                     self.stats[field][label] = self.stats[field].get(label, 0) + 1
                 if errors:
-                    record.update(validationErrors=errors, rawExtraction=value)
+                    record['validationErrors'] = errors
                     raise ValueError('输出校验失败: ' + '; '.join(errors[:3]))
-                record['extraction'] = value
+                record['extractOk'] = True
                 return value
             except Exception as exc:
                 code = getattr(exc, 'code', None)

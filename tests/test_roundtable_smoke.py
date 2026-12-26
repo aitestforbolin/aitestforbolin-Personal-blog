@@ -81,6 +81,12 @@ class ExtractionTests(unittest.TestCase):
             self.assertEqual(cached['tokens']['total'], 3321)
             self.assertEqual(cached['currentRunTokens']['total'], 0)
             self.assertEqual(generate.call_count, 3)
+            saved_cache = json.loads((Path(folder)/'cache.json').read_text(encoding='utf-8'))
+            self.assertEqual(saved_cache['retentionDays'], 3)
+            for entry in saved_cache['entries'].values():
+                for call in entry.get('calls', []):
+                    self.assertNotIn('extraction', call)
+                    self.assertNotIn('rawExtraction', call)
 
     def test_actual_sdk_config_always_low(self):
         configs = []
