@@ -3,7 +3,6 @@
   const DAY_MS = 86400000;
   const HORIZON_DAYS = 7;
   const LOOKBACK_DAYS = 2;
-  const REFRESH_INTERVAL_MS = 30 * 60 * 1000;
 
   function normalizePayload(payload) {
     if (Array.isArray(payload)) {
@@ -261,6 +260,4 @@
   }
 
   loadCalendar();
-  setInterval(() => { if (!document.hidden) loadCalendar(); }, REFRESH_INTERVAL_MS);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) loadCalendar(); });
 })(typeof globalThis !== "undefined" ? globalThis : this);

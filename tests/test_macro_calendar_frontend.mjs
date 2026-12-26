@@ -100,7 +100,7 @@ function mountCalendar({ configured = true, fail = false, payloadOverrides = {} 
   return { eventList, status, listeners, requests, document, get interval() { return interval; } };
 }
 
-test("proxy calendar shows Forecast/Previous without Actual and refreshes on interval/visibility", async () => {
+test("proxy calendar shows Forecast/Previous without Actual and fetches once on load", async () => {
   const app = mountCalendar();
   await new Promise(setImmediate);
   assert.equal(app.status.dataset.state, "notice");
@@ -109,18 +109,11 @@ test("proxy calendar shows Forecast/Previous without Actual and refreshes on int
   assert.match(html, /200K/);
   assert.match(html, /197K/);
   assert.match(html, /macro-metric-columns-3/);
+  assert.equal(app.requests.length, 1);
   assert.equal(app.requests[0].url, "https://calendar.example.workers.dev/");
   assert.equal(app.requests[0].options, undefined);
-  assert.equal(app.interval.ms, 1800000);
-  app.interval.fn();
-  app.listeners.visibilitychange();
-  await new Promise(setImmediate);
-  assert.equal(app.requests.length, 3);
-  assert.ok(app.requests.every((request) => request.url === app.requests[0].url));
-  app.document.hidden = true;
-  app.interval.fn();
-  app.listeners.visibilitychange();
-  assert.equal(app.requests.length, 3);
+  assert.equal(app.interval, undefined);
+  assert.equal(app.listeners.visibilitychange, undefined);
 });
 
 test("stale fallback displays warning notice while still rendering events", async () => {
