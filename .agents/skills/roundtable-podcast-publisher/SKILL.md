@@ -50,7 +50,7 @@ description: Write 每日频道脱水内参 from the current Chinese YouTube-onl
 
 现有节奏不变：北京时间16:00采集、16:30GPT写稿，Actions负责TTS与发布。
 
-1. 只通过GitHub Connector读写仓库`aitestforbolin/aitestforbolin-Personal-blog`的main。先读本规范，再读当日`data/roundtable/latest_input_packet.json`：`schemaVersion=3`、`sourceMode=youtube_only`、`slot=daily`、日期与episodeId匹配、`generatedAt`为当日16:00之后。只用`extractStatus=ok`的`videos`。`collectionIncomplete`须查看原因，失败或跳过的视频不得凭标题编写；无可用新视频直接结束。
+1. 只通过GitHub Connector读写仓库`aitestforbolin/aitestforbolin-Personal-blog`的main。先读本规范，再读当日`data/roundtable/latest_input_packet.json`：`schemaVersion=3`、`sourceMode=youtube_only`、`slot=daily`、日期与episodeId匹配；常规自动定时写稿须确认`generatedAt`为当日16:00之后，若为用户手动触发或非工作日加更则不限16:00时间点。只用`extractStatus=ok`的`videos`。`collectionIncomplete`须查看原因，失败或跳过的视频不得凭标题编写；无可用新视频直接结束。
 2. 读取`data/roundtable.json`和`data/roundtable/publish_request.json`核对当前状态；未获覆盖授权时不静默重发已存在同日节目。旧v2素材包不能冒充v3，须等待新版采集。
 3. 写完核对覆盖清单、字数2800–15000、按完整议题进行A/B接力、无读后感式升华、单轮≤240字、`coveredTopics`已合并同主轴分论点（通常15–25项）、各来源真实标题URL与频道、全部所用fingerprint。技术Token、服务层级、压缩比由Python发布脚本从同一素材包联表生成；请求中不要手写`extractionAudit`。
 4. 仅提交`data/roundtable/publish_request.json`，保留现有协议并新增`editorialVersion`和`coverageGroups`：
