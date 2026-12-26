@@ -201,9 +201,9 @@ def build_topic_navigation(video, coverage_groups):
 
 # 官方标价快照；港币按固定参考汇率估算，不读取账户账单或扣减赠金。
 EXTRACTION_PRICING = {
-    'model': 'gemini-4-hydrogen',
-    'asOf': '2026-12-17',
-    'source': 'https://aistudio.google.com/docs/pricing#gemini-4-hydrogen',
+    'model': 'gemini-helium',
+    'asOf': '2026-12-26',
+    'source': 'https://aistudio.google.com/docs/pricing#gemini-helium',
     'usdToHkd': 7.8,
     'usdPerMillionTokens': {
         'standard': {'input': 1.5, 'cachedInput': 0.075, 'output': 7.5},

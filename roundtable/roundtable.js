@@ -122,7 +122,9 @@
         `标价估算（含思考 Token），按 US$1 ≈ HK${audit.costPricing.usdToHkd} 换算，未扣赠金；${totals.unpricedCalls || 0}次调用缺少用量或价格，未计入。`,
         "rt-audit-meta");
       const source = text(note, "a", " 定价来源");
-      source.href = "https://aistudio.google.com/docs/pricing#gemini-4-hydrogen";
+      const pricingSource = typeof audit.costPricing.source === "string" && audit.costPricing.source.startsWith("https://aistudio.google.com/docs/pricing")
+        ? audit.costPricing.source : "https://aistudio.google.com/docs/pricing#gemini-helium";
+      source.href = pricingSource;
       source.target = "_blank";
       source.rel = "noopener noreferrer";
     }

@@ -3,7 +3,7 @@
 """Full-video opinion extraction; bounded retries and a ten-day durable cache."""
 from __future__ import annotations
 
-# 1. 依赖与输出契约配置：引入标准库与提示词，锁定上海时区、15分钟短视频阈值、gemini-4-hydrogen 模型及严格 JSON 结构。
+# 1. 依赖与输出契约配置：引入标准库与提示词，锁定上海时区、15分钟短视频阈值、gemini-helium 模型及严格 JSON 结构。
 import json
 import os
 import re
@@ -17,7 +17,7 @@ from roundtable_youtube_prompt import OPINION_PROMPT, PROMPT_VERSION
 
 SHANGHAI = ZoneInfo('Asia/Shanghai')
 MIN_VIDEO_SECONDS = 900
-MODEL = 'gemini-4-hydrogen'
+MODEL = 'gemini-helium'
 FIELDS = ('items',)
 ITEM_FIELDS = ('ts', 'weight', 'domain', 'facts_and_details', 'creator_take')
 SCHEMA = {
@@ -275,7 +275,7 @@ class YoutubeExtractor:
     def persist(self):
         save_json(self.path, {'schemaVersion': 3, 'retentionDays': 10, 'updatedAt': self.current_time().isoformat(), 'entries': self.entries, 'dailyUsage': self.daily_usage})
 
-    # 5. Gemini 底层单次调用：以 180 秒超时调用 gemini-4-hydrogen，默认配置 Standard 层级、LOW 思考深度及字幕/音频/低帧率元数据。
+    # 5. Gemini 底层单次调用：以 180 秒超时调用 gemini-helium，默认配置 Standard 层级、LOW 思考深度及字幕/音频/低帧率元数据。
     @staticmethod
     def _generate(url, start, end, key, *, mode, tier, clipped, thinking_level="LOW", timeout_ms=180_000):
         from google import genai
