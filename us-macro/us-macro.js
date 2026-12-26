@@ -1276,7 +1276,7 @@
       root.querySelector("[data-us-macro-groups]").innerHTML = signalStrip + toolbar + sectionsHtml;
       scrollToHashOnce();
     }
-    let message = `FRED & ISM · ${config.schedule.label}同步 · 最近成功 ${syncTime(data.lastCompleteSuccessAt || data.lastSuccessAt)}（北京时间）`;
+    let message = `FRED & ISM · ${config.schedule.label} · 最近更新 ${syncTime(data.lastCompleteSuccessAt || data.lastSuccessAt)}（北京时间）`;
     if (data.status === "partial") message += " · 部分指标本轮未同步，保留上次值";
     if (data.status === "stale") message += " · 同步延迟，保留上次值";
     if (data.status === "unavailable") message = "FRED & ISM 暂未取得有效数据，等待下次同步";
@@ -1424,7 +1424,54 @@
     } finally { loading = false; }
   }
 
+  function bindHomeTrigger() {
+    if (!homeRoot) return;
+    const btn = homeRoot.querySelector?.("[data-us-macro-trigger]");
+    const note = homeRoot.querySelector?.("[data-us-macro-trigger-status]");
+    if (!btn || typeof btn.addEventListener !== "function") return;
+    let triggering = false;
+    const showNote = (text, isError = false) => {
+      if (!note) return;
+      note.textContent = text;
+      note.hidden = false;
+      note.classList?.toggle?.("is-error", isError);
+    };
+    btn.addEventListener("click", async () => {
+      if (triggering) return;
+      if (!config?.triggerUrl) {
+        showNote("手动刷新接口尚未配置。", true);
+        return;
+      }
+      triggering = true;
+      btn.disabled = true;
+      const originalLabel = btn.textContent;
+      btn.textContent = "触发中…";
+      try {
+        const res = await fetch(config.triggerUrl, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          signal: AbortSignal.timeout(15000),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (res.ok && body.ok) {
+          const remainText = Number.isInteger(body.remaining) && Number.isInteger(body.limit)
+            ? `（今日剩余 ${body.remaining}/${body.limit}）` : "";
+          showNote(`已触发，约 1–2 分钟后刷新页面生效${remainText}`, false);
+        } else {
+          showNote(body.message || "触发失败，请稍后重试。", true);
+        }
+      } catch {
+        showNote("网络异常，触发失败，请稍后重试。", true);
+      } finally {
+        triggering = false;
+        btn.disabled = false;
+        btn.textContent = originalLabel;
+      }
+    });
+  }
+
   bindDetailInteractions();
+  bindHomeTrigger();
   refresh();
   setInterval(() => { if (!document.hidden) refresh(); }, 30 * 60 * 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });

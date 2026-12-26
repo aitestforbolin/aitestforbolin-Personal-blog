@@ -1,11 +1,13 @@
-# 用途：按工作日定时（北京时间 23:32 / 次日 06:32）或手动触发，采集 FRED 与 ISM 实际值并发布到静态站点。
+# 用途：由首页「手动刷新」按钮（经 Cloudflare Worker 每日限流 10 次）或 GitHub 手动触发，采集 FRED 与 ISM 实际值并发布到静态站点。
 name: Update US macro data
 
 on:
-  schedule:
-    # UTC 周一至周五 15:32 与 22:32 = 北京时间 23:32 与次日 06:32
-    - cron: "32 15,22 * * 1-5"
   workflow_dispatch:
+    inputs:
+      trigger_source:
+        description: "可选：触发来源（如 home-button / manual）"
+        required: false
+        default: "manual"
 
 permissions:
   contents: write

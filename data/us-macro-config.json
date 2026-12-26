@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "snapshotPath": "data/us-macro-snapshot.json",
+  "triggerUrl": "https://us-macro-data.sth9z8wwrp.workers.dev/trigger",
   "schedule": {
-    "label": "工作日23:32 / 次日06:32",
+    "label": "手动触发刷新",
     "timeZone": "Asia/Shanghai",
-    "cron": "32 15,22 * * 1-5",
     "utcHours": [15, 22],
     "utcHour": 15,
     "utcMinute": 32,

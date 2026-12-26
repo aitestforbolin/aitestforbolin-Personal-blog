@@ -43,7 +43,48 @@ test("home shows three groups, nine flagship metrics and eleven actual values", 
   assert.match(app.grid.innerHTML, /2026年10月/);
   assert.match(app.grid.innerHTML, /\+16.5 万人/);
   assert.doesNotMatch(app.grid.innerHTML, /预期|前值|经济增长|趋势/);
-  assert.match(app.updated.textContent, /FRED & ISM · 工作日23:32 \/ 次日06:32同步/);
+  assert.match(app.updated.textContent, /FRED & ISM · 手动触发刷新/);
+});
+
+test("home manual refresh button dispatches POST and shows remaining quota or rate-limit message", async () => {
+  const grid = { innerHTML: "" }, updated = { textContent: "" }, quality = { textContent: "" };
+  let clickHandler = null;
+  const triggerBtn = {
+    textContent: "手动刷新",
+    disabled: false,
+    addEventListener(name, fn) { if (name === "click") clickHandler = fn; },
+  };
+  const triggerNote = { textContent: "", hidden: true, isError: false, classList: { toggle(cls, flag) { if (cls === "is-error") triggerNote.isError = flag; } } };
+  const root = {
+    querySelector(selector) {
+      if (selector === "[data-us-macro-updated]") return updated;
+      if (selector === "[data-us-macro-quality]") return quality;
+      if (selector === "[data-us-macro-trigger]") return triggerBtn;
+      if (selector === "[data-us-macro-trigger-status]") return triggerNote;
+      return grid;
+    },
+  };
+  const document = { hidden: false, querySelector(selector) { return selector === "[data-us-macro-home]" ? root : null; }, addEventListener() {} };
+  const result = { schemaVersion: 3, status: "healthy", lastSuccessAt: "2026-12-25T22:33:00Z", groups: config.groups.map(g => ({ ...g, metrics: g.metrics.map(m => ({ ...m, readings: m.readings.map(r => ({ ...r, actual: "+0.3%", period: "2026-11-01", status: "ok" })) })) })) };
+  let triggerCount = 0;
+  vm.runInNewContext(source, { document, Intl, Date, AbortSignal, setInterval() {}, async fetch(url, opts) {
+    if (url.endsWith("us-macro-config.json")) return { ok: true, json: async () => config };
+    if (url === config.triggerUrl && opts?.method === "POST") {
+      triggerCount += 1;
+      if (triggerCount === 1) return { ok: true, json: async () => ({ ok: true, count: 1, limit: 10, remaining: 9 }) };
+      return { ok: false, status: 429, json: async () => ({ ok: false, message: "今日手动刷新已达上限（10/10）。" }) };
+    }
+    return { ok: true, json: async () => result };
+  } });
+  await new Promise(setImmediate);
+  assert.ok(clickHandler);
+  await clickHandler();
+  assert.equal(triggerNote.hidden, false);
+  assert.equal(triggerNote.isError, false);
+  assert.match(triggerNote.textContent, /已触发，约 1–2 分钟后刷新页面生效（今日剩余 9\/10）/);
+  await clickHandler();
+  assert.equal(triggerNote.isError, true);
+  assert.match(triggerNote.textContent, /今日手动刷新已达上限（10\/10）/);
 });
 
 test("detail page renders 10 chart cards from static snapshot and reports unavailable cleanly on initial failure", async () => {

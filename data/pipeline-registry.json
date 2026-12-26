@@ -287,8 +287,8 @@
       "name": "美国宏观日历与基本面",
       "category": "macro",
       "triggerMode": "hybrid",
-      "schedule": "日历 Cloudflare Worker 代理；FRED/ISM 工作日北京时间 23:32 / 06:32 GitHub Actions 原生定时采集",
-      "summary": "日历代理 Forex Factory 日程（含 48 小时备用缓存）；基本面 18 项指标 23 个实际值由 GitHub Actions 原生定时从 FRED 官方源与 ISM 种子采集，生成静态快照 data/us-macro-snapshot.json 并通过统一 Pages 发布。",
+      "schedule": "日历 Cloudflare Worker 代理；FRED/ISM 首页「手动刷新」按钮按需触发（Cloudflare Worker 限流：2 分钟冷却 + 每日上限 10 次）",
+      "summary": "日历代理 Forex Factory 日程（含 48 小时备用缓存）；基本面 18 项指标 23 个实际值由首页「手动刷新」按钮经外部 Cloudflare Worker 限流后触发 GitHub Actions 采集，生成静态快照 data/us-macro-snapshot.json 并通过统一 Pages 发布。",
       "workflows": [
         ".github/workflows/update-us-macro-data.yml"
       ],
@@ -322,8 +322,8 @@
         },
         {
           "role": "trigger",
-          "label": "GitHub Actions 定时触发",
-          "detail": "工作日北京时间 23:32 / 06:32（UTC 15:32 / 22:32）由 Actions 原生 schedule 触发采集工作流。",
+          "label": "首页按钮 + Worker 限流触发",
+          "detail": "首页点击「手动刷新」调用外部 us-macro-data Worker（Origin 校验 + 2 分钟冷却 + 每日上限 10 次），派发 GitHub Actions 采集工作流。",
           "files": [
             ".github/workflows/update-us-macro-data.yml"
           ]
