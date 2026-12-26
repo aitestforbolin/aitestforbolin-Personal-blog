@@ -15,11 +15,11 @@ description: Write 每日频道脱水内参 from the current Chinese YouTube-onl
 
 ## 全时间轴与覆盖
 
-逐视频阅读`items`，从00:00到结尾，纳入前段新闻快讯、中段长评、后段实质问答。`weight=deep/brief/flash`和`domain`用于分配篇幅；`facts_and_details`与`creator_take`必须一起使用，不能只取干瘪结论。技术`extractionTelemetry`无需抄写或重算，读包时仅选择内容字段，避免将调用明细送入写稿上下文。
+逐视频阅读`items`，从00:00到结尾，纳入前段新闻快讯、中段长评、后段实质问答。`weight=deep/brief/flash`和`domain`（`china_policy_econ`、`china_external`、`tw_hk_geopolitics`、`society_qa`、`overseas_general`）直接决定篇幅与板块归属：`china_policy_econ`/`china_external`/`tw_hk_geopolitics`/`society_qa`归入国内主轴或国内与周边快扫，`overseas_general`统一收拢到结尾前的「国际速览 · 知道一下」。`facts_and_details`与`creator_take`必须一起使用，不能只取干瘪结论。技术`extractionTelemetry`无需抄写或重算，读包时仅选择内容字段，避免将调用明细送入写稿上下文。
 
-视频按`videoId`硬去重，已使用视频永久保留去重记录，不受三天话题窗口影响。只参考`recentlyCoveredTopicsDoNotRepeat`中的近3天话题；同一事件有新进展或不同切入点就直接讲新增，略去已讲背景。完全无新增才略过。
+视频按`videoId`永久硬去重（防止重复抓取旧视频），**不设按话题的3天去重**：只要当日新视频里讲了某条新闻，即使前几天出现过也照常讲，不再因“无新增”跳过。
 
-合并跨频道同议题后，覆盖有效议题至少85%。不得为了压字数或维持固定5题而丢弃新闻。写作前建立覆盖清单：每个`coverageGroups`组附`topic`短标题（40字以内，具体说明议题），供每张输入视频卡片生成“原片时间戳＋一句话议题”导航；原片时间只由程序从`items[].ts`取得，不抄写、不推测。每条输入item的引用是`fingerprint:零起始索引`，相同议题放在同一组。每个item恰好归一组；真实重复合并，不得把无关新闻并成一题提高覆盖率。标为`no_new_information`必须说明对应近3天哪一期话题和为何无新增；其余未讲组标为`omitted`并写理由。覆盖率=covered组数/(covered+omitted组数)，发布脚本核算；语义归组与实际文稿覆盖仍需写作者逐项审核。
+合并跨频道同议题后，覆盖有效议题至少85%。不得为了压字数或维持固定5题而丢弃新闻。写作前建立覆盖清单：每个`coverageGroups`组附`topic`短标题（40字以内，具体说明议题），供每张输入视频卡片生成“原片时间戳＋一句话议题”导航；原片时间只由程序从`items[].ts`取得，不抄写、不推测。每条输入item的引用是`fingerprint:零起始索引`，相同议题放在同一组。每个item恰好归一组；真实重复合并，不得把无关新闻并成一题提高覆盖率。未讲组标为`omitted`并写理由。覆盖率=covered组数/(covered+omitted组数)，发布脚本核算；语义归组与实际文稿覆盖仍需写作者逐项审核。
 
 ## 两位顺向搭档
 
@@ -68,17 +68,17 @@ description: Write 每日频道脱水内参 from the current Chinese YouTube-onl
   "coveredTopics": ["议题名称"],
   "sources": [{"title":"真实视频标题","url":"https://www.youtube.com/watch?v=...","sourceName":"频道名"}],
   "coverageGroups": [
-    {"itemRefs":["video-fingerprint:0"],"status":"covered","turnIndices":[0,1]},
-    {"itemRefs":["video-fingerprint:1"],"status":"no_new_information","reason":"近3天某期已讲同一事件，今日无新增"}
+    {"itemRefs":["video-fingerprint:0"],"status":"covered","turnIndices":[0,1],"topic":"简短具体议题标题"},
+    {"itemRefs":["video-fingerprint:1"],"status":"omitted","reason":"简短说明略过理由"}
   ],
   "dialogue": [
-    {"speaker":"A","section":"交集大题与深度主轴","text":"事件经过与具体案例"},
-    {"speaker":"B","section":"交集大题与深度主轴","text":"频道的推理链与核心判断"}
+    {"speaker":"A","section":"国内深度主轴","text":"事件经过与具体案例"},
+    {"speaker":"B","section":"国内深度主轴","text":"频道的推理链与核心判断"}
   ]
 }
 ```
 
-示例仅展示字段，实际文稿必须满足字数、轮次、覆盖清单等校验；`turnIndices`为dialogue零起始索引。采集不触发部署，发布工作流合成音频、写归档与订阅源后调用一次统一部署。GPT不额外触发部署，不直接运行TTS，只有确认合成与部署成功才宣称已发布。
+示例仅展示字段，实际文稿必须满足字数、轮次、覆盖清单等校验；`turnIndices`为dialogue零起始索引。采集不触发部署，发布工作流合成音频并写归档后调用一次统一部署。GPT不额外触发部署，不直接运行TTS，只有确认合成与部署成功才宣称已发布。
 
 ## 技术审计口径
 

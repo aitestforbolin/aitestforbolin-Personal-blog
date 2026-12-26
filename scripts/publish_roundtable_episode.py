@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-# 用途：将每日内参脚本合成为双人音频并上传 GitHub Releases，同时更新节目归档、去重记录和 RSS。
-"""Synthesize channel brief MP3 (Yunxi + Xiaoxiao; legacy Yunjian supported), upload to GitHub Releases,
-update episode archive, anti-duplication ledger, and Podcast RSS 2.0 `roundtable/feed.xml`.
+# 用途：将每日内参脚本合成为双人音频并上传音频分支，同时更新节目归档与视频去重记录。
+"""Synthesize channel brief MP3 (Yunxi + Xiaoxiao; legacy Yunjian supported), upload to audio CDN branch,
+update episode archive and permanent video deduplication ledger.
 
 Zero monthly cost ($0):
 - Voices: Free Microsoft Edge Neural TTS (`zh-CN-YunxiNeural`, `zh-CN-XiaoxiaoNeural`, `zh-CN-YunjianNeural`)
-- Audio hosting: Free GitHub Releases (`roundtable-audio` tag) — zero Git repo bloat, global CDN URL
-- Static page & RSS feed: Free GitHub Pages (`roundtable/index.html` & `roundtable/feed.xml`)
+- Audio hosting: Dedicated `roundtable-audio-cdn` branch served via jsDelivr
+- Static page: Free GitHub Pages (`roundtable/index.html`)
 """
 
 from __future__ import annotations
@@ -14,8 +14,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 from datetime import datetime
-from email.utils import format_datetime
-import html
 import json
 import os
 import re
@@ -35,7 +33,6 @@ INDEX_PATH = ROOT / "data" / "roundtable.json"
 ARCHIVE_DIR = ROOT / "data" / "roundtable" / "episodes"
 LEDGER_PATH = ROOT / "data" / "roundtable" / "seen_ledger.json"
 PACKET_PATH = ROOT / "data" / "roundtable" / "latest_input_packet.json"
-FEED_PATH = ROOT / "roundtable" / "feed.xml"
 
 
 # 读取节目配置或索引，文件不存在时使用默认值。
@@ -513,60 +510,9 @@ def publish_to_audio_cdn_branch(
         shutil.rmtree(tmpdir, ignore_errors=True)
 
 
-# 将节目配置和最近节目列表转换为可订阅的 RSS。
-def build_rss_xml(podcast_cfg: dict, episodes_meta: list[dict]) -> str:
-    title = html.escape(podcast_cfg.get("title", "三人圆桌"))
-    desc = html.escape(podcast_cfg.get("subtitle", "高密度大白话时政对谈"))
-    site_url = html.escape(podcast_cfg.get("siteUrl", ""))
-    feed_url = html.escape(podcast_cfg.get("feedUrl", ""))
-
-    items_xml: list[str] = []
-    for ep in episodes_meta[:40]:
-        ep_title = html.escape(ep["title"])
-        ep_summary = html.escape(ep.get("summary") or "")
-        audio_url = html.escape(ep["audioUrl"])
-        audio_bytes = int(ep.get("audioBytes") or 0)
-        guid = html.escape(ep["episodeId"])
-        dur = html.escape(ep.get("durationLabel") or "30:00")
-        try:
-            dt = datetime.fromisoformat(ep["publishedAt"])
-        except Exception:
-            dt = datetime.now(SHANGHAI)
-        pub_rfc = format_datetime(dt)
-
-        items_xml.append(
-            f"""    <item>
-      <title>{ep_title}</title>
-      <description>{ep_summary}</description>
-      <link>{site_url}?ep={guid}</link>
-      <guid isPermaLink="false">{guid}</guid>
-      <pubDate>{pub_rfc}</pubDate>
-      <enclosure url="{audio_url}" length="{audio_bytes}" type="audio/mpeg" />
-      <itunes:duration>{dur}</itunes:duration>
-    </item>"""
-        )
-
-    joined_items = "\n".join(items_xml)
-    return f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>{title}</title>
-    <link>{site_url}</link>
-    <atom:link href="{feed_url}" rel="self" type="application/rss+xml" />
-    <description>{desc}</description>
-    <language>zh-cn</language>
-    <itunes:author>Bolin Brief Roundtable</itunes:author>
-    <itunes:explicit>false</itunes:explicit>
-{joined_items}
-  </channel>
-</rss>
-"""
-
-
-# 将本期使用的素材指纹和已覆盖话题写入去重记录。
+# 将本期使用的视频指纹与 videoId 写入永久去重记录。
 def update_dedup_ledger(req: dict, now_iso: str) -> None:
-    ledger = load_json(LEDGER_PATH, {"schemaVersion": 1, "seenItems": [], "coveredTopics": []})
-    # 读取已使用的素材指纹，防止重复写入去重记录。
+    ledger = load_json(LEDGER_PATH, {"schemaVersion": 1, "seenItems": []})
     existing_fps = {it.get("fingerprint") for it in ledger.get("seenItems", [])}
 
     packet = load_request_packet(req)
@@ -581,16 +527,9 @@ def update_dedup_ledger(req: dict, now_iso: str) -> None:
             })
             existing_fps.add(fp)
 
-    ledger["coveredTopics"] = [t for t in ledger.get("coveredTopics", []) if t.get("episodeId") != req["episodeId"]]
-    for topic in req.get("coveredTopics") or []:
-        if topic:
-            ledger.setdefault("coveredTopics", []).append({
-                "topic": topic,
-                "episodeId": req["episodeId"],
-                "slot": req.get("slot"),
-                "coveredAt": now_iso,
-            })
-
+    ledger.pop("coveredTopics", None)
+    ledger.pop("topicRetentionDays", None)
+    ledger["videoRetentionDays"] = "permanent"
     ledger["updatedAt"] = now_iso
     LEDGER_PATH.parent.mkdir(parents=True, exist_ok=True)
     LEDGER_PATH.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -723,13 +662,8 @@ def main() -> int:
     }
     INDEX_PATH.write_text(json.dumps(master_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    # Rebuild Podcast RSS 2.0 feed
-    # 根据最新节目索引重建 RSS 订阅源。
-    FEED_PATH.parent.mkdir(parents=True, exist_ok=True)
-    FEED_PATH.write_text(build_rss_xml(podcast_cfg, episodes_sorted), encoding="utf-8")
-
-    # Commit covered topics & fingerprints to dedup ledger
-    # 将本期使用的素材和话题记入后续节目去重记录。
+    # Commit used video fingerprints & videoIds to permanent dedup ledger
+    # 将本期使用的视频记入永久去重记录。
     update_dedup_ledger(req, now_iso)
 
     print(f"PUBLISH_OK episode={ep_id} duration={episode_full['durationLabel']} audio={audio_url}")

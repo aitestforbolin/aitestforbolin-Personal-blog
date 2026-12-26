@@ -16,7 +16,6 @@
   const dialogueList = document.getElementById("dialogueList");
   const downloadLink = document.getElementById("downloadLink");
   const speedBtn = document.getElementById("speedBtn");
-  const copyRssBtn = document.getElementById("copyRssBtn");
   const autoScrollToggle = document.getElementById("autoScrollToggle");
   const sourcesSection = document.getElementById("sourcesSection");
   const sourcesList = document.getElementById("sourcesList");
@@ -252,19 +251,6 @@
     speedIdx = (speedIdx + 1) % SPEEDS.length;
     audio.playbackRate = SPEEDS[speedIdx];
     speedBtn.textContent = `倍速 ${SPEEDS[speedIdx]}x`;
-  });
-
-  copyRssBtn.addEventListener("click", async () => {
-    const feedUrl = new URL("feed.xml", window.location.href).href;
-    try {
-      await navigator.clipboard.writeText(feedUrl);
-      copyRssBtn.textContent = "已复制 RSS 链接 ✓";
-      setTimeout(() => {
-        copyRssBtn.textContent = "复制播客 RSS 链接";
-      }, 2200);
-    } catch {
-      window.prompt("复制以下 RSS 链接到播客 App：", feedUrl);
-    }
   });
 
   episodeSelect.addEventListener("change", () => {

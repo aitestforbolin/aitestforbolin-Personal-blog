@@ -35,8 +35,8 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           python -m pip install --quiet edge-tts
-      # 运行节目合成与发布脚本，将节目索引、归档、去重记录和 RSS 提交到 main。
-      - name: Synthesize 2-voice MP3, upload to GitHub Releases, and update RSS & archive
+      # 运行节目合成与发布脚本，将节目索引、归档和视频去重记录提交到 main。
+      - name: Synthesize 2-voice MP3, upload audio, and update archive
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -48,7 +48,7 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             python scripts/publish_roundtable_episode.py
-            git add data/roundtable.json data/roundtable/episodes/ data/roundtable/seen_ledger.json roundtable/feed.xml
+            git add data/roundtable.json data/roundtable/episodes/ data/roundtable/seen_ledger.json
             if git diff --cached --quiet; then exit 0; fi
             git commit -m "Publish Roundtable Podcast episode"
             if git push origin HEAD:main; then exit 0; fi

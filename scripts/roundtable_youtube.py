@@ -30,13 +30,14 @@ SCHEMA = {
             'properties': {
                 'ts': {'type': 'string'},
                 'weight': {'type': 'string', 'enum': ['deep', 'brief', 'flash']},
-                'domain': {'type': 'string', 'enum': ['china_policy_econ', 'tw_hk_geopolitics', 'tech_global', 'society_qa']},
+                'domain': {'type': 'string', 'enum': ['china_policy_econ', 'china_external', 'tw_hk_geopolitics', 'society_qa', 'overseas_general']},
                 'facts_and_details': {'type': 'string'},
                 'creator_take': {'type': 'string'},
             }, 'required': list(ITEM_FIELDS),
         }},
     }, 'required': ['extractStatus', 'extractError', 'items'],
 }
+VALID_DOMAINS = set(SCHEMA['properties']['items']['items']['properties']['domain']['enum']) | {'tech_global'}
 
 
 # 2. 基础工具与链接/分段清洗：解析时间戳、原子写入 JSON、清洗标准 YouTube 链接，并将 150 分钟内视频设为整条不分段。
@@ -138,7 +139,7 @@ def validation_errors(value, start, end):
             continue
         if not all(isinstance(row[k], str) for k in ITEM_FIELDS):
             errors.append(f'items[{i}] fields must be strings')
-        if row['weight'] not in ('deep', 'brief', 'flash') or row['domain'] not in SCHEMA['properties']['items']['items']['properties']['domain']['enum']:
+        if row['weight'] not in ('deep', 'brief', 'flash') or row['domain'] not in VALID_DOMAINS:
             errors.append(f'items[{i}] invalid weight/domain')
         if not str(row['facts_and_details']).strip():
             errors.append(f'items[{i}] missing facts_and_details')
@@ -538,5 +539,13 @@ class YoutubeExtractor:
         self.last_end = self.clock()
         self.persist()
         return result | {'cacheHit': False, 'extractionTelemetry': extraction_telemetry(entry['calls']), 'durationSeconds': duration, **{k: entry[k] for k in ('service_tier', 'mode_used', 'total_token_count', 'timestampWarnings')}}
+
+    def public_stats(self):
+        """Return stats dict with raw extraction payloads stripped from per-call telemetry."""
+        clean_calls = [
+            {k: v for k, v in call.items() if k not in ('extraction', 'rawExtraction')}
+            for call in self.stats.get('calls', [])
+        ]
+        return {**self.stats, 'calls': clean_calls}
 
 

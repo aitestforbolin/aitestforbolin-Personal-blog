@@ -8,9 +8,9 @@ OPINION_PROMPT = """你是中文频道的无损压缩提炼员。忠实还原视
 items按原片时间顺序排列，每条必须有五个字段：
 ts：原片绝对起始时间MM:SS，超过一小时继续累计分钟。必须准确定位，不从剪辑段起点记零。
 weight：deep（原片超过10分钟的长评主轴）、brief（2–10分钟标准切片）、flash（简短带过的新闻）。
-domain：china_policy_econ、tw_hk_geopolitics、tech_global、society_qa之一。
-facts_and_details：保留具体人名、数字、案例、对比、前因后果和论据，不写空洞目录。
-creator_take：作者完整推理链与核心判断，保留肯定、否定、讽刺对象、锐度及原话中的不确定程度；无评论时留空。
+domain：china_policy_econ（中国国内政经与政策）、china_external（直接涉华外部议题：芯片管制、中美贸易、在华外企、对华制裁等）、tw_hk_geopolitics（两岸三地与周边涉华）、society_qa（国内社会民生与实质问答）、overseas_general（与国内无直接强关联的纯海外新闻）之一。
+facts_and_details：保留具体人名、数字、案例、对比、前因后果和论据，不写空洞目录；overseas_general条目精炼概括核心事实即可。
+creator_take：作者完整推理链与核心判断，保留肯定、否定、讽刺对象、锐度及原话中的不确定程度；overseas_general给出一句核心定性，无评论时留空。
 同一议题的事实与观点放在同一item，新闻快讯不能因没有长评而略过。单视频合计约2000–3000中文字，信息密度高可适量增加，不为凑字数注水。
 不输出作者观点/推测、作者引用未独立核实、时间戳待核对之类标签；不额外要求反方校准。不得把作者预测改成已发生事件。
 """

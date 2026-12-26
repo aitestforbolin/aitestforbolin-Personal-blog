@@ -65,27 +65,18 @@ def parse_time(value: str):
         return None
 
 
-def prune_ledger(ledger: dict, now: datetime, days: int = 3) -> dict:
-    cutoff = now - timedelta(days=days)
+def prune_ledger(ledger: dict, now: datetime) -> dict:
     seen, seen_fps = [], set()
     for row in ledger.get("seenItems", []):
         fp = row.get("fingerprint")
         if fp and fp not in seen_fps:
             seen.append(row)
             seen_fps.add(fp)
-    topics, keys = [], set()
-    for row in ledger.get("coveredTopics", []):
-        key = (row.get("episodeId"), row.get("topic"))
-        if key not in keys and (stamp(row.get("coveredAt")) or cutoff - timedelta(seconds=1)) >= cutoff:
-            topics.append(row)
-            keys.add(key)
     return {
         "schemaVersion": 1,
         "updatedAt": now.isoformat(timespec="seconds"),
-        "topicRetentionDays": days,
         "videoRetentionDays": "permanent",
         "seenItems": seen,
-        "coveredTopics": topics,
     }
 
 
@@ -228,8 +219,19 @@ def main() -> int:
         item.update(extractor.extract(item))
     extractor.persist()
 
-    candidates = yt_eligible
-    videos = [v for v in candidates if v.get("extractStatus") == "ok"]
+    VIDEO_DROP_FIELDS = (
+        "summary",
+        "service_tier",
+        "mode_used",
+        "total_token_count",
+        "liveBroadcastContent",
+        "liveStreamingDetails",
+    )
+    videos = [
+        {k: val for k, val in v.items() if k not in VIDEO_DROP_FIELDS}
+        for v in yt_eligible
+        if v.get("extractStatus") == "ok"
+    ]
     total_seconds = sum(v.get("durationSeconds", 0) for v in videos)
     target_chars = min(9200, max(2800, round(total_seconds / 3600 * 2400))) if videos else 0
     target_range = [max(2800, round(target_chars * 0.95)), min(9200, round(target_chars * 1.1))] if videos else [0, 0]
@@ -256,18 +258,16 @@ def main() -> int:
         "hardMaxChars": 15000,
         "softMaxChars": 9200,
         "targetCharRange": target_range,
-        "recentlyCoveredTopicsDoNotRepeat": ledger["coveredTopics"],
         "stats": {
-            "freshCandidateCount": len(candidates),
+            "freshCandidateCount": len(yt_eligible),
             "youtubeErrors": yt_errors,
-            "youtubeExtraction": extractor.stats,
+            "youtubeExtraction": extractor.public_stats(),
             "youtubeDailyBudget": extractor.usage_summary(),
             "youtubeStatuses": yt_statuses,
             "collectionIncomplete": bool(incomplete_reason),
             "incompleteReason": incomplete_reason,
         },
         "videos": videos,
-        "candidates": candidates,
     }
     save_json(PACKET_PATH, packet)
     save_json(LEDGER_PATH, ledger)

@@ -127,13 +127,18 @@ class PacketTests(unittest.TestCase):
                 self.assertEqual(packet.main(),0)
             return json.loads((d/'packet.json').read_text())
 
-    def test_dynamic_lengths_and_empty_skip(self):
+    def test_dynamic_lengths_slim_packet_and_empty_skip(self):
         one=self.collect([video()])
         self.assertEqual(one['sourceMode'],'youtube_only')
         self.assertEqual(one['targetCharRange'],[2850,3300])
         self.assertEqual(one['hardMaxChars'],15000)
-        self.assertEqual(one['videos'],one['candidates'])
+        self.assertEqual(len(one['videos']),1)
+        self.assertNotIn('candidates',one)
+        self.assertNotIn('recentlyCoveredTopicsDoNotRepeat',one)
         self.assertNotIn('rssErrors',one['stats'])
+        for call in one['stats']['youtubeExtraction']['calls']:
+            self.assertNotIn('extraction',call)
+            self.assertNotIn('rawExtraction',call)
         empty=self.collect([])
         self.assertTrue(empty['skipGeneration'])
         self.assertFalse(empty['stats']['collectionIncomplete'])
@@ -141,13 +146,19 @@ class PacketTests(unittest.TestCase):
         self.assertTrue(failed['skipGeneration'])
         self.assertTrue(failed['stats']['collectionIncomplete'])
 
-    def test_video_dedup_permanent_topics_three_days(self):
+    def test_video_dedup_permanent_no_topic_dedup(self):
         now=packet.stamp('2026-12-17T16:00:00+08:00')
         ledger=packet.prune_ledger({'seenItems':[{'fingerprint':'old','videoId':video()['videoId'],'seenAt':'2025-01-01T00:00:00+08:00'}],
-            'coveredTopics':[{'topic':'old','coveredAt':'2026-12-13T15:00:00+08:00'},
-                             {'topic':'recent','coveredAt':'2026-12-15T16:00:00+08:00'}]},now)
+            'coveredTopics':[{'topic':'recent','coveredAt':'2026-12-15T16:00:00+08:00'}]},now)
         self.assertEqual(packet.dedupe([video()],ledger),[])
-        self.assertEqual([x['topic'] for x in ledger['coveredTopics']],['recent'])
+        self.assertNotIn('coveredTopics',ledger)
+        self.assertEqual(len(ledger['seenItems']),1)
+
+    def test_new_and_legacy_domains_validated(self):
+        for dom in ('china_policy_econ', 'china_external', 'tw_hk_geopolitics', 'society_qa', 'overseas_general', 'tech_global'):
+            val = extraction()
+            val['items'][0]['domain'] = dom
+            self.assertTrue(yt.validate(val, 0, 4500), dom)
 
 
 class PublishTests(unittest.TestCase):
