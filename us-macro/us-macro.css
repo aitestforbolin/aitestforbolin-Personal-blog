@@ -277,10 +277,19 @@
   letter-spacing: -0.035em;
 }
 .us-macro-home-head .us-macro-refresh-btn {
-  padding: 5px 11px;
+  padding: 5px 12px;
   font-size: 0.72rem;
+  font-weight: 600;
   line-height: 1.3;
+  background: #111;
+  color: #fff;
+  border: 1px solid #111;
   cursor: pointer;
+}
+.us-macro-home-head .us-macro-refresh-btn:hover:not(:disabled) {
+  background: #2b2b2b;
+  border-color: #2b2b2b;
+  color: #fff;
 }
 .us-macro-home-head .us-macro-refresh-btn:disabled {
   opacity: 0.6;
