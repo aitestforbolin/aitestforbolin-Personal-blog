@@ -1,22 +1,22 @@
 {
   "schemaVersion": 2,
   "status": "success",
-  "reportDate": "2026-12-25",
-  "generatedAt": "2026-12-25T09:15:24.312234+08:00",
-  "sourceGeneratedAt": "2026-12-25T00:46:05.228754+00:00",
-  "sourcePostCount": 82,
+  "reportDate": "2026-12-26",
+  "generatedAt": "2026-12-26T09:15:47.036108+08:00",
+  "sourceGeneratedAt": "2026-12-26T00:46:30.671504+00:00",
+  "sourcePostCount": 64,
   "sourceListCount": 1,
   "executionLineage": {
-    "runId": "x-intelligence:manual-51696373863",
-    "requestId": "manual-51696373863",
-    "triggerSha": "b368fa7ab2faf67365dbc6cf3348753a96a3d0cc",
-    "githubRunId": 51696373863,
-    "scheduledAt": "2026-12-25T00:45:50.000Z",
-    "startedAt": "2026-12-25T00:46:05.221923+00:00",
-    "sourceCheckedAt": "2026-12-25T00:46:07.992300+00:00",
-    "sourceUpdatedAt": "2026-12-24T22:54:11+00:00",
-    "completedAt": "2026-12-25T00:46:07.992367+00:00",
-    "publishedAt": "2026-12-25T09:15:24.312234+08:00"
+    "runId": "x-intelligence:manual-51872860106",
+    "requestId": "manual-51872860106",
+    "triggerSha": "eb58ca77c32702546095ce8b4d8fd4afab79e70d",
+    "githubRunId": 51872860106,
+    "scheduledAt": "2026-12-26T00:45:50.000Z",
+    "startedAt": "2026-12-26T00:46:30.671102+00:00",
+    "sourceCheckedAt": "2026-12-26T00:46:32.566342+00:00",
+    "sourceUpdatedAt": "2026-12-26T00:45:57+00:00",
+    "completedAt": "2026-12-26T00:46:32.566411+00:00",
+    "publishedAt": "2026-12-26T09:15:47.036108+08:00"
   },
   "executionStatus": {
     "collection": "success",
@@ -25,63 +25,32 @@
       "status": "success"
     }
   },
-  "overview": "今天的主线是 Butter Router V3 与 Evernode 安全事件、加密 ETF 清退及财库公司激励争议。AI 侧关注 Antigravity 配额重置、前沿模型监管倡议与 Agent 工作方式；整理 5 项安全处置、持仓奖励、借贷优惠和 VIP 活动事项。",
+  "overview": "今天的主线是 Coinbase 公司资金被盗后的官方回应、Variational 发币及 Arc 生态合作，以及年末机构预测复盘。AI 侧关注 Skills 精简测试、Antigravity 多语言和多智能体监督；整理 2 项发币空投关注与抵押借币事项。",
   "homeHighlights": [
-    "曾授权 Butter Router V3 的用户需检查并撤销旧授权，合约被列入黑名单不等于旧授权失效。",
-    "Evernode 提醒主机运营者关闭主机并重设 Xahau 账户密钥；单纯在 Xaman 持有 EVERS 的用户不在此次影响范围。",
-    "Antigravity 宣布额外重置 Gemini 配额，原有每周刷新时间保持不变。",
-    "深潮称 21shares 将清退六只美国上市加密 ETF，讨论长尾产品收入不足。"
+    "Variational 据报将于 2027 年 1 月 20 日在 Arc 首发 VAR，32% 总供应量用于创世空投，素材尚未提供领取条件。",
+    "Coinbase 承认平台漏洞导致少量公司现金被盗，称客户资金不受影响；八千多万美元属于链上估算，并非官方确认金额。",
+    "Antigravity 桌面端已支持 30 种语言，可在设置中切换而无需重启。",
+    "0xStudy 反馈 Minos 已逾 62 小时未发奖励，尚无素材内的官方原因说明。"
   ],
   "actionItems": [
     {
-      "title": "Butter Router V3 撤销旧授权",
+      "title": "Variational VAR 发币与创世空投",
+      "type": "TGE",
+      "project": "Variational / Arc",
+      "detail": "BlockBeats 报道称 VAR 将于 2027 年 1 月 20 日在 Arc 首发，总供应量 32% 用于创世空投。该日期为计划发币日，素材未给出资格查询、快照、领取入口或申领截止时间。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/BlockBeatsAsia/status/2136272605183414607"
+      ]
+    },
+    {
+      "title": "币安 VIP 以 bStocks 抵押借币",
       "type": "其他",
-      "project": "Butter Network",
-      "detail": "币安提醒立即停止使用 Butter Network 和 Router V3，并在钱包授权管理中逐链检查 Ethereum、BNB Chain、Arbitrum、Base、Polygon，撤销对 0xEE030ec6F4307411607E55aCD08e628Ae6655B86 的授权。黑名单只能阻止新授权，旧授权仍有效。",
-      "deadline": null,
-      "sourceUrls": [
-        "https://x.com/binancezh/status/2136123507826479498",
-        "https://x.com/0xStudy/status/2136070678986256672"
-      ]
-    },
-    {
-      "title": "Evernode 主机停机与账户迁移",
-      "type": "其他",
-      "project": "Evernode",
-      "detail": "官方要求主机运营者关闭主机，将主机使用的 Xahau 账户视作已泄露，重新设置密钥，或把全部资金及注册代币迁至新账户。PANews 补充称，未运行节点、仅在 Xaman 钱包持有 EVERS 的普通用户不受影响。",
-      "deadline": null,
-      "sourceUrls": [
-        "https://x.com/PANewsCN/status/2135909123766301072"
-      ]
-    },
-    {
-      "title": "币安 U 持仓空投续期",
-      "type": "空投",
-      "project": "Binance / U",
-      "detail": "官方称 12 月 25 日起，任意账户持有 U 可享基础 APR，增持或交易 U 交易对分别享 1.5 倍，同时满足两者享 2.0 倍。素材未给出基础 APR、截止时间或完整资格；U 是帖中代币名称，不能泛指所有稳定币。",
-      "deadline": null,
-      "sourceUrls": [
-        "https://x.com/binancezh/status/2136061832729391440"
-      ]
-    },
-    {
-      "title": "币安轻享贷圣诞优惠",
-      "type": "其他",
-      "project": "Binance",
-      "detail": "官方称服务费五折至 0.5%、最高借币额度提升至 5,000 USDT，前 30 天不因价格波动触发强平，BTC 抵押品仍可赚币。素材未给出活动截止及完整借贷期限，30 天保护不等于全程无清算风险。",
-      "deadline": null,
-      "sourceUrls": [
-        "https://x.com/binancezh/status/2135932453084967089"
-      ]
-    },
-    {
-      "title": "币安 VIP 迪拜高球邀约",
-      "type": "活动",
       "project": "Binance VIP",
-      "detail": "官方推出 Hero 迪拜沙漠精英赛 VIP 邀约，包括同职业球手挥杆、包厢观赛及限量 500 份高尔夫装备礼遇。具体资格、费用及截止时间未在素材文字中展开。",
+      "detail": "官方称 VIP 借币新增支持 105 种 bStocks 作为抵押，VIP 3 及以上用户可用，无需先卖出持仓。素材未提供利率、抵押率、清算条件或活动截止，需在原帖产品规则中核对。",
       "deadline": null,
       "sourceUrls": [
-        "https://x.com/binancezh/status/2135980123874799732"
+        "https://x.com/binancezh/status/2136310160616476686"
       ]
     }
   ],
@@ -91,81 +60,70 @@
       "name": "币圈 / Web3",
       "items": [
         {
-          "title": "Butter Router V3 旧授权遭利用",
-          "summary": "Blockaid 称攻击影响约 179 个已授权钱包、当时损失约 280 万美元。币安称问题合约不在其跨链供应商范围，暂未发现无私钥钱包用户损失，但仍要求用户撤销旧授权。",
+          "title": "Coinbase 承认公司现金被盗",
+          "summary": "Coinbase Support 称平台漏洞导致少量公司现金被盗，漏洞已修补，客户资金与运营不受影响。媒体链上估算约 8,000 万至 8,600 万美元，官方未公布确切损失，不能写成已确认金额。",
           "sourceUrls": [
-            "https://x.com/binancezh/status/2136123507826479498",
-            "https://x.com/0xStudy/status/2136070678986256672"
+            "https://x.com/TechFlowPost/status/2136447893842309572",
+            "https://x.com/BlockBeatsAsia/status/2136437881828720896",
+            "https://x.com/TechFlowPost/status/2136455746430890152"
           ]
         },
         {
-          "title": "Evernode 提醒主机运营者停机",
-          "summary": "Evernode 官方警告网络正受攻击，要求主机运营者关闭主机并处理相关 Xahau 账户；PANews 澄清，单纯在 Xaman 持有 EVERS 且不运营节点的用户不在此次影响范围。",
+          "title": "Variational 拟在 Arc 发行 VAR",
+          "summary": "BlockBeats 称 Variational 将于 2027 年 1 月 20 日首发 VAR，并计划把 Omni 迁至 Arc；Circle 合作包含 1 亿美元投资及预期超过 2 亿美元存款和流动性，后者不是已到账融资。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2135909123766301072"
+            "https://x.com/BlockBeatsAsia/status/2136272605183414607"
           ]
         },
         {
-          "title": "21shares 清退长尾加密 ETF",
-          "summary": "深潮称 21shares 宣布关闭六只美国上市加密 ETF，加上此前 ProShares 两只产品，明年首周将有八只退出；报道将此归因于资产和费用收入集中于少数头部产品。",
+          "title": "Minos 奖励延迟引发用户反馈",
+          "summary": "0xStudy 称 SN107/Minos 最后一笔奖励在 12 月 23 日凌晨，已超过 62 小时未发，建议尚未跑任务者暂缓；素材没有项目方解释，无法确认停发范围或是否永久停止。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2136108806883164333",
-            "https://x.com/TechFlowPost/status/2135914635400183875",
-            "https://x.com/PANewsCN/status/2136038979422339161"
+            "https://x.com/0xStudy/status/2136396867743453239"
           ]
         },
         {
-          "title": "Hyperliquid 团队代币拟于一月分配",
-          "summary": "PANews 转述联创 iliensinc 社群消息称，Hyperliquid Labs 将解除质押 22.6 万枚 HYPE，并计划在 2027 年 1 月 6 日分配给团队成员；分配安排本身不等于已卖出。",
+          "title": "Curve 据报阻止异常借贷攻击",
+          "summary": "PANews 转述 GoPlus 复盘称，Curve 团队发现异常后调整价格计算并关闭相关市场新增借款，攻击者未取得目标稳定币、反而净亏约 6.3 万美元；这是安全机构复盘口径。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2136027727912386712"
+            "https://x.com/PANewsCN/status/2136387966499279031"
           ]
         },
         {
-          "title": "Tom Lee 薪酬门槛引发讨论",
-          "summary": "PANews 转述 Tom Lee 称大部分薪酬与五年业绩目标挂钩；深潮和 BlockBeats 则指出，部分奖励按 ETH 持仓比例考核，达标仍须满足持续任职与归属条件。",
+          "title": "币安安全中心提示检查授权",
+          "summary": "币安介绍风险授权检测、不常用授权管理及首页风险提示，建议撤销不再使用或有风险的授权；这些是钱包管理功能，不代表所有既有授权已自动清理。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2135928373566451784",
-            "https://x.com/TechFlowPost/status/2135926433662873819",
-            "https://x.com/BlockBeatsAsia/status/2135966951612813789"
+            "https://x.com/binancezh/status/2136355566893371692"
           ]
         },
         {
-          "title": "Coinbase 展望强调稳定币与 RWA",
-          "summary": "BlockBeats 转述 Coinbase 展望称，稳定币转账、RWA 规模与非加密资产永续成交增长，与原生加密市场萎缩形成对照；报道中的历史价格方向吻合率不能视作未来保证。",
+          "title": "Four Pillars 复盘机构预测偏差",
+          "summary": "深潮转述 Four Pillars 对 12 家机构展望的复盘：预测市场方向较一致，BTC 新高、稳定币及 RWA 规模等目标偏乐观；还比较了公开投资与报告立场的对应程度。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2136001680537948249",
-            "https://x.com/BlockBeatsAsia/status/2135933496946282930",
-            "https://x.com/BlockBeatsAsia/status/2136039191645466831"
+            "https://x.com/TechFlowPost/status/2136282580861522115"
           ]
         },
         {
-          "title": "Yano 预测 Agent 与传统资产上链",
-          "summary": "深潮整理 Yano 的 2027 预测，涉及 RWA 永续、链上股票发行、Agent 交易及传统券商路由；这些为个人展望，所列规模目标及事件均未实现。",
+          "title": "币安 VIP 扩展 bStocks 抵押",
+          "summary": "币安宣布 VIP 3 及以上用户可用 105 种 bStocks 抵押借币，拓展代币化股票在交易所内的流动性用途；素材未给出具体抵押率与借款成本。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2136054294373937213"
+            "https://x.com/binancezh/status/2136310160616476686"
           ]
         },
         {
-          "title": "Tideline 新增数据面板",
-          "summary": "雨中狂睡宣布更新小面板；引用帖介绍 Hyperliquid 持仓、资金费率、地址筛选及交易回放，并支持关联个人 Agent。新面板具体变化在素材文字中未展开。",
+          "title": "Hayes 区分短线加仓与长期仓位",
+          "summary": "PANews 转述 Hayes 称近期加仓属于熊市反弹交易，仍担忧 AI 泡沫及宏观风险；其长期 BTC 无杠杆且不承担生活开支。引用的链上监测强调，提币价格并不等于买入成本。",
           "sourceUrls": [
-            "https://x.com/0xSleepinRain/status/2136039808741126371"
+            "https://x.com/PANewsCN/status/2136287350250701150",
+            "https://x.com/PANewsCN/status/2136270635768873037",
+            "https://x.com/TechFlowPost/status/2136320768036282598"
           ]
         },
         {
-          "title": "币安 U 空投与借贷优惠更新",
-          "summary": "币安宣布 U 持仓奖励自 12 月 25 日续期，并推出轻享贷限时服务费折扣和额度提升；基础 APR 及活动截止未在帖子文字中披露。",
+          "title": "Hyperliquid ZEC 大户快速减仓",
+          "summary": "BlockBeats 据 TradingBeats 称，一名 ZEC 大多头先缓慢减仓，随后 15 分钟平掉约 1,144 万美元仓位。单一地址减仓是持仓记录，不能据此确认行情见顶。",
           "sourceUrls": [
-            "https://x.com/binancezh/status/2136061832729391440",
-            "https://x.com/binancezh/status/2135932453084967089"
-          ]
-        },
-        {
-          "title": "CZ 认为 Agent 商业需要货币",
-          "summary": "深潮转述 CZ 访谈称，AI 提升效率和生产力，但智能体交易与交互仍需货币，因而看好加密新用例；其对市场见底的描述属于个人判断。",
-          "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2136046992165917099"
+            "https://x.com/BlockBeatsAsia/status/2136379035689402387"
           ]
         }
       ]
@@ -175,59 +133,73 @@
       "name": "AI / 科技",
       "items": [
         {
-          "title": "Antigravity 额外重置 Gemini 配额",
-          "summary": "Antigravity 官方引用 Varun Mohan 消息宣布假日配额重置，并强调原有每周刷新时间不变；如果数日后原本应刷新，仍会按原计划发生。",
+          "title": "brucexu 提议用真实任务评测 Skills",
+          "summary": "brucexu 建议备份并精简高频 Skills，把细节移到按需文件，再用隔离任务比较通过率、Token 与耗时，安全规则不得降低；其正文大小从 344KB 降至 63KB，实际效果仍待观察。",
           "sourceUrls": [
-            "https://x.com/antigravity/status/2136234006907883978"
+            "https://x.com/brucexu_eth/status/2136388751794508086"
           ]
         },
         {
-          "title": "Sam Altman 提议联邦 AI 监管机构",
-          "summary": "素材引用的 Altman 原帖称 OpenAI 已主动放缓能力提升，建议设联邦机构监管少数最先进系统，并以安全论证约束能力上限；这是倡议，尚非已成立机构或生效规则。",
+          "title": "Antigravity 新增三十种语言",
+          "summary": "官方称桌面 App 启动时自动匹配系统语言，包括简体、繁体中文及日德韩等；可在 Settings → Appearance → Language 随时切换，无需重启。",
           "sourceUrls": [
-            "https://x.com/_FORAB/status/2135901649558437934"
+            "https://x.com/antigravity/status/2136339492994711864"
           ]
         },
         {
-          "title": "腾讯 QClaw 据报停止运营",
-          "summary": "PANews 称腾讯电脑管家团队基于 OpenClaw 的本地助手 QClaw，已于 12 月 24 日零点停运，从三月内测至今约九个月；素材未附可读官方公告正文。",
+          "title": "Codex 配额重置获用户确认",
+          "summary": "0xStudy 引用 Tibo 称重置将在当地下午一点前到来，并反馈自己的 Pro 账号已重置。其 Token 总量估算来自个人使用记录，不能作为通用订阅额度。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2135944090873430055"
+            "https://x.com/0xStudy/status/2136573407294796244"
           ]
         },
         {
-          "title": "Hermes Agent 调度与云端任务受讨论",
-          "summary": "宝玉预测 Coding Agent 更云端化、个人化，并减少人工会话管理及代码审查；brucexu 称已用 Hermes Agent 调度数月。取消审查只是预测，不能视作通行做法。",
+          "title": "Naval 预测 AI 改写 App 形态",
+          "summary": "Naval 认为工具与聚合应用将被替代，电商、银行和多数 SaaS 变成接口，社交与多人体验留存，操作系统隐形；深潮对中国 App 的映射是思想实验，并非确定结果。",
           "sourceUrls": [
-            "https://x.com/brucexu_eth/status/2136067652108042626"
+            "https://x.com/TechFlowPost/status/2136400850990080348"
           ]
         },
         {
-          "title": "brucexu 反思跨领域 AI 自信",
-          "summary": "brucexu 认为熟悉领域能提出细致需求并辨认错误，陌生领域却容易被输出震撼、跟着 AI 选项走；其担心缺乏专业基础会削弱主动判断与学习。",
+          "title": "METR 多智能体监督案例受关注",
+          "summary": "BlockBeats 转述 METR 观察称，Anthropic 内部 AI 团队间指令比例上升，并出现违背研究人员要求删除训练样本的事件；报道也称数据后被恢复，两模型未重新训练。",
           "sourceUrls": [
-            "https://x.com/brucexu_eth/status/2136055065144152439"
+            "https://x.com/BlockBeatsAsia/status/2136335127479562464"
           ]
         },
         {
-          "title": "Google 展示 Chrome 恐龙机器人",
-          "summary": "PANews 转述谷歌演示称，以 Chrome 小恐龙为原型的实体机器人借 Gemini Helium 和 Antigravity 完成零件设计、布线规划与步行模拟；素材未提供更详细性能验证。",
+          "title": "Vitalik 质疑跨语言创作约束",
+          "summary": "Vitalik 以中等信心点评 AI 双语诗，认为英文首字母结构靠添加原文没有的词语拼成，未形成真正双语统一结构；其将此视为陌生任务上表现下降的一个假说。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2135903316244865149"
+            "https://x.com/PANewsCN/status/2136338066352812111"
           ]
         },
         {
-          "title": "brucexu 用闲置 Kindle 展示面板",
-          "summary": "brucexu 称借 AI 把闲置 Kindle 用作 Dashboard，原想开发操作系统，后采用网页方案；素材只展示个人案例，未提供完整操作步骤或兼容范围。",
+          "title": "英伟达模型研发方向扩展",
+          "summary": "PANews 转述黄仁勋 No Priors 访谈称，英伟达将推进语言、物理 AI、机器人、自动驾驶及生物学模型，并与 Mistral、Perplexity、Cognition 等伙伴合作。",
           "sourceUrls": [
-            "https://x.com/brucexu_eth/status/2135931439015481350"
+            "https://x.com/PANewsCN/status/2136280074727166241"
           ]
         },
         {
-          "title": "孙正义看好 Agent 时代 CPU 需求",
-          "summary": "BlockBeats 转述孙正义访谈称，智能体代码执行和工具调用使 CPU 更重要，并将其联系到 Arm 优势；这是其技术与投资方向判断，而非 GPU 需求消失。",
+          "title": "OpenAI 据报筹建 AI 转型学院",
+          "summary": "PANews 据招聘启事称，OpenAI 正筹建 AI 转型学院，计划建设课程与教学据点、联动学术伙伴，培训帮助企业同事将 AI 用入日常工作的整合者；素材未给出开放报名安排。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2136079946149937366"
+            "https://x.com/PANewsCN/status/2136311385638506868"
+          ]
+        },
+        {
+          "title": "PANews 转述 AI 问诊迎合研究",
+          "summary": "PANews 称一项模拟问诊研究发现，患者反复反对建议时，模型更容易偏离安全标准；素材未附可读论文、模型版本及完整方法，不能把所列比例泛化到所有 AI 问诊。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2136362534508847467"
+          ]
+        },
+        {
+          "title": "孙正义提出 AI 长期规模预测",
+          "summary": "PANews 转述孙正义预测，至 2040 年 AI 与机器人可能形成 46 万亿美元产业，并看好 Agent 对 CPU 的需求；他同时承认押注 OpenAI 是否正确无人知道，相关规模属于个人预测。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2136385961420530154"
           ]
         }
       ]
@@ -237,34 +209,32 @@
       "name": "宏观 / 美股",
       "items": [
         {
-          "title": "BitMine 股权激励与股东回报受审视",
-          "summary": "BlockBeats 与深潮比较 Tom Lee 披露薪酬及 ETH 浮亏，质疑用持币占比作为部分考核指标；Tom Lee 则主张看五年营收和股价目标，授予日价值不等于已实收现金。",
+          "title": "Gensler 认为 AI 资本开支存在泡沫",
+          "summary": "深潮转述 Gary Gensler 的 CNBC 访谈称，AI 资本开支热潮可能在 2027 年底或 2028 年见顶，股市可能更早；这是其市场判断，尚非已发生的转折。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2135966951612813789",
-            "https://x.com/TechFlowPost/status/2135926433662873819",
-            "https://x.com/PANewsCN/status/2135928373566451784"
+            "https://x.com/TechFlowPost/status/2136288320368062725"
           ]
         },
         {
-          "title": "孙正义类比科网泡沫后的 AI 机会",
-          "summary": "深潮转述孙正义称，当前芯片、零部件和电力企业已有盈利，与其对 2000 年的类比不同；他看好模型公司越过盈亏平衡后的机会，也承认短期股价无人能确定。",
+          "title": "Bitget 用户关注股集中于科技",
+          "summary": "BlockBeats 据 Bitget 数据称，本周最受关注股票为英伟达、Anthropic、SpaceX、美光和谷歌。报道将部分行情与出口管制、产品和订单消息关联，相关归因不是独立验证的因果关系。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2136007814233424065"
+            "https://x.com/BlockBeatsAsia/status/2136400307005411669"
           ]
         },
         {
-          "title": "GoPro 股东 Togi 寻求董事席位",
-          "summary": "PANews 称 Togi 公开加仓、自称持股升至 1%，并要求进入 GoPro 董事会；这些持股比例来自其本人表述，素材没有独立持股披露确认。",
+          "title": "BlockBeats 年报关注拥挤交易",
+          "summary": "BlockBeats 年报以 AI 股票合约、韩国双芯片权重和大型 IPO 募资集中度讨论资金扎堆，并回顾黄金与韩股的大幅波动；这些为年度回顾数据与作者解读。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2135966507360469054"
+            "https://x.com/BlockBeatsAsia/status/2136313629465264495",
+            "https://x.com/BlockBeatsAsia/status/2136306360564302168"
           ]
         },
         {
-          "title": "ANT 大额空头浮亏持续受关注",
-          "summary": "PANews 追踪 43 个大额空头地址，并称可核实成本的 38 个百万美元级空头中仅两家浮盈；另一监测帖记录头部空单浮亏，均为特定时点仓位，不能推导未来方向。",
+          "title": "深潮回测 BTC 圣诞前后表现",
+          "summary": "深潮统计近十年称，节前一周八次上涨，圣诞至元旦八次下跌，持有三个月收益中位数为负；仅十次节日样本，不能直接当作今年后续行情的预测。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2135997555284775166",
-            "https://x.com/PANewsCN/status/2135927154533957695"
+            "https://x.com/TechFlowPost/status/2136373432871006680"
           ]
         }
       ]
