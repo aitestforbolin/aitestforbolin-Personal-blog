@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="editorial-refresh.css?v=20261218-header-toolkit-1" />
     <link rel="stylesheet" href="home-market-widget.css?v=20260917-5" />
     <link rel="stylesheet" href="us-macro/us-macro.css?v=20261226-manual-trigger-2" />
-    <link rel="stylesheet" href="fed-rates/fed-rates.css?v=20261224-3" />
+    <link rel="stylesheet" href="fed-rates/fed-rates.css?v=20261226-2" />
   <link rel="stylesheet" href="world-notes/world-notes.css?v=20261113-images">
     <link rel="stylesheet" href="polymarket-radar/polymarket-radar.css?v=20261209-streak" />
     <link rel="stylesheet" href="new-findings/new-findings.css?v=20261217-2" />
@@ -127,40 +127,29 @@
         class="section macro-calendar"
         id="macro-calendar"
         aria-labelledby="macro-calendar-title"
+        data-fed-rates-home
       >
         <div class="macro-calendar-head">
           <div>
-            <p class="eyebrow">U.S. Macro Calendar</p>
-            <h2 id="macro-calendar-title">美国重要宏观数据日历</h2>
-            <p>展示 Forex Factory 重点美国事件及宏观看板关注的全部就业/通胀指标，列出北京时间、预期与前值。</p>
+            <p class="eyebrow">U.S. Macro Calendar &amp; Rate Expectations</p>
+            <h2 id="macro-calendar-title">美国宏观日程与利率预期</h2>
+            <p>集中展示 CME FedWatch 实时利率概率、美联储 SEP 路径与本周 Forex Factory 重点美国日程（北京时间、预期与前值）。</p>
+          </div>
+          <div class="macro-calendar-actions">
+            <a class="button secondary" href="fed-rates/">利率概率与 SEP 详情 →</a>
+            <a
+              class="button secondary"
+              href="https://www.forexfactory.com/calendar"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Forex Factory ↗
+            </a>
           </div>
         </div>
 
-        <div class="macro-tool-links" aria-label="宏观研究工具">
-<a
-            class="macro-tool-link"
-            href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <span class="macro-tool-copy">
-              <strong>CME FedWatch</strong>
-              <small>查看下一次加息/降息概率</small>
-            </span>
-            <span class="macro-tool-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a
-            class="macro-tool-link"
-            href="https://www.forexfactory.com/calendar"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <span class="macro-tool-copy">
-              <strong>Forex Factory Calendar</strong>
-              <small>查看本周经济日程</small>
-            </span>
-            <span class="macro-tool-arrow" aria-hidden="true">↗</span>
-          </a>
+        <div class="fed-rates-home-grid" data-fed-rates-home-grid aria-live="polite">
+          <p class="fed-entry-brief">正在载入利率预期…</p>
         </div>
 
         <div class="macro-calendar-panel">
@@ -193,24 +182,6 @@
           <p class="us-macro-home-status">正在载入美国宏观数据…</p>
         </div>
         <p class="us-macro-home-footer" data-us-macro-updated></p>
-      </section>
-
-      <section
-        class="section fed-rates-home"
-        id="fed-rates"
-        aria-labelledby="fed-rates-title"
-        data-fed-rates-home
-      >
-        <div class="fed-rates-home-head">
-          <div>
-            <p class="eyebrow">Fed Policy Path</p>
-            <h2 id="fed-rates-title">美联储SEP和CME FedWatch</h2>
-          </div>
-          <a class="button secondary" href="fed-rates/">查看详情 →</a>
-        </div>
-        <div class="fed-rates-home-grid" data-fed-rates-home-grid aria-live="polite">
-          <p class="fed-entry-brief">正在载入…</p>
-        </div>
       </section>
 
       <section
@@ -410,7 +381,7 @@
     <script src="tech-events.js?v=20261113-cleanup"></script>
     <script src="macro-calendar.js?v=20261226-once"></script>
     <script src="us-macro/us-macro.js?v=20261226-manual-trigger-1"></script>
-    <script src="fed-rates/fed-rates.js?v=20261226-1" defer></script>
+    <script src="fed-rates/fed-rates.js?v=20261226-2" defer></script>
   <script src="world-notes/world-notes.js?v=20261113-images" defer></script>
     <script src="polymarket-radar/polymarket-radar.js?v=20261209-streak" defer></script>
     <script src="new-findings/new-findings.js?v=20261217-2" defer></script>

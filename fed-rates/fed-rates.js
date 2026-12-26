@@ -2,6 +2,11 @@
 (function () {
   const SNAPSHOT_REL_HOME = "data/fed-rates-snapshot.json";
   const SNAPSHOT_REL_PAGE = "../data/fed-rates-snapshot.json";
+  const FEDWATCH_WORKER_URL = "https://update-us-calender.sth9z8wwrp.workers.dev/fedwatch";
+  const FALLBACK_SEP_DATES = [
+    "2026-03-18", "2026-06-17", "2026-09-16", "2026-12-09",
+    "2027-03-17", "2027-06-09", "2027-09-15", "2027-11-17",
+  ];
 
   function esc(str) {
     return String(str ?? "")
@@ -9,6 +14,23 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function formatDateZh(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+    const [y, m, d] = iso.split("-").map(Number);
+    return `${y}年${m}月${d}日`;
+  }
+
+  function getNextSepDateZh(data) {
+    const sepRelease = data?.sep?.releaseDate || "";
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const cutoff = sepRelease > todayIso ? sepRelease : todayIso;
+    const candidates = Array.isArray(data?.fomcMeetings) && data.fomcMeetings.length
+      ? data.fomcMeetings.filter((m) => m && m.hasSep && m.date).map((m) => m.date)
+      : FALLBACK_SEP_DATES;
+    const nextIso = candidates.filter((d) => d > cutoff).sort()[0];
+    return formatDateZh(nextIso);
   }
 
   function formatTimestamp(iso) {
@@ -37,25 +59,10 @@
     const sepSum = sep.summary;
     const fw = data.fedwatch;
     const fwSum = fw.summary;
+    const nextSepZh = getNextSepDateZh(data);
+    const sepReminder = nextSepZh ? `<p class="fed-entry-reminder">等待 ${esc(nextSepZh)} 手动更新美联储SEP</p>` : "";
 
     grid.innerHTML = `
-      <a class="fed-entry-card" href="fed-rates/#sep">
-        <div>
-          <div class="fed-entry-top">
-            <span class="fed-entry-kicker">美联储 SEP</span>
-            <span class="fed-entry-meta">${esc(sep.releaseLabel)}</span>
-          </div>
-          <div class="fed-entry-main" style="margin-top:8px;">
-            <span class="fed-entry-value">${esc(sepSum.focusYear)} 中位数 ${sepSum.focusMedian.toFixed(1)}%</span>
-            <span class="fed-entry-meta">Long Run ${sepSum.longerRunMedian.toFixed(1)}%</span>
-          </div>
-        </div>
-        <div class="fed-entry-foot">
-          <span>中央趋势 ${esc(sepSum.focusCentralTendency)}%</span>
-          <span class="fed-entry-cta">点阵图与 SEP →</span>
-        </div>
-      </a>
-
       <a class="fed-entry-card" href="fed-rates/#fedwatch">
         <div>
           <div class="fed-entry-top">
@@ -70,6 +77,24 @@
         <div class="fed-entry-foot">
           <span>基准日 ${esc(fw.asOfDate)}</span>
           <span class="fed-entry-cta">各次会议概率 →</span>
+        </div>
+      </a>
+
+      <a class="fed-entry-card" href="fed-rates/#sep">
+        <div>
+          <div class="fed-entry-top">
+            <span class="fed-entry-kicker">美联储 SEP</span>
+            <span class="fed-entry-meta">${esc(sep.releaseLabel)}</span>
+          </div>
+          <div class="fed-entry-main" style="margin-top:8px;">
+            <span class="fed-entry-value">${esc(sepSum.focusYear)} 中位数 ${sepSum.focusMedian.toFixed(1)}%</span>
+            <span class="fed-entry-meta">Long Run ${sepSum.longerRunMedian.toFixed(1)}%</span>
+          </div>
+          ${sepReminder}
+        </div>
+        <div class="fed-entry-foot">
+          <span>中央趋势 ${esc(sepSum.focusCentralTendency)}%</span>
+          <span class="fed-entry-cta">点阵图与 SEP →</span>
         </div>
       </a>
     `;
@@ -511,7 +536,7 @@
       </div>
       ${renderFedWatchMatrix(meetings)}
       <p class="fed-method-note">
-        计算说明：${esc(fw.methodology)} 如需更新最新数据，点击页面顶部「去 GitHub Actions 手动更新」并在 GitHub 点 Run workflow 即可；与盘中实时报价相比可能存在 0.5%–1.5% 左右的日内波动差异。
+        计算说明：${esc(fw.methodology)} 与盘中实时报价相比可能存在 0.5%–1.5% 左右的日内波动差异；当实时接口暂时异常时自动回退至静态快照。
       </p>
     `;
 
@@ -541,13 +566,27 @@
           <strong>${p.effr.toFixed(2)}%</strong>
         </div>
         <div class="fed-rate-badge">
-          <span>最近同步</span>
+          <span>FedWatch 同步</span>
           <strong>${esc(formatTimestamp(data.generatedAt))}</strong>
         </div>
       `;
     }
-    renderSepPanel(page, data);
     renderFedWatchPanel(page, data);
+    renderSepPanel(page, data);
+  }
+
+  async function fetchLiveFedWatch() {
+    try {
+      const resp = await fetch(FEDWATCH_WORKER_URL);
+      if (!resp.ok) return null;
+      const payload = await resp.json();
+      if (payload && payload.fedwatch && Array.isArray(payload.fedwatch.meetings) && payload.fedwatch.meetings.length) {
+        return payload;
+      }
+    } catch {
+      // Fallback silently to static snapshot
+    }
+    return null;
   }
 
   async function init() {
@@ -557,9 +596,16 @@
 
     const url = pageRoot ? SNAPSHOT_REL_PAGE : SNAPSHOT_REL_HOME;
     try {
-      const resp = await fetch(`${url}?t=${Math.floor(Date.now() / 60000)}`, { cache: "no-cache" });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const data = await resp.json();
+      const [snapResp, livePayload] = await Promise.all([
+        fetch(`${url}?t=${Math.floor(Date.now() / 60000)}`, { cache: "no-cache" }),
+        fetchLiveFedWatch(),
+      ]);
+      if (!snapResp.ok) throw new Error(`HTTP ${snapResp.status}`);
+      const data = await snapResp.json();
+      if (livePayload) {
+        data.fedwatch = livePayload.fedwatch;
+        if (livePayload.generatedAt) data.generatedAt = livePayload.generatedAt;
+      }
       if (homeRoot) renderHome(homeRoot, data);
       if (pageRoot) renderPage(pageRoot, data);
     } catch (err) {
@@ -569,8 +615,8 @@
         if (g) g.innerHTML = `<p class="fed-entry-brief">${esc(msg)}</p>`;
       }
       if (pageRoot) {
-        const s = pageRoot.querySelector("[data-sep-content]");
-        if (s) s.innerHTML = `<p role="alert">${esc(msg)}</p>`;
+        const fw = pageRoot.querySelector("[data-fw-content]");
+        if (fw) fw.innerHTML = `<p role="alert">${esc(msg)}</p>`;
       }
     }
   }

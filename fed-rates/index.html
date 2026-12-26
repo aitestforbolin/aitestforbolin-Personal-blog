@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>美联储利率预期 · SEP 与 CME FedWatch | Bolin Brief</title>
+    <title>CME FedWatch 与美联储 SEP | Bolin Brief</title>
     <meta
       name="description"
-      content="美联储 SEP 经济预测摘要、点阵图精要提炼，以及基于 30 天联邦基金利率期货计算的 CME FedWatch 加息/降息概率分布。"
+      content="基于 30 天联邦基金利率期货实时计算的 CME FedWatch 加息/降息概率分布，以及美联储 SEP 经济预测摘要与点阵图。"
     />
     <link rel="stylesheet" href="../styles.css?v=20260819-us-macro-1" />
-    <link rel="stylesheet" href="fed-rates.css?v=20261224-3" />
+    <link rel="stylesheet" href="fed-rates.css?v=20261226-2" />
   </head>
   <body>
     <header class="site-header">
@@ -23,7 +23,7 @@
       <nav class="nav-links" aria-label="主导航">
         <a href="../daily-market-status/">每日市场早报</a>
         <a href="../us-macro/">美国宏观</a>
-        <a href="./" aria-current="page">美联储SEP与FedWatch</a>
+        <a href="./" aria-current="page">FedWatch与SEP</a>
         <a href="../#macro-calendar">宏观日历</a>
       </nav>
     </header>
@@ -32,20 +32,7 @@
       <header class="fed-hero">
         <div>
           <p class="eyebrow">Federal Reserve Policy Path</p>
-          <h1>美联储SEP和CME FedWatch</h1>
-          <div class="fed-dispatch-row">
-            <a
-              class="fed-dispatch-btn"
-              href="https://github.com/aitestforbolin/aitestforbolin-Personal-blog/actions/workflows/update-fed-rates.yml"
-              target="_blank"
-              rel="noreferrer"
-            >
-              ↻ 去 GitHub Actions 手动更新 ↗
-            </a>
-            <span class="fed-dispatch-status">
-              仅本人登录 GitHub 后可点 Run workflow 触发更新
-            </span>
-          </div>
+          <h1>CME FedWatch 与美联储 SEP</h1>
         </div>
         <div class="fed-hero-badges" data-fed-policy-badges>
           <div class="fed-rate-badge">
@@ -55,50 +42,63 @@
         </div>
       </header>
 
-      <!-- 上栏：美联储完整 SEP（点阵图 + 完整对比表） -->
-      <section class="fed-panel" id="sep" aria-labelledby="sep-title">
-        <div class="fed-panel-head">
-          <div>
-            <p class="eyebrow">Upper Panel · Summary of Economic Projections</p>
-            <h2 id="sep-title">美联储 SEP 与点阵图</h2>
-            <p class="fed-panel-meta" data-sep-meta>正在载入最新一期 SEP 数据…</p>
-          </div>
-          <a
-            class="fed-source-link"
-            data-sep-source-link
-            href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
-            target="_blank"
-            rel="noreferrer"
-          >
-            美联储官方原文 ↗
-          </a>
-        </div>
-
-        <div data-sep-content>
-          <p role="status">正在读取 SEP 与点阵图…</p>
-        </div>
-      </section>
-
-      <!-- 下栏：CME FedWatch 加息/降息概率 -->
+      <!-- 上栏：CME FedWatch 加息/降息概率（Cloudflare Worker 实时计算） -->
       <section class="fed-panel" id="fedwatch" aria-labelledby="fedwatch-title">
         <div class="fed-panel-head">
           <div>
-            <p class="eyebrow">Lower Panel · Market-Implied Probabilities</p>
+            <p class="eyebrow">Upper Panel · Live Market-Implied Probabilities</p>
             <h2 id="fedwatch-title">CME FedWatch 利率概率</h2>
             <p class="fed-panel-meta" data-fw-meta>正在载入期货隐含概率…</p>
           </div>
-          <a
-            class="fed-source-link"
-            href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html"
-            target="_blank"
-            rel="noreferrer"
-          >
-            CME 官方工具 ↗
-          </a>
+          <div class="fed-panel-actions">
+            <a
+              class="fed-source-link"
+              href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html"
+              target="_blank"
+              rel="noreferrer"
+            >
+              CME 官方工具 ↗
+            </a>
+          </div>
         </div>
 
         <div data-fw-content>
           <p role="status">正在读取 CME FedWatch 概率…</p>
+        </div>
+      </section>
+
+      <!-- 下栏：美联储完整 SEP（点阵图 + 完整对比表，手动触发更新） -->
+      <section class="fed-panel" id="sep" aria-labelledby="sep-title">
+        <div class="fed-panel-head">
+          <div>
+            <p class="eyebrow">Lower Panel · Summary of Economic Projections</p>
+            <h2 id="sep-title">美联储 SEP 与点阵图</h2>
+            <p class="fed-panel-meta" data-sep-meta>正在载入最新一期 SEP 数据…</p>
+          </div>
+          <div class="fed-panel-actions">
+            <a
+              class="fed-dispatch-btn"
+              href="https://github.com/aitestforbolin/aitestforbolin-Personal-blog/actions/workflows/update-fed-rates.yml"
+              target="_blank"
+              rel="noreferrer"
+              title="仅本人登录 GitHub 后可点 Run workflow 触发更新"
+            >
+              ↻ 手动更新 SEP ↗
+            </a>
+            <a
+              class="fed-source-link"
+              data-sep-source-link
+              href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+              target="_blank"
+              rel="noreferrer"
+            >
+              美联储官方原文 ↗
+            </a>
+          </div>
+        </div>
+
+        <div data-sep-content>
+          <p role="status">正在读取 SEP 与点阵图…</p>
         </div>
       </section>
     </main>
@@ -106,6 +106,6 @@
     <footer class="site-footer">
       <p>© 2026 Bolin Brief · Independent notes from Asia / Shanghai.</p>
     </footer>
-    <script src="fed-rates.js?v=20261226-1"></script>
+    <script src="fed-rates.js?v=20261226-2"></script>
   </body>
 </html>

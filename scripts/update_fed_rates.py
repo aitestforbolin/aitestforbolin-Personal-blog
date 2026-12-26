@@ -578,6 +578,11 @@ def main() -> None:
             "targetMidpoint": target_midpoint,
             "targetLabel": f"{target_lower:.2f}%–{target_upper:.2f}%",
         },
+        "fomcMeetings": [
+            {"date": d.isoformat(), "hasSep": has_sep}
+            for d, has_sep in all_meetings
+            if d.year >= today.year
+        ],
         "sep": sep_data,
         "fedwatch": fedwatch_data,
     }

@@ -4,45 +4,40 @@
 
 ## 1. 一句话定位与真实成本
 
-- **定位**：博客首页 `#fed-rates` 双卡入口与独立详情页 `fed-rates/`，展示最新一期美联储 SEP（经济预测摘要与交互式点阵图）及基于 30 天联邦基金期货（ZQ）计算的未来 8 次 FOMC 会议加息/降息概率。
-- **固定成本**：**\$0 / 月**（数据源全部为公开免费接口：FRED CSV、美联储官网 HTML、Yahoo Finance Chart JSON；纯手动触发 GitHub Actions，零 API Key、零 Cloudflare Cron 占用）。
+- **定位**：首页合并进 `#macro-calendar`（「美国宏观日程与利率预期」）上方双卡，独立详情页 `/fed-rates/` 按「上栏 CME FedWatch 实时概率 + 下栏美联储 SEP 与点阵图」排布。
+- **固定成本**：**\$0 / 月**（高频 FedWatch 走 Cloudflare Worker 6 小时边缘缓存，**0 Cron / 0 KV**；低频 SEP 一年仅 4 次，走手动 GitHub Actions 更新静态 JSON）。
 
 ---
 
 ## 2. 运转链路
 
 ```text
-本人手动去 GitHub Actions 点 Run workflow（详情页顶部有直达按钮）
-  │
-  ▼
-.github/workflows/update-fed-rates.yml
-  → 运行 scripts/update_fed_rates.py（Python 3.12 纯标准库，耗时约 1m20s）
-     ├── FRED CSV：EFFR、DFEDTARL、DFEDTARU（当前有效利率与目标区间）
-     ├── 美联储官网：fomccalendars.htm + 最新 SEP 页面（Table 1 + 点阵图）
-     └── Yahoo Finance：未来 8 次 FOMC 会议相关 ZQ 期货合约 → 按 CME 二叉树公式算概率
-  │
-  ▼
-写入 data/fed-rates-snapshot.json → 校验 JSON → commit & push 到 main → deploy_pages.py 部署
-  │
-  ▼
-前端 fed-rates/fed-rates.js 读取同一份静态快照
-  ├── 首页 index.html#fed-rates：渲染 SEP 中位数 + 下次会议 FedWatch 概率双卡
-  └── 详情页 fed-rates/index.html：渲染上栏 SEP（KPI + SVG 点阵图 + 3 口径表）
-                                   + 下栏 FedWatch（分会议柱状图 + 8 次会议概率矩阵）
+【通道 A · 高频 CME FedWatch（0 Cron 边缘缓存）】
+浏览器打开首页 #macro-calendar 或 /fed-rates/
+  → fed-rates.js 请求 Cloudflare Worker：https://update-us-calender.sth9z8wwrp.workers.dev/fedwatch
+  → 命中 6 小时边缘缓存直接返回；未命中则读取静态快照中的基准政策利率 + 并发拉取 Yahoo ZQ 期货
+  → 按 CME 官方二叉树卷积公式实时计算未来 8 次 FOMC 会议概率（异常时自动回退静态 JSON）
+
+【通道 B · 低频美联储 SEP（一年 4 次按需手动更新）】
+FOMC 发布新 SEP 后 → 点击详情页下栏 SEP 标题旁「↻ 手动更新 SEP ↗」按钮
+  → 跳转 GitHub Actions 点 Run workflow（.github/workflows/update-fed-rates.yml）
+  → scripts/update_fed_rates.py 抓 FRED 利率 + 美联储官方 SEP/点阵图 + 官方会议表
+  → 写入 data/fed-rates-snapshot.json → 校验 → 推 main → deploy_pages.py 部署
 ```
 
 ---
 
 ## 3. 关键规则与已做取舍（Why）
 
-- **当前采用纯手动触发（`workflow_dispatch`）**：
-  - 美联储官网、FRED、Yahoo Finance 均不支持浏览器跨域，必须在构建期/后端抓取与计算；
-  - 目前暂缺独立的可靠 Cron 额度，因此保持手动触发，待后续有可靠 Cron（如 Cloudflare Cron 或其他可靠调度）时再考虑接入自动更新。
-- **内置兜底日程**：`scripts/update_fed_rates.py` 保留 `FALLBACK_FOMC_MEETINGS`（2026–2027 年官方会议表），与官网实时解析合并，防止美联储官网改版导致中断。
+- **按更新频率彻底解耦**：
+  - CME FedWatch 每天随期货报价变化，耗时仅 ~1 秒且无需留历史归档，并入 `update-us-calender` Worker（`/fedwatch`）走 6 小时边缘缓存即可，**0 Cron 名额、0 KV、零仓库日常提交**；
+  - 美联储 SEP 一年只出 4 次，保留静态快照 + 手动按钮；首页 SEP 卡片自动推算下一次含 SEP 的 FOMC 议息日，显示小字 **`等待 YYYY年M月D日 手动更新美联储SEP`**。
+- **绕开 Cloudflare 抓 FRED 限流坑**：Worker 只抓 Yahoo ZQ 期货，当前目标利率区间与 EFFR 直接复用静态快照（仅在 FOMC 议息日变动）。
+- **详情页信息优先级**：上栏放高频变化的 CME FedWatch，下栏放季度变化的 SEP，手动更新按钮放在下栏 SEP 标题旁边。
 - **已明确砍掉/禁止的设计（后续不要加回）**：
-  - **不使用 GitHub Actions 原生 `schedule: cron`**：调度不可靠（易延迟或漏跑）；
-  - 砍掉 `scripts/update_fed_rates.py` 中前端根本不读的自动写作文死字段（`headline`、`stance`、`stanceLabel`、`takeaways`、`compactBrief` 及 `fedwatch.summary` 冗余远期字段），快照只留前端真正消费的 KPI 与明细；
-  - 统一 `index.html` 与 `fed-rates/index.html` 中 `fed-rates.js` 的缓存版本号，避免浏览器重复下载两份脚本。
+  - **不使用 GitHub Actions 原生 `schedule: cron`**（不可靠）；
+  - 移除首页独立的 `#fed-rates` 大区块，合并进 `#macro-calendar`；
+  - 砍掉 `scripts/update_fed_rates.py` 及快照中前端未读的自动写作文死字段（`headline`、`stance`、`takeaways`、`compactBrief` 等）。
 
 ---
 
@@ -50,26 +45,28 @@
 
 | 想调整什么 | 改哪个位置 |
 | :--- | :--- |
-| 触发更新 / 未来接入可靠外部 Cron | `.github/workflows/update-fed-rates.yml`（`workflow_dispatch`） |
-| 改 SEP 关注年份规则、ZQ 期货抓取或 2028+ 兜底会议表 | `scripts/update_fed_rates.py` |
-| 改首页双卡文案、详情页点阵图/柱状图或概率矩阵展示 | `fed-rates/fed-rates.js` |
-| 改首页区块标题或详情页顶部按钮与布局 | `index.html`（`#fed-rates`）、`fed-rates/index.html`、`fed-rates/fed-rates.css` |
+| 改 FedWatch 实时计算、缓存时长或兜底会议表 | **Cloudflare 后台** `update-us-calender` Worker（`/fedwatch` 路径） |
+| 季更 SEP / 议息后刷新基准目标利率 | 点击 `/fed-rates/` 下栏 SEP 标题旁「↻ 手动更新 SEP ↗」按钮 |
+| 改首页双卡文案、SEP 提醒小字或详情页图表 | `fed-rates/fed-rates.js` 与 `fed-rates/fed-rates.css` |
+| 改详情页上下栏布局或首页合并区标题 | `fed-rates/index.html` 与 `index.html`（`#macro-calendar`） |
 
 ---
 
 ## 5. 现役文件清单
 
-- **触发与采集**：
+- **触发与采集（SEP 季更 + 基准利率兜底）**：
   - `.github/workflows/update-fed-rates.yml`：手动触发工作流，校验快照并触发统一部署
-  - `scripts/update_fed_rates.py`：纯标准库采集 FRED 利率、美联储 SEP/点阵图与 Yahoo ZQ 期货，计算 CME FedWatch 概率
+  - `scripts/update_fed_rates.py`：纯标准库采集 FRED 利率、美联储 SEP/点阵图、官方 FOMC 会议表与 ZQ 期货兜底快照
   - `scripts/deploy_pages.py`：共享统一 Pages 部署脚本
 - **静态数据**：
-  - `data/fed-rates-snapshot.json`：唯一数据快照（政策利率、SEP 表与点阵图、未来 8 次 FOMC 会议 FedWatch 概率）
+  - `data/fed-rates-snapshot.json`：SEP、点阵图、基准政策利率与 FedWatch 兜底快照
 - **前端展示**：
-  - `index.html`（`#fed-rates` 区块）：首页双卡入口容器
-  - `fed-rates/index.html`：独立详情页（含顶部手动触发外链 + 上下两栏容器）
-  - `fed-rates/fed-rates.js`：首页双卡、SVG 点阵图、3 口径 SEP 表格与 FedWatch 柱状图/矩阵渲染逻辑
+  - `index.html`（`#macro-calendar` 合并区块）：首页日历 + FedWatch/SEP 双卡容器
+  - `fed-rates/index.html`：独立详情页（上栏 CME FedWatch、下栏 SEP 及标题旁手动更新按钮）
+  - `fed-rates/fed-rates.js`：并行拉取实时 Worker `/fedwatch` 与静态快照、渲染首页双卡（含下次 SEP 手动更新日期提醒）与详情页交互图表
   - `fed-rates/fed-rates.css`：首页双卡与详情页样式
 - **测试与总图**：
   - `tests/test_fed_rates.py`：3 项离线单测（快照结构、SEP 摘要与点阵图、FedWatch 概率守恒）
   - `data/pipeline-registry.json`：全站管线地图登记项
+- **外部线上服务（不在仓库内）**：
+  - Cloudflare Worker `update-us-calender.sth9z8wwrp.workers.dev`（`/fedwatch` 实时概率 + `/` 日历）

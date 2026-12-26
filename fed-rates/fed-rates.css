@@ -131,6 +131,26 @@
   font-weight: 600;
 }
 
+.fed-entry-reminder {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.macro-calendar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.fed-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 /* ===== 详情页主布局 ===== */
 .fed-page {
   width: min(1120px, calc(100% - 40px));

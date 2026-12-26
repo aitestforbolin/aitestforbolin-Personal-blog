@@ -355,9 +355,9 @@
       "id": "fed-rates",
       "name": "美联储 SEP 与 CME FedWatch",
       "category": "macro",
-      "triggerMode": "manual",
-      "schedule": "按需手动触发（GitHub Actions workflow_dispatch）",
-      "summary": "手动触发 GitHub Actions，从美联储官网解析最新 SEP 摘要与点阵图，结合 FRED 有效利率与 Yahoo Finance 30 天联邦基金利率期货（ZQ）按 CME 官方公式计算未来 FOMC 会议概率，生成静态快照并通过统一 Pages 发布。",
+      "triggerMode": "hybrid",
+      "schedule": "FedWatch 走 Cloudflare Worker 6 小时边缘缓存（0 Cron）；SEP 季更按需手动触发",
+      "summary": "高频 CME FedWatch 概率与美国宏观日历合并运行在同一 Cloudflare Worker（/fedwatch 与 /，6 小时边缘缓存、0 Cron）；低频美联储 SEP 与基准政策利率由手动 GitHub Actions 更新静态快照。首页与宏观日历合并展示，详情页上栏 FedWatch、下栏 SEP（标题旁带手动更新按钮）。",
       "workflows": [
         ".github/workflows/update-fed-rates.yml"
       ],
@@ -372,7 +372,7 @@
       "branches": [],
       "pages": [
         "fed-rates/",
-        "index.html#fed-rates"
+        "index.html#macro-calendar"
       ],
       "statusSource": {
         "path": "data/fed-rates-snapshot.json",
@@ -380,17 +380,25 @@
       },
       "stages": [
         {
+          "role": "collect",
+          "label": "Cloudflare Worker 实时算 FedWatch",
+          "detail": "复用 update-us-calender Worker（/fedwatch 路径），并发拉取 Yahoo ZQ 期货与静态政策利率按 CME 二叉树公式实时计算，6 小时边缘缓存。",
+          "files": [
+            "fed-rates/fed-rates.js"
+          ]
+        },
+        {
           "role": "trigger",
-          "label": "手动触发更新",
-          "detail": "从详情页直达 GitHub Actions，由本人点击 Run workflow 启动更新。",
+          "label": "SEP 按需手动触发",
+          "detail": "FOMC 发布新 SEP 后，点击详情页下栏 SEP 标题旁按钮跳转 GitHub Actions 点 Run workflow 更新。",
           "files": [
             ".github/workflows/update-fed-rates.yml"
           ]
         },
         {
           "role": "collect",
-          "label": "采集 SEP 与计算 FedWatch",
-          "detail": "拉取美联储官网 SEP HTML、FRED EFFR/目标区间及 ZQ 期货价，按 CME 官方二叉树公式计算概率。",
+          "label": "采集 SEP 与基准利率快照",
+          "detail": "拉取美联储官网 SEP HTML、FRED EFFR/目标区间与官方会议日程，生成静态快照（同时作为 Worker 兜底）。",
           "files": [
             "scripts/update_fed_rates.py",
             "data/fed-rates-snapshot.json"
@@ -406,8 +414,8 @@
         },
         {
           "role": "output",
-          "label": "首页精要与详情页",
-          "detail": "首页展示单排双卡精要，详情页上下两栏展示完整 SEP 点阵图与 CME FedWatch 概率分布。",
+          "label": "首页合并日历区与详情页",
+          "detail": "首页与 #macro-calendar 合并为「美国宏观日程与利率预期」（SEP 卡提示下次手动更新日期）；详情页上栏 FedWatch、下栏 SEP。",
           "files": [
             "fed-rates/index.html",
             "fed-rates/fed-rates.js",
