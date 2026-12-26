@@ -5,14 +5,14 @@
 ## 1. 一句话定位与真实成本
 
 - **定位**：博客首页 `#fed-rates` 双卡入口与独立详情页 `fed-rates/`，展示最新一期美联储 SEP（经济预测摘要与交互式点阵图）及基于 30 天联邦基金期货（ZQ）计算的未来 8 次 FOMC 会议加息/降息概率。
-- **固定成本**：**\$0 / 月**（数据源全部为公开免费接口：FRED CSV、美联储官网 HTML、Yahoo Finance Chart JSON；使用 GitHub Actions 原生定时触发，**0 Cloudflare Cron 名额消耗**，零 API Key）。
+- **固定成本**：**\$0 / 月**（数据源全部为公开免费接口：FRED CSV、美联储官网 HTML、Yahoo Finance Chart JSON；纯手动触发 GitHub Actions，零 API Key、零 Cloudflare Cron 占用）。
 
 ---
 
 ## 2. 运转链路
 
 ```text
-GitHub Actions 原生定时（UTC 周一至周五 22:15 ≈ 北京时间周二至周六 06:15）或手动 Run workflow
+本人手动去 GitHub Actions 点 Run workflow（详情页顶部有直达按钮）
   │
   ▼
 .github/workflows/update-fed-rates.yml
@@ -35,12 +35,12 @@ GitHub Actions 原生定时（UTC 周一至周五 22:15 ≈ 北京时间周二�
 
 ## 3. 关键规则与已做取舍（Why）
 
-- **为什么用「GitHub Actions 原生定时 + 单份静态 JSON」而不上 Cloudflare Worker**：
+- **当前采用纯手动触发（`workflow_dispatch`）**：
   - 美联储官网、FRED、Yahoo Finance 均不支持浏览器跨域，必须在构建期/后端抓取与计算；
-  - CME FedWatch 收盘概率对分钟级准点不敏感（晚 10–30 分钟完全不影响早起查看），用 GitHub Actions 原生 `schedule: cron` 即可每天自动刷新，**不占 Cloudflare 免费版 5 个 Cron 配额**，也不需要维护额外的外部 Worker；
-  - 保留 `workflow_dispatch` 手动入口，方便议息夜或刚出重磅数据时随时点按钮立即刷新。
+  - 目前暂缺独立的可靠 Cron 额度，因此保持手动触发，待后续有可靠 Cron（如 Cloudflare Cron 或其他可靠调度）时再考虑接入自动更新。
 - **内置兜底日程**：`scripts/update_fed_rates.py` 保留 `FALLBACK_FOMC_MEETINGS`（2026–2027 年官方会议表），与官网实时解析合并，防止美联储官网改版导致中断。
-- **已明确砍掉的设计（后续不要加回）**：
+- **已明确砍掉/禁止的设计（后续不要加回）**：
+  - **不使用 GitHub Actions 原生 `schedule: cron`**：调度不可靠（易延迟或漏跑）；
   - 砍掉 `scripts/update_fed_rates.py` 中前端根本不读的自动写作文死字段（`headline`、`stance`、`stanceLabel`、`takeaways`、`compactBrief` 及 `fedwatch.summary` 冗余远期字段），快照只留前端真正消费的 KPI 与明细；
   - 统一 `index.html` 与 `fed-rates/index.html` 中 `fed-rates.js` 的缓存版本号，避免浏览器重复下载两份脚本。
 
@@ -50,7 +50,7 @@ GitHub Actions 原生定时（UTC 周一至周五 22:15 ≈ 北京时间周二�
 
 | 想调整什么 | 改哪个位置 |
 | :--- | :--- |
-| 改自动更新频率或关闭定时（改回纯手动） | `.github/workflows/update-fed-rates.yml`（`schedule` 段） |
+| 触发更新 / 未来接入可靠外部 Cron | `.github/workflows/update-fed-rates.yml`（`workflow_dispatch`） |
 | 改 SEP 关注年份规则、ZQ 期货抓取或 2028+ 兜底会议表 | `scripts/update_fed_rates.py` |
 | 改首页双卡文案、详情页点阵图/柱状图或概率矩阵展示 | `fed-rates/fed-rates.js` |
 | 改首页区块标题或详情页顶部按钮与布局 | `index.html`（`#fed-rates`）、`fed-rates/index.html`、`fed-rates/fed-rates.css` |
@@ -60,7 +60,7 @@ GitHub Actions 原生定时（UTC 周一至周五 22:15 ≈ 北京时间周二�
 ## 5. 现役文件清单
 
 - **触发与采集**：
-  - `.github/workflows/update-fed-rates.yml`：工作日美股收盘后定时 + 手动触发工作流，校验快照并触发部署
+  - `.github/workflows/update-fed-rates.yml`：手动触发工作流，校验快照并触发统一部署
   - `scripts/update_fed_rates.py`：纯标准库采集 FRED 利率、美联储 SEP/点阵图与 Yahoo ZQ 期货，计算 CME FedWatch 概率
   - `scripts/deploy_pages.py`：共享统一 Pages 部署脚本
 - **静态数据**：

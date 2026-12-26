@@ -355,9 +355,9 @@
       "id": "fed-rates",
       "name": "美联储 SEP 与 CME FedWatch",
       "category": "macro",
-      "triggerMode": "github-schedule",
-      "schedule": "工作日美股收盘后自动更新（UTC 周一至周五 22:15 ≈ 北京时间 06:15）+ 手动触发",
-      "summary": "由 GitHub Actions 原生定时（不占 Cloudflare Cron 额度）或手动触发，从美联储官网解析最新 SEP 摘要与点阵图，结合 FRED 有效利率与 Yahoo Finance 30 天联邦基金利率期货（ZQ）按 CME 官方公式计算未来 FOMC 会议概率，生成静态快照并通过统一 Pages 发布。",
+      "triggerMode": "manual",
+      "schedule": "按需手动触发（GitHub Actions workflow_dispatch）",
+      "summary": "手动触发 GitHub Actions，从美联储官网解析最新 SEP 摘要与点阵图，结合 FRED 有效利率与 Yahoo Finance 30 天联邦基金利率期货（ZQ）按 CME 官方公式计算未来 FOMC 会议概率，生成静态快照并通过统一 Pages 发布。",
       "workflows": [
         ".github/workflows/update-fed-rates.yml"
       ],
@@ -381,8 +381,8 @@
       "stages": [
         {
           "role": "trigger",
-          "label": "GitHub Actions 定时 + 手动触发",
-          "detail": "工作日美股收盘后（UTC 22:15）自动触发，也可从详情页直达 GitHub Actions 手动点 Run workflow 刷新。",
+          "label": "手动触发更新",
+          "detail": "从详情页直达 GitHub Actions，由本人点击 Run workflow 启动更新。",
           "files": [
             ".github/workflows/update-fed-rates.yml"
           ]
