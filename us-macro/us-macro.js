@@ -288,8 +288,7 @@
       }
     } else if (metric.id === "ism-services-pmi") {
       const newOrd = groupMetrics.find(m => m.id === "ism-services-new-orders")?.readings?.[0];
-      const badgeHtml = ismManualBadgeHtml(metric);
-      subAvgHtml = `${newOrd?.actual != null ? `<div class="us-macro-nfp-home-avgs"><span>新订单 <b>${escapeHtml(newOrd.actual)}</b></span></div>` : ""}${badgeHtml}`;
+      subAvgHtml = newOrd?.actual != null ? `<div class="us-macro-nfp-home-avgs"><span>新订单 <b>${escapeHtml(newOrd.actual)}</b></span></div>` : "";
     } else if (metric.id === "core-pce") {
       const momR = readings.find(r => r.id === "mom");
       const { ann3, ann6 } = momR ? computeAnnualizedRate(momR) : { ann3: null, ann6: null };

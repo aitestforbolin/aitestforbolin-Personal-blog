@@ -38,7 +38,7 @@ test("home shows three groups, nine flagship metrics and eleven actual values", 
   assert.match(app.grid.innerHTML, /实际 GDP/);
   assert.match(app.grid.innerHTML, /GDPNow 实时预测/);
   assert.match(app.grid.innerHTML, /新订单/);
-  assert.match(app.grid.innerHTML, /当前数据 2026-12-24 更新，下次手动更新：2027-01-06/);
+  assert.doesNotMatch(app.grid.innerHTML, /下次手动更新/);
   assert.doesNotMatch(app.grid.innerHTML, /劳动力总人数|实际裁员数|平均每周工时/);
   assert.match(app.grid.innerHTML, /同比/);
   assert.match(app.grid.innerHTML, /2026年10月/);
