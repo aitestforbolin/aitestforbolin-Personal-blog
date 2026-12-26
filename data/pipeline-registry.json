@@ -287,8 +287,8 @@
       "name": "美国宏观日历与基本面",
       "category": "macro",
       "triggerMode": "hybrid",
-      "schedule": "日历 Cloudflare Worker 代理；FRED/ISM 工作日北京时间 23:32 / 06:32 Cloudflare Cron 触发 GitHub Actions 采集",
-      "summary": "日历代理 Forex Factory 日程（含 48 小时备用缓存）；基本面 18 项指标 23 个实际值由 Cloudflare Cron 触发 GitHub Actions 从 FRED 官方源与 ISM 种子采集，生成静态快照 data/us-macro-snapshot.json 并通过统一 Pages 发布。",
+      "schedule": "日历 Cloudflare Worker 代理；FRED/ISM 工作日北京时间 23:32 / 06:32 GitHub Actions 原生定时采集",
+      "summary": "日历代理 Forex Factory 日程（含 48 小时备用缓存）；基本面 18 项指标 23 个实际值由 GitHub Actions 原生定时从 FRED 官方源与 ISM 种子采集，生成静态快照 data/us-macro-snapshot.json 并通过统一 Pages 发布。",
       "workflows": [
         ".github/workflows/update-us-macro-data.yml"
       ],
@@ -299,9 +299,7 @@
       "dataFiles": [
         "data/us-macro-config.json",
         "data/us-macro-snapshot.json",
-        "data/us-macro-ism-seed.json",
-        "data/us-macro-dashboard.json",
-        "data/us-macro-history.json"
+        "data/us-macro-ism-seed.json"
       ],
       "branches": [],
       "pages": [
@@ -324,17 +322,16 @@
         },
         {
           "role": "trigger",
-          "label": "Cloudflare Cron 触发",
-          "detail": "工作日北京时间 23:32 / 06:32 由 us-macro-data Worker 派发 GitHub Actions 采集工作流。",
+          "label": "GitHub Actions 定时触发",
+          "detail": "工作日北京时间 23:32 / 06:32（UTC 15:32 / 22:32）由 Actions 原生 schedule 触发采集工作流。",
           "files": [
-            "cloudflare/us-macro-data/worker.js",
             ".github/workflows/update-us-macro-data.yml"
           ]
         },
         {
           "role": "collect",
           "label": "GitHub Actions 采集实际值",
-          "detail": "在非 Cloudflare 出口拉取 FRED 官方数据与 ISM 种子，生成 23 项读数静态快照并调用统一 Pages 发布。",
+          "detail": "拉取 FRED 官方公开 CSV/API 与 ISM 种子，生成 23 项读数静态快照并调用统一 Pages 发布。",
           "files": [
             "scripts/update_us_macro_data.py",
             "data/us-macro-config.json",
@@ -344,7 +341,7 @@
         {
           "role": "output",
           "label": "宏观基本面看板",
-          "detail": "首页与明细页优先读取静态快照，展示就业、通胀与增长 18 项指标及走势。",
+          "detail": "首页与明细页直接读取静态快照，展示就业、通胀与增长 18 项指标及走势。",
           "files": [
             "us-macro/us-macro.js",
             "us-macro/us-macro.css",

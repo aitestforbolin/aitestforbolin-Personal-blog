@@ -52,24 +52,6 @@
     return body;
   }
 
-  function historicalData(data) {
-    const oldCards = (data.groups || []).flatMap(group => group.cards || []);
-    if (data.headlinePce) oldCards.push(data.headlinePce);
-    return { status: "historical", lastSuccessAt: null, groups: config.groups.map(group => ({ ...group,
-      metrics: group.metrics.map(metric => {
-        const old = oldCards.find(card => card.id === metric.id);
-        return { ...metric, source: old?.source || "历史数据", readings: metric.readings.map(reading => {
-          const label = { mom: "MoM", yoy: "YoY", change: "Non-Farm Employment Change", level: "Unemployment Rate" }[reading.id];
-          let actual = old?.rows?.find(row => row.label === label)?.actual ?? null;
-          if (metric.id === "nfp" && actual !== null) {
-            const match = /^([+-]?[\d,.]+)k$/i.exec(String(actual));
-            actual = match ? `${Number(match[1].replaceAll(",", "")) > 0 ? "+" : ""}${(Number(match[1].replaceAll(",", "")) / 10).toFixed(1)} 万人` : null;
-          }
-          return { ...reading, actual, period: old?.period || null, status: "historical", history: [] };
-        }) };
-      }) })) };
-  }
-
   function readingsHtml(metric, period) {
     return (metric.readings || []).map(reading => {
       const stale = reading.status === "stale";
@@ -1249,7 +1231,6 @@
   }
 
   function render(data) {
-    const historical = data.status === "historical";
     const groups = normalizeGroups(data);
     const root = homeRoot || pageRoot;
     if (homeRoot) {
@@ -1257,11 +1238,11 @@
         const homeMetrics = group.metrics.some(metric => metric.home) ? group.metrics.filter(metric => metric.home) : group.metrics;
         return `<article class="us-macro-home-card" id="macro-${escapeHtml(group.id)}">
           <header class="us-macro-home-card-head"><h3>${escapeHtml(group.title)}</h3></header>
-          <dl>${homeMetrics.map(metric => homeMetricHtml(metric, historical, group.metrics)).join("")}</dl></article>`;
+          <dl>${homeMetrics.map(metric => homeMetricHtml(metric, false, group.metrics)).join("")}</dl></article>`;
       }).join("");
       root.querySelector("[data-us-macro-home-grid]").innerHTML = html;
     } else {
-      const groupCards = groups.map(group => ({ group, cards: buildGroupCards(group, historical) }));
+      const groupCards = groups.map(group => ({ group, cards: buildGroupCards(group, false) }));
       const totalCards = groupCards.reduce((sum, item) => sum + item.cards.length, 0);
       const signalStrip = buildSignalStripHtml(groups);
       const sectionTabs = [
@@ -1295,18 +1276,13 @@
       root.querySelector("[data-us-macro-groups]").innerHTML = signalStrip + toolbar + sectionsHtml;
       scrollToHashOnce();
     }
-    let message;
-    if (historical) message = "历史数据 · 自动更新待接通";
-    else {
-      message = `FRED & ISM · ${config.schedule.label}同步 · 最近成功 ${syncTime(data.lastCompleteSuccessAt || data.lastSuccessAt)}（北京时间）`;
-      if (data.status === "partial") message += " · 部分指标本轮未同步，保留上次值";
-      if (data.status === "stale") message += " · 同步延迟，保留上次值";
-      if (data.status === "unavailable") message = "FRED & ISM 暂未取得有效数据，等待下次同步";
-    }
+    let message = `FRED & ISM · ${config.schedule.label}同步 · 最近成功 ${syncTime(data.lastCompleteSuccessAt || data.lastSuccessAt)}（北京时间）`;
+    if (data.status === "partial") message += " · 部分指标本轮未同步，保留上次值";
+    if (data.status === "stale") message += " · 同步延迟，保留上次值";
+    if (data.status === "unavailable") message = "FRED & ISM 暂未取得有效数据，等待下次同步";
     root.querySelector("[data-us-macro-updated]").textContent = message;
-    if (pageRoot) pageRoot.querySelector("[data-us-macro-quality]").textContent = historical
-      ? "当前为迁移前保存的历史实际值；接通后自动替换为 FRED & ISM 最新可用值。"
-      : "各项数据所属统计期分别标注（初请失业金为周度，GDP 为季度）；数值与走势跟随 FRED 与 ISM 官方最新修订。";
+    if (pageRoot) pageRoot.querySelector("[data-us-macro-quality]").textContent =
+      "各项数据所属统计期分别标注（初请失业金为周度，GDP 为季度）；数值与走势跟随 FRED 与 ISM 官方最新修订。";
   }
 
   function highlightPoint(card, index) {
@@ -1432,25 +1408,14 @@
     loading = true;
     try {
       config = await getJson(`${prefix}data/us-macro-config.json`);
-      if (!Array.isArray(config.groups)) throw new Error("invalid_config");
+      if (!Array.isArray(config.groups) || !config.snapshotPath) throw new Error("invalid_config");
       try {
-        let data = null;
-        if (config.snapshotPath) {
-          try {
-            const candidate = await getJson(`${prefix}${config.snapshotPath}`);
-            if (candidate.schemaVersion === 3 && Array.isArray(candidate.groups)) data = candidate;
-          } catch { /* fallback to workerUrl */ }
-        }
-        if (!data) {
-          if (!config.workerUrl) throw new Error("worker_not_configured");
-          const candidate = await getJson(config.workerUrl);
-          if (candidate.schemaVersion !== 3 || !Array.isArray(candidate.groups)) throw new Error("invalid_data");
-          data = candidate;
-        }
-        currentData = data;
+        const candidate = await getJson(`${prefix}${config.snapshotPath}`);
+        if (candidate.schemaVersion !== 3 || !Array.isArray(candidate.groups)) throw new Error("invalid_data");
+        currentData = candidate;
       } catch {
-        currentData = currentData && currentData.status !== "historical" ? { ...currentData, status: "stale" }
-          : historicalData(await getJson(`${prefix}data/us-macro-dashboard.json`));
+        if (!currentData) throw new Error("data_unavailable");
+        currentData = { ...currentData, status: "stale" };
       }
       render(currentData);
     } catch {

@@ -1,17 +1,11 @@
-# 用途：由 Cloudflare Cron 或手动触发，在非 Cloudflare 出口拉取 FRED 与 ISM 实际值并发布到静态站点。
+# 用途：按工作日定时（北京时间 23:32 / 次日 06:32）或手动触发，采集 FRED 与 ISM 实际值并发布到静态站点。
 name: Update US macro data
 
 on:
+  schedule:
+    # UTC 周一至周五 15:32 与 22:32 = 北京时间 23:32 与次日 06:32
+    - cron: "32 15,22 * * 1-5"
   workflow_dispatch:
-    inputs:
-      scheduled_at:
-        description: "可选：Cloudflare Cron 计划触发时间（ISO 8601）"
-        required: false
-        default: ""
-      trigger_source:
-        description: "可选：触发来源（如 cloudflare-cron / manual）"
-        required: false
-        default: "manual"
 
 permissions:
   contents: write
@@ -40,8 +34,6 @@ jobs:
       - name: Fetch US macro actuals from FRED and ISM
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-          SCHEDULED_AT: ${{ inputs.scheduled_at }}
-          TRIGGER_SOURCE: ${{ inputs.trigger_source }}
         run: python scripts/update_us_macro_data.py
 
       - name: Validate snapshot JSON

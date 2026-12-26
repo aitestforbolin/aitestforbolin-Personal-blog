@@ -1,11 +1,10 @@
-// 用途：验证两块九项实际值展示、历史数据标记和失败保留。
+// 用途：验证美国宏观核心数据首页与明细页展示、静态快照读取与失败保留。
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 
 const config = JSON.parse(fs.readFileSync(new URL("../data/us-macro-config.json", import.meta.url)));
-const history = JSON.parse(fs.readFileSync(new URL("../data/us-macro-dashboard.json", import.meta.url)));
 const source = fs.readFileSync(new URL("../us-macro/us-macro.js", import.meta.url), "utf8");
 function mount({ page = false, fail = false, status = "healthy" } = {}) {
   const grid = { innerHTML: "" }, updated = { textContent: "" }, quality = { textContent: "" }, listeners = {}, intervals = [], calls = [];
@@ -16,7 +15,6 @@ function mount({ page = false, fail = false, status = "healthy" } = {}) {
   vm.runInNewContext(source, { document, Intl, Date, AbortSignal, setInterval(fn, ms) { intervals.push({ fn, ms }); }, async fetch(url) {
     calls.push(url);
     if (url.endsWith("us-macro-config.json")) return { ok: true, json: async () => config };
-    if (url.endsWith("us-macro-dashboard.json")) return { ok: true, json: async () => history };
     if (controls.fail) throw new Error("unavailable");
     return { ok: true, json: async () => result };
   } });
@@ -48,29 +46,33 @@ test("home shows three groups, nine flagship metrics and eleven actual values", 
   assert.match(app.updated.textContent, /FRED & ISM · 工作日23:32 \/ 次日06:32同步/);
 });
 
-test("detail page uses the same scope and only reads existing history when the Worker is unavailable", async () => {
-  const app = mount({ page: true, fail: true });
+test("detail page renders 10 chart cards from static snapshot and reports unavailable cleanly on initial failure", async () => {
+  const okApp = mount({ page: true });
   await new Promise(setImmediate);
-  assert.match(app.updated.textContent, /历史数据 · 自动更新待接通/);
-  assert.match(app.grid.innerHTML, /\+16.5 万人/);
-  assert.equal((app.grid.innerHTML.match(/<dt>/g) || []).length, 10);
-  assert.match(app.grid.innerHTML, /class="us-macro-signal-strip"/);
-  assert.match(app.grid.innerHTML, /全部 \(10\)/);
-  assert.match(app.grid.innerHTML, /就业 \(4\)/);
-  assert.match(app.grid.innerHTML, /通胀 \(2\)/);
-  assert.match(app.grid.innerHTML, /增长 \(4\)/);
-  assert.match(app.grid.innerHTML, /展开标尺/);
-  assert.match(app.grid.innerHTML, /失业率 × 劳动参与率/);
-  assert.match(app.grid.innerHTML, /PCE（核心 \/ 总体）/);
-  assert.match(app.grid.innerHTML, /CPI（核心 \/ 总体）/);
-  assert.match(app.grid.innerHTML, /真实消费 × 真实收入/);
-  assert.match(app.grid.innerHTML, /ISM 服务业 PMI/);
-  assert.match(app.grid.innerHTML, /实际 GDP × GDPNow 预测/);
-  assert.ok(app.grid.innerHTML.indexOf('id="macro-employment"') < app.grid.innerHTML.indexOf('id="macro-inflation"'));
-  assert.ok(app.grid.innerHTML.indexOf('id="macro-inflation"') < app.grid.innerHTML.indexOf('id="macro-growth"'));
-  assert.match(app.quality.textContent, /历史实际值/);
-  assert.ok(app.calls.includes("../data/us-macro-config.json"));
-  assert.doesNotMatch(app.grid.innerHTML, /公布|预期|劳动力总人数|实际裁员数|平均每周工时/);
+  assert.match(okApp.grid.innerHTML, /\+16.5 万人/);
+  assert.equal((okApp.grid.innerHTML.match(/<dt>/g) || []).length, 10);
+  assert.match(okApp.grid.innerHTML, /class="us-macro-signal-strip"/);
+  assert.match(okApp.grid.innerHTML, /全部 \(10\)/);
+  assert.match(okApp.grid.innerHTML, /就业 \(4\)/);
+  assert.match(okApp.grid.innerHTML, /通胀 \(2\)/);
+  assert.match(okApp.grid.innerHTML, /增长 \(4\)/);
+  assert.match(okApp.grid.innerHTML, /展开标尺/);
+  assert.match(okApp.grid.innerHTML, /失业率 × 劳动参与率/);
+  assert.match(okApp.grid.innerHTML, /PCE（核心 \/ 总体）/);
+  assert.match(okApp.grid.innerHTML, /CPI（核心 \/ 总体）/);
+  assert.match(okApp.grid.innerHTML, /真实消费 × 真实收入/);
+  assert.match(okApp.grid.innerHTML, /ISM 服务业 PMI/);
+  assert.match(okApp.grid.innerHTML, /实际 GDP × GDPNow 预测/);
+  assert.ok(okApp.grid.innerHTML.indexOf('id="macro-employment"') < okApp.grid.innerHTML.indexOf('id="macro-inflation"'));
+  assert.ok(okApp.grid.innerHTML.indexOf('id="macro-inflation"') < okApp.grid.innerHTML.indexOf('id="macro-growth"'));
+  assert.ok(okApp.calls.includes("../data/us-macro-config.json"));
+  assert.ok(okApp.calls.includes("../data/us-macro-snapshot.json"));
+  assert.doesNotMatch(okApp.grid.innerHTML, /公布|预期|劳动力总人数|实际裁员数|平均每周工时/);
+
+  const failApp = mount({ page: true, fail: true });
+  await new Promise(setImmediate);
+  assert.match(failApp.updated.textContent, /宏观数据暂时无法载入/);
+  assert.ok(!failApp.calls.some(url => url.endsWith("us-macro-dashboard.json")));
 });
 
 test("after a live fetch, temporary failure retains FRED values and marks a delay", async () => {
