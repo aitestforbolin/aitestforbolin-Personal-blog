@@ -427,7 +427,7 @@
       "name": "BTC ETF 资金流",
       "category": "market",
       "triggerMode": "actions",
-      "schedule": "GitHub Actions 周二至周六（UTC 06:30, 10:30）",
+      "schedule": "Cloudflare Cron 触发（北京时间 14:30, 18:30）",
       "summary": "定时抓取比特币现货 ETF 每日净流入/流出数据，供首页信号卡片展示。",
       "workflows": [
         ".github/workflows/update-btc-etf-flow.yml"
