@@ -438,7 +438,6 @@ h2 {
 .briefing-home-copy p:last-child,
 .market-prices-head p:last-child,
 .macro-calendar-head p:last-child,
-.tech-events-head p:last-child,
 .btc-etf-flow-head p:last-child {
   color: var(--muted);
   line-height: 1.72;
@@ -470,20 +469,17 @@ h2 {
 
 .post-tag,
 .briefing-meta span,
-.macro-event-meta span,
-.tech-event-badges span {
+.macro-event-meta span {
   border-radius: 4px;
 }
 
 .market-prices-head,
 .macro-calendar-head,
-.tech-events-head,
 .btc-etf-flow-head {
   padding-bottom: 17px;
   border-bottom: 1px solid rgba(24, 25, 22, 0.16);
 }
 .macro-calendar-panel,
-.tech-events-panel,
 .btc-etf-panel {
   border-color: var(--line);
   border-radius: 10px;
@@ -491,13 +487,8 @@ h2 {
   box-shadow: none;
 }
 .macro-calendar-panel,
-.tech-events-panel,
 .btc-etf-panel {
   padding: 18px;
-}
-.tech-events-company-filter select {
-  border-radius: 5px;
-  background: transparent;
 }
 
 .market-link-button {
@@ -607,49 +598,6 @@ h2 {
   color: var(--accent-dark);
 }
 
-.tech-events-source-note strong {
-  color: var(--ink);
-}
-
-.tech-events-toolbar {
-  padding: 2px 2px 16px;
-}
-
-.tech-event-list {
-  gap: 0;
-}
-
-.tech-event {
-  grid-template-columns: 190px minmax(0, 1fr);
-  gap: 26px;
-  border: 0;
-  border-top: 1px solid rgba(24, 25, 22, 0.12);
-  border-radius: 0;
-  padding: 17px 12px 17px 16px;
-  background: transparent;
-}
-
-.tech-event:first-child {
-  border-top: 0;
-}
-
-.tech-event::before {
-  width: 3px;
-  top: 14px;
-  bottom: 14px;
-  height: auto;
-}
-
-.tech-event-core {
-  background: rgba(164, 79, 52, 0.035);
-}
-
-.tech-event-date strong,
-.tech-event-name:hover,
-.tech-event-details a {
-  color: var(--accent-dark);
-}
-
 .btc-etf-source-link {
   border-color: rgba(24, 25, 22, 0.34);
   background: transparent;
@@ -693,7 +641,6 @@ h2 {
 
 .market-quote strong,
 .macro-date,
-.tech-event-date,
 .btc-etf-stat strong {
   font-variant-numeric: tabular-nums;
 }
@@ -818,7 +765,6 @@ select:focus-visible {
   }
 
   .market-prices-head,
-  .tech-events-head,
   .btc-etf-flow-head {
     align-items: flex-start;
   }
@@ -829,8 +775,7 @@ select:focus-visible {
     padding-left: 12px;
   }
 
-  .macro-event,
-  .tech-event {
+  .macro-event {
     grid-template-columns: 1fr;
     gap: 8px;
   }

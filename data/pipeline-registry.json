@@ -426,64 +426,6 @@
       ]
     },
     {
-      "id": "tech-company-events",
-      "name": "AI/云/半导体财报追踪",
-      "category": "macro",
-      "triggerMode": "hybrid",
-      "schedule": "Cloudflare Worker 复用早报时刻触发（周二至周六 UTC 00:17 / 北京 08:17）+ 手动触发",
-      "summary": "只追踪配置中的 21 家核心公司官方财报与 Nasdaq 补充日程，统一换算北京时间并保留人工核实记录。",
-      "workflows": [
-        ".github/workflows/update-tech-company-events.yml"
-      ],
-      "skills": [],
-      "scripts": [
-        "scripts/update_tech_company_events.py"
-      ],
-      "dataFiles": [
-        "data/tech-company-event-sources.json",
-        "data/tech-company-events-curated.json",
-        "data/tech-company-events.json"
-      ],
-      "branches": [],
-      "pages": [
-        "index.html#tech-events"
-      ],
-      "statusSource": {
-        "path": "data/tech-company-events.json",
-        "type": "data-timestamp"
-      },
-      "stages": [
-        {
-          "role": "trigger",
-          "label": "每日定时扫描",
-          "detail": "读取 21 家公司配置与人工 curated 日程",
-          "files": [
-            ".github/workflows/update-tech-company-events.yml",
-            "data/tech-company-event-sources.json",
-            "data/tech-company-events-curated.json"
-          ]
-        },
-        {
-          "role": "collect",
-          "label": "官网与 Nasdaq 校验",
-          "detail": "发现财报链接、区分公告日/事件日并校验输出",
-          "files": [
-            "scripts/update_tech_company_events.py",
-            "data/tech-company-events.json"
-          ]
-        },
-        {
-          "role": "output",
-          "label": "首页财报模块",
-          "detail": "首页渲染财报时间线与日期变化标记",
-          "files": [
-            "tech-events.js",
-            "index.html"
-          ]
-        }
-      ]
-    },
-    {
       "id": "btc-etf-flow",
       "name": "BTC ETF 资金流",
       "category": "market",
