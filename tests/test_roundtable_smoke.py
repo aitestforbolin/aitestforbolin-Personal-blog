@@ -18,7 +18,7 @@ import publish_roundtable_episode as pub
 
 def extraction():
     return {'extractStatus': 'ok', 'extractError': '', 'items': [
-        {'ts': '05:25', 'weight': 'brief', 'domain': 'china_policy_econ',
+        {'ts': '05:25', 'scope': 'china',
          'facts_and_details': '具体数字与案例', 'creator_take': '因果推理与判断'}]}
 
 
@@ -51,7 +51,7 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(normalized['items'][0]['facts_and_details'], '具体数字与案例')
         self.assertTrue(notes)
         self.assertTrue(yt.validate(normalized, 0, 4500))
-        normalized['items'][0]['weight'] = 'unknown'
+        normalized['items'][0]['scope'] = 'unknown'
         self.assertFalse(yt.validate(normalized, 0, 4500))
 
     def test_503_standard_low_tokens_and_cache(self):
@@ -154,11 +154,14 @@ class PacketTests(unittest.TestCase):
         self.assertNotIn('coveredTopics',ledger)
         self.assertEqual(len(ledger['seenItems']),1)
 
-    def test_new_and_legacy_domains_validated(self):
-        for dom in ('china_policy_econ', 'china_external', 'tw_hk_geopolitics', 'society_qa', 'overseas_general', 'tech_global'):
+    def test_scope_enum_validated(self):
+        for scope in ('china', 'overseas'):
             val = extraction()
-            val['items'][0]['domain'] = dom
-            self.assertTrue(yt.validate(val, 0, 4500), dom)
+            val['items'][0]['scope'] = scope
+            self.assertTrue(yt.validate(val, 0, 4500), scope)
+        bad = extraction()
+        bad['items'][0]['scope'] = 'tech_global'
+        self.assertFalse(yt.validate(bad, 0, 4500))
 
 
 class PublishTests(unittest.TestCase):

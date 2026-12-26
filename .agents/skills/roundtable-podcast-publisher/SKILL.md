@@ -15,7 +15,7 @@ description: Write 每日频道脱水内参 from the current Chinese YouTube-onl
 
 ## 全时间轴与覆盖
 
-逐视频阅读`items`，从00:00到结尾，纳入前段新闻快讯、中段长评、后段实质问答。`weight=deep/brief/flash`和`domain`（`china_policy_econ`、`china_external`、`tw_hk_geopolitics`、`society_qa`、`overseas_general`）直接决定篇幅与板块归属：`china_policy_econ`/`china_external`/`tw_hk_geopolitics`/`society_qa`归入国内主轴或国内与周边快扫，`overseas_general`统一收拢到结尾前的「国际速览 · 知道一下」。`facts_and_details`与`creator_take`必须一起使用，不能只取干瘪结论。技术`extractionTelemetry`无需抄写或重算，读包时仅选择内容字段，避免将调用明细送入写稿上下文。
+逐视频阅读`items`，从00:00到结尾，纳入前段新闻快讯、中段长评、后段实质问答。按`scope`直接分流：`scope=china`归入国内深度主轴或国内与周边快扫（根据内容详略自然区分深浅），`scope=overseas`统一收拢到结尾前的「国际速览 · 知道一下」。`facts_and_details`与`creator_take`必须一起使用，不能只取干瘪结论。技术`extractionTelemetry`无需抄写或重算，读包时仅选择内容字段，避免将调用明细送入写稿上下文。
 
 视频按`videoId`永久硬去重（防止重复抓取旧视频），**不设按话题的3天去重**：只要当日新视频里讲了某条新闻，即使前几天出现过也照常讲，不再因“无新增”跳过。
 

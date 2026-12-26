@@ -19,7 +19,8 @@ SHANGHAI = ZoneInfo('Asia/Shanghai')
 MIN_VIDEO_SECONDS = 900
 MODEL = 'gemini-helium'
 FIELDS = ('items',)
-ITEM_FIELDS = ('ts', 'weight', 'domain', 'facts_and_details', 'creator_take')
+ITEM_FIELDS = ('ts', 'scope', 'facts_and_details', 'creator_take')
+VALID_SCOPES = ('china', 'overseas')
 SCHEMA = {
     'type': 'object', 'additionalProperties': False,
     'properties': {
@@ -29,15 +30,13 @@ SCHEMA = {
             'type': 'object', 'additionalProperties': False,
             'properties': {
                 'ts': {'type': 'string'},
-                'weight': {'type': 'string', 'enum': ['deep', 'brief', 'flash']},
-                'domain': {'type': 'string', 'enum': ['china_policy_econ', 'china_external', 'tw_hk_geopolitics', 'society_qa', 'overseas_general']},
+                'scope': {'type': 'string', 'enum': list(VALID_SCOPES)},
                 'facts_and_details': {'type': 'string'},
                 'creator_take': {'type': 'string'},
             }, 'required': list(ITEM_FIELDS),
         }},
     }, 'required': ['extractStatus', 'extractError', 'items'],
 }
-VALID_DOMAINS = set(SCHEMA['properties']['items']['items']['properties']['domain']['enum']) | {'tech_global'}
 
 
 # 2. 基础工具与链接/分段清洗：解析时间戳、原子写入 JSON、清洗标准 YouTube 链接，并将 150 分钟内视频设为整条不分段。
@@ -139,8 +138,8 @@ def validation_errors(value, start, end):
             continue
         if not all(isinstance(row[k], str) for k in ITEM_FIELDS):
             errors.append(f'items[{i}] fields must be strings')
-        if row['weight'] not in ('deep', 'brief', 'flash') or row['domain'] not in VALID_DOMAINS:
-            errors.append(f'items[{i}] invalid weight/domain')
+        if row['scope'] not in VALID_SCOPES:
+            errors.append(f'items[{i}] invalid scope')
         if not str(row['facts_and_details']).strip():
             errors.append(f'items[{i}] missing facts_and_details')
     return errors
