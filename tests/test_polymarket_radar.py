@@ -28,7 +28,7 @@ def inputs():
          "volume24hUsd": 123456, "topMarkets": [
              {"label": "Yes", "probability": 42.1, "change24h": -3.2, "volume24hUsd": 999},
              {"label": "Other", "probability": 12.3, "change24h": 2.4, "volume24hUsd": 111}]} for i in range(6)]})
-    request = {"reportDate": "2026-12-15", "packetId": packet["packetId"], "summary": "本期焦点", "items": [
+    request = {"reportDate": "2026-12-15", "packetId": packet["packetId"], "items": [
         {"id": c["slug"], "slug": c["slug"], "headlineOutcome": "Yes", "category": "宏观", "signalType": "资金主线",
          "title": "测试议题", "whyHotToday": "催" * 45, "background": "背" * 50,
          "proView": {"label": "正方", "text": "正" * 40}, "conView": {"label": "反方", "text": "反" * 40},
@@ -41,6 +41,7 @@ class PublicationTest(unittest.TestCase):
         request, packet = inputs()
         result = publisher.assemble_request(request, packet, NOW)
         self.assertEqual(publisher.validate_edition(result), [])
+        self.assertNotIn("summary", result)
         snap = result["items"][0]["marketSnapshot"]
         self.assertEqual((snap["probability"], snap["change24h"], snap["volume24hUsd"]), (42.1, -3.2, 123456))
         request["items"][0]["headlineOutcome"] = "Other"
@@ -68,12 +69,22 @@ class PublicationTest(unittest.TestCase):
                        lambda r: r["items"][0].update(slug="missing"),
                        lambda r: r["items"][0].update(headlineOutcome="invented"),
                        lambda r: r["items"][0].update(marketSnapshot={"probability": 100}),
-                       lambda r: r["items"][0].update(whyHotToday="太短")):
+                       lambda r: r["items"][0].update(whyHotToday="   "),
+                       lambda r: r["items"][0].update(whyHotToday="长" * 121)):
             request, packet = inputs(); change(request)
             with self.assertRaises(ValueError):
                 publisher.assemble_request(request, packet, NOW)
 
-    def test_publish_archive_index_idempotence_and_overwrite_guard(self):
+    def test_relaxed_length_bounds_allow_minor_variance(self):
+        request, packet = inputs()
+        request["items"][0]["title"] = "标" * 30
+        request["items"][0]["whyHotToday"] = "近两天突发事件催化市场预期快速重估。"
+        request["items"][0]["background"] = "背" * 90
+        request["items"][0]["proView"]["text"] = "正" * 80
+        result = publisher.assemble_request(request, packet, NOW)
+        self.assertEqual(publisher.validate_edition(result), [])
+
+    def test_publish_latest_only_idempotence_and_overwrite_guard(self):
         request, packet = inputs()
         assemble = publisher.assemble_request
         with tempfile.TemporaryDirectory() as temp, patch.object(publisher, "assemble_request", side_effect=lambda r, p: assemble(r, p, NOW)):
@@ -83,15 +94,16 @@ class PublicationTest(unittest.TestCase):
             self.assertFalse((root / "data").exists())
             publisher.publish(req, root, pkt)
             publisher.publish(req, root, pkt)
-            self.assertEqual((root / "data/polymarket-radar.json").read_bytes(), (root / "data/polymarket-radar/archive/2026-12-15.json").read_bytes())
-            self.assertEqual(json.loads((root / "data/polymarket-radar/index.json").read_text()), {"dates": ["2026-12-15"]})
-            request["summary"] = "修订观点"; req.write_text(json.dumps(request))
+            self.assertTrue((root / "data/polymarket-radar.json").exists())
+            self.assertFalse((root / "data/polymarket-radar/archive").exists())
+            self.assertFalse((root / "data/polymarket-radar/index.json").exists())
+            request["items"][0]["title"] = "修订标题"; req.write_text(json.dumps(request))
             before = (root / "data/polymarket-radar.json").read_bytes()
             with self.assertRaisesRegex(ValueError, "already exists"):
                 publisher.publish(req, root, pkt)
             self.assertEqual((root / "data/polymarket-radar.json").read_bytes(), before)
             publisher.publish(req, root, pkt, allow_overwrite=True)
-            self.assertEqual(json.loads((root / "data/polymarket-radar.json").read_text())["summary"], "修订观点")
+            self.assertEqual(json.loads((root / "data/polymarket-radar.json").read_text())["items"][0]["title"], "修订标题")
 
     def test_nonfinite_and_boolean_numbers_are_rejected(self):
         request, packet = inputs()

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       allow_overwrite:
-        description: 明确允许覆盖当日归档（通常保持 false）
+        description: 明确允许覆盖当日已发布内容（通常保持 false）
         type: boolean
         default: false
 permissions:
@@ -50,7 +50,7 @@ jobs:
             options=()
             if [ "$ALLOW_OVERWRITE" = true ]; then options+=(--allow-overwrite); fi
             python scripts/publish_polymarket_radar.py /tmp/pm-request.json --packet /tmp/pm-packet.json "${options[@]}"
-            git add -- data/polymarket-radar.json data/polymarket-radar/index.json data/polymarket-radar/archive
+            git add -- data/polymarket-radar.json
             if git diff --cached --quiet; then exit 0; fi
             git commit -m "Publish Polymarket Radar"
             if git push origin HEAD:main; then exit 0; fi

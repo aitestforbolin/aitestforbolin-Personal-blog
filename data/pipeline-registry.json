@@ -235,7 +235,7 @@
         {
           "role": "trigger",
           "label": "Cloudflare定时触发",
-          "detail": "每天北京时间08:00启动采集（Worker配置待部署）",
+          "detail": "每天北京时间08:00由已上线Worker触发采集",
           "files": [
             "cloudflare/polymarket-trigger/index.js",
             "cloudflare/polymarket-trigger/wrangler.toml"
@@ -261,7 +261,7 @@
         {
           "role": "publish",
           "label": "Actions校验与发布",
-          "detail": "合并原始行情，校验数据与重复发布，提交正文归档后调用一次统一Pages部署",
+          "detail": "合并原始行情，校验数据与重复发布，提交最新正文后调用一次统一Pages部署",
           "files": [
             ".github/workflows/publish-polymarket-radar.yml",
             "scripts/publish_polymarket_radar.py",
@@ -271,7 +271,7 @@
         {
           "role": "output",
           "label": "热点雷达页面",
-          "detail": "首页卡片与专题页展示，保留历史归档",
+          "detail": "首页卡片与专题页展示最新一期",
           "files": [
             "data/polymarket-radar.json",
             "polymarket-radar/"

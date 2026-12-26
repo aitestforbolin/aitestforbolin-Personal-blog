@@ -185,30 +185,6 @@
   color: var(--muted);
   font-size: 0.88rem;
 }
-.pm-tools {
-  margin-left: auto;
-}
-.pm-tools label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.pm-tools select {
-  max-width: 160px;
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: #fffdfa;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.85rem;
-}
-.pm-summary-line {
-  margin: 18px 0 0;
-  color: #454641;
-  font-size: 1rem;
-  line-height: 1.8;
-}
 
 .pm-card {
   padding: 36px 0 38px;
@@ -354,7 +330,6 @@
   font-size: 0.9rem;
 }
 .polymarket-radar a:focus-visible,
-.polymarket-radar select:focus-visible,
 .pm-reader .site-header a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
@@ -392,10 +367,5 @@
   .pm-fact-link {
     margin-left: 0;
     width: 100%;
-  }
-  .pm-tools {
-    width: 100%;
-    margin-left: 0;
-    margin-top: 4px;
   }
 }

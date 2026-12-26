@@ -1,4 +1,4 @@
-// 用途：读取全球热点雷达当期或归档数据，渲染首页简讯与栏目详情。
+// 用途：读取全球热点雷达当期数据，渲染首页简讯与栏目详情。
 (() => {
   const script = document.currentScript;
   const base = new URL('../', script.src);
@@ -9,11 +9,8 @@
   const list = root.querySelector('[data-pm-items]');
   const dateLabel = root.querySelector('[data-pm-date]');
   const countLabel = root.querySelector('[data-pm-count]');
-  const summaryEl = root.querySelector('[data-pm-summary]');
-  const archiveSelect = root.querySelector('[data-pm-archive]');
 
   let current = null;
-  let generation = 0;
 
   const node = (tag, text, className) => {
     const el = document.createElement(tag);
@@ -64,15 +61,12 @@
     if (countLabel) countLabel.textContent = `${current.items.length} 条焦点`;
 
     const more = root.querySelector('[data-pm-link]');
-    if (more) more.href = new URL(`polymarket-radar/?date=${current.reportDate}`, base);
+    if (more) more.href = new URL('polymarket-radar/', base);
 
     current.items.forEach(item => {
       const li = node('li');
       const row = node('a', '', 'pm-home-row');
-      row.href = new URL(
-        `polymarket-radar/?date=${current.reportDate}#${encodeURIComponent(item.id)}`,
-        base
-      );
+      row.href = new URL(`polymarket-radar/#${encodeURIComponent(item.id)}`, base);
 
       const titleWrap = node('span', '', 'pm-home-title-wrap');
       const dot = node('span', '•', 'pm-home-dot');
@@ -105,7 +99,6 @@
     list.replaceChildren();
     dateLabel.textContent = current.reportDate;
     if (countLabel) countLabel.textContent = `${current.items.length} 条全球焦点`;
-    if (summaryEl) summaryEl.textContent = current.summary || '';
 
     current.items.forEach((item, index) => {
       const article = node('article', '', 'pm-card');
@@ -214,14 +207,9 @@
     }
   }
 
-  async function load(date) {
-    const request = ++generation;
+  async function load() {
     try {
-      const path = date
-        ? `data/polymarket-radar/archive/${date}.json`
-        : 'data/polymarket-radar.json';
-      const data = await read(path);
-      if (request !== generation) return;
+      const data = await read('data/polymarket-radar.json');
       if (!Array.isArray(data.items)) throw new Error('数据格式异常');
       current = data;
       render();
@@ -232,29 +220,11 @@
         }
       }
     } catch (_) {
-      if (request === generation && dateLabel) {
+      if (dateLabel) {
         dateLabel.textContent = '暂时无法读取，请刷新重试。';
       }
     }
   }
 
-  const requested = new URLSearchParams(location.search).get('date');
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(requested || '') ? requested : null;
-  load(date);
-
-  if (archiveSelect) {
-    read('data/polymarket-radar/index.json')
-      .then(index => {
-        archiveSelect.replaceChildren(new Option('最新一期', ''));
-        (index.dates || []).forEach(d => archiveSelect.add(new Option(d, d)));
-        archiveSelect.value = date || '';
-      })
-      .catch(() => {});
-
-    archiveSelect.addEventListener('change', () => {
-      const nextDate = archiveSelect.value;
-      history.replaceState(null, '', nextDate ? `?date=${nextDate}` : location.pathname);
-      load(nextDate || null);
-    });
-  }
+  load();
 })();

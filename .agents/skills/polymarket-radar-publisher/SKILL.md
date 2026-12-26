@@ -4,7 +4,7 @@ description: Daily automated publisher for Bolin Brief's Polymarket Radar (全�
 ---
 # Polymarket Radar Daily Publisher
 
-Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitestforbolin-Personal-blog`'s **Polymarket Radar (全球热点雷达)** homepage module and archive.
+Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitestforbolin-Personal-blog`'s **Polymarket Radar (全球热点雷达)** homepage module and detail page.
 
 ## Execution Steps
 
@@ -12,7 +12,7 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
    - Read the latest `main` version of this Skill and `data/polymarket-radar/candidates.json` in `aitestforbolin/aitestforbolin-Personal-blog`.
    - Cloudflare Cron starts the collection Actions at 08:00 Asia/Shanghai; GPT analysis is intended for 08:15. GPT must not dispatch collection or fetch Gamma API itself.
    - Require today's Shanghai `reportDate`, timezone-aware `fetchedAt` no older than 6 hours (nor over 5 minutes in the future), a `packetId`, and at least 6 candidates. If invalid or missing, report the exact blocker and stop; never republish stale data as today's edition.
-   - Do not read historical archive contents for topic selection. Use the candidate packet's `streakDays`; leave duplicate-publication protection to Actions.
+   - Use the candidate packet's `streakDays`; leave duplicate-publication protection to Actions.
    - Candidate filtering, numeric snapshots and streaks are computed by Python. Select only candidate slugs and exact `topMarkets[].label` values. Never fabricate or rewrite market numbers.
 
 2. **Shortlist 6 primary topics + 2 backups**
@@ -50,7 +50,6 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
      {
        "reportDate": "YYYY-MM-DD",
        "packetId": "exact packetId from candidates.json",
-       "summary": "一句话概括焦点与异动，最多75字",
        "items": [
          {
            "id": "kebab-case-unique-id",
@@ -58,11 +57,11 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
            "headlineOutcome": "exact topMarkets label",
            "category": "宏观 | 中东 | 欧洲安全 | 美洲政治 | 科技商业 | AI 前沿 | 全球政策",
            "signalType": "资金主线 | 概率异动 | 规则争议 | 前沿分歧",
-           "title": "事件或问题，最多22字",
+           "title": "事件或问题，建议<=22字",
            "whyHotToday": "40–65字，近24–48小时导火索",
            "background": "45–70字，必要前情",
-           "proView": {"label": "最多12字", "text": "35–55字，正方逻辑"},
-           "conView": {"label": "最多12字", "text": "35–55字，反方逻辑"},
+           "proView": {"label": "建议<=12字", "text": "35–55字，正方逻辑"},
+           "conView": {"label": "建议<=12字", "text": "35–55字，反方逻辑"},
            "sources": [{"publisher": "媒体名", "url": "https://verified-news-url"}]
          }
        ]
@@ -72,8 +71,8 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
 
 5. **Observe validation and publication**
    - The request push starts `publish-polymarket-radar.yml`. Do not manually dispatch a second publisher or run publication locally.
-   - Actions pins the request and packet to the triggering commit, validates the fingerprint, date, freshness, exactly 6 unique candidate slugs, field lengths and required sources, then writes latest JSON, archive and index in one commit. It calls `scripts/deploy_pages.py` exactly once and waits for that Pages run.
+   - Actions pins the request and packet to the triggering commit, validates the fingerprint, date, freshness, exactly 6 unique candidate slugs, anti-bloat length bounds and required sources, then writes `data/polymarket-radar.json` in one commit. It calls `scripts/deploy_pages.py` exactly once and waits for that Pages run.
    - Track the publisher whose trigger SHA matches your request commit. Claim live publication only after that publisher and its Pages deployment succeed. If publication fails, inspect its logs and report the actual blocker.
-   - For a user-authorized replacement of today's edition, submit the revised request (the default push publisher will reject an existing changed archive), then manually run the publisher on `main` with `allow_overwrite=true`; never enable overwrite by default.
-   - Do not directly modify `data/polymarket-radar.json`, `data/polymarket-radar/index.json` or archive files from GPT.
+   - For a user-authorized replacement of today's edition, submit the revised request (the default push publisher will reject an existing changed edition for today), then manually run the publisher on `main` with `allow_overwrite=true`; never enable overwrite by default.
+   - Do not directly modify `data/polymarket-radar.json` from GPT.
    - Do not send publication email notifications.

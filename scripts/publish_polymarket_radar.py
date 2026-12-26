@@ -58,20 +58,24 @@ def assemble_request(request: dict, packet: dict, now: datetime | None = None) -
             "secondaryOutcomes": [{"label": market["label"], "probability": market["probability"]}
                                   for market in markets if market is not primary][:3],
         })
-        for field, minimum, maximum in (("title", 1, 22), ("whyHotToday", 40, 65), ("background", 45, 70)):
-            if not minimum <= len(article[field]) <= maximum:
+        for field, minimum, maximum in (("title", 1, 36), ("whyHotToday", 1, 120), ("background", 1, 140)):
+            if not isinstance(article[field], str) or not minimum <= len(article[field].strip()) <= maximum:
                 raise ValueError(f"{slug}.{field} must contain {minimum}–{maximum} characters")
         for field in ("proView", "conView"):
             view = article[field]
-            if not 1 <= len(view["label"]) <= 12 or not 35 <= len(view["text"]) <= 55:
+            if (
+                not isinstance(view, dict)
+                or not isinstance(view.get("label"), str)
+                or not isinstance(view.get("text"), str)
+                or not 1 <= len(view["label"].strip()) <= 20
+                or not 1 <= len(view["text"].strip()) <= 120
+            ):
                 raise ValueError(f"Invalid {field} length for {slug}")
         if not isinstance(article["sources"], list) or not 1 <= len(article["sources"]) <= 2:
             raise ValueError(f"{slug} needs 1–2 news sources")
         result.append(article)
-    if not isinstance(request.get("summary"), str) or not 1 <= len(request["summary"]) <= 75:
-        raise ValueError("summary must contain 1–75 characters")
     return {"reportDate": today, "publishedAt": now.astimezone(SHANGHAI).isoformat(timespec="seconds"),
-            "sourcePacketId": packet_id, "summary": request["summary"], "items": result}
+            "sourcePacketId": packet_id, "items": result}
 
 # 允许的信号类型白名单（需与 SKILL.md 和前端标签保持一致）
 VALID_SIGNAL_TYPES = {"资金主线", "概率异动", "规则争议", "前沿分歧"}
@@ -83,14 +87,12 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 def validate_edition(data: dict) -> list[str]:
     errors: list[str] = []
 
-    # 1. 校验顶层元数据：发布日期、时间戳与本期导语
+    # 1. 校验顶层元数据：发布日期与时间戳
     report_date = data.get("reportDate")
     if not isinstance(report_date, str) or not DATE_RE.match(report_date):
         errors.append("reportDate must be YYYY-MM-DD")
     if not isinstance(data.get("publishedAt"), str) or not data["publishedAt"].strip():
         errors.append("publishedAt must be a non-empty ISO-8601 string")
-    if not isinstance(data.get("summary"), str) or not data["summary"].strip():
-        errors.append("summary must be a non-empty string")
 
     # 2. 校验条目列表存在且数量在 3~8 条之间；不合法则提前返回
     items = data.get("items")
@@ -173,7 +175,7 @@ def validate_edition(data: dict) -> list[str]:
     return errors
 
 
-# 读取并校验待发布 JSON，通过后同步写入最新文件、当日归档并重建历史日期索引
+# 读取并校验待发布 JSON，通过后写入最新一期数据（不再保留历史归档与日期索引）
 def publish(edition_path: Path, repo_root: Path, packet_path: Path | None = None,
             allow_overwrite: bool = False, validate_only: bool = False) -> None:
     data = json.loads(edition_path.read_text(encoding="utf-8"))
@@ -185,41 +187,26 @@ def publish(edition_path: Path, repo_root: Path, packet_path: Path | None = None
 
     report_date = data["reportDate"]
     data_dir = repo_root / "data"
-    radar_dir = data_dir / "polymarket-radar"
-    archive_dir = radar_dir / "archive"
-    if packet_path is not None:
-        latest_path = data_dir / "polymarket-radar.json"
-        if latest_path.exists() and json.loads(latest_path.read_text(encoding="utf-8")).get("reportDate", "") > report_date:
+    latest_path = data_dir / "polymarket-radar.json"
+    if packet_path is not None and latest_path.exists():
+        previous = json.loads(latest_path.read_text(encoding="utf-8"))
+        prev_date = previous.get("reportDate", "")
+        if prev_date > report_date:
             raise ValueError("Refusing to replace a newer edition")
-        archive_path = archive_dir / f"{report_date}.json"
-        if archive_path.exists() and not allow_overwrite:
-            previous = json.loads(archive_path.read_text(encoding="utf-8"))
+        if prev_date == report_date and not allow_overwrite:
             expected = dict(data, publishedAt=previous.get("publishedAt"))
             if expected != previous:
-                raise ValueError("Today's archive already exists; explicit allow_overwrite is required")
+                raise ValueError("Today's edition already exists; explicit allow_overwrite is required")
             data = previous
     if validate_only:
         print(f"Validated Polymarket Radar for {report_date}; no files written.")
         return
-    # 确保归档目录存在
-    archive_dir.mkdir(parents=True, exist_ok=True)
+    data_dir.mkdir(parents=True, exist_ok=True)
 
-    # 统一格式化为带缩进的 UTF-8 JSON，同时写入“最新一期”和“当日归档”
+    # 统一格式化为带缩进的 UTF-8 JSON，仅写入最新一期数据
     formatted = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-    (data_dir / "polymarket-radar.json").write_text(formatted, encoding="utf-8")
-    (archive_dir / f"{report_date}.json").write_text(formatted, encoding="utf-8")
-
-    # 扫描归档目录下所有合规日期文件，按日期倒序重建 index.json 供前端往期切换使用
-    dates = sorted(
-        {p.stem for p in archive_dir.glob("*.json") if DATE_RE.match(p.stem)},
-        reverse=True,
-    )
-    index_payload = {"dates": dates}
-    (radar_dir / "index.json").write_text(
-        json.dumps(index_payload, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    print(f"Published Polymarket Radar for {report_date} ({len(data['items'])} items, {len(dates)} archived dates).")
+    latest_path.write_text(formatted, encoding="utf-8")
+    print(f"Published Polymarket Radar for {report_date} ({len(data['items'])} items).")
 
 
 # 命令行入口：解析待发布 JSON 路径与仓库根目录，执行发布并返回退出码
