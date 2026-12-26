@@ -172,7 +172,7 @@ python scripts/build_pipeline_map.py --check
 - 旧 X 自动发布、补发和早报看门狗已清理；网页复制功能保留，测试使用独立日线样例。
 - 旧 X 发布日志和世界切片运行日志移入 `archive/`，仅供历史查阅。
 
-- 美国宏观日历改为 [Cloudflare Worker 代理](cloudflare/us-macro-calendar/README.md)，仅展示日程、Forecast 与 Previous；部署后填写 `macro-calendar.js` 的 `MACRO_CALENDAR_WORKER_URL`。旧日历工作流及 Python 采集链路已退役。
+- 美国宏观日历改为外部 Cloudflare Worker 代理（详见 [工作流说明书/美国重要宏观数据日历.md](工作流说明书/美国重要宏观数据日历.md)），仅展示日程、Forecast 与 Previous；旧日历工作流、Python 采集链路及仓库内 Worker 静态副本均已退役。
 
 - Web3 融资追踪与 AI 初筛已退役，专属工作流、Skill、脚本、测试、数据归档和融资页面均已删除。
 
