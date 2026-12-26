@@ -16,9 +16,9 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
    - Candidate filtering, numeric snapshots and streaks are computed by Python. Select only candidate slugs and exact `topMarkets[].label` values. Never fabricate or rewrite market numbers.
 
 2. **Shortlist 6 primary topics + 2 backups**
-   - The 30 candidates have already been filtered by 24h volume (`>= $20,000`) and the noise blacklist, then sorted by `maxSwing24h` descending (tie-broken by 24h volume).
-   - **Swing-first principle**: Prioritize markets with the largest 24h probability swings driven by genuine breaking news or real-world catalysts. Do **not** impose category quotas, sub-topic caps, or `streakDays` cutoffs — if a market has a major probability move, it deserves coverage regardless of topic or previous appearances.
-   - Merge closely related derivative markets of the exact same event into one cohesive entry (using the highest-volume `slug` as primary, e.g. "Israel PM" + "Israeli government formation") and drop pure meme/novelty bets (e.g. aliens).
+   - The 30 candidates have already been filtered by 24h volume (default `>= $50,000`, with `$20,000` quiet-day fallback) and the noise blacklist, then sorted by `maxSwing24h` descending (tie-broken by 24h volume).
+   - **Swing + Impact principle**: Prioritize markets with major 24h probability swings driven by genuine breaking news, while weighing **24h volume and global relevance** so a thinly traded minor market does not crowd out a `$100k+` macro, tech/AI, or geopolitical event. Do **not** impose category quotas, sub-topic caps, or `streakDays` cutoffs.
+   - **Drop low-signal markets**: Exclude meta-markets betting on another market's odds (`odds hit __`), hyper-granular turnout/sub-range derivatives, and pure meme/novelty bets (e.g. aliens). Merge closely related derivative markets of the exact same event into one cohesive entry (using the highest-volume `slug` as primary, e.g. "Israel PM" + "Israeli government formation").
    - **Ordering**: Order the 6 items primarily by probability swing magnitude and real-world event significance; place pure rule disputes last.
 
 3. **Research real-world context, swap weak picks, and finalize 6 items**
@@ -26,24 +26,26 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
    - **Drop-and-replace check**: If a primary pick has **no verifiable real-world catalyst or meaningful update in the last 48 hours** (e.g. stale news or unexplained wash volume), drop it and promote a backup so the final edition has **6 genuinely news-driven items**.
    - Verify for every finalized item:
      1. **What actually triggered today's volume or probability swing?**
-     2. **News vs. Rule Dispute**: Confirm whether the move is driven by real-world news or a Polymarket contract resolution / UMA rule dispute. Assign the final `signalType` *after* verification; if it is primarily a rule dispute or clarification, explicitly set `"signalType": "规则争议"` and explain the exact rule boundary so readers are never misled.
-     3. **Balanced Pro vs. Con logic**: articulate the concrete evidence/thesis behind both sides of the market.
+     2. **News vs. Rule Dispute**: Confirm whether the move is driven by real-world news or a Polymarket contract resolution / UMA rule dispute. Assign the final `signalType` *after* verification; if it is primarily a rule dispute or clarification, explicitly set `"signalType": "规则争议"` and explain the exact rule boundary so readers are never misled. (For normal news-driven items, do **not** turn `background` into a contract-resolution disclaimer.)
+     3. **Concrete Pro vs. Con logic**: Ground both sides in real-world facts, upcoming deadlines, or specific bargaining chips.
      4. **Verified news sources**: include 1–2 real, directly verified reporting URLs per item (`sources: [{publisher, url}]`). Never invent URLs.
 
 4. **Compose analysis-only publish request**
-   - **Title rule (STRICT)**: `title` must state ONLY the core event or question neutrally (ideally <= 22 Chinese characters, e.g. `美联储 12 月利率决议`, `美以—伊朗停火能否维持至 12 月底`, `黄仁勋复职后是否会再次卸任英伟达 CEO`). *Never* append conclusions, viewpoints, explanations, or probability numbers after a colon or question mark — keep all analysis in the body.
-   - **Readability & Anti-Bloat Rules (STRICT)**:
+   - **Title rule (STRICT)**: `title` must state ONLY the core event or question neutrally (ideally <= 22 Chinese characters, e.g. `美联储 12 月利率决议`, `美以—伊朗停火能否维持至 12 月底`, `黄仁勋复职后是否会再次卸任英伟达 CEO`). *Never* append conclusions, viewpoints, explanations, or probability numbers after a colon or question mark. Always use Arabic numerals for numbers, dates, and percentages (`5%`, `1 月 8 日`, `3 万美元` — never `百分之五` or `一月八日`).
+   - **Readability & Anti-Boilerplate Rules (STRICT)**:
      - **Do NOT echo card header numbers**: The UI already displays `marketSnapshot` (`probability`, `change24h`, `volume24hUsd`). Never repeat the primary outcome's current odds, 24h change, or 24h volume in `whyHotToday` or `background`. (Only cite a number when referencing a *different* rival/related contract or a concrete real-world figure.)
-     - **Strict role separation (zero cross-field repetition)**:
-       - `whyHotToday` (**40–65 Chinese chars**, 1–2 short sentences): State ONLY what new catalyst happened in the last 24–48 hours.
-       - `background` (**45–70 Chinese chars**, 1–2 short sentences): Give ONLY the minimum prerequisite context for a reader new to this story. Skip minor figures and full timelines.
-       - `proView.text` & `conView.text` (**35–55 Chinese chars each**, 1–2 short sentences): Focus strictly on the trading thesis, key driver, or reversal risk. Never retell facts already stated in `whyHotToday` or `background`.
+     - **Strict role separation & concrete facts (zero boilerplate)**:
+       - `whyHotToday` (**40–65 Chinese chars**, 1–2 short sentences): State ONLY the concrete catalyst from the last 24–48 hours. **Never** tack on filler hedging endings like `但尚不能认定……`, `仍需观察`, or `尚未确认`.
+       - `background` (**45–70 Chinese chars**, 1–2 short sentences): Orient a reader new to the story with **who, where, and what happened before** (real-world stakes and prior developments). **Strictly forbid** legalistic contract disclaimers like `该盘口考察……` or `A、B 与 C 属于不同阶段，不能把 A 当作 B` — only discuss resolution wording when `signalType` is `"规则争议"`.
+       - `proView.text` & `conView.text` (**35–55 Chinese chars each**, 1–2 short sentences): Cite concrete catalysts, dates, actors, or structural constraints behind each side. **Strictly forbid** generic `若……则可能……` hypothetical templates that could be copy-pasted onto any news story.
        - `proView.label` & `conView.label` (**<= 12 Chinese chars**): Punchy stance without parentheses (e.g. `押注鹰派延续`, `押注暂缓紧缩`).
      - **Short, scannable sentences**: Keep clauses short (target <= 30 chars per clause). Avoid chaining long clauses with semicolons (`；`) and avoid stuffing extra stats or English originals inside parentheses (`（……）`).
-     - **Simplify names**: Use common short names (`AOC`, `勒庞`, `黄仁勋`). For lesser-known foreign politicians, use surname only after first mention and omit English originals in parentheses.
+     - **Simplify names**: Use common short names (`AOC`, `勒庞`, `黄仁勋`). For lesser-known foreign politicians, identify their role briefly in `background` and omit English originals in parentheses.
    - **Style reference (illustrative only — never copy facts)**:
-     - *Bad `whyHotToday`*: `某事件今日公布结果，24 小时成交额飙升至 1598 万美元；加息 25bp 以 98.0% 几乎锁定，市场焦点转向发布会（1 月合约为 51.5%、按兵不动为 43.5%）。` (Echoes header stats, semicolon run-on, parenthetical dump.)
-     - *Good `whyHotToday`*: `美联储将于美东今日公布利率决议与最新点阵图。本月加息已无悬念，资金正集中押注主席发布会与明年 1 月的政策路径。`
+     - *Bad `background`*: `该盘口标题指定城堡，需区分省内推进、城市外围控制与合约目标达成，双方战报不能替代核实。` (Legalistic contract disclaimer; tells the reader nothing about the real-world conflict.)
+     - *Good `background`*: `塔伊兹是也门第三大城市，长期由政府军守卫、胡塞武装外围封锁。高地阿鲁斯俯瞰全城，是双方争夺多年的核心制高点。`
+     - *Bad `proView.text`*: `若外交接触未能产生可接受结果，政府又认定威胁迫近，有限军事行动可能在短期内发生。` (Generic `若……可能……` filler.)
+     - *Good `proView.text`*: `美军两栖编队已在加勒比海完成集结，白宫又把年底设为最后通牒窗口，强硬派正推动趁古巴能源危机出手。`
    - Use GitHub Connector to create or replace **only** `data/polymarket-radar/publish-request.json` on current `main`. If updating, read the current file SHA first. Keep the request and candidate fingerprint aligned if a new collection appears before submission.
    - Use this exact request structure (6 items; copy the literal candidate label to `headlineOutcome`):
      ```json
@@ -57,11 +59,11 @@ Run this workflow daily (08:15 `Asia/Shanghai`) to update `aitestforbolin/aitest
            "headlineOutcome": "exact topMarkets label",
            "category": "宏观 | 中东 | 欧洲安全 | 美洲政治 | 科技商业 | AI 前沿 | 全球政策",
            "signalType": "资金主线 | 概率异动 | 规则争议 | 前沿分歧",
-           "title": "事件或问题，建议<=22字",
-           "whyHotToday": "40–65字，近24–48小时导火索",
-           "background": "45–70字，必要前情",
-           "proView": {"label": "建议<=12字", "text": "35–55字，正方逻辑"},
-           "conView": {"label": "建议<=12字", "text": "35–55字，反方逻辑"},
+           "title": "事件或问题，建议<=22字，数字用阿拉伯数字",
+           "whyHotToday": "40–65字，近24–48小时具体导火索，不加套话结尾",
+           "background": "45–70字，补齐人物/地点/前因，禁写合约免责声明",
+           "proView": {"label": "建议<=12字", "text": "35–55字，具体事实与筹码，禁用若……可能套话"},
+           "conView": {"label": "建议<=12字", "text": "35–55字，具体约束与反转点，禁用若……可能套话"},
            "sources": [{"publisher": "媒体名", "url": "https://verified-news-url"}]
          }
        ]
