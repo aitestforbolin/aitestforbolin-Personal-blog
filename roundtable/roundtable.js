@@ -1,10 +1,4 @@
 (() => {
-  const SPEAKER_LABELS = {
-    A: "阿泽 · 新闻与案例",
-    B: "林深 · 推理与观点",
-    C: "老陈 · 毒舌老江湖",
-  };
-
   const audio = document.getElementById("audioPlayer");
   const episodeSelect = document.getElementById("episodeSelect");
   const epSlot = document.getElementById("epSlot");
@@ -13,18 +7,14 @@
   const epTitle = document.getElementById("epTitle");
   const epSummary = document.getElementById("epSummary");
   const chapterList = document.getElementById("chapterList");
-  const dialogueList = document.getElementById("dialogueList");
   const downloadLink = document.getElementById("downloadLink");
   const speedBtn = document.getElementById("speedBtn");
-  const autoScrollToggle = document.getElementById("autoScrollToggle");
   const sourcesSection = document.getElementById("sourcesSection");
   const sourcesList = document.getElementById("sourcesList");
 
   const SPEEDS = [1.0, 1.2, 1.35, 1.5, 0.9];
   let speedIdx = 0;
   let masterIndex = null;
-  let currentDialogue = [];
-  let activeTurnIdx = -1;
 
   function fmtTime(sec) {
     const s = Math.max(0, Math.floor(sec || 0));
@@ -163,40 +153,6 @@
       chapterList.appendChild(btn);
     });
 
-    // Render dialogue turns
-    currentDialogue = detail.dialogue || [];
-    activeTurnIdx = -1;
-    dialogueList.innerHTML = "";
-    currentDialogue.forEach((turn, idx) => {
-      const card = document.createElement("article");
-      card.className = "rt-turn";
-      card.id = `rt-turn-${idx}`;
-      card.addEventListener("click", () => jumpTo(turn.start || 0));
-
-      const head = document.createElement("div");
-      head.className = "rt-turn-head";
-
-      const spk = document.createElement("span");
-      spk.className = `rt-spk-${turn.speaker}`;
-      const secSuffix = turn.section ? ` · ${turn.section}` : "";
-      spk.textContent = `${SPEAKER_LABELS[turn.speaker] || turn.speaker}${secSuffix}`;
-
-      const tm = document.createElement("span");
-      tm.className = "rt-turn-time";
-      tm.textContent = fmtTime(turn.start || 0);
-
-      head.appendChild(spk);
-      head.appendChild(tm);
-
-      const p = document.createElement("p");
-      p.className = "rt-turn-text";
-      p.textContent = turn.text;
-
-      card.appendChild(head);
-      card.appendChild(p);
-      dialogueList.appendChild(card);
-    });
-
     // Render sources
     const srcs = detail.sources || [];
     if (srcs.length > 0) {
@@ -223,29 +179,6 @@
       sourcesSection.hidden = true;
     }
   }
-
-  audio.addEventListener("timeupdate", () => {
-    if (!currentDialogue.length) return;
-    const t = audio.currentTime;
-    for (let i = currentDialogue.length - 1; i >= 0; i--) {
-      if (t >= (currentDialogue[i].start || 0)) {
-        if (i !== activeTurnIdx) {
-          if (activeTurnIdx >= 0) {
-            document.getElementById(`rt-turn-${activeTurnIdx}`)?.classList.remove("is-active");
-          }
-          activeTurnIdx = i;
-          const activeEl = document.getElementById(`rt-turn-${i}`);
-          if (activeEl) {
-            activeEl.classList.add("is-active");
-            if (autoScrollToggle.checked && !audio.paused) {
-              activeEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            }
-          }
-        }
-        break;
-      }
-    }
-  });
 
   speedBtn.addEventListener("click", () => {
     speedIdx = (speedIdx + 1) % SPEEDS.length;
