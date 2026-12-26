@@ -1,11 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T16:32:24+08:00",
+  "updatedAt": "2026-12-26T12:23:46+08:00",
   "podcast": {
     "title": "每日频道脱水内参",
     "subtitle": "工作日一更｜16:00采集、16:30 GPT写稿",
     "siteUrl": "https://aitestforbolin.github.io/aitestforbolin-Personal-blog/roundtable/",
-    "feedUrl": "https://aitestforbolin.github.io/aitestforbolin-Personal-blog/roundtable/feed.xml",
     "releaseTag": "roundtable-audio",
     "releaseDownloadBase": "https://github.com/aitestforbolin/aitestforbolin-Personal-blog/releases/download/roundtable-audio",
     "targetDurationMinutes": 30,
@@ -13,7 +12,6 @@
       2800,
       9200
     ],
-    "dedupRetentionDays": 3,
     "hardMaxChars": 15000,
     "softMaxChars": 9200,
     "activeSpeakers": [
@@ -31,15 +29,60 @@
       "name": "林深",
       "role": "推理与观点",
       "voice": "zh-CN-XiaoxiaoNeural"
-    },
-    "C": {
-      "name": "老陈",
-      "role": "毒舌 · 常识拆台与历史冷幽默",
-      "voice": "zh-CN-YunjianNeural"
     }
   },
-  "latestEpisodeId": "2026-12-25-daily",
+  "latestEpisodeId": "2026-12-26-daily",
   "episodes": [
+    {
+      "episodeId": "2026-12-26-daily",
+      "date": "2026-12-26",
+      "slot": "daily",
+      "slotLabel": "每日内参",
+      "title": "明年经济、万科债务与跨年管控：王剑脱水内参",
+      "summary": "以经济政策与民企压力、万科债务和多城跨年管控为主轴，保留国内周边及观众问答，纯海外消息集中速览。",
+      "publishedAt": "2026-12-26T12:23:46+08:00",
+      "durationSeconds": 631.64,
+      "durationLabel": "10:32",
+      "charCount": 2979,
+      "audioUrl": "https://cdn.jsdelivr.net/gh/aitestforbolin/aitestforbolin-Personal-blog@bc690a6b0c1e334adc6e36a504e147b13c9bf0d5/roundtable-2026-12-26-daily.mp3",
+      "audioBytes": 3790460,
+      "topics": [
+        "多城跨年活动取消与人群管控",
+        "伦敦圣诞公共交通停运传统",
+        "清教徒禁止圣诞的历史",
+        "陈良宇去世误传与出狱处境",
+        "台湾县市长就职与蓝白合作",
+        "日本外国居民增长与政策建议",
+        "日本预算扩张与财政纪律",
+        "万科展期被否与交叉违约风险",
+        "美股上涨从科技巨头扩散",
+        "明年经济政策与民企三重压力",
+        "圣诞管控、食品通信与住房问答"
+      ],
+      "chapters": [
+        {
+          "title": "国内深度主轴",
+          "start": 0.0,
+          "timeLabel": "00:00"
+        },
+        {
+          "title": "国内与周边高密快扫",
+          "start": 392.83,
+          "timeLabel": "06:33"
+        },
+        {
+          "title": "国际速览 · 知道一下",
+          "start": 574.78,
+          "timeLabel": "09:35"
+        },
+        {
+          "title": "原片空降指南",
+          "start": 611.43,
+          "timeLabel": "10:11"
+        }
+      ],
+      "detailPath": "../data/roundtable/episodes/2026-12-26-daily.json"
+    },
     {
       "episodeId": "2026-12-25-daily",
       "date": "2026-12-25",
