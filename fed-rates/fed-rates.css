@@ -131,17 +131,25 @@
   font-weight: 600;
 }
 
-.fed-entry-reminder {
-  margin: 6px 0 0;
-  font-size: 0.78rem;
-  color: var(--muted);
+.fed-entry-card--compact {
+  padding: 14px 18px;
+  gap: 8px;
+  border-radius: 12px;
 }
 
-.macro-calendar-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
+.fed-hero--compact {
+  display: block;
+  margin-bottom: 20px;
+}
+
+.fed-hero--compact h1 {
+  margin: 0;
+}
+
+.fed-hero-line {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
 }
 
 .fed-panel-actions {

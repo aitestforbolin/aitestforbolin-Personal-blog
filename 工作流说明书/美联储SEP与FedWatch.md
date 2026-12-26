@@ -31,12 +31,15 @@ FOMC 发布新 SEP 后 → 点击详情页下栏 SEP 标题旁「↻ 手动更�
 
 - **按更新频率彻底解耦**：
   - CME FedWatch 每天随期货报价变化，耗时仅 ~1 秒且无需留历史归档，并入 `update-us-calender` Worker（`/fedwatch`）走 6 小时边缘缓存即可，**0 Cron 名额、0 KV、零仓库日常提交**；
-  - 美联储 SEP 一年只出 4 次，保留静态快照 + 手动按钮；首页 SEP 卡片自动推算下一次含 SEP 的 FOMC 议息日，显示小字 **`等待 YYYY年M月D日 手动更新美联储SEP`**。
+  - 美联储 SEP 一年只出 4 次，保留静态快照 + 手动按钮；详情页下栏 SEP 副标题自动推算并提示 `等待 YYYY年M月D日 手动更新`。
 - **绕开 Cloudflare 抓 FRED 限流坑**：Worker 只抓 Yahoo ZQ 期货，当前目标利率区间与 EFFR 直接复用静态快照（仅在 FOMC 议息日变动）。
-- **详情页信息优先级**：上栏放高频变化的 CME FedWatch，下栏放季度变化的 SEP，手动更新按钮放在下栏 SEP 标题旁边。
+- **极简信息层级**：
+  - 首页 `#macro-calendar` 双卡只保留核心数字（左卡：FedWatch 下次会议 + 最可能结果；右卡：`美联储 SEP ｜ YYYY年M月` + `YYYY 利率中位数 X.X%`）；
+  - 详情页 `/fed-rates/` 顶部仅保留一行目标区间与同步时间；上栏只留 **8 次会议概率总览矩阵**；下栏保留 **点阵图 + 3 口径切换对比表（中位数 / 中央趋势 / 全区间）**，标题旁放「↻ 手动更新 SEP ↗」按钮。
 - **已明确砍掉/禁止的设计（后续不要加回）**：
   - **不使用 GitHub Actions 原生 `schedule: cron`**（不可靠）；
-  - 移除首页独立的 `#fed-rates` 大区块，合并进 `#macro-calendar`；
+  - 移除首页独立的 `#fed-rates` 大区块、双卡底部虚线栏及冗余描述文字；
+  - 砍掉详情页顶部 3 个重复 badge、FedWatch 4 张信息小卡、3 格 EASE/HOLD/HIKE 横条、单次会议柱状图、SEP 4 张重复 KPI 卡片以及各区块英文 eyebrow；
   - 砍掉 `scripts/update_fed_rates.py` 及快照中前端未读的自动写作文死字段（`headline`、`stance`、`takeaways`、`compactBrief` 等）。
 
 ---

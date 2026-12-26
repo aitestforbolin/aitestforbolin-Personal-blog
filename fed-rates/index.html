@@ -6,10 +6,10 @@
     <title>CME FedWatch 与美联储 SEP | Bolin Brief</title>
     <meta
       name="description"
-      content="基于 30 天联邦基金利率期货实时计算的 CME FedWatch 加息/降息概率分布，以及美联储 SEP 经济预测摘要与点阵图。"
+      content="CME FedWatch 未来 8 次 FOMC 会议利率概率矩阵，以及美联储 SEP 经济预测摘要与点阵图。"
     />
     <link rel="stylesheet" href="../styles.css?v=20260819-us-macro-1" />
-    <link rel="stylesheet" href="fed-rates.css?v=20261226-2" />
+    <link rel="stylesheet" href="fed-rates.css?v=20261226-3" />
   </head>
   <body>
     <header class="site-header">
@@ -29,26 +29,17 @@
     </header>
 
     <main class="fed-page" data-fed-rates-page>
-      <header class="fed-hero">
-        <div>
-          <p class="eyebrow">Federal Reserve Policy Path</p>
-          <h1>CME FedWatch 与美联储 SEP</h1>
-        </div>
-        <div class="fed-hero-badges" data-fed-policy-badges>
-          <div class="fed-rate-badge">
-            <span>当前目标区间</span>
-            <strong>读取中…</strong>
-          </div>
-        </div>
+      <header class="fed-hero fed-hero--compact">
+        <h1>CME FedWatch 与美联储 SEP</h1>
+        <p class="fed-hero-line" data-fed-policy-line>正在读取当前目标区间…</p>
       </header>
 
-      <!-- 上栏：CME FedWatch 加息/降息概率（Cloudflare Worker 实时计算） -->
+      <!-- 上栏：CME FedWatch 8 次会议概率总览矩阵 -->
       <section class="fed-panel" id="fedwatch" aria-labelledby="fedwatch-title">
         <div class="fed-panel-head">
           <div>
-            <p class="eyebrow">Upper Panel · Live Market-Implied Probabilities</p>
             <h2 id="fedwatch-title">CME FedWatch 利率概率</h2>
-            <p class="fed-panel-meta" data-fw-meta>正在载入期货隐含概率…</p>
+            <p class="fed-panel-meta" data-fw-meta>正在载入…</p>
           </div>
           <div class="fed-panel-actions">
             <a
@@ -67,13 +58,12 @@
         </div>
       </section>
 
-      <!-- 下栏：美联储完整 SEP（点阵图 + 完整对比表，手动触发更新） -->
+      <!-- 下栏：美联储 SEP 点阵图与对比表 -->
       <section class="fed-panel" id="sep" aria-labelledby="sep-title">
         <div class="fed-panel-head">
           <div>
-            <p class="eyebrow">Lower Panel · Summary of Economic Projections</p>
             <h2 id="sep-title">美联储 SEP 与点阵图</h2>
-            <p class="fed-panel-meta" data-sep-meta>正在载入最新一期 SEP 数据…</p>
+            <p class="fed-panel-meta" data-sep-meta>正在载入…</p>
           </div>
           <div class="fed-panel-actions">
             <a
@@ -106,6 +96,6 @@
     <footer class="site-footer">
       <p>© 2026 Bolin Brief · Independent notes from Asia / Shanghai.</p>
     </footer>
-    <script src="fed-rates.js?v=20261226-2"></script>
+    <script src="fed-rates.js?v=20261226-3"></script>
   </body>
 </html>

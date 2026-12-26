@@ -1,4 +1,4 @@
-/* 美联储 SEP & CME FedWatch 渲染脚本（同时支持首页紧凑双卡与详情页上下两栏） */
+/* 美联储 SEP & CME FedWatch 精简渲染脚本（首页极简双卡 + 详情页矩阵/点阵图/对比表） */
 (function () {
   const SNAPSHOT_REL_HOME = "data/fed-rates-snapshot.json";
   const SNAPSHOT_REL_PAGE = "../data/fed-rates-snapshot.json";
@@ -36,7 +36,6 @@
   function formatTimestamp(iso) {
     if (!iso) return "—";
     try {
-      const d = new Date(iso);
       const fmt = new Intl.DateTimeFormat("zh-CN", {
         timeZone: "Asia/Shanghai",
         month: "2-digit",
@@ -45,7 +44,7 @@
         minute: "2-digit",
         hour12: false,
       });
-      return `${fmt.format(d)} 北京时间`;
+      return `${fmt.format(new Date(iso))} 北京时间`;
     } catch {
       return iso.slice(0, 10);
     }
@@ -57,44 +56,27 @@
 
     const sep = data.sep;
     const sepSum = sep.summary;
-    const fw = data.fedwatch;
-    const fwSum = fw.summary;
-    const nextSepZh = getNextSepDateZh(data);
-    const sepReminder = nextSepZh ? `<p class="fed-entry-reminder">等待 ${esc(nextSepZh)} 手动更新美联储SEP</p>` : "";
+    const fwSum = data.fedwatch.summary;
 
     grid.innerHTML = `
-      <a class="fed-entry-card" href="fed-rates/#fedwatch">
-        <div>
-          <div class="fed-entry-top">
-            <span class="fed-entry-kicker">CME FedWatch</span>
-            <span class="fed-entry-meta">下次会议 ${esc(fwSum.nextMeetingLabel)}</span>
-          </div>
-          <div class="fed-entry-main" style="margin-top:8px;">
-            <span class="fed-entry-value">${esc(fwSum.nextTopActionLabel)} ${fwSum.nextTopProb.toFixed(1)}%</span>
-            <span class="fed-entry-meta">${esc(fwSum.nextTopRangePct)}</span>
-          </div>
+      <a class="fed-entry-card fed-entry-card--compact" href="fed-rates/#fedwatch">
+        <div class="fed-entry-top">
+          <span class="fed-entry-kicker">CME FedWatch</span>
+          <span class="fed-entry-meta">${esc(fwSum.nextMeetingLabel)}</span>
         </div>
-        <div class="fed-entry-foot">
-          <span>基准日 ${esc(fw.asOfDate)}</span>
-          <span class="fed-entry-cta">各次会议概率 →</span>
+        <div class="fed-entry-main">
+          <span class="fed-entry-value">${esc(fwSum.nextTopActionLabel)} ${fwSum.nextTopProb.toFixed(1)}%</span>
+          <span class="fed-entry-meta">${esc(fwSum.nextTopRangePct)}</span>
         </div>
       </a>
 
-      <a class="fed-entry-card" href="fed-rates/#sep">
-        <div>
-          <div class="fed-entry-top">
-            <span class="fed-entry-kicker">美联储 SEP</span>
-            <span class="fed-entry-meta">${esc(sep.releaseLabel)}</span>
-          </div>
-          <div class="fed-entry-main" style="margin-top:8px;">
-            <span class="fed-entry-value">${esc(sepSum.focusYear)} 中位数 ${sepSum.focusMedian.toFixed(1)}%</span>
-            <span class="fed-entry-meta">Long Run ${sepSum.longerRunMedian.toFixed(1)}%</span>
-          </div>
-          ${sepReminder}
+      <a class="fed-entry-card fed-entry-card--compact" href="fed-rates/#sep">
+        <div class="fed-entry-top">
+          <span class="fed-entry-kicker">美联储 SEP</span>
+          <span class="fed-entry-meta">${esc(sep.releaseLabel)}</span>
         </div>
-        <div class="fed-entry-foot">
-          <span>中央趋势 ${esc(sepSum.focusCentralTendency)}%</span>
-          <span class="fed-entry-cta">点阵图与 SEP →</span>
+        <div class="fed-entry-main">
+          <span class="fed-entry-value">${esc(sepSum.focusYear)} 利率中位数 ${sepSum.focusMedian.toFixed(1)}%</span>
         </div>
       </a>
     `;
@@ -129,7 +111,6 @@
       `);
     }
 
-    // Current target midpoint reference line
     let currentLine = "";
     if (targetMidpoint >= minRate && targetMidpoint <= maxRate) {
       const cy = yFor(targetMidpoint);
@@ -140,7 +121,6 @@
       `;
     }
 
-    // X-axis labels + median markers
     const xLabels = [];
     const medianMarks = [];
     horizons.forEach((h, idx) => {
@@ -162,7 +142,6 @@
       }
     });
 
-    // Render individual dots (grouped horizontally at each (horizon, rate))
     const dotNodes = [];
     const dotRadius = 4.2;
     const dotGap = 10.2;
@@ -271,186 +250,22 @@
     `;
   }
 
-  function renderSepPanel(page, data) {
-    const sep = data.sep;
-    const sum = sep.summary;
-    const policy = data.policyRate;
+  function renderFedWatchPanel(page, data) {
+    const fw = data.fedwatch;
+    const meetings = fw.meetings || [];
 
-    const metaEl = page.querySelector("[data-sep-meta]");
+    const metaEl = page.querySelector("[data-fw-meta]");
     if (metaEl) {
-      metaEl.textContent = `${sep.releaseLabel} FOMC 议息会议发布（${sep.releaseDate}）· 对比基准：${sep.previousLabel}预测`;
-    }
-    const srcLink = page.querySelector("[data-sep-source-link]");
-    if (srcLink && sep.sourceUrl) srcLink.href = sep.sourceUrl;
-
-    const container = page.querySelector("[data-sep-content]");
-    if (!container) return;
-
-    const deltaSign = sum.focusDeltaBps > 0 ? `+${sum.focusDeltaBps}bp` : sum.focusDeltaBps < 0 ? `${sum.focusDeltaBps}bp` : "持平";
-    const lrDelta = sum.longerRunDeltaBps > 0 ? `较上期 +${sum.longerRunDeltaBps}bp` : sum.longerRunDeltaBps < 0 ? `较上期 ${sum.longerRunDeltaBps}bp` : "与上期持平";
-
-    container.innerHTML = `
-      <div class="sep-kpi-grid">
-        <div class="sep-kpi">
-          <div class="sep-kpi-label">${esc(sum.focusYear)} 年利率中位数</div>
-          <div class="sep-kpi-val">${sum.focusMedian.toFixed(1)}%</div>
-          <div class="sep-kpi-sub">较${esc(sep.previousLabel)} ${esc(deltaSign)}</div>
-        </div>
-        <div class="sep-kpi">
-          <div class="sep-kpi-label">${esc(sum.focusYear)} 年中央趋势</div>
-          <div class="sep-kpi-val">${esc(sum.focusCentralTendency)}%</div>
-          <div class="sep-kpi-sub">剔除最高/最低各 3 人共识</div>
-        </div>
-        <div class="sep-kpi">
-          <div class="sep-kpi-label">Long Run 长期中性利率</div>
-          <div class="sep-kpi-val">${sum.longerRunMedian.toFixed(1)}%</div>
-          <div class="sep-kpi-sub">${esc(lrDelta)} · 中央趋势 ${esc(sum.longerRunCentralTendency)}%</div>
-        </div>
-        <div class="sep-kpi">
-          <div class="sep-kpi-label">点阵图投票人数</div>
-          <div class="sep-kpi-val">${sum.participants} 位</div>
-          <div class="sep-kpi-sub">全区间 ${esc(sum.focusRange)}%</div>
-        </div>
-      </div>
-
-      <div class="sep-subhead">
-        <h3>点阵图（FOMC 官员利率预期分布）</h3>
-        <span class="sep-subhead-note">每个圆点代表 1 位官员，悬停查看精确档位</span>
-      </div>
-      <div class="dotplot-wrap" data-dotplot-wrap>
-        ${renderDotPlotSvg(sep.dotPlot, policy.targetMidpoint)}
-        <div class="dotplot-tooltip" data-dotplot-tip hidden></div>
-        <div class="dotplot-legend">
-          <span class="dotplot-legend-item"><span class="dotplot-swatch dotplot-swatch--dot"></span>单个官员预测</span>
-          <span class="dotplot-legend-item"><span class="dotplot-swatch dotplot-swatch--median"></span>SEP 中位数</span>
-          <span class="dotplot-legend-item"><span class="dotplot-swatch dotplot-swatch--current"></span>当前目标中点（${policy.targetMidpoint.toFixed(3)}%）</span>
-        </div>
-      </div>
-
-      <div class="sep-subhead">
-        <h3>完整 SEP 经济预测对比表</h3>
-        <div class="fed-tabs" role="tablist" aria-label="切换 SEP 统计口径">
-          <button type="button" class="fed-tab is-active" data-sep-tab="median" aria-selected="true">中位数 (Median)</button>
-          <button type="button" class="fed-tab" data-sep-tab="ct" aria-selected="false">中央趋势 (Central Tendency)</button>
-          <button type="button" class="fed-tab" data-sep-tab="range" aria-selected="false">全区间 (Range)</button>
-        </div>
-      </div>
-      <div data-sep-table-wrap>
-        ${renderSepTable(sep, "median")}
-      </div>
-    `;
-
-    // Bind tooltip on dotplot
-    const wrap = container.querySelector("[data-dotplot-wrap]");
-    const tip = container.querySelector("[data-dotplot-tip]");
-    if (wrap && tip) {
-      wrap.querySelectorAll(".dotplot-group").forEach((g) => {
-        g.addEventListener("mouseenter", (e) => {
-          tip.textContent = g.getAttribute("data-tip") || "";
-          tip.hidden = false;
-          const rect = wrap.getBoundingClientRect();
-          const left = Math.min(rect.width - 240, Math.max(12, e.clientX - rect.left + 12));
-          const top = Math.max(8, e.clientY - rect.top - 36);
-          tip.style.left = `${left}px`;
-          tip.style.top = `${top}px`;
-        });
-        g.addEventListener("mouseleave", () => {
-          tip.hidden = true;
-        });
-      });
+      metaEl.textContent = `期货报价日 ${fw.asOfDate} · 覆盖未来 ${meetings.length} 次 FOMC 会议 · * 含 SEP 点阵图`;
     }
 
-    // Bind table mode tabs
-    const tableWrap = container.querySelector("[data-sep-table-wrap]");
-    container.querySelectorAll("[data-sep-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const mode = btn.getAttribute("data-sep-tab");
-        container.querySelectorAll("[data-sep-tab]").forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-selected", active ? "true" : "false");
-        });
-        if (tableWrap) tableWrap.innerHTML = renderSepTable(sep, mode);
-      });
-    });
-  }
+    const container = page.querySelector("[data-fw-content]");
+    if (!container || !meetings.length) return;
 
-  function renderMeetingDetail(meeting, policy) {
-    const maxProb = Math.max(...meeting.buckets.map((b) => b.prob), 1);
-    const topSteps = meeting.topBucket ? meeting.topBucket.steps : null;
-
-    const barsHtml = meeting.buckets
-      .map((b) => {
-        const heightPct = Math.max(4, Math.round((b.prob / Math.max(maxProb, 50)) * 100));
-        const isTop = b.steps === topSteps;
-        return `
-          <div class="fw-bar-col ${isTop ? "is-top" : ""}">
-            <div class="fw-bar-track">
-              <span class="fw-bar-pct">${b.prob.toFixed(1)}%</span>
-              <div class="fw-bar-fill" style="height:${heightPct}%"></div>
-            </div>
-            <div class="fw-bar-labels">
-              <span class="fw-bar-action">${esc(b.actionLabel)}</span>
-              <span class="fw-bar-range">${esc(b.rangePct)}</span>
-            </div>
-          </div>
-        `;
-      })
-      .join("");
-
-    return `
-      <div class="fw-info-strip">
-        <div class="fw-info-card">
-          <span>会议日期</span>
-          <strong>${esc(meeting.label)}${meeting.hasSep ? " · 含 SEP" : ""}</strong>
-        </div>
-        <div class="fw-info-card">
-          <span>对应期货合约</span>
-          <strong>${esc(meeting.contract)}</strong>
-        </div>
-        <div class="fw-info-card">
-          <span>期货报价 / 隐含月均利率</span>
-          <strong>${meeting.futuresPrice.toFixed(4)} / ${meeting.impliedAvgRate.toFixed(2)}%</strong>
-        </div>
-        <div class="fw-info-card">
-          <span>最可能结果</span>
-          <strong>${esc(meeting.topBucket ? `${meeting.topBucket.actionLabel}（${meeting.topBucket.prob.toFixed(1)}%）` : "—")}</strong>
-        </div>
-      </div>
-
-      <div class="fw-tri-bar">
-        <div class="fw-tri-cell fw-tri-cell--ease">
-          <span>降息概率（EASE）</span>
-          <strong>${meeting.easeProb.toFixed(1)}%</strong>
-        </div>
-        <div class="fw-tri-cell fw-tri-cell--hold">
-          <span>维持不变（NO CHANGE）</span>
-          <strong>${meeting.noChangeProb.toFixed(1)}%</strong>
-        </div>
-        <div class="fw-tri-cell fw-tri-cell--hike">
-          <span>加息概率（HIKE）</span>
-          <strong>${meeting.hikeProb.toFixed(1)}%</strong>
-        </div>
-      </div>
-
-      <div class="fw-bars-wrap">
-        <div class="fw-bars-title">
-          <strong>${esc(meeting.label)} FOMC 目标利率概率分布</strong>
-          <span>当前目标区间：${esc(policy.targetLabel)}</span>
-        </div>
-        <div class="fw-bars-grid">
-          ${barsHtml}
-        </div>
-      </div>
-    `;
-  }
-
-  function renderFedWatchMatrix(meetings) {
     const allStepsSet = new Set();
     meetings.forEach((m) => m.buckets.forEach((b) => allStepsSet.add(b.steps)));
     const allSteps = Array.from(allStepsSet).sort((a, b) => a - b);
 
-    // Map steps -> rangePct & actionLabel
     const stepMeta = {};
     meetings.forEach((m) =>
       m.buckets.forEach((b) => {
@@ -485,11 +300,7 @@
       })
       .join("");
 
-    return `
-      <div class="sep-subhead">
-        <h3>未来各次 FOMC 会议概率总览矩阵</h3>
-        <span class="sep-subhead-note">* 标记表示该次会议同步发布 SEP 点阵图</span>
-      </div>
+    container.innerHTML = `
       <div class="fed-table-scroll">
         <table class="fed-table">
           <thead>
@@ -501,75 +312,87 @@
           <tbody>${rowsHtml}</tbody>
         </table>
       </div>
+      <p class="fed-method-note">基于 30 天联邦基金期货（ZQ）实时计算（6 小时缓存），与盘中报价可能存在约 0.5%–1.5% 差异。</p>
     `;
   }
 
-  function renderFedWatchPanel(page, data) {
-    const fw = data.fedwatch;
+  function renderSepPanel(page, data) {
+    const sep = data.sep;
     const policy = data.policyRate;
-    const meetings = fw.meetings || [];
+    const nextSepZh = getNextSepDateZh(data);
 
-    const metaEl = page.querySelector("[data-fw-meta]");
+    const metaEl = page.querySelector("[data-sep-meta]");
     if (metaEl) {
-      metaEl.textContent = `期货报价日 ${fw.asOfDate} · EFFR ${policy.effr.toFixed(2)}%（${policy.effrDate}）· 覆盖未来 ${meetings.length} 次 FOMC 会议`;
+      const nextPart = nextSepZh ? ` · 等待 ${nextSepZh} 手动更新` : "";
+      metaEl.textContent = `${sep.releaseLabel}发布（对比 ${sep.previousLabel}）${nextPart}`;
     }
+    const srcLink = page.querySelector("[data-sep-source-link]");
+    if (srcLink && sep.sourceUrl) srcLink.href = sep.sourceUrl;
 
-    const container = page.querySelector("[data-fw-content]");
-    if (!container || !meetings.length) return;
-
-    const tabsHtml = meetings
-      .map(
-        (m, idx) => `
-        <button type="button" class="fw-meeting-btn ${idx === 0 ? "is-active" : ""}" data-fw-idx="${idx}">
-          ${esc(m.shortLabel)}${m.hasSep ? '<span class="fw-sep-star" title="含 SEP 点阵图">*</span>' : ""}
-        </button>
-      `
-      )
-      .join("");
+    const container = page.querySelector("[data-sep-content]");
+    if (!container) return;
 
     container.innerHTML = `
-      <div class="fw-meeting-tabs" role="tablist" aria-label="选择 FOMC 会议日期">
-        ${tabsHtml}
+      <div class="dotplot-wrap" data-dotplot-wrap>
+        ${renderDotPlotSvg(sep.dotPlot, policy.targetMidpoint)}
+        <div class="dotplot-tooltip" data-dotplot-tip hidden></div>
+        <div class="dotplot-legend">
+          <span class="dotplot-legend-item"><span class="dotplot-swatch dotplot-swatch--dot"></span>官员预测</span>
+          <span class="dotplot-legend-item"><span class="dotplot-swatch dotplot-swatch--median"></span>SEP 中位数</span>
+          <span class="dotplot-legend-item"><span class="dotplot-swatch dotplot-swatch--current"></span>当前中点（${policy.targetMidpoint.toFixed(3)}%）</span>
+        </div>
       </div>
-      <div data-fw-detail>
-        ${renderMeetingDetail(meetings[0], policy)}
+
+      <div class="sep-subhead">
+        <h3>SEP 经济预测对比表</h3>
+        <div class="fed-tabs" role="tablist" aria-label="切换 SEP 统计口径">
+          <button type="button" class="fed-tab is-active" data-sep-tab="median" aria-selected="true">中位数</button>
+          <button type="button" class="fed-tab" data-sep-tab="ct" aria-selected="false">中央趋势</button>
+          <button type="button" class="fed-tab" data-sep-tab="range" aria-selected="false">全区间</button>
+        </div>
       </div>
-      ${renderFedWatchMatrix(meetings)}
-      <p class="fed-method-note">
-        计算说明：${esc(fw.methodology)} 与盘中实时报价相比可能存在 0.5%–1.5% 左右的日内波动差异；当实时接口暂时异常时自动回退至静态快照。
-      </p>
+      <div data-sep-table-wrap>
+        ${renderSepTable(sep, "median")}
+      </div>
     `;
 
-    const detailWrap = container.querySelector("[data-fw-detail]");
-    container.querySelectorAll("[data-fw-idx]").forEach((btn) => {
+    const wrap = container.querySelector("[data-dotplot-wrap]");
+    const tip = container.querySelector("[data-dotplot-tip]");
+    if (wrap && tip) {
+      wrap.querySelectorAll(".dotplot-group").forEach((g) => {
+        g.addEventListener("mouseenter", (e) => {
+          tip.textContent = g.getAttribute("data-tip") || "";
+          tip.hidden = false;
+          const rect = wrap.getBoundingClientRect();
+          const left = Math.min(rect.width - 240, Math.max(12, e.clientX - rect.left + 12));
+          const top = Math.max(8, e.clientY - rect.top - 36);
+          tip.style.left = `${left}px`;
+          tip.style.top = `${top}px`;
+        });
+        g.addEventListener("mouseleave", () => {
+          tip.hidden = true;
+        });
+      });
+    }
+
+    const tableWrap = container.querySelector("[data-sep-table-wrap]");
+    container.querySelectorAll("[data-sep-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const idx = Number(btn.getAttribute("data-fw-idx"));
-        container.querySelectorAll("[data-fw-idx]").forEach((b) => b.classList.toggle("is-active", b === btn));
-        if (detailWrap && meetings[idx]) {
-          detailWrap.innerHTML = renderMeetingDetail(meetings[idx], policy);
-        }
+        const mode = btn.getAttribute("data-sep-tab");
+        container.querySelectorAll("[data-sep-tab]").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        if (tableWrap) tableWrap.innerHTML = renderSepTable(sep, mode);
       });
     });
   }
 
   function renderPage(page, data) {
-    const badges = page.querySelector("[data-fed-policy-badges]");
-    if (badges) {
-      const p = data.policyRate;
-      badges.innerHTML = `
-        <div class="fed-rate-badge">
-          <span>当前目标区间</span>
-          <strong>${esc(p.targetLabel)}</strong>
-        </div>
-        <div class="fed-rate-badge">
-          <span>有效利率 EFFR</span>
-          <strong>${p.effr.toFixed(2)}%</strong>
-        </div>
-        <div class="fed-rate-badge">
-          <span>FedWatch 同步</span>
-          <strong>${esc(formatTimestamp(data.generatedAt))}</strong>
-        </div>
-      `;
+    const line = page.querySelector("[data-fed-policy-line]");
+    if (line) {
+      line.textContent = `当前目标区间 ${data.policyRate.targetLabel} · 同步于 ${formatTimestamp(data.generatedAt)}`;
     }
     renderFedWatchPanel(page, data);
     renderSepPanel(page, data);
