@@ -10,7 +10,7 @@
       "category": "content",
       "triggerMode": "hybrid",
       "schedule": "GitHub Actions 构建 packet + 云端定时任务（交易日早间）",
-      "summary": "从 Yahoo Finance 采集日线 packet 到独立分支，云端 Agent 按 Skill 规则生成点评并提交，再由 Actions 合并行情、发布网站并发送结果邮件。",
+      "summary": "从 Yahoo Finance 采集日线 packet 到独立分支，云端 Agent 按 Skill 规则生成点评并提交，再由 Actions 合并行情、归档并部署网页。",
       "workflows": [
         ".github/workflows/build-market-briefing-packet.yml",
         ".github/workflows/publish-x-manual.yml"
@@ -21,14 +21,11 @@
       "scripts": [
         "scripts/build_market_briefing_packet.py",
         "scripts/assemble_market_briefing.py",
-        "scripts/deploy_pages.py",
-        "scripts/finalize_run_status.py",
-        "scripts/send_gmail_notification.py"
+        "scripts/deploy_pages.py"
       ],
       "dataFiles": [
         "data/market-briefing-commentary.json",
-        "data/daily-market-status.json",
-        "data/run-status.json"
+        "data/daily-market-status.json"
       ],
       "branches": [
         "market-briefing-data"
@@ -38,8 +35,8 @@
         "index.html#daily-market-status"
       ],
       "statusSource": {
-        "path": "data/run-status.json",
-        "type": "run-status"
+        "path": "data/daily-market-status.json",
+        "type": "data-timestamp"
       },
       "stages": [
         {
@@ -55,7 +52,7 @@
         {
           "role": "agent",
           "label": "Agent 撰写点评",
-          "detail": "云端定时任务按 Skill 读取 packet，生成市场点评 JSON",
+          "detail": "云端定时任务按 Skill 检索并生成市场点评 JSON",
           "files": [
             ".agents/skills/cloud-daily-briefing-publisher/SKILL.md",
             "data/market-briefing-commentary.json"
@@ -63,23 +60,20 @@
         },
         {
           "role": "publish",
-          "label": "合并与发布",
-          "detail": "推送 commentary 触发 Actions 合并 Yahoo 行情、校验并发布",
+          "label": "合并与部署",
+          "detail": "推送 commentary 触发 Actions 合并 Yahoo 行情、归档并部署网页",
           "files": [
             ".github/workflows/publish-x-manual.yml",
             "scripts/assemble_market_briefing.py",
-            "scripts/deploy_pages.py",
-            "scripts/finalize_run_status.py"
+            "scripts/deploy_pages.py"
           ]
         },
         {
           "role": "output",
-          "label": "网站与邮件",
-          "detail": "写入早报 JSON、更新运行回执并发送 Gmail 通知",
+          "label": "早报网页",
+          "detail": "写入当日早报 JSON 与历史归档并展示在早报专页",
           "files": [
             "data/daily-market-status.json",
-            "data/run-status.json",
-            "scripts/send_gmail_notification.py",
             "daily-market-status/"
           ]
         }
@@ -649,7 +643,6 @@
       "skills": [],
       "scripts": [
         "scripts/execution_receipt.py",
-        "scripts/send_gmail_notification.py",
         "scripts/build_pipeline_map.py",
         "scripts/deploy_pages.py"
       ],
@@ -668,14 +661,6 @@
           "detail": "为 X Intelligence、融资初筛等提供 v2 血缘回执结构",
           "files": [
             "scripts/execution_receipt.py"
-          ]
-        },
-        {
-          "role": "output",
-          "label": "生产任务结果邮件",
-          "detail": "早报等发布工作流直接发送结果通知，不依赖独立健康检查。",
-          "files": [
-            "scripts/send_gmail_notification.py"
           ]
         },
         {

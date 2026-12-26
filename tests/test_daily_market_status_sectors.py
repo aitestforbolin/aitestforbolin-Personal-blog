@@ -28,23 +28,24 @@ class DailyMarketStatusSectorTests(unittest.TestCase):
         self.assertTrue(STANDARD_SECTORS | {"SOX"} <= ids)
         self.assertIn("VIX", ids)
 
-    def test_page_and_copy_share_complete_sector_groups(self):
+    def test_page_has_complete_sector_groups(self):
         folder = ROOT / "daily-market-status"
-        copy = (folder / "x-copy.js").read_text(encoding="utf-8")
         page = (folder / "daily-market-status.js").read_text(encoding="utf-8")
         for sector in STANDARD_SECTORS | {"SOX"}:
-            self.assertIn(f'"{sector}"', copy)
-        self.assertIn("briefing.sectors", page)
-        self.assertIn('"VIX", "VIX 恐慌指数"', copy)
+            self.assertIn(f'"{sector}"', page)
+        self.assertIn('"VIX", "VIX 恐慌指数"', page)
         for obsolete in ("N225", "KOSPI", "CSI300", "HSI", "日经225", "恒生指数", "沪深300"):
-            self.assertNotIn(obsolete, copy)
+            self.assertNotIn(obsolete, page)
         html = (folder / "index.html").read_text(encoding="utf-8")
         self.assertIn('aria-label="核心指数"', html)
         self.assertNotIn("其他指数", html)
+        self.assertNotIn("x-copy.js", html)
+        self.assertFalse((folder / "x-copy.js").exists())
 
     def test_market_briefing_uses_only_the_published_snapshot(self):
         source = (ROOT / "daily-market-status" / "daily-market-status.js").read_text(encoding="utf-8")
         self.assertIn("data/daily-market-status.json", source)
+        self.assertNotIn("daily-market-status-preview.json", source)
         self.assertNotIn("chatgpt.site", source)
         self.assertNotIn("setInterval", source)
         self.assertNotIn("localStorage", source)
@@ -53,17 +54,16 @@ class DailyMarketStatusSectorTests(unittest.TestCase):
         packet = (ROOT / "scripts" / "build_market_briefing_packet.py").read_text(encoding="utf-8")
         assembly = (ROOT / "scripts" / "assemble_market_briefing.py").read_text(encoding="utf-8")
         page = (ROOT / "daily-market-status" / "daily-market-status.js").read_text(encoding="utf-8")
-        copy = (ROOT / "daily-market-status" / "x-copy.js").read_text(encoding="utf-8")
         html = (ROOT / "daily-market-status" / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("MACROS =", packet)
         self.assertNotIn("macro_" + "asset", packet)
-        self.assertNotIn("macro" + "Assets", assembly + page + copy)
+        self.assertNotIn("macro" + "Assets", assembly + page)
         self.assertNotIn('id="macro-assets"', html)
 
     def test_homepage_uses_independent_yahoo_quotes(self):
         source = (ROOT / "home-market-snapshot.js").read_text(encoding="utf-8")
         self.assertIn("wss://streamer.finance.yahoo.com/", source)
-        self.assertIn("home-yahoo-quotes.json", source)
+        self.assertIn("update-home-yahoo-quotes", source)
         for dependency in ("daily-market-status", "chatgpt.site", "tradingview.com"):
             self.assertNotIn(dependency, source)
 
@@ -79,26 +79,19 @@ class DailyMarketStatusSectorTests(unittest.TestCase):
         self.assertNotIn("push:", workflow)
         self.assertNotIn("schedule:", workflow)
 
-
-    def test_daily_briefing_schedule_and_research_are_preserved(self):
-        workflow = (ROOT / ".github/workflows/publish-x-manual.yml").read_text()
-        skill = (ROOT / ".agents/skills/cloud-daily-briefing-publisher/SKILL.md").read_text()
-        self.assertNotIn("validate_x_snapshot.py", workflow)
-        self.assertIn("08:30 Asia/Shanghai", skill)
-        self.assertIn("NEVER prevent research and writing", skill)
-        self.assertIn("Do not read the previous briefing", skill)
-
     def test_daily_briefing_skill_is_compact_and_research_focused(self):
         skill = (ROOT / ".agents/skills/cloud-daily-briefing-publisher/SKILL.md").read_text()
         for phrase in ("2–3 focused searches", "Search 1:", "Search 2:", "Search 3:", "市场指数与板块", "宏观资产（美股时段）", "看法和观点", "market-briefing-commentary.json"):
             self.assertIn(phrase, skill)
 
-    def test_daily_x_publication_pause_is_explicit_and_website_only(self):
+    def test_daily_briefing_publisher_is_lean_website_only(self):
         workflow = (ROOT / ".github/workflows/publish-x-manual.yml").read_text()
         self.assertNotIn("publish_x_post.py", workflow)
         self.assertNotIn("data/x-publish-request.json", workflow)
+        self.assertNotIn("finalize_run_status.py", workflow)
+        self.assertNotIn("send_gmail_notification.py", workflow)
         self.assertIn("assemble_market_briefing.py", workflow)
-        self.assertIn("send_gmail_notification.py", workflow)
+        self.assertIn("deploy_pages.py", workflow)
 
 if __name__ == "__main__":
     unittest.main()

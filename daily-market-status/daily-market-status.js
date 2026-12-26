@@ -3,10 +3,37 @@
 
   const root = document.querySelector("[data-daily-status]");
   if (!root) return;
-  const briefing = globalThis.BolinXCopy;
-  const {number, change, tone, escapeHtml} = briefing;
   const query = (selector) => root.querySelector(selector);
-  const previewMode = new URLSearchParams(window.location.search).get("preview") === "1";
+
+  const core = [
+    ["SPX", "标普500"], ["IXIC", "纳斯达克"], ["DJI", "道琼斯"], ["VIX", "VIX 恐慌指数"],
+  ];
+  const sectors = [
+    ["进攻和成长板块", [["SOX", "SOX（半导体指数）"], ["XLK", "XLK（信息技术）"], ["XLY", "XLY（可选消费）"], ["XLC", "XLC（通信服务）"]]],
+    ["防御板块", [["XLV", "XLV（医疗保健）"], ["XLU", "XLU（公共事业）"], ["XLP", "XLP（必需消费）"]]],
+    ["宏观敏感板块", [["XLE", "XLE（能源）"], ["XLI", "XLI（工业）"], ["XLB", "XLB（材料）"], ["XLRE", "XLRE（房地产）"], ["XLF", "XLF（金融）"]]],
+  ];
+
+  const number = (value, digits = 2) => Number.isFinite(value)
+    ? value.toLocaleString("en-US", {minimumFractionDigits: digits, maximumFractionDigits: digits})
+    : "暂无";
+  const change = (value, digits = 2, suffix = "%") => Number.isFinite(value)
+    ? (value > 0 ? "+" : value < 0 ? "−" : "") + number(Math.abs(value), digits) + suffix
+    : "暂无";
+  const tone = (value) => value > 0 ? "up" : value < 0 ? "down" : "flat";
+  const clean = (text) => String(text || "").replace(/\s+/g, " ").trim();
+
+  function escapeHtml(value) {
+    return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+  }
+
+  function publishedDate(snapshot) {
+    const time = Date.parse(snapshot.publishedAt);
+    return Number.isFinite(time)
+      ? new Intl.DateTimeFormat("zh-CN", {timeZone: "Asia/Shanghai", year: "numeric", month: "long", day: "numeric"}).format(time)
+      : snapshot.asOf;
+  }
 
   function shortDate(date, reference) {
     if (!date) return "";
@@ -15,7 +42,7 @@
   }
 
   function coreIndices(markets) {
-    return briefing.core.map(([id, label]) => {
+    return core.map(([id, label]) => {
       const row = markets.get(id);
       if (!row) return "";
       return '<article class="core-index"><span class="core-index-name">' + escapeHtml(label) +
@@ -26,7 +53,7 @@
   }
 
   function sectorGroups(markets) {
-    return briefing.sectors.map(([title, group]) => {
+    return sectors.map(([title, group]) => {
       const rows = group.map(([id, label]) => ({
         id,
         label: label.match(/（(.+)）$/)?.[1] || label,
@@ -56,11 +83,60 @@
     }).join("");
   }
 
+  function buildPlainText(snapshot, markets) {
+    const lines = ["每日市场早报｜" + publishedDate(snapshot), "", "01｜市场指数与板块"];
+    const available = core.filter(([id]) => markets.has(id));
+    if (available.length) {
+      lines.push("", "▍核心指数");
+      for (const [id, label] of available) {
+        const row = markets.get(id);
+        lines.push("• " + label + " " + number(row.price) + " " + change(row.changePercent) + "（" + row.priceDate + "）");
+      }
+    }
+    lines.push("", "▍细分板块");
+    for (const [group, items] of sectors) {
+      const readings = items.map(([id, label]) => label + " " + change(markets.get(id)?.changePercent));
+      lines.push("• " + group + "｜" + readings.join(" · "));
+    }
+    lines.push("", "02｜看法和观点");
+    for (const paragraph of [...(snapshot.view || []), snapshot.verdict].map(clean).filter(Boolean)) {
+      lines.push("", paragraph);
+    }
+    return lines.join("\n").trim();
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return;
+      } catch {
+        // Fallback below when clipboard API is restricted.
+      }
+    }
+    const active = document.activeElement;
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.setAttribute("aria-hidden", "true");
+    textarea.style.position = "fixed";
+    textarea.style.left = "-9999px";
+    document.body.appendChild(textarea);
+    try {
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+      if (!document.execCommand("copy")) throw new Error("Clipboard copy failed");
+    } finally {
+      textarea.remove();
+      active?.focus?.();
+    }
+  }
 
   function render(snapshot) {
-    const {markets} = briefing.readSnapshot(snapshot);
+    const markets = new Map((snapshot.markets || []).map((row) => [row.id, row]));
     query("[data-page-date]").textContent = "美股交易日 " + shortDate(snapshot.asOf, snapshot.asOf);
-    query("[data-page-state]").textContent = (previewMode ? "预览版 · " : "发布于 ") + briefing.publishedDate(snapshot);
+    query("[data-page-state]").textContent = "发布于 " + publishedDate(snapshot);
     query("[data-indices]").innerHTML = coreIndices(markets);
     query("[data-sectors]").innerHTML = sectorGroups(markets);
 
@@ -68,14 +144,14 @@
       "<p>" + escapeHtml(text) + "</p>").join("");
     query("[data-verdict]").textContent = snapshot.verdict || "";
 
-    for (const selector of ["[data-copy-body]", "[data-copy-x]"]) {
-      const button = query(selector);
+    const button = query("[data-copy-body]");
+    if (button) {
       button.disabled = false;
       button.addEventListener("click", async () => {
         const status = query("[data-copy-status]");
         try {
-          await briefing.copy(briefing.build(snapshot));
-          status.textContent = selector === "[data-copy-x]" ? "X 长帖已复制" : "正文已复制";
+          await copyText(buildPlainText(snapshot, markets));
+          status.textContent = "正文已复制";
           status.dataset.level = "success";
         } catch {
           status.textContent = "复制失败";
@@ -85,7 +161,7 @@
     }
   }
 
-  fetch(previewMode ? "../data/daily-market-status-preview.json" : "../data/daily-market-status.json", {cache: "no-cache"})
+  fetch("../data/daily-market-status.json", {cache: "no-cache"})
     .then((response) => {
       if (!response.ok) throw new Error("Briefing unavailable");
       return response.json();

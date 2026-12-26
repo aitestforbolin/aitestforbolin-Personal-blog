@@ -9,8 +9,7 @@ description: Research daily U.S. market commentary; the publisher merges Yahoo q
 - Use GitHub Connector for every repository read and write. 
 - Determine the latest completed NYSE regular session (09:30–16:00 ET close benchmark, covering the full 23/5 trade date from 21:00 ET the prior evening plus major post-close corporate events). Stop without publishing on Shanghai mornings after a weekend or U.S. exchange holiday with no new completed regular session. 
 - Commit ONLY `data/market-briefing-commentary.json` with `{ asOf, previousTradingDate, publishedAt (+08:00 ISO), view, verdict, sourceAudit: { evidenceUrls } }` (no extra fields or `markets`).
-- The publisher saves the report, archive and status, then calls `deploy-pages.yml` once and waits for that deployment run before emailing. Do not request a legacy Pages rebuild or add deployment-trigger commits.
-- If research or submission fails, record failed status in `data/run-status.json` (`runDate`, `asOf`, `stage`, `reasonCode`) using commit prefix `"Finalize early market briefing status"`.
+- The publisher merges Yahoo quotes, saves the report and archive, then calls `deploy-pages.yml` once. Do not request a legacy Pages rebuild or add deployment-trigger commits.
 
 ## 2. Research (2–3 focused searches)
 - Include the full calendar date (with year) in every query. Read original articles, never search snippets.
