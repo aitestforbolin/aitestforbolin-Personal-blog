@@ -83,13 +83,17 @@ class UsMacroDataTests(unittest.TestCase):
         ism_seed = {"pmi": {"2026-10-01": 54.5, "2026-11-01": 55.8}, "new_orders": {}, "prices": {}}
         checked_at = dt.datetime(2026, 12, 25, 22, 33, 0, tzinfo=dt.timezone.utc)
 
-        snap = macro.build_snapshot(config, None, ism_seed, fred_pool, {}, checked_at)
+        ism_meta = {"updatedAt": "2026-12-24", "nextUpdateAt": "2027-01-06"}
+        snap = macro.build_snapshot(config, None, ism_seed, fred_pool, {}, checked_at, ism_meta=ism_meta)
         self.assertEqual(snap["status"], "healthy")
         self.assertEqual(snap["successfulReadings"], 3)
-        metrics = {m["id"]: m["readings"][0] for m in snap["groups"][0]["metrics"]}
+        metric_by_id = {m["id"]: m for m in snap["groups"][0]["metrics"]}
+        metrics = {mid: m["readings"][0] for mid, m in metric_by_id.items()}
         self.assertEqual(metrics["retail-control"]["actual"], "+2.9%")
         self.assertEqual(metrics["jolts"]["actual"], "1.10 个")
         self.assertEqual(metrics["ism-services-pmi"]["actual"], "55.8")
+        self.assertEqual(metric_by_id["ism-services-pmi"]["manualMeta"], ism_meta)
+        self.assertNotIn("manualMeta", metric_by_id["retail-control"])
 
         # Partial failure: when FRED fails while ISM retains cached history, FRED readings stay stale and snapshot is partial
         empty_ism = {"pmi": {}, "new_orders": {}, "prices": {}}

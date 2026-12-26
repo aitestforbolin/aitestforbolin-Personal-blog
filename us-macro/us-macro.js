@@ -238,6 +238,31 @@
     ${guideBodyHtml ? `<div class="us-macro-guide-body"${isOpen ? "" : " hidden"}>${guideBodyHtml}</div>` : ""}`;
   }
 
+  function estimateNextIsmDate(period) {
+    const m = /^(\d{4})-(\d{2})-\d{2}$/.exec(period || "");
+    if (!m) return "下月初（每月第3个工作日）";
+    const target = new Date(Date.UTC(Number(m[1]), Number(m[2]) + 1, 1));
+    let bizDays = 0;
+    while (bizDays < 3) {
+      const day = target.getUTCDay();
+      if (day !== 0 && day !== 6) bizDays += 1;
+      if (bizDays < 3) target.setUTCDate(target.getUTCDate() + 1);
+    }
+    const y = target.getUTCFullYear();
+    const mo = String(target.getUTCMonth() + 1).padStart(2, "0");
+    const d = String(target.getUTCDate()).padStart(2, "0");
+    return `${y}-${mo}-${d}`;
+  }
+
+  function ismManualBadgeHtml(metric) {
+    const meta = metric?.manualMeta;
+    const latestPeriod = metric?.readings?.[0]?.period || null;
+    const updated = meta?.updatedAt || (latestPeriod ? periodText(latestPeriod, "monthly") : null);
+    const next = meta?.nextUpdateAt || estimateNextIsmDate(latestPeriod);
+    if (!updated && !next) return "";
+    return `<div class="us-macro-manual-badge">当前数据 ${escapeHtml(updated || "—")} 更新，下次手动更新：${escapeHtml(next)}</div>`;
+  }
+
   function homeMetricHtml(metric, historical, groupMetrics = []) {
     const readings = metric.readings || [];
     const period = metricPeriod(metric);
@@ -263,11 +288,8 @@
       }
     } else if (metric.id === "ism-services-pmi") {
       const newOrd = groupMetrics.find(m => m.id === "ism-services-new-orders")?.readings?.[0];
-      if (newOrd?.actual != null) {
-        subAvgHtml = `<div class="us-macro-nfp-home-avgs">
-          <span>新订单 <b>${escapeHtml(newOrd.actual)}</b></span>
-        </div>`;
-      }
+      const badgeHtml = ismManualBadgeHtml(metric);
+      subAvgHtml = `${newOrd?.actual != null ? `<div class="us-macro-nfp-home-avgs"><span>新订单 <b>${escapeHtml(newOrd.actual)}</b></span></div>` : ""}${badgeHtml}`;
     } else if (metric.id === "core-pce") {
       const momR = readings.find(r => r.id === "mom");
       const { ann3, ann6 } = momR ? computeAnnualizedRate(momR) : { ann3: null, ann6: null };
@@ -958,6 +980,7 @@
         </dl>
         <a class="us-macro-fred-link" href="${escapeHtml(ismUrl)}" target="_blank" rel="noopener noreferrer">ISM 官网 ↗</a>
       </div>
+      ${ismManualBadgeHtml(pmiMetric)}
       ${statusAndGuideHtml("ism-services-pmi", status ? { ...status, tone: isPricesTab ? status.tone : "is-muted" } : null, "", guideHtml)}
       <div class="us-macro-chart-bar">
         <div class="us-macro-reading-tabs" role="tablist">
@@ -1220,6 +1243,7 @@
         const found = received?.metrics?.find(item => item.id === metric.id) || allReceivedMetrics.find(item => item.id === metric.id);
         return { ...metric, source: found?.source || metric.source || "FRED",
           sourceUrl: found?.sourceUrl || (metric.source === "ISM" ? "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/" : `https://fred.stlouisfed.org/series/${metric.seriesId}`),
+          manualMeta: found?.manualMeta || null,
           readings: metric.readings.map(reading => {
             const value = found?.readings?.find(item => item.id === reading.id);
             return { ...reading, actual: value?.actual ?? null, value: value?.value ?? null, period: value?.period ?? null,

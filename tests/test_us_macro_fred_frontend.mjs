@@ -10,7 +10,7 @@ function mount({ page = false, fail = false, status = "healthy" } = {}) {
   const grid = { innerHTML: "" }, updated = { textContent: "" }, quality = { textContent: "" }, listeners = {}, intervals = [], calls = [];
   const root = { querySelector(selector) { return selector === "[data-us-macro-updated]" ? updated : selector === "[data-us-macro-quality]" ? quality : grid; } };
   const document = { hidden: false, querySelector(selector) { return selector === (page ? "[data-us-macro-page]" : "[data-us-macro-home]") ? root : null; }, addEventListener(name, handler) { listeners[name] = handler; } };
-  const result = { schemaVersion: 3, status, lastSuccessAt: "2026-12-15T08:17:00Z", groups: config.groups.map(group => ({ ...group, metrics: group.metrics.map(metric => ({ ...metric, readings: metric.readings.map(reading => ({ ...reading, actual: metric.id === "nfp" ? "+16.5 万人" : reading.id === "yoy" ? "+2.8%" : "+0.3%", period: "2026-10-01", status: "ok" })) })) })) };
+  const result = { schemaVersion: 3, status, lastSuccessAt: "2026-12-15T08:17:00Z", groups: config.groups.map(group => ({ ...group, metrics: group.metrics.map(metric => ({ ...metric, ...(metric.source === "ISM" ? { manualMeta: { updatedAt: "2026-12-24", nextUpdateAt: "2027-01-06" } } : {}), readings: metric.readings.map(reading => ({ ...reading, actual: metric.id === "nfp" ? "+16.5 万人" : reading.id === "yoy" ? "+2.8%" : "+0.3%", period: "2026-10-01", status: "ok" })) })) })) };
   const controls = { fail };
   vm.runInNewContext(source, { document, Intl, Date, AbortSignal, setInterval(fn, ms) { intervals.push({ fn, ms }); }, async fetch(url) {
     calls.push(url);
@@ -38,6 +38,7 @@ test("home shows three groups, nine flagship metrics and eleven actual values", 
   assert.match(app.grid.innerHTML, /实际 GDP/);
   assert.match(app.grid.innerHTML, /GDPNow 实时预测/);
   assert.match(app.grid.innerHTML, /新订单/);
+  assert.match(app.grid.innerHTML, /当前数据 2026-12-24 更新，下次手动更新：2027-01-06/);
   assert.doesNotMatch(app.grid.innerHTML, /劳动力总人数|实际裁员数|平均每周工时/);
   assert.match(app.grid.innerHTML, /同比/);
   assert.match(app.grid.innerHTML, /2026年10月/);

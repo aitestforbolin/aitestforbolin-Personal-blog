@@ -304,6 +304,21 @@
 .us-macro-trigger-note.is-error {
   color: #b42318;
 }
+.us-macro-manual-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #fff7ed;
+  border: 1px solid #fb923c;
+  color: #c2410c;
+  font-size: 0.71rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.us-macro-chart-card .us-macro-manual-badge {
+  margin: 0 0 8px;
+}
 .us-macro-period-note {
   margin: 10px 0 0;
   color: var(--muted);

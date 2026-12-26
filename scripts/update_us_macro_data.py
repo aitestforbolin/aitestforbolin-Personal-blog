@@ -224,6 +224,18 @@ def load_ism_seed() -> dict[str, dict[str, float]]:
     return seed
 
 
+def load_ism_meta() -> dict[str, str]:
+    if not ISM_SEED_PATH.exists():
+        return {}
+    payload = json.loads(ISM_SEED_PATH.read_text(encoding="utf-8"))
+    meta: dict[str, str] = {}
+    for key in ("updatedAt", "nextUpdateAt"):
+        val = payload.get(key)
+        if isinstance(val, str) and val.strip():
+            meta[key] = val.strip()
+    return meta
+
+
 def collect_all_fred_ids(config: dict) -> list[str]:
     ids: list[str] = []
     seen: set[str] = set()
@@ -250,6 +262,7 @@ def build_snapshot(
     fred_pool: dict[str, list[tuple[str, float]]],
     fred_errors: dict[str, str],
     checked_at: dt.datetime,
+    ism_meta: dict[str, str] | None = None,
 ) -> dict:
     checked_iso = checked_at.isoformat().replace("+00:00", "Z")
     next_sync = next_sync_at(checked_at, config["schedule"])
@@ -363,6 +376,8 @@ def build_snapshot(
             }
             if metric.get("subtract"):
                 m_out["subtract"] = metric["subtract"]
+            if metric.get("source") == "ISM" and ism_meta:
+                m_out["manualMeta"] = dict(ism_meta)
             metrics_out.append(m_out)
         groups_out.append({"id": group["id"], "title": group["title"], "metrics": metrics_out})
 
@@ -405,6 +420,7 @@ def main() -> int:
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     previous = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8")) if SNAPSHOT_PATH.exists() else None
     ism_seed = load_ism_seed()
+    ism_meta = load_ism_meta()
     api_key = os.getenv("FRED_API_KEY") or None
     series_ids = collect_all_fred_ids(config)
 
@@ -424,7 +440,7 @@ def main() -> int:
             else:
                 fred_pool[sid] = data
 
-    snapshot = build_snapshot(config, previous, ism_seed, fred_pool, fred_errors, utc_now())
+    snapshot = build_snapshot(config, previous, ism_seed, fred_pool, fred_errors, utc_now(), ism_meta=ism_meta)
     tmp = SNAPSHOT_PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(snapshot, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
     tmp.replace(SNAPSHOT_PATH)
