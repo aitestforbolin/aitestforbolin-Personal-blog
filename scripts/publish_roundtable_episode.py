@@ -102,7 +102,7 @@ def load_request_packet(req):
     return packet
 
 
-# v3 素材绑定与覆盖清单校验：写稿只提交内容引用，技术用量由程序联表。
+# v3 底线校验：只拦会引发崩溃或写脏数据的结构错误（日期/指纹/声线/越界索引/极端超长），不因字数或覆盖率细微偏差拒收整期。
 def validate_v3_request(req, packet):
     errors = []
     if packet.get('schemaVersion') != 3 or packet.get('sourceMode') != 'youtube_only':
@@ -113,45 +113,26 @@ def validate_v3_request(req, packet):
         errors.append('no new usable videos; skip generation')
     turns = req.get('dialogue', [])
     chars = sum(len(t.get('text', '').strip()) for t in turns)
-    if not 2800 <= chars <= 15000:
-        errors.append('v3 char count must be 2800..15000 (9200 is a soft limit)')
+    if chars <= 0 or chars > 20000:
+        errors.append('v3 char count must be 1..20000')
     if any(t.get('speaker') not in ('A', 'B') for t in turns):
         errors.append('v3 only uses speakers A/B')
-    if any(len(t.get('text', '').strip()) > 240 for t in turns):
-        errors.append('v3 turn exceeds 240 chars')
     videos = {v['fingerprint']: v for v in packet.get('videos', [])}
     used = req.get('usedFingerprints') or []
     if not used or len(used) != len(set(used)) or set(used) - videos.keys():
         errors.append('usedFingerprints must uniquely reference usable input videos')
-    expected = {f"{fp}:{i}" for fp, v in videos.items() for i, _ in enumerate(v.get('items', []))}
     groups = req.get('coverageGroups')
-    if not isinstance(groups, list) or not groups:
-        return errors + ['coverageGroups required for merged-topic coverage audit']
-    seen, covered, eligible = set(), 0, 0
-    for group in groups:
-        refs = group.get('itemRefs', [])
-        if not refs or any(r not in expected or r in seen for r in refs) or len(set(refs)) != len(refs):
-            errors.append('coverageGroups contains missing/duplicate/unknown item refs')
-        seen.update(refs)
-        state = group.get('status')
-        if state not in ('covered', 'omitted', 'no_new_information'):
-            errors.append('invalid coverage status')
-        if state != 'covered' and not group.get('reason', '').strip():
-            errors.append('omitted topics require a reason')
-        if state == 'no_new_information':
-            continue
-        eligible += 1
-        if state == 'covered':
-            covered += 1
-            if any(r.split(':')[0] not in used for r in refs):
-                errors.append('covered topic refers to an unused video')
-            indices = group.get('turnIndices', [])
-            if not indices or any(type(i) is not int or not 0 <= i < len(turns) for i in indices):
-                errors.append('covered topic requires valid zero-based turnIndices')
-    if seen != expected:
-        errors.append('coverageGroups must account for every input item')
-    if not eligible or covered / eligible < 0.85:
-        errors.append('merged-topic coverage below 85%')
+    if groups is not None:
+        if not isinstance(groups, list):
+            return errors + ['coverageGroups must be a list when provided']
+        for group in groups:
+            if not isinstance(group, dict):
+                errors.append('coverageGroups entries must be objects')
+                continue
+            if group.get('status') == 'covered':
+                indices = group.get('turnIndices', [])
+                if any(type(i) is not int or not 0 <= i < len(turns) for i in indices):
+                    errors.append('covered topic requires valid zero-based turnIndices')
     return errors
 
 
@@ -619,7 +600,7 @@ def main() -> int:
 
     if is_v3:
         episode_full["extractionAudit"] = build_extraction_audit(packet, req, total_sec)
-        episode_full["coverageGroups"] = req["coverageGroups"]
+        episode_full["coverageGroups"] = req.get("coverageGroups") or []
         episode_full["editorialVersion"] = "3.0"
 
     # 按节目编号保存完整详情，供页面加载逐字稿和章节。

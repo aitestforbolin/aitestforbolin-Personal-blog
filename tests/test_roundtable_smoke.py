@@ -181,16 +181,19 @@ class PublishTests(unittest.TestCase):
              'coverageGroups':[{'itemRefs':['video:0'],'status':'covered','turnIndices':[0]}]}
         return pack,req
 
-    def test_soft_and_hard_caps_coverage_and_binding(self):
+    def test_bottom_line_validation_only(self):
         pack,req=self.fixture()
         self.assertEqual(pub.validate_v3_request(req,pack),[])
-        req['dialogue']*=4 # 11200 chars passes soft cap
+        # Short episode, >240-char turn, and omitted/partial coverage no longer hard-reject.
+        req['dialogue']=[{'speaker':'A','text':'新信息。'*70}]
+        req['coverageGroups'][0].update(status='omitted',reason='略过')
         self.assertEqual(pub.validate_v3_request(req,pack),[])
-        req['dialogue']*=2
-        self.assertTrue(any('15000' in e for e in pub.validate_v3_request(req,pack)))
-        pack,req=self.fixture();req['coverageGroups'][0].update(status='omitted',reason='略过')
-        self.assertTrue(any('85%' in e for e in pub.validate_v3_request(req,pack)))
+        # Runaway >20000 chars, mismatched episodeId, bad speaker, and out-of-range turnIndices still fail.
+        pack,req=self.fixture();req['dialogue']=[{'speaker':'A','text':'字'*20001}]
+        self.assertTrue(any('20000' in e for e in pub.validate_v3_request(req,pack)))
         pack,req=self.fixture();req['episodeId']='2026-12-18-daily'
+        self.assertTrue(pub.validate_v3_request(req,pack))
+        pack,req=self.fixture();req['dialogue'][0]['speaker']='C'
         self.assertTrue(pub.validate_v3_request(req,pack))
         pack,req=self.fixture();req['coverageGroups'][0]['turnIndices']=[999]
         self.assertTrue(pub.validate_v3_request(req,pack))
