@@ -1,29 +1,36 @@
 ---
 name: cloud-daily-briefing-publisher
-description: Research daily U.S. market commentary; the publisher merges Yahoo quotes automatically.
+description: Synthesize daily U.S. market briefing from subscribed Gmail newsletters (Axios, Reuters Morning Bid, Opening Bell Daily); the publisher merges Yahoo quotes automatically.
 ---
 
 # Daily Market Commentary
 
 ## 1. Execution Contract
-- Use GitHub Connector for every repository read and write. 
-- Determine the latest completed NYSE regular session (09:30–16:00 ET close benchmark, covering the full 23/5 trade date from 21:00 ET the prior evening plus major post-close corporate events). Stop without publishing on Shanghai mornings after a weekend or U.S. exchange holiday with no new completed regular session. 
-- Commit ONLY `data/market-briefing-commentary.json` with `{ asOf, previousTradingDate, publishedAt (+08:00 ISO), view, verdict, sourceAudit: { evidenceUrls } }` (no extra fields or `markets`).
-- The publisher merges Yahoo quotes, saves the report and archive, then calls `deploy-pages.yml` once. Do not request a legacy Pages rebuild or add deployment-trigger commits.
+- Determine the latest completed NYSE regular session (09:30–16:00 ET close benchmark, plus major post-close corporate/policy events). Stop without publishing on Shanghai mornings after a weekend or U.S. exchange holiday with no new completed regular session.
+- Commit ONLY `data/market-briefing-commentary.json` with:
+  `{ asOf, previousTradingDate, publishedAt (+08:00 ISO), verdict, briefing: { items: [{ title, lead, bullets: [{ label, text }] }], sources: [...] } }`
+  (no `markets` field, and never commit raw English newsletter text or unsubscribe links to the public repo).
+- Pushing `data/market-briefing-commentary.json` triggers `.github/workflows/publish-x-manual.yml`, which merges Yahoo quotes, writes the daily snapshot & archive, and runs `deploy-pages.yml` once.
 
-## 2. Research (2–3 focused searches)
-- Include the full calendar date (with year) in every query. Read original articles, never search snippets.
-- Use only tier-1 journalism and primary sources (Reuters, Bloomberg, WSJ, FT, AP, CNBC, Fed/Treasury/BLS/BEA releases, official company filings); reject SEO aggregators, blogs and syndicated copies. Record 2–4 verified independent URLs in `sourceAudit.evidenceUrls`.
-- Search 1: U.S. closing recap, major indices vs. market breadth, and the 1–2 decisive sector/stock catalysts (trace Asia/Europe hours if the move began there).
-- Search 2: Macro releases, Treasury curve & Fed rate expectations, and only the cross-asset moves (USD, oil, gold or BTC) that materially interacted with the day's story.
-- Search 3: (Optional) Primary filings, official releases or overseas-session verification for any unresolved anomaly or conflicting move.
+## 2. Source Gathering (Gmail First + Optional Gap-Fill)
+- **Primary (Gmail newsletters, read in memory only)**:
+  Run:
+  `gmail readonly read "from:(markets@axios.com OR macro@axios.com OR opening-bell@mail.beehiiv.com OR email.reuters.com) newer_than:2d" --max 8`
+  - Skip welcome, verification, or sign-up confirmation emails.
+  - Keep raw English email content strictly in memory; publish only original Chinese synthesis with source attribution.
+- **Optional gap-fill / fallback (1–2 searches)**:
+  - If a major U.S. late-session or post-close catalyst happened after the newsletters were sent (e.g., Fed decision, mega-cap earnings), or if Gmail has no fresh issue for the trading day, run 1–2 focused searches against tier-1 sources (Reuters, Bloomberg, WSJ, FT, CNBC, official releases) so the briefing stays aligned with the latest U.S. close.
 
-## 3. Editorial Standard (Reuters *Morning Bid* Style)
-- **One Thesis, Ruthless Selection**: Identify the single core pricing tension or anomaly driving the tape (why a key level held/broke, or where money diverged beneath index headlines). Drop every asset, sector or stock that merely drifted or did not serve that main story—the quote table already shows the numbers. If no single major catalyst drove the session, state plainly: `无单一重大新增催化，由仓位轮动/观望即将公布的数据驱动。`
-- **Voice & Length**: Keep `view` to **500–700 Chinese characters total** across the 3 paragraphs. Write like a veteran trading-desk columnist drafting a morning memo: calm, plain, causal, natural sentence rhythm, at most 2–3 intuitive anchor numbers per paragraph. Zero sell-side jargon, zero first-person hedging, zero forced parallel slogans, zero statistical-window or engineering disclaimers in prose.
-- **`view` (array of 3 Chinese strings, keeping exact prefixes)**:
-  - `市场指数与板块：` Explain what actually drove the session (from overseas hours through NY close/post-close) and where money truly went beneath index headlines (breadth/rotation + only the 1–2 sectors or stocks with verified catalysts).
-  - `宏观资产（美股时段）：` Connect the macro/policy trigger → Fed expectations & Treasury yields → only the 1–2 cross-asset ripples that mattered. Explain why key levels held or broke rather than calling the roll of every asset.
-  - `看法和观点：` Zero recap of paragraphs 1–2. Pinpoint what market consensus or habit yesterday's move just broke (or confirmed), the sharpest contradiction in current pricing, and the 1–2 decisive tests over the next 1–3 days (Beijing time) with clear directional stakes.
-- **`verdict`**: One plain, crisp sentence (≤55 Chinese characters): `昨日属于：[核心主线]的一天，[真实资金格局]，[下一个决胜关口]。`
-
+## 3. Editorial Standard (Axios Spine + Multi-Newsletter Synthesis)
+- **Use Axios as the structural spine**: Follow Axios Markets / Macro's natural Smart Brevity flow—organize by today's genuinely important topics (typically 1–3 items) rather than forcing fixed boilerplate slots or a rigid word count.
+- **Weave in the other newsletters seamlessly**:
+  - Anchor the latest U.S. close, late-session moves, and cross-market reaction with **Reuters Morning Bid (Asia / US)** so prose matches the Yahoo closing quote table.
+  - Weave standout statistics, historical comparisons, or sharp angles from **Opening Bell Daily** directly into the relevant topic where they add value.
+  - Synthesize by topic—never write "Reuters said…, Axios said…, Opening Bell said…".
+- **Scannable Chinese output**:
+  - `verdict`: One crisp top-banner sentence capturing the session's core tone and driver.
+  - `briefing.items`: Array of 1–3 topic blocks, each containing:
+    - `title`: Direct, concrete Chinese topic headline.
+    - `lead`: 1–2 plain sentences stating what happened.
+    - `bullets`: 2–4 concise points `{ label, text }`, choosing natural content-driven bold lead-ins (`为什么重要`, `关键数字`, `背后逻辑`, `市场分歧`, `接下来看`, etc.) strictly based on what the newsletters actually contain—never pad or invent empty slots.
+  - `briefing.sources`: Clean list of source names actually used (e.g., `["Axios Markets", "Reuters Morning Bid", "Opening Bell Daily"]`).

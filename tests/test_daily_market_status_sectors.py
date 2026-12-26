@@ -81,7 +81,16 @@ class DailyMarketStatusSectorTests(unittest.TestCase):
 
     def test_daily_briefing_skill_is_compact_and_research_focused(self):
         skill = (ROOT / ".agents/skills/cloud-daily-briefing-publisher/SKILL.md").read_text()
-        for phrase in ("2–3 focused searches", "Search 1:", "Search 2:", "Search 3:", "市场指数与板块", "宏观资产（美股时段）", "看法和观点", "market-briefing-commentary.json"):
+        for phrase in (
+            "gmail readonly read",
+            "markets@axios.com",
+            "macro@axios.com",
+            "opening-bell@mail.beehiiv.com",
+            "email.reuters.com",
+            "Axios",
+            "briefing.items",
+            "market-briefing-commentary.json",
+        ):
             self.assertIn(phrase, skill)
 
     def test_daily_briefing_publisher_is_lean_website_only(self):

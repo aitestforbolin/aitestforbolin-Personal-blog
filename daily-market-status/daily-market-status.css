@@ -987,3 +987,118 @@
     text-align: left;
   }
 }
+
+/* Top verdict banner, zero-axis diverging sector bars, and Axios Smart Brevity cards */
+.verdict.verdict-banner {
+  max-width: none;
+  margin: 0 0 8px;
+  padding: 15px 20px;
+  border-left: 3px solid var(--accent-dark);
+  border-radius: 0 8px 8px 0;
+  background: #f3f0e9;
+  color: var(--brief-ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+.sector-row {
+  grid-template-columns: minmax(76px, auto) minmax(56px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.sector-bar-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: #eceae2;
+  overflow: hidden;
+}
+
+.sector-bar-axis {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: #cfc9bc;
+}
+
+.sector-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 2px;
+  border-radius: 2px;
+}
+
+.sector-bar-fill.is-up {
+  background: var(--brief-positive);
+}
+
+.sector-bar-fill.is-down {
+  background: var(--brief-negative);
+}
+
+.sector-bar-fill.is-flat {
+  background: transparent;
+}
+
+.briefing-item {
+  padding: 20px 24px;
+  border: 1px solid #e8e5dd;
+  border-radius: 10px;
+  background: #f8f7f3;
+}
+
+.briefing-item-title {
+  margin: 0 0 8px;
+  color: var(--brief-ink);
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+
+.briefing-item-lead {
+  margin: 0 0 12px;
+  color: #393a36;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.briefing-bullets {
+  margin: 0;
+  padding: 0 0 0 18px;
+  display: grid;
+  gap: 8px;
+  color: #393a36;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.briefing-bullets li::marker {
+  color: var(--accent-dark);
+}
+
+.briefing-bullet-label {
+  color: var(--brief-ink);
+  font-weight: 650;
+}
+
+@media (max-width: 620px) {
+  .verdict.verdict-banner {
+    padding: 13px 15px;
+    font-size: 15px;
+  }
+
+  .briefing-item {
+    padding: 16px 17px;
+  }
+
+  .briefing-item-title {
+    font-size: 17px;
+  }
+}
+

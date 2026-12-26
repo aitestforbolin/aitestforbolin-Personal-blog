@@ -53,6 +53,12 @@
   }
 
   function sectorGroups(markets) {
+    const allMoves = sectors
+      .flatMap(([, group]) => group.map(([id]) => markets.get(id)?.changePercent))
+      .filter(Number.isFinite)
+      .map((move) => Math.abs(move));
+    const maxAbs = Math.max(1, ...allMoves);
+
     return sectors.map(([title, group]) => {
       const rows = group.map(([id, label]) => ({
         id,
@@ -72,8 +78,21 @@
 
       const items = rows.map(({id, label, move}) => {
         const prominent = Number.isFinite(move) && Math.abs(move) >= 2 ? " is-prominent" : "";
+        const widthPct = Number.isFinite(move) ? Math.min(50, (Math.abs(move) / maxAbs) * 50) : 0;
+        const barTone = tone(move);
+        const barStyle = barTone === "up"
+          ? 'left:50%;width:' + widthPct.toFixed(1) + '%'
+          : barTone === "down"
+            ? 'right:50%;width:' + widthPct.toFixed(1) + '%'
+            : 'left:50%;width:0%';
+
         return '<div class="sector-row"><dt title="' + escapeHtml(id) + '">' +
-          escapeHtml(label) + '</dt><dd class="sector-pill is-' + tone(move) + prominent + '">' +
+          escapeHtml(label) + '</dt>' +
+          '<div class="sector-bar-track" aria-hidden="true">' +
+          '<span class="sector-bar-axis"></span>' +
+          '<span class="sector-bar-fill is-' + barTone + '" style="' + barStyle + '"></span>' +
+          '</div>' +
+          '<dd class="sector-pill is-' + barTone + prominent + '">' +
           change(move) + '</dd></div>';
       }).join("");
 
@@ -83,8 +102,38 @@
     }).join("");
   }
 
+  function renderCommentary(snapshot) {
+    const items = snapshot.briefing?.items;
+    if (Array.isArray(items) && items.length) {
+      return items.map((item) => {
+        const title = clean(item.title);
+        const lead = clean(item.lead);
+        const bullets = Array.isArray(item.bullets) ? item.bullets : [];
+        const bulletHtml = bullets.map((bullet) => {
+          const label = clean(bullet.label);
+          const text = clean(bullet.text);
+          if (!label && !text) return "";
+          const prefix = label ? '<strong class="briefing-bullet-label">' + escapeHtml(label) + '：</strong>' : "";
+          return "<li>" + prefix + escapeHtml(text) + "</li>";
+        }).filter(Boolean).join("");
+
+        return '<article class="briefing-item">' +
+          (title ? '<h3 class="briefing-item-title">' + escapeHtml(title) + "</h3>" : "") +
+          (lead ? '<p class="briefing-item-lead">' + escapeHtml(lead) + "</p>" : "") +
+          (bulletHtml ? '<ul class="briefing-bullets">' + bulletHtml + "</ul>" : "") +
+          "</article>";
+      }).join("");
+    }
+    return (snapshot.view || []).map((text) =>
+      "<p>" + escapeHtml(text) + "</p>").join("");
+  }
+
   function buildPlainText(snapshot, markets) {
-    const lines = ["每日市场早报｜" + publishedDate(snapshot), "", "01｜市场指数与板块"];
+    const lines = ["每日市场早报｜" + publishedDate(snapshot)];
+    const verdict = clean(snapshot.verdict);
+    if (verdict) lines.push("", verdict);
+
+    lines.push("", "01｜市场指数与板块");
     const available = core.filter(([id]) => markets.has(id));
     if (available.length) {
       lines.push("", "▍核心指数");
@@ -99,8 +148,25 @@
       lines.push("• " + group + "｜" + readings.join(" · "));
     }
     lines.push("", "02｜看法和观点");
-    for (const paragraph of [...(snapshot.view || []), snapshot.verdict].map(clean).filter(Boolean)) {
-      lines.push("", paragraph);
+    const briefingItems = snapshot.briefing?.items;
+    if (Array.isArray(briefingItems) && briefingItems.length) {
+      for (const item of briefingItems) {
+        const title = clean(item.title);
+        const lead = clean(item.lead);
+        if (title) lines.push("", "▍" + title);
+        if (lead) lines.push(lead);
+        for (const bullet of item.bullets || []) {
+          const label = clean(bullet.label);
+          const text = clean(bullet.text);
+          if (label || text) lines.push("• " + (label ? label + "：" : "") + text);
+        }
+      }
+      const sources = (snapshot.briefing?.sources || []).map(clean).filter(Boolean);
+      if (sources.length) lines.push("", "参考信源：" + sources.join(" · "));
+    } else {
+      for (const paragraph of (snapshot.view || []).map(clean).filter(Boolean)) {
+        lines.push("", paragraph);
+      }
     }
     return lines.join("\n").trim();
   }
@@ -140,9 +206,21 @@
     query("[data-indices]").innerHTML = coreIndices(markets);
     query("[data-sectors]").innerHTML = sectorGroups(markets);
 
-    query("[data-view]").innerHTML = (snapshot.view || []).map((text) =>
-      "<p>" + escapeHtml(text) + "</p>").join("");
-    query("[data-verdict]").textContent = snapshot.verdict || "";
+    const verdictEl = query("[data-verdict]");
+    const verdict = clean(snapshot.verdict);
+    if (verdictEl) {
+      verdictEl.textContent = verdict;
+      verdictEl.hidden = !verdict;
+    }
+
+    query("[data-view]").innerHTML = renderCommentary(snapshot);
+
+    const sourcesEl = query("[data-sources]");
+    const sources = (snapshot.briefing?.sources || []).map(clean).filter(Boolean);
+    if (sourcesEl) {
+      sourcesEl.textContent = sources.length ? "参考信源：" + sources.join(" · ") : "";
+      sourcesEl.hidden = !sources.length;
+    }
 
     const button = query("[data-copy-body]");
     if (button) {

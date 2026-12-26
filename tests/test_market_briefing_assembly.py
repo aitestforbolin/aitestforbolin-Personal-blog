@@ -77,3 +77,28 @@ class AssemblyTests(unittest.TestCase):
             self.assertEqual(snapshot, archive)
             self.assertEqual(json.loads(status.read_text()), {"status": "failed"})
 
+    def test_structured_briefing_payload_is_preserved(self):
+        structured = {
+            "asOf": "2026-12-24",
+            "previousTradingDate": "2026-12-23",
+            "publishedAt": "2026-12-25T08:30:00+08:00",
+            "verdict": "贸易休战托底买盘扩散，芯片出口限制仍是焦点。",
+            "briefing": {
+                "items": [
+                    {
+                        "title": "买盘扩散但半导体分化",
+                        "lead": "纽交所上涨家数接近下跌家数的四倍，通信领涨而费城半导体收跌。",
+                        "bullets": [
+                            {"label": "为什么重要", "text": "资金开始从单核科技向更广泛板块轮动。"},
+                        ],
+                    }
+                ],
+                "sources": ["Axios Markets", "Reuters Morning Bid", "Opening Bell Daily"],
+            },
+        }
+        result = assemble(structured, {})
+        self.assertEqual(result["briefing"], structured["briefing"])
+        self.assertNotIn("view", result)
+        self.assertEqual(result["verdict"], structured["verdict"])
+
+

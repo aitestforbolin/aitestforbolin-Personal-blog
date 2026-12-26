@@ -10,7 +10,7 @@
     />
     <link rel="stylesheet" href="../styles.css?v=20260728-3" />
     <link rel="stylesheet" href="../editorial-refresh.css?v=20260721-1" />
-    <link rel="stylesheet" href="daily-market-status.css?v=20261203-macro-range-only-6" />
+    <link rel="stylesheet" href="daily-market-status.css?v=20261226-axios-1" />
   </head>
   <body class="briefing-page-body">
     <header class="site-header">
@@ -47,6 +47,8 @@
         </div>
       </header>
 
+      <p class="verdict verdict-banner" data-verdict hidden></p>
+
       <section class="status-section" id="us-equities" aria-labelledby="us-equities-title">
         <header class="section-heading">
           <div class="section-title-lockup">
@@ -64,7 +66,7 @@
             <span class="section-number" aria-hidden="true">02</span>
             <h2 id="us-sectors-title">美股细分板块</h2>
           </div>
-          <p class="briefing-note">按行业分组 · 展示各板块日涨跌幅</p>
+          <p class="briefing-note">按行业分组 · 零轴正负涨跌幅条形图</p>
         </header>
         <div class="sector-groups" data-sectors></div>
       </section>
@@ -75,9 +77,10 @@
             <span class="section-number" aria-hidden="true">03</span>
             <h2 id="view-title">看法和观点</h2>
           </div>
+          <p class="briefing-note">Smart Brevity 提炼 · 快速扫读</p>
         </header>
         <div class="view-copy" data-view></div>
-        <p class="verdict" data-verdict></p>
+        <p class="source-strip" data-sources hidden></p>
       </section>
 
     </main>
@@ -85,6 +88,6 @@
     <footer class="site-footer">
       <p>© 2026 Bolin Brief · Independent notes from Asia / Shanghai.</p>
     </footer>
-    <script src="daily-market-status.js?v=20261226-lean"></script>
+    <script src="daily-market-status.js?v=20261226-axios-1"></script>
   </body>
 </html>

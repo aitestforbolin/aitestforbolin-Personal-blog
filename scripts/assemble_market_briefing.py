@@ -11,11 +11,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 def assemble(comment, packet):
-    """合并 GPT 市场观点与 Yahoo 行情，并检查数据日期。"""
+    """合并市场观点与 Yahoo 行情，并检查数据日期。"""
     date = comment["asOf"]
     previous = comment["previousTradingDate"]
 
-    if not isinstance(comment["view"], list) or not comment["view"]:
+    briefing = comment.get("briefing")
+    has_briefing = (
+        isinstance(briefing, dict)
+        and isinstance(briefing.get("items"), list)
+        and bool(briefing["items"])
+    )
+    view = comment.get("view")
+    has_view = isinstance(view, list) and bool(view)
+
+    if not has_briefing and not has_view:
         raise ValueError("Commentary is missing")
 
     usable = (
@@ -26,21 +35,25 @@ def assemble(comment, packet):
 
     markets = packet.get("markets", []) if usable else []
 
-    # 只保留与 GPT 分析最新交易日及上一交易日均严格一致的美股行情
+    # 只保留与分析最新交易日及上一交易日均严格一致的美股行情
     markets = [
         row for row in markets
         if row.get("priceDate") == date and row.get("previousCloseDate") == previous
     ]
 
-    return {
+    snapshot = {
         "asOf": date,
         "previousTradingDate": previous,
         "publishedAt": comment["publishedAt"],
         "source": "Yahoo Finance",
         "markets": markets,
-        "view": comment["view"],
-        "verdict": comment.get("verdict", "")
+        "verdict": comment.get("verdict", ""),
     }
+    if has_briefing:
+        snapshot["briefing"] = briefing
+    if has_view:
+        snapshot["view"] = view
+    return snapshot
 
 def main():
     """读取两份输入数据，生成早报和历史归档；运行状态由发布工作流写入。"""
