@@ -1,16 +1,11 @@
 #!/usr/bin/env python3
-# 用途：校验 X 写稿的字段和原帖链接，一次生成正文、当日归档和成功状态；邮件只发送、不回写。
+# 用途：校验 X 写稿的字段和原帖链接，一次生成正文与当日归档。
 from __future__ import annotations
 
-import argparse
 from copy import deepcopy
 from datetime import datetime
-from email.message import EmailMessage
 import json
-import os
 from pathlib import Path
-import smtplib
-import ssl
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,95 +80,49 @@ def validate_writing(request, packet):
         require(not actions and not request["homeHighlights"] and all(not c["items"] for c in categories), "empty input cannot produce news or opportunities")
 
 
-# 将写稿结果、采集信息和执行回执组装成网站内容及状态。
-def build_publication(request, packet, receipt, now=None):
+# 将写稿结果与采集信息组装成网站内容。
+def build_publication(request, packet, now=None):
     validate_writing(request, packet)
     now = (now or datetime.now(SHANGHAI)).astimezone(SHANGHAI)
     source_time = datetime.fromisoformat(packet["generatedAt"].replace("Z", "+00:00"))
     require(source_time.tzinfo is not None and source_time.astimezone(SHANGHAI).date() == now.date(), "input packet is not from today in Asia/Shanghai")
-    require(receipt.get("requestId") == request["requestId"], "input status does not match writing request")
-    require(receipt.get("stages", {}).get("collection", {}).get("status") in {"success", "empty_valid"}, "collection did not succeed")
-    require(receipt.get("stages", {}).get("validation", {}).get("status") == "success", "input validation did not succeed")
+    require(packet.get("listsCompleted") == packet.get("listsRequested") and not packet.get("stoppedForBudget"), "input packet collection is incomplete")
     published_at = now.isoformat()
     lineage = deepcopy(packet["executionLineage"])
     lineage.pop("schemaVersion", None)
     lineage["publishedAt"] = published_at
     payload = {
-        "schemaVersion": 2, "status": "success", "reportDate": now.date().isoformat(),
-        "generatedAt": published_at, "sourceGeneratedAt": packet["generatedAt"],
-        "sourcePostCount": len(packet["posts"]), "sourceListCount": packet["listsRequested"],
+        "schemaVersion": 2,
+        "status": "success",
+        "reportDate": now.date().isoformat(),
+        "generatedAt": published_at,
+        "sourceGeneratedAt": packet["generatedAt"],
+        "sourcePostCount": len(packet["posts"]),
+        "sourceListCount": packet["listsRequested"],
         "executionLineage": lineage,
-        "executionStatus": {"collection": receipt["stages"]["collection"]["status"], "validation": "success", "publication": {"status": "success"}},
         **{field: deepcopy(request[field]) for field in CONTENT_FIELDS},
     }
-    status = deepcopy(receipt)
-    status["result"] = "success"
-    status.setdefault("timestamps", {}).update(publishedAt=published_at, completedAt=published_at)
-    status.setdefault("stages", {})["publication"] = {"status": "success", "publishedAt": published_at}
-    # 邮件结果只见于 Actions 日志，不在仓库维护通知状态。
-    status["stages"].pop("notification", None)
-    return payload, status
+    return payload
 
 
-# 校验输入后生成当前简报、当日归档和发布状态。
+# 校验输入后生成当前简报与当日归档。
 def publish(root=ROOT, now=None):
     data = root / "data"
-    payload, status = build_publication(
+    payload = build_publication(
         read_json(data / "x-intelligence-publish-request.json"),
         read_json(data / "x-intelligence-input.json"),
-        read_json(data / "x-intelligence-refresh-status.json"), now,
+        now,
     )
-    # 同一天重发直接替换当天归档；三个文件由 Actions 一次提交。
+    # 同一天重发直接替换当天归档；两个文件由 Actions 一次提交。
     write_json(data / "x-intelligence.json", payload)
     write_json(data / "x-intelligence" / "archive" / f"{payload['reportDate']}.json", payload)
-    write_json(data / "x-intelligence-refresh-status.json", status)
     print(f"Prepared X report {payload['reportDate']}: {payload['sourcePostCount']} posts, {len(payload['actionItems'])} opportunities")
     return payload
 
 
-def notify(result, run_url, root=ROOT):
-    """成功或失败都发邮件；本函数不写文件，也不执行 Git。"""
-    sender = os.getenv("ICLOUD_SMTP_USER", "").strip()
-    password = os.getenv("ICLOUD_APP_PASSWORD", "").strip()
-    recipient = os.getenv("EMAIL_NOTIFY_TO", "").strip()
-    require(all((sender, password, recipient)), "iCloud email secrets are not configured")
-    message = EmailMessage()
-    message["From"], message["To"] = sender, recipient
-    date = datetime.now(SHANGHAI).date().isoformat()
-    if result == "success":
-        payload = read_json(root / "data" / "x-intelligence.json")
-        message["Subject"] = f"X 简报已发布｜{payload['reportDate']}"
-        lines = [f"扫描 {payload['sourcePostCount']} 条帖子，整理 {len(payload['actionItems'])} 个可参与机会。"]
-        lines.extend(f"{c['name']}：{len(c['items'])} 条" for c in payload["categories"])
-        lines.extend(a["title"] for a in payload["actionItems"])
-        lines.append("https://aitestforbolin.github.io/aitestforbolin-Personal-blog/x-intelligence/")
-    else:
-        message["Subject"] = f"X 简报发布失败｜{date}"
-        lines = ["本次 X 简报发布工作流失败，请查看 Workflow 日志。"]
-    message.set_content("\n".join([*lines, "", f"Workflow：{run_url}"]))
-    try:
-        with smtplib.SMTP("smtp.mail.me.com", 587, timeout=30) as smtp:
-            smtp.ehlo()
-            smtp.starttls(context=ssl.create_default_context())
-            smtp.ehlo()
-            smtp.login(sender, password)
-            require(not smtp.send_message(message), "email recipient rejected")
-    except (OSError, smtplib.SMTPException) as exc:
-        raise RuntimeError(f"iCloud SMTP failed ({type(exc).__name__})") from None
-    print(f"X {result} email sent; no repository files changed.")
-
-
-# 根据命令行参数执行发布或发送结果通知。
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--notify", choices=("success", "failure"))
-    parser.add_argument("--run-url", default="")
-    args = parser.parse_args()
     try:
-        if args.notify:
-            notify(args.notify, args.run_url)
-        else:
-            publish()
+        publish()
     except (ValueError, KeyError, TypeError, OSError, RuntimeError) as exc:
         raise SystemExit(f"X publication error: {exc}") from None
 

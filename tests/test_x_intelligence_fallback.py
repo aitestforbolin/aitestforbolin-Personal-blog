@@ -160,36 +160,34 @@ class XFallbackTests(unittest.TestCase):
     def run_main_in_temp(self, replies, fallback="backup-key", old_output=None):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            sources, output, receipt = (root / name for name in ("sources.json", "input.json", "receipt.json"))
+            sources, output = root / "sources.json", root / "input.json"
             sources.write_text(json.dumps({"lists": [SOURCE]}))
             if old_output is not None:
                 output.write_text(old_output)
-            with patch.object(updater, "SOURCES_PATH", sources), patch.object(updater, "OUTPUT_PATH", output), patch.object(updater, "RECEIPT_PATH", receipt), patch.object(updater, "TRIGGER_PATH", root / "trigger.json"), patch.dict(os.environ, {"SOCIALDATA_API_KEY": "primary-key", "TWITTERAPI_IO_API_KEY": fallback, "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ID": "123", "GITHUB_SHA": "a" * 40}), patch.object(providers.requests, "get", side_effect=replies), patch.object(providers.time, "sleep"):
+            caught = None
+            with patch.object(updater, "SOURCES_PATH", sources), patch.object(updater, "OUTPUT_PATH", output), patch.dict(os.environ, {"SOCIALDATA_API_KEY": "primary-key", "TWITTERAPI_IO_API_KEY": fallback, "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ID": "123", "GITHUB_SHA": "a" * 40}), patch.object(providers.requests, "get", side_effect=replies), patch.object(providers.time, "sleep"):
                 try:
                     updater.run_main()
-                except updater.SourceFetchError:
-                    pass
-            return output.read_text() if output.exists() else None, json.loads(receipt.read_text())
+                except updater.SourceFetchError as exc:
+                    caught = exc
+            return output.read_text() if output.exists() else None, caught
 
-    def test_fallback_success_packet_and_receipt_are_usable_for_writing(self):
-        text, receipt = self.run_main_in_temp([response({}, 401), response(backup_page())])
+    def test_fallback_success_packet_is_usable_for_writing(self):
+        text, caught = self.run_main_in_temp([response({}, 401), response(backup_page())])
+        self.assertIsNone(caught)
         packet = json.loads(text)
         self.assertEqual(packet["schemaVersion"], 1)
         self.assertEqual(packet["source"], "TwitterAPI.io X List Tweets")
         self.assertEqual(packet["listsCompleted"], packet["listsRequested"])
         self.assertEqual(packet["stats"]["uniqueTweetsInWindow"], len(packet["posts"]))
-        self.assertEqual(packet["executionLineage"]["requestId"], receipt["requestId"])
-        self.assertEqual(receipt["stages"]["collection"]["status"], "success")
-        self.assertEqual(receipt["stages"]["validation"]["status"], "success")
-        self.assertEqual(receipt["stages"]["collection"]["details"]["providerAttempts"][0]["httpStatus"], 401)
+        self.assertEqual(packet["executionLineage"]["requestId"], "manual-123")
+        self.assertEqual(packet["providerAttempts"][0]["httpStatus"], 401)
 
-    def test_failure_keeps_previous_input_and_persists_both_errors(self):
-        text, receipt = self.run_main_in_temp([response({}, 401), response({}, 403)], old_output="previous valid packet")
+    def test_failure_keeps_previous_input_and_preserves_both_errors(self):
+        text, caught = self.run_main_in_temp([response({}, 401), response({}, 403)], old_output="previous valid packet")
         self.assertEqual(text, "previous valid packet")
-        self.assertEqual(receipt["stages"]["collection"]["status"], "fetch_failed")
-        attempts = receipt["stages"]["collection"]["details"]["providerAttempts"]
-        self.assertEqual([a["httpStatus"] for a in attempts], [401, 403])
-        self.assertEqual(receipt["stages"]["validation"]["status"], "not_run")
+        self.assertIsNotNone(caught)
+        self.assertEqual([a["httpStatus"] for a in caught.provider_attempts], [401, 403])
 
 
 if __name__ == "__main__":

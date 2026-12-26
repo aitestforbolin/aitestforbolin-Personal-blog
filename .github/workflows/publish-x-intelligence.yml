@@ -1,4 +1,4 @@
-# 用途：一次提交 X 正文、归档和状态，等待统一 Pages 部署成功后发送邮件。
+# 用途：一次提交 X 正文与当日归档，并触发统一 Pages 部署。
 name: Publish X intelligence
 # 配置此工作流接受的触发方式和输入参数。
 on:
@@ -11,7 +11,7 @@ on:
 permissions:
   contents: write
   actions: write
-# 同栏目请求依次处理，避免写入和通知互相覆盖。
+# 同栏目请求依次处理，避免写入互相覆盖。
 concurrency:
   group: x-intelligence-publication
   cancel-in-progress: false
@@ -30,16 +30,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      # 校验写稿输入，生成 X 正文、归档和发布状态。
+      # 校验写稿输入，生成 X 正文与当日归档。
       - name: Validate and generate X report
         run: python scripts/publish_x_intelligence.py
-      # 将正文、当日归档与状态作为一次提交推送到 main。
-      - name: Commit and push report, archive and status once
+      # 将正文与当日归档作为一次提交推送到 main。
+      - name: Commit and push report and archive once
         id: commit
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- data/x-intelligence.json data/x-intelligence/archive data/x-intelligence-refresh-status.json
+          git add -- data/x-intelligence.json data/x-intelligence/archive
           if ! git diff --cached --quiet; then
             git commit -m "Publish X intelligence"
           fi
@@ -49,22 +49,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/deploy_pages.py
-      # 工作流成功后发送发布完成邮件。
-      - name: Send success email
-        if: success()
-        env:
-          ICLOUD_SMTP_USER: ${{ secrets.ICLOUD_SMTP_USER }}
-          ICLOUD_APP_PASSWORD: ${{ secrets.ICLOUD_APP_PASSWORD }}
-          EMAIL_NOTIFY_TO: ${{ secrets.EMAIL_NOTIFY_TO }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python scripts/publish_x_intelligence.py --notify success --run-url "$RUN_URL"
-      # 工作流失败后发送异常通知邮件。
-      - name: Send failure email
-        if: failure()
-        env:
-          ICLOUD_SMTP_USER: ${{ secrets.ICLOUD_SMTP_USER }}
-          ICLOUD_APP_PASSWORD: ${{ secrets.ICLOUD_APP_PASSWORD }}
-          EMAIL_NOTIFY_TO: ${{ secrets.EMAIL_NOTIFY_TO }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python scripts/publish_x_intelligence.py --notify failure --run-url "$RUN_URL"
-

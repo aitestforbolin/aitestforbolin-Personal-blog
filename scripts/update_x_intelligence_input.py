@@ -3,40 +3,32 @@
 import json
 import os
 import sys
+import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
 try:
     from scripts.x_intelligence_providers import LABELS, PRICES, SourceFetchError, parse_dt, request_page
-    from scripts.execution_receipt import (
-        lineage_for_payload,
-        new_receipt,
-        set_collection,
-        set_validation,
-        trigger_context,
-        utc_now,
-        validate_receipt,
-        write_json_atomic,
-    )
 except ModuleNotFoundError:  # 兼容直接运行：python scripts/update_x_intelligence_input.py
     from x_intelligence_providers import LABELS, PRICES, SourceFetchError, parse_dt, request_page
-    from execution_receipt import (
-        lineage_for_payload,
-        new_receipt,
-        set_collection,
-        set_validation,
-        trigger_context,
-        utc_now,
-        validate_receipt,
-        write_json_atomic,
-    )
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES_PATH = ROOT / "data" / "x-intelligence-sources.json"       # 列表配置文件
-OUTPUT_PATH = ROOT / "data" / "x-intelligence-input.json"          # 输出的去重帖子包
-TRIGGER_PATH = ROOT / "data" / "x-intelligence-trigger.json"       # 兼容历史回执上下文（workflow_dispatch 下不强依赖）
-RECEIPT_PATH = ROOT / "data" / "x-intelligence-refresh-status.json"  # 执行状态回执文件
+SOURCES_PATH = ROOT / "data" / "x-intelligence-sources.json"  # 列表配置文件
+OUTPUT_PATH = ROOT / "data" / "x-intelligence-input.json"     # 输出的去重帖子包
+
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def write_json_atomic(path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as handle:
+        handle.write(rendered)
+        temporary_path = Path(handle.name)
+    os.replace(temporary_path, path)
 
 
 def get_page(api_key, list_id, cursor=None, on_response=None):
@@ -239,21 +231,34 @@ def normalize(tweet, list_name, list_id):
     }
 
 
+def build_lineage(started_at, source_checked_at, source_updated_at, completed_at):
+    """生成轻量执行血缘信息，保持与写稿 Skill 的 executionLineage.requestId 协议兼容。"""
+    run_id = os.environ.get("GITHUB_RUN_ID", "").strip()
+    request_id = f"manual-{run_id}" if run_id else f"local-x-intelligence-{started_at}"
+    scheduled_at = os.environ.get("SCHEDULED_AT", "").strip() or None
+    return {
+        "runId": f"x-intelligence:{request_id}",
+        "requestId": request_id,
+        "triggerSha": os.environ.get("GITHUB_SHA") or None,
+        "githubRunId": int(run_id) if run_id.isdigit() else None,
+        "scheduledAt": scheduled_at,
+        "startedAt": started_at,
+        "sourceCheckedAt": source_checked_at,
+        "sourceUpdatedAt": source_updated_at,
+        "completedAt": completed_at,
+    }
+
+
 def main():
     """
     核心采集主流程：
-    1. 初始化执行回执（receipt）并读取环境变量（API Key、预算上限 0.50U、防死循环页数上限 50、时间窗口 24h）；
+    1. 读取环境变量（API Key、预算上限 0.50U、防死循环页数上限 50、时间窗口 24h）；
     2. 读取 x-intelligence-sources.json 中的列表配置（至少 1 个）；
     3. 逐个列表翻页拉取推文，遇到超出时间窗口、无下一页、cursor 重复或触及预算上限时停止；
     4. 按 tweet_id 全局去重、过滤掉窗口外旧帖，并按发布时间倒序排列；
-    5. 统计成本与内容构成，原子写入输入包（x-intelligence-input.json）与成功回执。
+    5. 统计成本与内容构成，原子写入输入包（x-intelligence-input.json）。
     """
-    # 先保存运行中的初始回执，使后续失败也能追踪本次请求。
     started_at = utc_now()
-    context = trigger_context(TRIGGER_PATH, "x-intelligence")
-    receipt = new_receipt("x-intelligence", context, started_at)
-    write_json_atomic(RECEIPT_PATH, receipt)
-
     api_key = os.environ.get("SOCIALDATA_API_KEY", "").strip()
     fallback_key = os.environ.get("TWITTERAPI_IO_API_KEY", "").strip()
 
@@ -299,31 +304,11 @@ def main():
             posts.append(row)
     posts.sort(key=lambda item: parse_dt(item["created_at"]), reverse=True)
 
-    # 计算来源最新时间并填写采集和校验阶段的回执。
     source_checked_at = utc_now()
     source_dates = [parse_dt(row.get("created_at")) for row in posts]
     source_dates = [value for value in source_dates if value is not None]
     source_updated_at = max(source_dates).isoformat() if source_dates else None
     completed_at = utc_now()
-    collection_status = "empty_valid" if not posts else "success"
-    set_collection(
-        receipt,
-        collection_status,
-        source_checked_at=source_checked_at,
-        source_updated_at=source_updated_at,
-        completed_at=completed_at,
-        details={
-            "listsRequested": len(lists),
-            "listsCompleted": len(per_list),
-            "postCount": len(posts),
-            "providersUsed": list(dict.fromkeys(item["provider"] for item in per_list)),
-            "providerAttempts": attempts,
-            "providerUsage": usage.providers,
-            "estimatedCostUsd": round(usage.cost, 6),
-        },
-    )
-    set_validation(receipt, "success", completed_at=completed_at)
-    validate_receipt(receipt)
 
     # 汇总帖子、成本、内容统计和执行来源，生成输入包。
     output = {
@@ -351,12 +336,11 @@ def main():
         },
         "perList": per_list,
         "posts": posts,
-        "executionLineage": lineage_for_payload(receipt),
+        "executionLineage": build_lineage(started_at, source_checked_at, source_updated_at, completed_at),
     }
 
-    # 原子保存输入包及回执，避免文件只写入一部分。
+    # 原子保存输入包，避免文件只写入一部分；失败时不覆写旧输入包。
     write_json_atomic(OUTPUT_PATH, output)
-    write_json_atomic(RECEIPT_PATH, receipt)
     print(json.dumps({
         "listsCompleted": len(per_list),
         "posts": len(posts),
@@ -366,46 +350,10 @@ def main():
 
 
 def run_main():
-    """
-    外层异常兜底入口：
-    调用 main()，一旦中途抛出任何异常，自动把错误类型、HTTP 状态码和报错摘要
-    持久化写入执行回执（x-intelligence-refresh-status.json），方便前端面板展示失败原因，随后重新抛出异常让 GitHub Actions 标红。
-    """
+    """外层异常入口：打印错误摘要并让 GitHub Actions 标红告警，不破坏已有有效输入包。"""
     try:
         main()
     except Exception as exc:
-        try:
-            context = trigger_context(TRIGGER_PATH, "x-intelligence")
-            existing = None
-            if RECEIPT_PATH.exists():
-                existing = json.loads(RECEIPT_PATH.read_text(encoding="utf-8"))
-            receipt = existing if isinstance(existing, dict) else new_receipt(
-                "x-intelligence", context, utc_now()
-            )
-            completed_at = utc_now()
-            http_status = getattr(exc, "http_status", None)
-            missing_credentials = str(exc).startswith(("Missing ", "No X API credentials"))
-            is_fetch_failure = isinstance(exc, SourceFetchError) or missing_credentials
-            failure_status = "fetch_failed" if is_fetch_failure else "failed"
-            error_code = "http_404" if http_status == 404 else failure_status
-            set_collection(
-                receipt,
-                failure_status,
-                source_checked_at=None if missing_credentials else completed_at,
-                source_updated_at=None,
-                completed_at=completed_at,
-                details={
-                    "errorCode": error_code,
-                    "httpStatus": http_status,
-                    "message": str(exc)[:500],
-                    "providerAttempts": getattr(exc, "provider_attempts", []),
-                    "providerUsage": getattr(exc, "usage", {}),
-                },
-            )
-            validate_receipt(receipt)
-            write_json_atomic(RECEIPT_PATH, receipt)
-        except Exception as receipt_exc:
-            print("::error::Could not persist failure receipt: %s" % receipt_exc, file=sys.stderr)
         print("::error::%s" % exc, file=sys.stderr)
         raise
 

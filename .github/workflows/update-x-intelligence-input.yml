@@ -1,4 +1,4 @@
-# 用途：采集配置的 X 列表近期帖子，校验后保存情报输入包和执行回执。
+# 用途：采集配置的 X 列表近期帖子，校验后保存情报输入包。
 name: Update X intelligence input
 
 # 触发方式：仅支持手动点击或外部（如 Cloudflare Cron）通过 API 触发。
@@ -14,7 +14,7 @@ on:
         required: false
         default: "manual"
       force:
-        description: "强制重跑（忽略当天已有成功回执）"
+        description: "强制重跑（忽略当天已有成功采集包）"
         type: boolean
         required: false
         default: false
@@ -40,7 +40,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # 步骤 1.5：拉取最新 main 并检查当天（北京时间）是否已有成功采集回执，避免重复调用付费 API。
+      # 步骤 1.5：拉取最新 main 并检查当天（北京时间）是否已有完整采集包，避免重复调用付费 API。
       - name: Check same-day completion guard
         id: dedup
         env:
@@ -49,7 +49,7 @@ jobs:
           TRIGGER_SOURCE: ${{ inputs.trigger_source }}
         run: |
           git fetch origin main
-          git checkout origin/main -- data/x-intelligence-refresh-status.json || true
+          git checkout origin/main -- data/x-intelligence-input.json || true
           python3 - <<'PY'
           import datetime as dt
           import json
@@ -65,24 +65,23 @@ jobs:
           print(f"Trigger source={source}, scheduled_at={scheduled_at or '(empty)'}, force={force}, today(CST)={today}")
 
           skip = False
-          receipt_path = Path("data/x-intelligence-refresh-status.json")
-          if not force and receipt_path.exists():
+          input_path = Path("data/x-intelligence-input.json")
+          if not force and input_path.exists():
               try:
-                  receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
-                  stages = receipt.get("stages") or {}
-                  col = stages.get("collection") or {}
-                  val = stages.get("validation") or {}
-                  ts = col.get("completedAt") or receipt.get("updatedAt") or receipt.get("startedAt") or ""
-                  receipt_day = dt.datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(tz).date().isoformat() if ts else ""
+                  packet = json.loads(input_path.read_text(encoding="utf-8"))
+                  ts = packet.get("generatedAt") or ""
+                  packet_day = dt.datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(tz).date().isoformat() if ts else ""
                   if (
-                      receipt_day == today
-                      and col.get("status") in {"success", "empty_valid"}
-                      and val.get("status") == "success"
+                      packet_day == today
+                      and packet.get("listsRequested", 0) >= 1
+                      and packet.get("listsCompleted") == packet.get("listsRequested")
+                      and packet.get("stoppedForBudget") is False
                   ):
-                      print(f"Already completed for {today} (requestId={receipt.get('requestId')}); skipping duplicate paid API run.")
+                      rid = (packet.get("executionLineage") or {}).get("requestId")
+                      print(f"Already completed for {today} (requestId={rid}); skipping duplicate paid API run.")
                       skip = True
               except Exception as exc:
-                  print(f"Could not parse existing receipt ({exc}); proceeding with collection.")
+                  print(f"Could not parse existing input packet ({exc}); proceeding with collection.")
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"skip={'true' if skip else 'false'}\n")
@@ -100,18 +99,16 @@ jobs:
         if: steps.dedup.outputs.skip != 'true'
         run: pip install requests
 
-      # 步骤 4：预编译检查回执模块与采集脚本，提前拦截语法错误。
+      # 步骤 4：预编译检查与离线单测，提前拦截回归。
       - name: Validate collector
         if: steps.dedup.outputs.skip != 'true'
         run: |
-          python -m py_compile scripts/execution_receipt.py scripts/x_intelligence_providers.py scripts/update_x_intelligence_input.py
+          python -m py_compile scripts/x_intelligence_providers.py scripts/update_x_intelligence_input.py
           python -m unittest discover -s tests -p 'test_x_intelligence*.py'
 
-      # 步骤 5：注入 API 密钥与预算/时间窗口参数并运行采集脚本（允许单步报错，确保后续能落盘失败回执）。
+      # 步骤 5：注入 API 密钥与预算/时间窗口参数并运行采集脚本（失败时保留旧素材并直接标红告警）。
       - name: Fetch X Lists
-        id: collect
         if: steps.dedup.outputs.skip != 'true'
-        continue-on-error: true
         env:
           SOCIALDATA_API_KEY: ${{ secrets.SOCIALDATA_API_KEY }}
           TWITTERAPI_IO_API_KEY: ${{ secrets.TWITTERAPI_IO_API_KEY }}
@@ -120,17 +117,14 @@ jobs:
           X_INTELLIGENCE_MAX_PAGES: "50"
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_RUN_ID: ${{ github.run_id }}
-          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
           GITHUB_SHA: ${{ github.sha }}
           SCHEDULED_AT: ${{ inputs.scheduled_at }}
           TRIGGER_SOURCE: ${{ inputs.trigger_source }}
         run: python scripts/update_x_intelligence_input.py
 
-      # 步骤 6：采集成功后，校验输出数据包与状态回执的格式、数量及血缘 ID 是否一致。
+      # 步骤 6：校验输出数据包格式、完整性与血缘 ID。
       - name: Validate canonical input JSON
-        id: validate
-        continue-on-error: true
-        if: steps.dedup.outputs.skip != 'true' && steps.collect.outcome == 'success'
+        if: steps.dedup.outputs.skip != 'true'
         run: |
           python -m json.tool data/x-intelligence-input.json >/dev/null
           python - <<'PY'
@@ -143,44 +137,19 @@ jobs:
           assert payload["listsCompleted"] == payload["listsRequested"]
           assert payload["stoppedForBudget"] is False
           assert payload["stats"]["uniqueTweetsInWindow"] == len(payload["posts"])
-
-          receipt = json.loads(Path("data/x-intelligence-refresh-status.json").read_text())
-          lineage = payload["executionLineage"]
-          assert receipt["schemaVersion"] == 2
-          assert lineage["requestId"] == receipt["requestId"]
-          assert lineage["triggerSha"] == receipt["lineage"]["triggerSha"]
-          assert receipt["stages"]["collection"]["status"] in {"success", "empty_valid"}
-          assert receipt["stages"]["validation"]["status"] == "success"
+          assert payload["executionLineage"]["requestId"]
           print("validated", len(payload["posts"]), "posts")
           PY
 
-      # 步骤 7：如果上一步 JSON 校验失败，将校验失败的原因写入状态回执文件。
-      - name: Record validation failure
-        if: steps.dedup.outputs.skip != 'true' && steps.validate.outcome == 'failure'
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          from scripts.execution_receipt import set_validation, utc_now, validate_receipt, write_json_atomic
-          path = Path("data/x-intelligence-refresh-status.json")
-          receipt = json.loads(path.read_text(encoding="utf-8"))
-          set_validation(receipt, "failed", completed_at=utc_now(), reason="workflow contract validation failed")
-          validate_receipt(receipt)
-          write_json_atomic(path, receipt)
-          PY
-
-      # 步骤 8：无论成功或失败（只要未被取消），都把最新状态回执及校验通过的数据包提交并推送到 main 分支，遇冲突自动重试 3 次。
-      - name: Commit X input and execution receipt
-        if: always() && steps.dedup.outputs.skip != 'true' && steps.collect.outcome != 'cancelled'
+      # 步骤 7：把校验通过的数据包提交并推送到 main 分支，遇冲突自动重试 3 次。
+      - name: Commit X input packet
+        if: steps.dedup.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/x-intelligence-refresh-status.json
-          if [ "${{ steps.collect.outcome }}" = "success" ] && [ "${{ steps.validate.outcome }}" = "success" ]; then
-            git add data/x-intelligence-input.json
-          fi
+          git add data/x-intelligence-input.json
           if git diff --cached --quiet; then
-            echo "X intelligence input and execution receipt are already current."
+            echo "X intelligence input is already current."
             exit 0
           fi
           git commit -m "Record X intelligence execution"
@@ -193,11 +162,4 @@ jobs:
             sleep $((attempt * 5))
           done
           echo "::error::Could not push X intelligence input after 3 attempts."
-          exit 1
-
-      # 步骤 9：如果采集或校验任一环节失败，在提交完失败回执后主动报错退出，让 GitHub Actions 标红告警。
-      - name: Fail workflow when collection failed
-        if: always() && steps.dedup.outputs.skip != 'true' && (steps.collect.outcome != 'success' || steps.validate.outcome != 'success')
-        run: |
-          echo "::error::X intelligence collection or validation failed; failure receipt was preserved."
           exit 1
