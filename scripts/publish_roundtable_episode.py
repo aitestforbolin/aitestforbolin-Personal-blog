@@ -278,12 +278,52 @@ def build_extraction_audit(packet, req, audio_seconds):
     }
 
 
+GAP_SAME_TOPIC_SEC = 0.25
+GAP_NEW_TOPIC_SEC = 0.65
+GAP_NEW_SECTION_SEC = 1.20
+
+
+def build_turn_group_map(coverage_groups: list[dict] | None) -> dict[int, set[int]]:
+    """Map each dialogue turn index to the set of covered coverageGroup indices it belongs to."""
+    turn_groups: dict[int, set[int]] = {}
+    for g_idx, group in enumerate(coverage_groups or []):
+        if not isinstance(group, dict) or group.get("status") != "covered":
+            continue
+        for t_idx in group.get("turnIndices") or []:
+            if isinstance(t_idx, int):
+                turn_groups.setdefault(t_idx, set()).add(g_idx)
+    return turn_groups
+
+
+def compute_turn_gap_seconds(
+    dialogue: list[dict],
+    idx: int,
+    turn_groups: dict[int, set[int]] | None = None,
+) -> float:
+    """Compute silence gap after turn `idx`: 1.20s across sections, 0.65s across topics, 0.25s within same topic."""
+    if idx < 0 or idx >= len(dialogue) - 1:
+        return 0.0
+    cur_sec = (dialogue[idx].get("section") or "").strip()
+    nxt_sec = (dialogue[idx + 1].get("section") or "").strip()
+    if cur_sec != nxt_sec:
+        return GAP_NEW_SECTION_SEC
+    if turn_groups:
+        cur_groups = turn_groups.get(idx)
+        nxt_groups = turn_groups.get(idx + 1)
+        if cur_groups and nxt_groups and (cur_groups & nxt_groups):
+            return GAP_SAME_TOPIC_SEC
+        if cur_groups or nxt_groups:
+            return GAP_NEW_TOPIC_SEC
+    return GAP_SAME_TOPIC_SEC
+
+
 # 并发合成各段对白，计算时间轴并拼接成整期 MP3。
 async def synthesize_episode_mp3(
     dialogue: list[dict],
     cast_cfg: dict,
     out_mp3: Path,
     concurrency: int = 5,
+    coverage_groups: list[dict] | None = None,
 ) -> tuple[list[dict], float]:
     import edge_tts
 
@@ -317,17 +357,25 @@ async def synthesize_episode_mp3(
         results = await asyncio.gather(*tasks)
         results.sort(key=lambda x: x[0])
 
-        # 生成段间静音，使对白切换时保留短暂停顿。
-        gap_mp3 = tmpdir / "gap.mp3"
-        subprocess.run(
-            [
-                "ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono",
-                "-t", "0.14", "-q:a", "4", str(gap_mp3),
-            ],
-            check=True,
-            capture_output=True,
-        )
+        # 生成三级静音片段：同议题接力 0.25s、同板块换题 0.65s、跨大板块 1.20s。
+        gap_files: dict[float, Path] = {}
+        for label, sec in (
+            ("same", GAP_SAME_TOPIC_SEC),
+            ("topic", GAP_NEW_TOPIC_SEC),
+            ("section", GAP_NEW_SECTION_SEC),
+        ):
+            gap_path = tmpdir / f"gap_{label}.mp3"
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono",
+                    "-t", f"{sec:.2f}", "-q:a", "4", str(gap_path),
+                ],
+                check=True,
+                capture_output=True,
+            )
+            gap_files[sec] = gap_path
 
+        turn_groups = build_turn_group_map(coverage_groups)
         timed_dialogue: list[dict] = []
         cum_sec = 0.0
         concat_lines: list[str] = []
@@ -352,8 +400,9 @@ async def synthesize_episode_mp3(
 
             concat_lines.append(f"file '{seg_path}'")
             if i < len(results) - 1:
-                concat_lines.append(f"file '{gap_mp3}'")
-                cum_sec += dur + 0.14
+                gap_sec = compute_turn_gap_seconds(dialogue, i, turn_groups)
+                concat_lines.append(f"file '{gap_files[gap_sec]}'")
+                cum_sec += dur + gap_sec
             else:
                 cum_sec += dur
 
@@ -585,7 +634,14 @@ def main() -> int:
         out_mp3 = out_mp3 / mp3_filename
 
     # 合成完整节目并读取文件大小，供播放和 RSS 使用。
-    timed_dialogue, total_sec = asyncio.run(synthesize_episode_mp3(req["dialogue"], cast_cfg, out_mp3))
+    timed_dialogue, total_sec = asyncio.run(
+        synthesize_episode_mp3(
+            req["dialogue"],
+            cast_cfg,
+            out_mp3,
+            coverage_groups=req.get("coverageGroups"),
+        )
+    )
     audio_bytes = out_mp3.stat().st_size
 
     # 按参数选用测试链接、本地路径或独立音频分支的 CDN 链接。

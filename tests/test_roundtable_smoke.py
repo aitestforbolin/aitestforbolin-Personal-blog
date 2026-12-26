@@ -264,4 +264,26 @@ class CostEstimateTests(unittest.TestCase):
         with patch.object(pub,'MODEL','future-model'):
             self.assertIsNone(pub.estimate_extraction_cost({'calls':[{'service_tier':'flex','usageMetadata':{'prompt_token_count':1000}}]})['estimatedHkd'])
 
+class AudioGapTests(unittest.TestCase):
+    def test_three_tier_dynamic_gaps_and_legacy_fallback(self):
+        dialogue = [
+            {'speaker': 'A', 'section': '国内深度主轴', 'text': '大题上段'},
+            {'speaker': 'B', 'section': '国内深度主轴', 'text': '大题下段'},
+            {'speaker': 'A', 'section': '国内深度主轴', 'text': '同板块新题'},
+            {'speaker': 'B', 'section': '国际速览', 'text': '跨板块首条'},
+        ]
+        groups = [
+            {'itemRefs': ['v:0'], 'status': 'covered', 'turnIndices': [0, 1]},
+            {'itemRefs': ['v:1'], 'status': 'covered', 'turnIndices': [2]},
+            {'itemRefs': ['v:2'], 'status': 'covered', 'turnIndices': [3]},
+        ]
+        tmap = pub.build_turn_group_map(groups)
+        self.assertEqual(pub.compute_turn_gap_seconds(dialogue, 0, tmap), pub.GAP_SAME_TOPIC_SEC)
+        self.assertEqual(pub.compute_turn_gap_seconds(dialogue, 1, tmap), pub.GAP_NEW_TOPIC_SEC)
+        self.assertEqual(pub.compute_turn_gap_seconds(dialogue, 2, tmap), pub.GAP_NEW_SECTION_SEC)
+        self.assertEqual(pub.compute_turn_gap_seconds(dialogue, 3, tmap), 0.0)
+        # Legacy episodes without coverageGroups still pause longer across sections.
+        self.assertEqual(pub.compute_turn_gap_seconds(dialogue, 1, None), pub.GAP_SAME_TOPIC_SEC)
+        self.assertEqual(pub.compute_turn_gap_seconds(dialogue, 2, None), pub.GAP_NEW_SECTION_SEC)
+
 if __name__=='__main__': unittest.main()
