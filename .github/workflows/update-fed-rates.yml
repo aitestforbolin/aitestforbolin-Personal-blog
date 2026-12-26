@@ -1,8 +1,11 @@
-# 用途：手动触发（通过网页按钮或 GitHub Actions workflow_dispatch）采集美联储 SEP 点阵图与 ZQ 联邦基金期货价格，计算 CME FedWatch 概率并发布静态快照。
+# 用途：工作日美股收盘后自动触发（GitHub Actions 原生定时，不占 Cloudflare Cron 额度）或手动触发，采集美联储 SEP 点阵图与 ZQ 期货，计算 CME FedWatch 概率并发布静态快照。
 name: Update Fed SEP and FedWatch rates
 
 on:
   workflow_dispatch:
+  schedule:
+    # UTC 周一至周五 22:15 = 北京时间周二至周六 06:15（美股收盘后）
+    - cron: "15 22 * * 1-5"
 
 permissions:
   contents: write

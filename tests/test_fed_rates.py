@@ -24,9 +24,10 @@ class FedRatesSnapshotTests(unittest.TestCase):
         self.assertGreaterEqual(len(sep["table"]), 5)
         self.assertGreaterEqual(len(sep["dotPlot"]["points"]), 10)
         summary = sep["summary"]
-        self.assertTrue(summary["headline"])
-        self.assertGreaterEqual(len(summary["takeaways"]), 3)
+        self.assertTrue(summary["focusYear"])
+        self.assertGreater(summary["focusMedian"], 0)
         self.assertGreater(summary["longerRunMedian"], 0)
+        self.assertGreater(summary["participants"], 0)
 
     def test_fedwatch_probabilities_sum_near_100(self):
         meetings = self.data["fedwatch"]["meetings"]

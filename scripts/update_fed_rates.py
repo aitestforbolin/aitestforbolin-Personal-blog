@@ -313,21 +313,17 @@ def parse_sep_html(sep_yyyymmdd: str, target_midpoint: float) -> dict[str, Any]:
                 points.append({"horizon": h, "rate": round(rate, 3), "count": cnt})
                 participants_by_horizon[h] += cnt
 
-    # Build auto-distilled takeaways
+    # Build minimal KPI summary fields read by fed-rates.js
     by_id = {r["id"]: r for r in table_rows}
     ff = by_id["fed-funds"]
     rel_d = dt.date.fromisoformat(release_date)
-    # In Dec SEP, focus on next year; otherwise focus on current year (or first numeric horizon)
+    # In Nov/Dec SEP, focus on next year; otherwise focus on current year
     numeric_years = [h for h in horizons if h.isdigit()]
-    if rel_d.month >= 11 and len(numeric_years) >= 2:
-        focus_year = numeric_years[1]
-    else:
-        focus_year = numeric_years[0]
+    focus_year = numeric_years[1] if (rel_d.month >= 11 and len(numeric_years) >= 2) else numeric_years[0]
 
     focus_med = parse_float(ff["median"].get(focus_year, "")) or 0.0
     focus_prev_med = parse_float(ff["previousMedian"].get(focus_year, ""))
     focus_delta_bps = round((focus_med - focus_prev_med) * 100) if focus_prev_med is not None else 0
-    focus_implied_moves = round((focus_med - target_midpoint) / 0.25)
     focus_ct = ff["centralTendency"].get(focus_year, "")
     focus_range = ff["range"].get(focus_year, "")
 
@@ -336,85 +332,7 @@ def parse_sep_html(sep_yyyymmdd: str, target_midpoint: float) -> dict[str, Any]:
     lr_prev_med = parse_float(ff["previousMedian"].get(lr_key, ""))
     lr_ct = ff["centralTendency"].get(lr_key, "")
     lr_delta_bps = round((lr_med - lr_prev_med) * 100) if lr_prev_med is not None else 0
-
-    if focus_implied_moves > 0:
-        move_phrase = f"预计加息 {focus_implied_moves} 次"
-        stance = "hawkish"
-        stance_label = f"偏鹰 · {focus_year}年{move_phrase}"
-    elif focus_implied_moves < 0:
-        move_phrase = f"预计降息 {abs(focus_implied_moves)} 次"
-        stance = "dovish"
-        stance_label = f"偏鸽 · {focus_year}年{move_phrase}"
-    else:
-        move_phrase = "预计维持不变"
-        stance = "neutral"
-        stance_label = f"中性 · {focus_year}年{move_phrase}"
-
-    delta_phrase = ""
-    if focus_delta_bps > 0:
-        delta_phrase = f"，较{previous_label}上调 +{focus_delta_bps}bp"
-    elif focus_delta_bps < 0:
-        delta_phrase = f"，较{previous_label}下调 {focus_delta_bps}bp"
-    else:
-        delta_phrase = f"，与{previous_label}持平"
-
-    headline = (
-        f"{format_month_zh(release_date)} SEP 显示，美联储对 {focus_year} 年底联邦基金利率中位数预期为 "
-        f"{focus_med:.1f}%（{move_phrase}{delta_phrase}），中央趋势集中在 {focus_ct}%，长期中性利率（Long Run）为 {lr_med:.1f}%。"
-    )
-
-    # Summarize focus-year dot concentration
-    focus_dots = sorted(
-        [p for p in points if p["horizon"] == focus_year], key=lambda x: x["count"], reverse=True
-    )
     focus_total = participants_by_horizon.get(focus_year, 0)
-    dot_desc_parts = []
-    for p in focus_dots[:2]:
-        steps = round((p["rate"] - target_midpoint) / 0.25)
-        low_pct = p["rate"] - 0.125
-        high_pct = p["rate"] + 0.125
-        act = f"加息{steps}次" if steps > 0 else (f"降息{abs(steps)}次" if steps < 0 else "按兵不动")
-        dot_desc_parts.append(f"{p['count']}人看{act}（{low_pct:.2f}%–{high_pct:.2f}%）")
-    dot_summary = (
-        f"{focus_year} 年点阵图共 {focus_total} 位官员投票，共识高度集中：{'、'.join(dot_desc_parts)}；"
-        f"剔除最高/最低各 3 人后的中央趋势为 {focus_ct}%（全区间 {focus_range}%）。"
-        if dot_desc_parts
-        else f"{focus_year} 年中央趋势为 {focus_ct}%。"
-    )
-
-    # Path summary across years
-    path_items = [f"{y}年 {ff['median'].get(y, '—')}%" for y in numeric_years]
-    path_summary = f"完整利率中位数路径：{' → '.join(path_items)} → 长期 {lr_med:.1f}%。"
-
-    # Long run summary
-    lr_delta_str = (
-        f"（较{previous_label}上调 +{lr_delta_bps}bp）"
-        if lr_delta_bps > 0
-        else (f"（较{previous_label}下调 {lr_delta_bps}bp）" if lr_delta_bps < 0 else f"（与{previous_label}持平）")
-    )
-    lr_summary = f"Long Run 长期中性利率中位数为 {lr_med:.1f}%{lr_delta_str}，中央趋势 {lr_ct}%，代表无冲击下的政策终点锚。"
-
-    # Macro backdrop summary (GDP, Unemployment, Core PCE)
-    macro_bits = []
-    for vid, vname in (("gdp", "实际GDP"), ("unemployment", "失业率"), ("core-pce", "核心PCE")):
-        if vid in by_id:
-            cur_v = by_id[vid]["median"].get(focus_year, "")
-            prv_v = by_id[vid]["previousMedian"].get(focus_year, "")
-            if cur_v and prv_v and cur_v != prv_v:
-                macro_bits.append(f"{vname} {cur_v}%（前值 {prv_v}%）")
-            elif cur_v:
-                macro_bits.append(f"{vname} {cur_v}%")
-    macro_summary = f"{focus_year} 年宏观配套预期：{'，'.join(macro_bits)}。" if macro_bits else ""
-
-    takeaways = [t for t in (path_summary, dot_summary, lr_summary, macro_summary) if t]
-
-    moves_tag = (
-        f"加息{focus_implied_moves}次"
-        if focus_implied_moves > 0
-        else (f"降息{abs(focus_implied_moves)}次" if focus_implied_moves < 0 else "维持不变")
-    )
-    compact_brief = f"{focus_year}中位数 {focus_med:.1f}%（{moves_tag}）· 长期 {lr_med:.1f}%"
-
     medians_map = {h: parse_float(ff["median"].get(h, "")) for h in dot_horizons}
 
     return {
@@ -425,23 +343,15 @@ def parse_sep_html(sep_yyyymmdd: str, target_midpoint: float) -> dict[str, Any]:
         "horizons": horizons,
         "focusYear": focus_year,
         "summary": {
-            "headline": headline,
-            "stance": stance,
-            "stanceLabel": stance_label,
             "focusYear": focus_year,
             "focusMedian": focus_med,
-            "focusPreviousMedian": focus_prev_med,
             "focusDeltaBps": focus_delta_bps,
-            "focusImpliedMoves": focus_implied_moves,
             "focusCentralTendency": focus_ct,
             "focusRange": focus_range,
             "longerRunMedian": lr_med,
-            "longerRunPreviousMedian": lr_prev_med,
             "longerRunDeltaBps": lr_delta_bps,
             "longerRunCentralTendency": lr_ct,
             "participants": focus_total,
-            "takeaways": takeaways,
-            "compactBrief": compact_brief,
         },
         "table": table_rows,
         "dotPlot": {
@@ -612,37 +522,16 @@ def compute_fedwatch(
         raise ValueError("Unable to compute FedWatch probabilities for any upcoming meeting")
 
     first = meeting_results[0]
-    last = meeting_results[-1]
     first_top = first["topBucket"]
-    last_top = last["topBucket"]
-
-    compact_brief = (
-        f"{first['shortLabel']}{first_top['actionLabel']} {first_top['prob']:.1f}% · "
-        f"{last['shortLabel']}最可能{last_top['actionLabel']}（{last_top['prob']:.1f}%）"
-        if (first_top and last_top)
-        else ""
-    )
 
     return {
         "asOfDate": max(as_of_dates) if as_of_dates else today.isoformat(),
         "methodology": "基于 CME 30 天联邦基金利率期货（ZQ）最新结算/收盘价与 FRED 有效利率（EFFR），按 CME FedWatch 官方二叉树卷积公式计算。",
         "summary": {
-            "nextMeetingDate": first["date"],
             "nextMeetingLabel": first["label"],
-            "nextShortLabel": first["shortLabel"],
             "nextTopActionLabel": first_top["actionLabel"] if first_top else "",
             "nextTopRangePct": first_top["rangePct"] if first_top else "",
             "nextTopProb": first_top["prob"] if first_top else 0.0,
-            "nextEaseProb": first["easeProb"],
-            "nextNoChangeProb": first["noChangeProb"],
-            "nextHikeProb": first["hikeProb"],
-            "horizonMeetingDate": last["date"],
-            "horizonMeetingLabel": last["label"],
-            "horizonShortLabel": last["shortLabel"],
-            "horizonTopActionLabel": last_top["actionLabel"] if last_top else "",
-            "horizonTopRangePct": last_top["rangePct"] if last_top else "",
-            "horizonTopProb": last_top["prob"] if last_top else 0.0,
-            "compactBrief": compact_brief,
         },
         "meetings": meeting_results,
     }
@@ -695,9 +584,13 @@ def main() -> None:
 
     SNAPSHOT_PATH.parent.mkdir(parents=True, exist_ok=True)
     SNAPSHOT_PATH.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    sep_sum = sep_data["summary"]
+    fw_sum = fedwatch_data["summary"]
     print(
-        f"Updated {SNAPSHOT_PATH}: SEP={sep_data['releaseDate']} ({sep_data['summary']['compactBrief']}); "
-        f"FedWatch={len(fedwatch_data['meetings'])} meetings ({fedwatch_data['summary']['compactBrief']})"
+        f"Updated {SNAPSHOT_PATH}: SEP={sep_data['releaseDate']} "
+        f"({sep_sum['focusYear']} median {sep_sum['focusMedian']:.1f}%, LR {sep_sum['longerRunMedian']:.1f}%); "
+        f"FedWatch={len(fedwatch_data['meetings'])} meetings "
+        f"({fw_sum['nextMeetingLabel']} {fw_sum['nextTopActionLabel']} {fw_sum['nextTopProb']:.1f}%)"
     )
 
 
