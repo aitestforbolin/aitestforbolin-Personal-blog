@@ -613,11 +613,6 @@ window.BOLIN_TOOLKIT_DATA = {
         role: "从知识库边缘线索产出《新发现》每日一题长文并经中继分支自动上线"
       },
       {
-        name: "polymarket-radar-publisher",
-        trigger: "每日 08:00 / 08:15",
-        role: "Cloudflare 采集 + GPT 分析防同质化 + Actions 合并发布全球热点雷达"
-      },
-      {
         name: "roundtable-podcast-publisher",
         trigger: "工作日定时任务",
         role: "纯中文 YouTube 频道 v3.0 双人平等接力播客脚本与音频发布"

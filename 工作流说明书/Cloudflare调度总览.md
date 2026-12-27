@@ -21,11 +21,10 @@
 - **Worker 名称**：`trigger-pm-rader`（只读排期自检：`https://trigger-pm-rader.sth9z8wwrp.workers.dev/`）
 - **Cron 表达式**：`*/15 * * * *`（每 15 分钟唤醒一次，每天 96 次，占免费额度 10 万次/天的 0.1%）
 - **绑定密钥**：`GITHUB_TOKEN`（全站定时调度唯一一份 PAT）
-- **核心机制**：按 `event.scheduledTime`（计划时间）匹配下方 7 条排期表，使用 `Promise.allSettled` 故障隔离 + 2 次短退避重试（3s / 6s）并发派发 `workflow_dispatch`。
+- **核心机制**：按 `event.scheduledTime`（计划时间）匹配下方 6 条排期表，使用 `Promise.allSettled` 故障隔离 + 2 次短退避重试（3s / 6s）并发派发 `workflow_dispatch`。
 
 | 排期 ID | 北京时间（UTC+8） | UTC 规则 | 派发目标 Workflow | 专属 `inputs` | 对应说明书 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `polymarket` | 每日 08:00 | `00:00` 每天 | `collect-polymarket-radar.yml` | `{}` | `全球热点雷达.md` |
 | `market-briefing` | 周二至周六 08:15 | `00:15` `Tue–Sat` | `build-market-briefing-packet.yml` | `{}` | `每日市场早报.md` |
 | `us-macro-calendar` | 每日 08:15 | `00:15` 每天 | `update-us-macro-calendar.yml` | `{ trigger_source: "cloudflare-cron" }` | `美国数据日历.md` |
 | `x-intelligence` | 每日 08:45 | `00:45` 每天 | `update-x-intelligence-input.yml` | `{ scheduled_at, trigger_source: "cloudflare-cron" }` | `X讯息.md` |
@@ -47,7 +46,7 @@
 
 ## 3. 关键硬规则与踩坑经验（Why）
 
-- **全站禁止 GitHub Actions `on.schedule`**：所有定时任务统一由上述单 Cron 调度器 `trigger-pm-rader` 通过 `workflow_dispatch` 触发，彻底规避 GitHub Actions 定时漂移与 60 天自动停用问题。
+- **全站禁止 GitHub Actions `on.schedule`**：所有定时任务统一由上述单 Cron 调度器 `trigger-pm-rader`（历史遗留名称，原 Polymarket 全球热点雷达已下线）通过 `workflow_dispatch` 触发，彻底规避 GitHub Actions 定时漂移与 60 天自动停用问题。
 - **单 Cron 路由分发（1/5 名额撑起全站）**：以后新增任何定时 Workflow，**不要新建 Cron Trigger 或新 Worker**，只需在 `trigger-pm-rader` 的 `JOBS` 数组加 1 行（时间对齐 `:00 / :15 / :30 / :45`）即可。
 - **`*.workers.dev` 上 `caches.default` 无效（重要踩坑）**：账号未绑定自定义域名 Zone 时，Cloudflare Cache API（`caches.default`）每次 `match()` 永远返回空、`put()` 静默丢弃。因此**不要**把需要强缓存或上游严苛限流（如 Forex Factory 429）的接口做成纯 `*.workers.dev` 实时代理，优先改为「Cron 触发 GitHub Actions 生成静态 JSON 快照」或显式绑定 KV。
 - **已下线的历史 Worker**：旧 `update-us-calender` 已拆解下线（日历迁至静态快照 + `trigger-pm-rader` 定时，FedWatch 迁至专用 `fedwatch` Worker），消除命名错位。

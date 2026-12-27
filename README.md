@@ -7,7 +7,7 @@
 ## 仓库链路地图（非盲盒索引）
 
 <!-- PIPELINE_MAP:START -->
-> 以下链路图与索引表由 [`data/pipeline-registry.json`](data/pipeline-registry.json) 自动生成（当前已登记 **12** 条业务链路、**18** 个 Workflow、**20** 个脚本、**5** 个 Skill）。
+> 以下链路图与索引表由 [`data/pipeline-registry.json`](data/pipeline-registry.json) 自动生成（当前已登记 **11** 条业务链路、**16** 个 Workflow、**18** 个脚本、**4** 个 Skill）。
 > 交互式可视化看板（带实时运行回执与文件反查）：[在线打开链路透视仪](https://aitestforbolin.github.io/aitestforbolin-Personal-blog/pipeline-map/) · 本地入口：[`pipeline-map/`](pipeline-map/)
 
 ```mermaid
@@ -24,7 +24,6 @@ flowchart LR
     P_daily_market_briefing["每日市场早报 (2 yml / 3 脚本)"]
     P_home_yahoo_quotes["首页实时行情 (0 yml / 0 脚本)"]
     P_x_intelligence["X Intelligence 情报简报 (2 yml / 3 脚本)"]
-    P_polymarket_radar["Polymarket 全球热点雷达 (2 yml / 2 脚本)"]
     P_us_macro["美国宏观日历与基本面 (2 yml / 2 脚本)"]
     P_fed_rates["美联储 SEP 与 CME FedWatch (1 yml / 2 脚本)"]
     P_btc_etf_flow["BTC ETF 资金流 (1 yml / 1 脚本)"]
@@ -48,8 +47,6 @@ flowchart LR
   P_home_yahoo_quotes --> O_SITE
   T_HYB --> P_x_intelligence
   P_x_intelligence --> O_SITE
-  T_HYB --> P_polymarket_radar
-  P_polymarket_radar --> O_SITE
   T_HYB --> P_us_macro
   P_us_macro --> O_SITE
   T_HYB --> P_fed_rates
@@ -77,7 +74,6 @@ flowchart LR
 | **每日市场早报** | 混合 (Agent + Actions) | [`build-market-briefing-packet.yml`](.github/workflows/build-market-briefing-packet.yml)<br>[`publish-x-manual.yml`](.github/workflows/publish-x-manual.yml) | [`cloud-daily-briefing-publisher`](.agents/skills/cloud-daily-briefing-publisher/SKILL.md) | [`build_market_briefing_packet.py`](scripts/build_market_briefing_packet.py)<br>[`assemble_market_briefing.py`](scripts/assemble_market_briefing.py)<br>[`deploy_pages.py`](scripts/deploy_pages.py) | [`market-briefing-commentary.json`](data/market-briefing-commentary.json)<br>[`daily-market-status.json`](data/daily-market-status.json)<br>分支 `market-briefing-data`<br>[`daily-market-status/`](daily-market-status/)<br>[`index.html#daily-market-status`](index.html) |
 | **首页实时行情** | Cloudflare Worker | — | — | — | [`index.html`](index.html) |
 | **X Intelligence 情报简报** | 混合 (Agent + Actions) | [`update-x-intelligence-input.yml`](.github/workflows/update-x-intelligence-input.yml)<br>[`publish-x-intelligence.yml`](.github/workflows/publish-x-intelligence.yml) | [`x-intelligence-publisher`](.agents/skills/x-intelligence-publisher/SKILL.md) | [`update_x_intelligence_input.py`](scripts/update_x_intelligence_input.py)<br>[`publish_x_intelligence.py`](scripts/publish_x_intelligence.py)<br>[`x_intelligence_providers.py`](scripts/x_intelligence_providers.py) | [`x-intelligence-sources.json`](data/x-intelligence-sources.json)<br>[`x-intelligence-input.json`](data/x-intelligence-input.json)<br>等 4 个 JSON<br>[`x-intelligence/`](x-intelligence/)<br>[`index.html`](index.html) |
-| **Polymarket 全球热点雷达** | 混合 (Agent + Actions) | [`collect-polymarket-radar.yml`](.github/workflows/collect-polymarket-radar.yml)<br>[`publish-polymarket-radar.yml`](.github/workflows/publish-polymarket-radar.yml) | [`polymarket-radar-publisher`](.agents/skills/polymarket-radar-publisher/SKILL.md) | [`fetch_polymarket_radar.py`](scripts/fetch_polymarket_radar.py)<br>[`publish_polymarket_radar.py`](scripts/publish_polymarket_radar.py) | [`polymarket-radar.json`](data/polymarket-radar.json)<br>[`polymarket-radar/`](polymarket-radar/)<br>[`index.html`](index.html) |
 | **美国宏观日历与基本面** | 混合 (Agent + Actions) | [`update-us-macro-calendar.yml`](.github/workflows/update-us-macro-calendar.yml)<br>[`update-us-macro-data.yml`](.github/workflows/update-us-macro-data.yml) | — | [`update_us_macro_calendar.py`](scripts/update_us_macro_calendar.py)<br>[`update_us_macro_data.py`](scripts/update_us_macro_data.py) | [`us-macro-calendar.json`](data/us-macro-calendar.json)<br>[`us-macro-config.json`](data/us-macro-config.json)<br>等 4 个 JSON<br>[`us-macro/`](us-macro/)<br>[`index.html#us-macro`](index.html) |
 | **美联储 SEP 与 CME FedWatch** | 混合 (Agent + Actions) | [`update-fed-rates.yml`](.github/workflows/update-fed-rates.yml) | — | [`update_fed_rates.py`](scripts/update_fed_rates.py)<br>[`deploy_pages.py`](scripts/deploy_pages.py) | [`fed-rates-snapshot.json`](data/fed-rates-snapshot.json)<br>[`fed-rates/`](fed-rates/)<br>[`index.html#macro-calendar`](index.html) |
 | **BTC ETF 资金流** | GitHub Actions | [`update-btc-etf-flow.yml`](.github/workflows/update-btc-etf-flow.yml) | — | [`update_btc_etf_flow.py`](scripts/update_btc_etf_flow.py) | [`btc-etf-flow.json`](data/btc-etf-flow.json)<br>[`index.html`](index.html) |
@@ -88,7 +84,7 @@ flowchart LR
 | **YouTube 宝藏发现（常青视频库）** | GitHub Actions | [`update-youtube-discovery.yml`](.github/workflows/update-youtube-discovery.yml) | — | [`update_youtube_discovery.py`](scripts/update_youtube_discovery.py) | [`youtube-discovery.json`](data/youtube-discovery.json)<br>[`discover/`](discover/) |
 
 <details>
-<summary>展开反查：全部 20 个 <code>scripts/</code> 文件归属表</summary>
+<summary>展开反查：全部 18 个 <code>scripts/</code> 文件归属表</summary>
 
 | 脚本文件 | 所属业务链路 |
 |---|---|
@@ -97,9 +93,7 @@ flowchart LR
 | [`scripts/build_pipeline_map.py`](scripts/build_pipeline_map.py) | 统一部署与链路地图 |
 | [`scripts/build_roundtable_packet.py`](scripts/build_roundtable_packet.py) | 圆桌播客 |
 | [`scripts/deploy_pages.py`](scripts/deploy_pages.py) | 每日市场早报、美联储 SEP 与 CME FedWatch、统一部署与链路地图 |
-| [`scripts/fetch_polymarket_radar.py`](scripts/fetch_polymarket_radar.py) | Polymarket 全球热点雷达 |
 | [`scripts/publish_new_findings.py`](scripts/publish_new_findings.py) | 新发现（每日一题） |
-| [`scripts/publish_polymarket_radar.py`](scripts/publish_polymarket_radar.py) | Polymarket 全球热点雷达 |
 | [`scripts/publish_roundtable_episode.py`](scripts/publish_roundtable_episode.py) | 圆桌播客 |
 | [`scripts/publish_world_notes.py`](scripts/publish_world_notes.py) | 世界切片（World Notes） |
 | [`scripts/publish_x_intelligence.py`](scripts/publish_x_intelligence.py) | X Intelligence 情报简报 |
