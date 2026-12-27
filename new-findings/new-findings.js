@@ -52,7 +52,6 @@
       parts.push(sec.heading || "");
       (sec.paragraphs || []).forEach(p => parts.push(p));
     });
-    (item.details || []).forEach(d => parts.push(d));
     (item.caveats || []).forEach(c => parts.push(c));
     (item.next_step || []).forEach(s => parts.push(s));
     const chars = parts.join("").replace(/\s+/g, "").length;
@@ -88,17 +87,7 @@
     // Deck / summary
     article.append(make("p", item.summary, "nf-deck"));
 
-    // Optional update lineage
-    if (item.update_of && item.what_changed) {
-      const note = make("p", "", "nf-update-note");
-      note.append(
-        make("span", `追踪更新：${item.what_changed} `),
-        link("查看前一次记录", editionHref(item.update_of, item.id), "nf-link")
-      );
-      article.append(note);
-    }
-
-    // Body: structured sections (preferred) or legacy details array
+    // Body: structured sections
     const body = make("div", "", "nf-body");
     if (Array.isArray(item.sections) && item.sections.length) {
       item.sections.forEach(sec => {
@@ -107,8 +96,6 @@
         (sec.paragraphs || []).forEach(text => block.append(make("p", text)));
         body.append(block);
       });
-    } else if (Array.isArray(item.details) && item.details.length) {
-      item.details.forEach(detail => body.append(make("p", detail)));
     }
     if (body.childElementCount) article.append(body);
 
@@ -179,7 +166,6 @@
         summary: lead.summary || "",
         evidence: lead.evidence || "",
         reading_minutes: lead.reading_minutes || null,
-        item_count: ed.items.length,
         path: null,
       };
     });

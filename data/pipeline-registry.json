@@ -598,7 +598,7 @@
       "category": "content",
       "triggerMode": "hybrid",
       "schedule": "每日北京时间 07:00 云端 Agent 推送 nf-publish → Actions 校验合入 main 并部署",
-      "summary": "每日 07:00 读取私有知识库边缘线索，避开职业重力井与写代码门槛，联网核实后撰写脱敏短文并推送至 nf-publish 中继分支；Actions 在最新 main 上校验、同步归档提交并调用统一 Pages 部署。",
+      "summary": "每日 07:00 读取私有知识库边缘线索，避开职业重力井与写代码门槛，联网核实后将单期脱敏短文覆盖写入 data/new-findings.json 并推送至 nf-publish 中继分支；Actions 在最新 main 上对照归档查重、追加单期归档并重建索引后调用统一 Pages 部署。",
       "workflows": [
         ".github/workflows/publish-new-findings.yml"
       ],
@@ -624,8 +624,8 @@
       "stages": [
         {
           "role": "agent",
-          "label": "Agent 自由探索与脱敏投稿",
-          "detail": "按 new-findings-publisher Skill 轮换非职业/零代码维度，核实一手来源、本地跑 check.py 并推送到 nf-publish 分支",
+          "label": "Agent 自由探索与单期脱敏投稿",
+          "detail": "按 new-findings-publisher Skill 读 index.json 轮换非职业/零代码维度，核实一手来源、覆盖写入单期 data/new-findings.json、本地跑 check.py 校验并仅推送该文件到 nf-publish 分支",
           "files": [
             ".agents/skills/new-findings-publisher/SKILL.md",
             "new-findings/check.py",
@@ -636,7 +636,7 @@
         {
           "role": "publish",
           "label": "Actions 校验合入与统一 Pages 发布",
-          "detail": "publish-new-findings.yml 监听 nf-publish，在最新 main 上运行 publish_new_findings.py 校验查重、同步归档提交至 main，并调用 deploy_pages.py 等待上线",
+          "detail": "publish-new-findings.yml 监听 nf-publish，在最新 main 上运行 publish_new_findings.py 对照历史归档查重、追加单期归档并重建 index.json 后提交至 main，再调用 deploy_pages.py 等待上线",
           "files": [
             ".github/workflows/publish-new-findings.yml",
             "scripts/publish_new_findings.py",

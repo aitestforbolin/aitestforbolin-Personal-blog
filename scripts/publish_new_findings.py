@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# 用途：校验候选《新发现》数据并合入当前 main 主文件，同步归档与索引供 Actions 自动发布。
-"""Validate a candidate New Findings payload against main and sync per-edition archives."""
+# 用途：校验单期候选《新发现》数据、写入当期主文件并追加归档与索引供 Actions 自动发布。
+"""Validate a single-edition New Findings candidate against archive history and publish."""
 
 from __future__ import annotations
 
@@ -24,67 +24,54 @@ def _load_checker():
     return module
 
 
-# 读取 JSON 文件中的 editions 列表并做基础类型校验。
-def _load_editions(path: Path) -> list[dict]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(payload, dict) or not isinstance(payload.get("editions"), list):
-        raise ValueError(f"{path} 缺少有效的 editions 列表")
-    return payload["editions"]
-
-
-# 校验候选数据相对当前 main 的增量合法性，写入主文件并同步归档。
+# 校验单期候选数据、保护既有归档不被篡改，写入单期主文件并更新归档与索引。
 def publish(candidate_path: Path, target_path: Path = DEFAULT_TARGET) -> dict[str, object]:
-    """Validate candidate against current target, update target if new, and sync archive."""
+    """Validate candidate single edition against archive history, update target if new, and sync index."""
     checker = _load_checker()
-    candidate_editions = _load_editions(candidate_path)
-    if not candidate_editions:
-        raise ValueError("候选 data/new-findings.json 不能为空")
+    candidate = checker.load_candidate_edition(candidate_path)
+    archive_root = target_path.parent / "new-findings"
+    existing_editions = checker.load_archive_editions(archive_root)
 
-    previous_editions = _load_editions(target_path) if target_path.exists() else []
+    edition_id = candidate["id"]
+    slug = candidate["items"][0]["id"]
+    existing_by_id = {entry["id"]: entry for entry in existing_editions}
 
-    # 幂等保护：若最新一期与 main 完全一致，仅校验并确保归档同步，不重复提交。
-    if previous_editions and candidate_editions[0] == previous_editions[0]:
-        if candidate_editions != previous_editions:
-            raise ValueError("候选文件与 main 最新一期相同，但历史期次存在分歧")
-        checker.validate(previous_editions)
-        archive_root = checker.sync_archive(previous_editions, target_path)
-        lead = previous_editions[0]
+    # 幂等保护：若期号已归档，仅当为最新一期且内容完全一致时放行无操作；否则拒绝篡改历史。
+    if edition_id in existing_by_id:
+        if existing_editions[0]["id"] != edition_id or candidate != existing_by_id[edition_id]:
+            raise ValueError(f"{edition_id}：已存在归档，不允许篡改或覆写历史期次")
+        checker.validate_edition(candidate, existing_editions, allow_existing_latest=True)
+        index_path = archive_root / "index.json"
+        if not index_path.exists():
+            checker.write_archive_and_index(candidate, archive_root, existing_editions)
         return {
             "changed": False,
-            "edition_id": lead["id"],
-            "slug": lead["items"][0]["id"],
-            "count": len(previous_editions),
+            "edition_id": edition_id,
+            "slug": slug,
+            "count": len(existing_editions),
             "archive_root": str(archive_root),
         }
 
-    # 严格保留历史：每次只能且必须在原历史开头新增恰好 1 期。
-    if not (
-        len(candidate_editions) == len(previous_editions) + 1
-        and candidate_editions[1:] == previous_editions
-    ):
-        raise ValueError("每次只在文件开头新增一期。过去各期必须原样保留")
-
-    checker.validate(candidate_editions)
+    checker.validate_edition(candidate, existing_editions)
 
     target_path.parent.mkdir(parents=True, exist_ok=True)
     target_path.write_text(
-        json.dumps({"editions": candidate_editions}, ensure_ascii=False, indent=2) + "\n",
+        json.dumps({"editions": [candidate]}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    archive_root = checker.sync_archive(candidate_editions, target_path)
-    lead = candidate_editions[0]
+    checker.write_archive_and_index(candidate, archive_root, existing_editions)
     return {
         "changed": True,
-        "edition_id": lead["id"],
-        "slug": lead["items"][0]["id"],
-        "count": len(candidate_editions),
+        "edition_id": edition_id,
+        "slug": slug,
+        "count": len(existing_editions) + 1,
         "archive_root": str(archive_root),
     }
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("candidate", type=Path, help="来自投稿分支的候选 data/new-findings.json")
+    parser.add_argument("candidate", type=Path, help="来自投稿分支的单期候选 data/new-findings.json")
     parser.add_argument(
         "--target",
         type=Path,
