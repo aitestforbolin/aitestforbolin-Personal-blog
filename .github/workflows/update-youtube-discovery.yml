@@ -1,10 +1,7 @@
-# 用途：每月定时（或手动触发）通过 YouTube Data API v3 刷新各频道历史高播放常青视频库（2.5–30 分钟）并发布。
+# 用途：由 Cloudflare Cron 每周日（或手动）触发，拉取 HN 高赞 YouTube 视频池、增量生成中文标题与看点并发布。
 name: Update YouTube Discovery
 
 on:
-  schedule:
-    # 每月 1 日 UTC 22:00（北京时间 06:00）刷新一次常青库
-    - cron: "0 22 1 * *"
   workflow_dispatch:
 
 permissions:
@@ -38,6 +35,7 @@ jobs:
       - name: Refresh YouTube discovery pool
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scripts/update_youtube_discovery.py
 
       - name: Commit updated YouTube discovery pool

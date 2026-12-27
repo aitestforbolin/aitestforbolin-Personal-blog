@@ -21,10 +21,11 @@
 - **Worker 名称**：`trigger-pm-rader`（只读排期自检：`https://trigger-pm-rader.sth9z8wwrp.workers.dev/`）
 - **Cron 表达式**：`*/15 * * * *`（每 15 分钟唤醒一次，每天 96 次，占免费额度 10 万次/天的 0.1%）
 - **绑定密钥**：`GITHUB_TOKEN`（全站定时调度唯一一份 PAT）
-- **核心机制**：按 `event.scheduledTime`（计划时间）匹配下方 6 条排期表，使用 `Promise.allSettled` 故障隔离 + 2 次短退避重试（3s / 6s）并发派发 `workflow_dispatch`。
+- **核心机制**：按 `event.scheduledTime`（计划时间）匹配下方 7 条排期表，使用 `Promise.allSettled` 故障隔离 + 2 次短退避重试（3s / 6s）并发派发 `workflow_dispatch`。
 
 | 排期 ID | 北京时间（UTC+8） | UTC 规则 | 派发目标 Workflow | 专属 `inputs` | 对应说明书 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `youtube-discovery` | 每周日 06:00 | `22:00` `Sat` | `update-youtube-discovery.yml` | `{}` | `YouTube发现页.md` |
 | `market-briefing` | 周二至周六 08:15 | `00:15` `Tue–Sat` | `build-market-briefing-packet.yml` | `{}` | `每日市场早报.md` |
 | `us-macro-calendar` | 每日 08:15 | `00:15` 每天 | `update-us-macro-calendar.yml` | `{ trigger_source: "cloudflare-cron" }` | `美国数据日历.md` |
 | `x-intelligence` | 每日 08:45 | `00:45` 每天 | `update-x-intelligence-input.yml` | `{ scheduled_at, trigger_source: "cloudflare-cron" }` | `X讯息.md` |

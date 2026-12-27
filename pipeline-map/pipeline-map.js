@@ -58,12 +58,12 @@
       cadence: "trading",
     },
     {
-      slug: null,
-      label: "YouTube 宝藏发现",
+      slug: "YouTube发现页",
+      label: "YouTube 发现页",
       group: "content",
       pageUrl: "../discover/",
       dataPath: "../data/youtube-discovery.json",
-      schedule: "每周自动更新",
+      schedule: "每周日 06:00",
       cadence: "periodic",
     },
     {

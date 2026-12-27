@@ -1,88 +1,172 @@
 (() => {
   const DATA_URL = "../data/youtube-discovery.json";
   const SEEN_KEY = "bolin_yt_seen_v2";
-  const COUNT = 4;
+  const MUTED_KEY = "bolin_yt_muted_channels_v1";
+  const COUNT = 6;
 
   const deckEl = document.getElementById("cardDeck");
   const rerollBtn = document.getElementById("rerollBtn");
   const resetBtn = document.getElementById("resetBtn");
+  const unmuteBtn = document.getElementById("unmuteBtn");
 
-  function loadSeen() {
+  function loadSet(key) {
     try {
-      const arr = JSON.parse(localStorage.getItem(SEEN_KEY) || "[]");
+      const arr = JSON.parse(localStorage.getItem(key) || "[]");
       return new Set(Array.isArray(arr) ? arr : []);
     } catch (_) {
       return new Set();
     }
   }
 
-  function saveSeen(seen) {
+  function saveSet(key, set) {
     try {
-      localStorage.setItem(SEEN_KEY, JSON.stringify([...seen]));
+      localStorage.setItem(key, JSON.stringify([...set]));
     } catch (_) {}
   }
 
   function formatDuration(sec) {
     if (typeof sec !== "number" || sec <= 0) return "";
-    return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    if (h > 0) {
+      return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+    return `${m}:${String(s).padStart(2, "0")}`;
   }
 
-  function pickBatch(videos, seen, excludeIds) {
-    let pool = videos.filter((v) => !seen.has(v.id) && !excludeIds.has(v.id));
-    if (pool.length < COUNT) pool = videos.filter((v) => !seen.has(v.id));
-    if (!pool.length) pool = videos.slice();
-
-    // Fisher-Yates shuffle
-    for (let i = pool.length - 1; i > 0; i--) {
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
+      [copy[i], copy[j]] = [copy[j], copy[i]];
     }
+    return copy;
+  }
 
+  function pickBatch(videos, seen, muted, excludeIds, count = COUNT) {
+    const allowed = videos.filter((v) => !muted.has(v.channel));
+    const base = allowed.length ? allowed : videos;
+
+    let pool = base.filter((v) => !seen.has(v.id) && !excludeIds.has(v.id));
+    if (pool.length < count) pool = base.filter((v) => !seen.has(v.id));
+    if (!pool.length) pool = base.slice();
+
+    const shuffled = shuffle(pool);
     const picked = [];
     const usedChannels = new Set();
-    for (const v of pool) {
-      if (picked.length >= COUNT) break;
+
+    for (const v of shuffled) {
+      if (picked.length >= count) break;
       if (usedChannels.has(v.channel)) continue;
       picked.push(v);
       usedChannels.add(v.channel);
     }
-    for (const v of pool) {
-      if (picked.length >= COUNT) break;
+    for (const v of shuffled) {
+      if (picked.length >= count) break;
       if (!picked.includes(v)) picked.push(v);
     }
     return picked;
   }
 
-  function render(batch, seen) {
+  function syncButtons(seen, muted) {
+    resetBtn.hidden = seen.size === 0;
+    if (muted.size > 0) {
+      unmuteBtn.hidden = false;
+      unmuteBtn.textContent = `重置已屏蔽频道（${muted.size}）`;
+    } else {
+      unmuteBtn.hidden = true;
+    }
+  }
+
+  function render(batch, state) {
     deckEl.innerHTML = "";
-    batch.forEach((v) => {
-      const a = document.createElement("a");
-      a.className = "card";
-      a.href = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
+    batch.forEach((v, idx) => {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const link = document.createElement("a");
+      link.className = "card-link";
+      link.href = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
 
       const dur = formatDuration(v.durationSec);
-      a.innerHTML = `
+      link.innerHTML = `
         <div class="thumb-wrap">
           <img src="${v.thumbnail}" alt="" loading="lazy" referrerpolicy="no-referrer" />
           ${dur ? `<span class="duration-badge">${dur}</span>` : ""}
         </div>
         <div class="card-body">
           <div class="card-title"></div>
-          <div class="channel-name"></div>
+          <div class="card-summary"></div>
+          <div class="card-meta"></div>
         </div>
       `;
-      a.querySelector(".card-title").textContent = v.title;
-      a.querySelector(".channel-name").textContent = v.channel;
 
-      a.addEventListener("click", () => {
-        seen.add(v.id);
-        saveSeen(seen);
-        a.classList.add("card--clicked");
-        resetBtn.hidden = false;
+      const displayTitle = (v.titleZh || v.title || "").trim();
+      const summaryEl = link.querySelector(".card-summary");
+      const summary = (v.summaryZh || "").trim();
+      link.querySelector(".card-title").textContent = displayTitle;
+      if (summary) {
+        summaryEl.textContent = summary;
+      } else {
+        summaryEl.remove();
+      }
+
+      const metaParts = [v.channel];
+      if (typeof v.hnPoints === "number" && v.hnPoints > 0) {
+        metaParts.push(`HN ${v.hnPoints}赞`);
+      }
+      link.querySelector(".card-meta").textContent = metaParts.join(" · ");
+
+      link.addEventListener("click", () => {
+        state.seen.add(v.id);
+        saveSet(SEEN_KEY, state.seen);
+        card.classList.add("card--clicked");
+        syncButtons(state.seen, state.muted);
       });
-      deckEl.appendChild(a);
+
+      const muteBtn = document.createElement("button");
+      muteBtn.type = "button";
+      muteBtn.className = "mute-btn";
+      muteBtn.title = `屏蔽频道：${v.channel}`;
+      muteBtn.setAttribute("aria-label", `屏蔽频道 ${v.channel}`);
+      muteBtn.textContent = "×";
+      muteBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        state.muted.add(v.channel);
+        saveSet(MUTED_KEY, state.muted);
+
+        const exclude = new Set(state.current.map((item) => item.id));
+        const usedChannels = new Set(
+          state.current.filter((_, i) => i !== idx).map((item) => item.channel)
+        );
+        const candidates = state.videos.filter(
+          (item) =>
+            !state.muted.has(item.channel) &&
+            !state.seen.has(item.id) &&
+            !exclude.has(item.id) &&
+            !usedChannels.has(item.channel)
+        );
+        const replacement =
+          (candidates.length
+            ? shuffle(candidates)[0]
+            : pickBatch(state.videos, state.seen, state.muted, exclude, 1)[0]) || null;
+
+        if (replacement) {
+          state.current[idx] = replacement;
+        } else {
+          state.current.splice(idx, 1);
+        }
+        syncButtons(state.seen, state.muted);
+        render(state.current, state);
+      });
+
+      card.appendChild(link);
+      card.appendChild(muteBtn);
+      deckEl.appendChild(card);
     });
   }
 
@@ -97,24 +181,42 @@
       return;
     }
 
-    const seen = loadSeen();
-    let current = pickBatch(videos, seen, new Set());
-    render(current, seen);
+    const state = {
+      videos,
+      seen: loadSet(SEEN_KEY),
+      muted: loadSet(MUTED_KEY),
+      current: [],
+    };
+    state.current = pickBatch(state.videos, state.seen, state.muted, new Set());
+    render(state.current, state);
     rerollBtn.hidden = false;
-    resetBtn.hidden = seen.size === 0;
+    syncButtons(state.seen, state.muted);
 
     rerollBtn.addEventListener("click", () => {
-      current = pickBatch(videos, seen, new Set(current.map((v) => v.id)));
-      render(current, seen);
+      state.current = pickBatch(
+        state.videos,
+        state.seen,
+        state.muted,
+        new Set(state.current.map((v) => v.id))
+      );
+      render(state.current, state);
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
     resetBtn.addEventListener("click", () => {
-      seen.clear();
-      saveSeen(seen);
-      resetBtn.hidden = true;
-      current = pickBatch(videos, seen, new Set());
-      render(current, seen);
+      state.seen.clear();
+      saveSet(SEEN_KEY, state.seen);
+      syncButtons(state.seen, state.muted);
+      state.current = pickBatch(state.videos, state.seen, state.muted, new Set());
+      render(state.current, state);
+    });
+
+    unmuteBtn.addEventListener("click", () => {
+      state.muted.clear();
+      saveSet(MUTED_KEY, state.muted);
+      syncButtons(state.seen, state.muted);
+      state.current = pickBatch(state.videos, state.seen, state.muted, new Set());
+      render(state.current, state);
     });
   }
 
