@@ -7,7 +7,7 @@
 - **定位**：逃离 YouTube / B 站推荐算法黑洞的个人娱乐盲盒页（`/discover/`，支持手机主屏幕 PWA「Tonight」）。每周从 Hacker News 真人高赞投票池拉取跨界 YouTube 宝藏视频，增量生成中文标题与一句话看点，打开即抽 6 张不同频道的卡片。
 - **固定成本**：**≈ \$0 / 月**。
   - 免费环节：HN Algolia 公开 API（0 密钥）、YouTube Data API v3 `videos.list`（每次全量仅 ~10 units，日免费配额 10,000 units）、Cloudflare Cron 派发、GitHub Actions & Pages。
-  - 唯一付费环节：`gemini-2.5-flash-lite` 纯文本增量翻译（首次全量约 \$0.015，此后每周仅翻译 5–15 条新片，单周 < \$0.001）。
+  - 唯一付费环节：`gemini-helium` 纯文本增量翻译（首次全量约 \$0.015，此后每周仅翻译 5–15 条新片，单周 < \$0.001）。
 
 ---
 
@@ -22,7 +22,7 @@ Cloudflare 单 Cron 路由（trigger-pm-rader，每周日北京时间 06:00 / UT
         │  2. 运行 scripts/update_youtube_discovery.py
         │     ├─ 拉取 HN 历史高赞（>120赞）+ 近 1 年新鲜高赞（>50赞）的 YouTube 链接
         │     ├─ 调 YouTube videos.list 质检（公开可播 + 非直播，不限时长，同频道上限 2 条）
-        │     └─ 复用旧 JSON 缓存，仅对新片批量调 gemini-2.5-flash-lite 生成中文标题与看点
+        │     └─ 复用旧 JSON 缓存，仅对新片批量调 gemini-helium 生成中文标题与看点
         │  3. 写入 data/youtube-discovery.json（上限 450 条）→ 若有变更提交 main → 调 deploy_pages.py
         ▼
 浏览器 / iOS 主屏幕打开 /discover/

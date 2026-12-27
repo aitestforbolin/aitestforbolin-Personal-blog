@@ -19,7 +19,7 @@ OUTPUT_PATH = ROOT / "data" / "youtube-discovery.json"
 HN_API_BASE = "https://hn.algolia.com/api/v1"
 YT_API_BASE = "https://www.googleapis.com/youtube/v3"
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
-GEMINI_MODEL = "gemini-2.5-flash-lite"
+GEMINI_MODEL = "gemini-helium"
 
 ALL_TIME_MIN_POINTS = 120
 RECENT_MIN_POINTS = 50
