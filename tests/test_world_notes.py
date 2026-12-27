@@ -99,6 +99,10 @@ class WorldNotesPublicationTests(unittest.TestCase):
                 current = data / 'world-notes.json'
                 published = current.read_text()
                 self.assertEqual(json.loads(published)['countryLinks'], {'item-0': 'taiwan'})
+                by_country = json.loads((data / 'world-notes/by-country.json').read_text(encoding='utf-8'))
+                self.assertEqual(by_country, {
+                    'taiwan': [{'date': self.payload['reportDate'], 'id': 'item-0', 'title': 'Title 0'}]
+                })
                 (notes / 'finland.md').write_text(
                     '---\nlayout: country\ntitle: 芬兰\npermalink: /countries/finland/\n---\n',
                     encoding='utf-8'

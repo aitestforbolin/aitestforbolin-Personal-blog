@@ -120,6 +120,29 @@ def validate_replacement(request, existing):
         raise ValueError('daily archive already exists; matching replaceRequestId required')
 
 
+# 汇总全部历史归档，生成按国家笔记 slug 倒序排列的世界切片索引，供国家笔记页底部展示。
+def build_country_index(archive_dir):
+    legacy_path = ROOT / '_data/world_notes_country_links.json'
+    legacy_links = json.loads(legacy_path.read_text(encoding='utf-8')) if legacy_path.exists() else {}
+    by_country = {}
+    for path in sorted(archive_dir.glob('*.json'), reverse=True):
+        edition = json.loads(path.read_text(encoding='utf-8'))
+        report_date = edition.get('reportDate') or path.stem
+        links = edition.get('countryLinks')
+        if links is None:
+            links = legacy_links
+        for item in edition.get('items') or []:
+            slug = links.get(item.get('id'))
+            if not slug:
+                continue
+            by_country.setdefault(slug, []).append({
+                'date': report_date,
+                'id': item['id'],
+                'title': item['title'],
+            })
+    return {slug: by_country[slug] for slug in sorted(by_country)}
+
+
 # 读取发布请求，校验后保存当期、日期归档与历史索引。
 def main():
     request = json.loads((DATA / 'world-notes-publish-request.json').read_text())
@@ -165,6 +188,10 @@ def main():
     current_path.write_text(text)
     dates = sorted((path.stem for path in archive.parent.glob('*.json')), reverse=True)
     (DATA / 'world-notes/index.json').write_text(json.dumps({'dates': dates}, indent=2) + '\n')
+    by_country = build_country_index(archive.parent)
+    (DATA / 'world-notes/by-country.json').write_text(
+        json.dumps(by_country, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
+    )
     print(f'Published {report_date} / {request_id}')
 
 

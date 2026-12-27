@@ -6,7 +6,7 @@
     <title>{{ page.title }} | 国家笔记 | Bolin Brief</title>
     <meta name="description" content="{{ page.title }}的个人工作、生活与移民观察笔记。">
     <link rel="stylesheet" href="../../styles.css">
-    <link rel="stylesheet" href="../countries.css?v=20261124-full">
+    <link rel="stylesheet" href="../countries.css?v=20261227-wn-timeline">
   </head>
   <body class="country-note-page">
     <header class="site-header">
@@ -37,10 +37,43 @@
         {{ content }}
       </article>
 
+      {% assign country_slug = page.url | remove_first: "/countries/" | remove: "/" %}
+      <section class="country-wn-timeline" data-country-wn="{{ country_slug | escape }}" aria-label="相关世界切片" hidden>
+        <h2 class="country-wn-heading">相关世界切片</h2>
+        <ul class="country-wn-list" data-country-wn-list></ul>
+      </section>
+
       <footer class="country-footer">
         <a href="../">返回国家笔记</a>
         <span>每次提交都会保留在 Git 历史中</span>
       </footer>
     </main>
+    <script>
+      (() => {
+        const box = document.querySelector('[data-country-wn]');
+        const list = box?.querySelector('[data-country-wn-list]');
+        const slug = box?.dataset.countryWn;
+        if (!box || !list || !slug) return;
+        fetch('../../data/world-notes/by-country.json', { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            const entries = data && Array.isArray(data[slug]) ? data[slug] : [];
+            if (!entries.length) return;
+            entries.forEach((item) => {
+              const li = document.createElement('li');
+              const time = document.createElement('time');
+              time.dateTime = item.date;
+              time.textContent = item.date;
+              const a = document.createElement('a');
+              a.href = `../../world-notes/?date=${encodeURIComponent(item.date)}#${encodeURIComponent(item.id)}`;
+              a.textContent = item.title;
+              li.append(time, a);
+              list.append(li);
+            });
+            box.hidden = false;
+          })
+          .catch(() => {});
+      })();
+    </script>
   </body>
 </html>
