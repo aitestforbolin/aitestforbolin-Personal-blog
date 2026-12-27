@@ -115,7 +115,9 @@
       }
 
       const metaParts = [v.channel];
-      if (typeof v.hnPoints === "number" && v.hnPoints > 0) {
+      if (v.source === "TKSST") {
+        metaParts.push("TKSST 精选");
+      } else if (typeof v.hnPoints === "number" && v.hnPoints > 0) {
         metaParts.push(`HN ${v.hnPoints}赞`);
       }
       link.querySelector(".card-meta").textContent = metaParts.join(" · ");
