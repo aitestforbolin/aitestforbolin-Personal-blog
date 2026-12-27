@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="world-notes/world-notes.css?v=20261227-editorial-1" />
     <link rel="stylesheet" href="new-findings/new-findings.css?v=20261227-editorial-1" />
     <link rel="stylesheet" href="home-roundtable.css?v=20261227-editorial-1" />
-    <link rel="stylesheet" href="home-layout.css?v=20261227-editorial-1" />
+    <link rel="stylesheet" href="home-layout.css?v=20261227-toc-1" />
   </head>
   <body class="home-page">
     <header class="site-header">
@@ -46,14 +46,27 @@
           </a>
         </div>
       </div>
-      <nav class="nav-links" aria-label="主导航">
-        <a href="daily-market-status/">每日市场早报</a>
-        <a href="roundtable/">三人圆桌播客</a>
-        <a href="countries/">国家笔记</a>
-        <a href="us-macro/">美国宏观</a>
-        <a href="#macro-calendar">宏观日历</a>
-        <a href="#web3">Web3</a>
-      </nav>
+      <details class="home-toc-menu" id="homeTocMenu">
+        <summary class="home-toc-trigger" aria-label="展开首页版块目录">
+          <svg class="home-toc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="14" y2="17" />
+          </svg>
+          <span>版块目录</span>
+          <svg class="home-toc-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 8 10 12 14 8" />
+          </svg>
+        </summary>
+        <nav class="home-toc-panel" aria-label="首页版块目录">
+          <a href="#market-prices"><span>01</span><strong>主要资产价格</strong></a>
+          <a href="#macro-calendar"><span>02</span><strong>宏观日程与利率</strong></a>
+          <a href="#us-macro"><span>03</span><strong>美国宏观核心数据</strong></a>
+          <a href="#web3"><span>04</span><strong>Web3</strong></a>
+          <a href="#world-notes"><span>05</span><strong>世界切片</strong></a>
+          <a href="#new-findings"><span>06</span><strong>新发现</strong></a>
+        </nav>
+      </details>
     </header>
 
     <main>
@@ -318,6 +331,25 @@
   <script src="world-notes/world-notes.js?v=20261113-images" defer></script>
     <script src="new-findings/new-findings.js?v=20261227-summary-1" defer></script>
     <script src="home-roundtable.js?v=20261209-cdn" defer></script>
+    <script>
+      (() => {
+        const menu = document.getElementById("homeTocMenu");
+        if (!menu) return;
+        menu.addEventListener("click", (e) => {
+          if (e.target.closest(".home-toc-panel a")) menu.removeAttribute("open");
+        });
+        document.addEventListener("click", (e) => {
+          if (menu.hasAttribute("open") && !menu.contains(e.target)) {
+            menu.removeAttribute("open");
+          }
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && menu.hasAttribute("open")) {
+            menu.removeAttribute("open");
+          }
+        });
+      })();
+    </script>
   </body>
 </html>
 

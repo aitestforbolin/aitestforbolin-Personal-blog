@@ -35,6 +35,105 @@
 /* 统一首页各一级版块的纵向节奏、眉标与主标题字号，确保 h1 > h2 > h3 */
 .home-page .section {
   padding: clamp(44px, 5vw, 64px) 0;
+  scroll-margin-top: 76px;
+}
+
+/* 顶部右侧：单按钮折叠版块目录 */
+.home-toc-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.home-toc-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border: 1px solid rgba(24, 25, 22, 0.24);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.68);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.home-toc-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.home-toc-trigger:hover,
+.home-toc-menu[open] .home-toc-trigger {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.home-toc-icon,
+.home-toc-chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.home-toc-chevron {
+  transition: transform 160ms ease;
+}
+
+.home-toc-menu[open] .home-toc-chevron {
+  transform: rotate(180deg);
+}
+
+.home-toc-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 40;
+  display: grid;
+  min-width: 224px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card, 10px);
+  background: var(--surface);
+  box-shadow: 0 18px 44px rgba(24, 25, 22, 0.14);
+}
+
+.home-toc-panel a {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-control, 6px);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.home-toc-panel a:hover,
+.home-toc-panel a:focus-visible {
+  background: rgba(164, 79, 52, 0.09);
+  color: var(--accent-dark);
+}
+
+.home-toc-panel a span {
+  color: var(--accent-dark);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  opacity: 0.78;
+}
+
+.home-toc-panel a strong {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .home-page #market-prices {
@@ -128,6 +227,7 @@
 
   .home-page .section {
     padding: 36px 0;
+    scroll-margin-top: 96px;
   }
 
   .home-page #market-prices {
@@ -146,32 +246,41 @@
 
 @media (max-width: 620px) {
   .home-page .site-header {
-    gap: 8px;
-    padding: 10px 16px 8px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 10px;
+    padding: 10px 16px;
   }
 
   .home-page .header-brand-group {
-    width: 100%;
-    justify-content: space-between;
-    gap: 8px;
+    display: contents;
+  }
+
+  .home-page .brand {
+    order: 1;
+  }
+
+  .home-page .home-toc-menu {
+    order: 2;
   }
 
   .home-page .header-ops-group {
-    gap: 5px;
+    order: 3;
+    width: 100%;
+    gap: 6px;
   }
 
   .home-page .header-ops-link,
   .home-page .header-tool-link {
-    padding: 3px 8px;
-    font-size: 0.7rem;
+    padding: 3px 9px;
+    font-size: 0.72rem;
   }
 
-  .home-page .nav-links {
-    gap: 16px;
-    padding: 0 24px 2px 0;
-    font-size: 0.8rem;
-    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
-    mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+  .home-toc-trigger {
+    padding: 5px 11px;
+    font-size: 0.76rem;
   }
 
   .home-page .hero h1 {
