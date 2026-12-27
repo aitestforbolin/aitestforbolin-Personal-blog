@@ -284,8 +284,8 @@
       "name": "美国宏观日历与基本面",
       "category": "macro",
       "triggerMode": "hybrid",
-      "schedule": "日历每日 08:15（北京时间）由 Cloudflare Cron 触发 GitHub Actions 更新静态快照；FRED/ISM 首页「手动刷新」按钮按需触发（Cloudflare Worker 限流：2 分钟冷却 + 每日上限 10 次）",
-      "summary": "日历由外部 Cloudflare Worker Cron 每日 08:15（北京时间）触发 GitHub Actions 抓取 Forex Factory 周更日程，生成同域静态快照 data/us-macro-calendar.json；基本面 18 项指标 23 个实际值由首页「手动刷新」按钮经外部 Cloudflare Worker 限流后触发 GitHub Actions 采集，生成静态快照 data/us-macro-snapshot.json 并通过统一 Pages 发布。",
+      "schedule": "日历每日 08:00（北京时间）由 trigger-pm-rader Cloudflare Cron 触发 GitHub Actions 更新静态快照；FRED/ISM 首页「手动刷新」按钮按需触发（us-macro-data Worker 限流：2 分钟冷却 + 每日上限 10 次）",
+      "summary": "日历合用 trigger-pm-rader Cloudflare Cron 每日 08:00（北京时间）触发 GitHub Actions 抓取 Forex Factory 周更日程，生成同域静态快照 data/us-macro-calendar.json；基本面 18 项指标 23 个实际值由首页「手动刷新」按钮经 us-macro-data Worker 限流后触发 GitHub Actions 采集，生成静态快照 data/us-macro-snapshot.json 并通过统一 Pages 发布。",
       "workflows": [
         ".github/workflows/update-us-macro-calendar.yml",
         ".github/workflows/update-us-macro-data.yml"
@@ -315,7 +315,7 @@
         {
           "role": "collect",
           "label": "日历静态快照（Cron → Actions）",
-          "detail": "us-macro-data Worker Cron（每日 08:15 北京时间）派发 GitHub Actions 抓取 Forex Factory 周更 JSON，生成 data/us-macro-calendar.json，前端直读展示日程、预期与前值。",
+          "detail": "trigger-pm-rader Worker Cron（每日 08:00 北京时间）顺带派发 GitHub Actions 抓取 Forex Factory 周更 JSON，生成 data/us-macro-calendar.json，前端直读展示日程、预期与前值。",
           "files": [
             ".github/workflows/update-us-macro-calendar.yml",
             "scripts/update_us_macro_calendar.py",
@@ -359,8 +359,8 @@
       "name": "美联储 SEP 与 CME FedWatch",
       "category": "macro",
       "triggerMode": "hybrid",
-      "schedule": "FedWatch 走 Cloudflare Worker 6 小时边缘缓存（0 Cron）；SEP 季更按需手动触发",
-      "summary": "高频 CME FedWatch 概率与美国宏观日历合并运行在同一 Cloudflare Worker（/fedwatch 与 /，6 小时边缘缓存、0 Cron）；低频美联储 SEP 与基准政策利率由手动 GitHub Actions 更新静态快照。首页与宏观日历合并展示，详情页上栏 FedWatch、下栏 SEP（标题旁带手动更新按钮）。",
+      "schedule": "FedWatch 走专用 fedwatch Worker 实时计算（0 Cron）；SEP 季更按需手动触发",
+      "summary": "高频 CME FedWatch 概率由专用 Cloudflare Worker（fedwatch，0 Cron）实时计算；低频美联储 SEP 与基准政策利率由手动 GitHub Actions 更新静态快照。首页与宏观日历合并展示，详情页上栏 FedWatch、下栏 SEP（标题旁带手动更新按钮）。",
       "workflows": [
         ".github/workflows/update-fed-rates.yml"
       ],
@@ -385,7 +385,7 @@
         {
           "role": "collect",
           "label": "Cloudflare Worker 实时算 FedWatch",
-          "detail": "复用 update-us-calender Worker（/fedwatch 路径），并发拉取 Yahoo ZQ 期货与静态政策利率按 CME 二叉树公式实时计算，6 小时边缘缓存。",
+          "detail": "专用 fedwatch Worker（/fedwatch 路径），并发拉取 Yahoo ZQ 期货与静态政策利率按 CME 二叉树公式实时计算。",
           "files": [
             "fed-rates/fed-rates.js"
           ]

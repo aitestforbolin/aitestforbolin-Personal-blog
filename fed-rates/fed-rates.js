@@ -2,7 +2,7 @@
 (function () {
   const SNAPSHOT_REL_HOME = "data/fed-rates-snapshot.json";
   const SNAPSHOT_REL_PAGE = "../data/fed-rates-snapshot.json";
-  const FEDWATCH_WORKER_URL = "https://update-us-calender.sth9z8wwrp.workers.dev/fedwatch";
+  const FEDWATCH_WORKER_URL = "https://fedwatch.sth9z8wwrp.workers.dev/fedwatch";
   const FALLBACK_SEP_DATES = [
     "2026-03-18", "2026-06-17", "2026-09-16", "2026-12-09",
     "2027-03-17", "2027-06-09", "2027-09-15", "2027-11-17",
