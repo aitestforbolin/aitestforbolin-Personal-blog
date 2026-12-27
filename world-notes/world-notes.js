@@ -81,9 +81,8 @@
     if (countLabel) countLabel.textContent = `${current.items.length} 条切片`;
     const more = root.querySelector('[data-wn-link]');
     if (more) more.href = new URL(`world-notes/?date=${current.reportDate}`, base);
-    const visible = mode === 'brief' ? selected.slice(0, 1) : selected;
-    visible.forEach((item, index) => {
-      if (mode === 'home' || mode === 'brief') {
+    selected.forEach((item, index) => {
+      if (mode === 'home') {
         const row = node('li');
         const title = node('a', item.title);
         title.href = new URL(`world-notes/?date=${current.reportDate}#${encodeURIComponent(item.id)}`, base);
@@ -115,7 +114,7 @@
       article.append(footer);
       list.append(article);
     });
-    if (!visible.length) list.append(node('p', '本期暂无这类条目。'));
+    if (!selected.length) list.append(node('p', '本期暂无这类条目。'));
   }
   async function load(date) {
     const request = ++generation;

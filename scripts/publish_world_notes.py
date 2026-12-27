@@ -7,8 +7,6 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
-import yaml
-
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 
@@ -61,6 +59,34 @@ def validate(payload):
     return report_date
 
 
+# 纯标准库解析国家笔记顶部的精简 YAML front matter（支持标量、行内数组与多行列表）。
+def parse_front_matter(text):
+    note = {}
+    current_list_key = None
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith('#'):
+            continue
+        if current_list_key and line.startswith('- '):
+            note[current_list_key].append(line[2:].strip().strip('\'"'))
+            continue
+        current_list_key = None
+        if ':' not in line:
+            continue
+        key, val = line.split(':', 1)
+        key = key.strip()
+        val = val.strip()
+        if not val:
+            note[key] = []
+            current_list_key = key
+        elif val.startswith('[') and val.endswith(']'):
+            inner = val[1:-1].strip()
+            note[key] = [part.strip().strip('\'"') for part in inner.split(',') if part.strip()] if inner else []
+        else:
+            note[key] = val.strip('\'"')
+    return note
+
+
 # 按已存在的国家笔记为报道填写对应入口。
 def resolve_country_links(items):
     candidates = []
@@ -68,7 +94,7 @@ def resolve_country_links(items):
         front_matter = re.match(r'\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)', path.read_text(encoding='utf-8'), re.S)
         if not front_matter:
             continue
-        note = yaml.safe_load(front_matter[1]) or {}
+        note = parse_front_matter(front_matter[1])
         permalink = re.fullmatch(r'/countries/([a-z0-9]+(?:-[a-z0-9]+)*)/', note.get('permalink') or '')
         if note.get('layout') != 'country' or not permalink:
             continue
