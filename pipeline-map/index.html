@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>仓库链路透视仪 | Bolin Brief</title>
+    <title>链路透视 · 运行监控与工作流说明书 | Bolin Brief</title>
     <meta
       name="description"
-      content="Bolin Brief 仓库全链路可视化地图：按业务查看 Workflow、Skill、Python 脚本、数据文件与实时运行状态。"
+      content="Bolin Brief 全站自动化栏目运行状态监控表与工作流说明书站内阅读器。"
     />
-    <link rel="stylesheet" href="pipeline-map.css?v=20261217-1" />
+    <link rel="stylesheet" href="pipeline-map.css?v=20261227-1" />
   </head>
   <body>
     <header class="pm-header">
@@ -17,24 +17,21 @@
           <span class="pm-brand-mark" aria-hidden="true">B</span>
           <span>
             <strong>Bolin Brief</strong>
-            <small>Repository Pipeline Map · 非盲盒链路透视仪</small>
+            <small>链路透视 · 运行监控与工作流说明书</small>
           </span>
         </a>
         <nav class="pm-nav" aria-label="快捷入口">
           <span class="pm-last-refresh" id="pm-last-refresh"></span>
-          <button type="button" class="pm-lens-btn" id="pm-lens-btn" title="点击复制 code-business-lens 透视口令，发给 AI 即可把代码翻译成业务链路与可调旋钮">
-            代码业务透视仪
-          </button>
-          <button type="button" class="pm-refresh-btn" id="pm-refresh-btn" title="立刻绕过缓存重新拉取所有链路最新状态与时间">
+          <button
+            type="button"
+            class="pm-refresh-btn"
+            id="pm-refresh-btn"
+            title="绕过缓存重新检查各栏目最新数据时间"
+          >
             ↻ 刷新状态
           </button>
           <a href="../toolkit/">工具箱</a>
           <a href="../">返回首页</a>
-          <a
-            href="https://github.com/aitestforbolin/aitestforbolin-Personal-blog"
-            target="_blank"
-            rel="noopener noreferrer"
-          >GitHub 仓库</a>
           <a
             href="https://github.com/aitestforbolin/aitestforbolin-Personal-blog/actions"
             target="_blank"
@@ -45,80 +42,63 @@
     </header>
 
     <main class="pm-main">
-      <section class="pm-hero">
-        <div>
-          <p class="pm-eyebrow">Single Source of Truth · data/pipeline-registry.json</p>
-          <h1>仓库链路透视仪</h1>
-          <p class="pm-subtitle">
-            不再在 <code>scripts/</code> 和 <code>.github/workflows/</code> 里大海捞针。按业务线查看完整触发 → 采集 → 校验 → 发布链路，点击任意文件直达 GitHub 源码。
-          </p>
+      <section class="pm-monitor-card" aria-label="全站运行监控表">
+        <div class="pm-section-head">
+          <div>
+            <h1>全站运行监控</h1>
+            <p class="pm-subtitle">
+              数据时间直读线上 <code>data/*.json</code>，说明书正文由仓库 <code>工作流说明书/*.md</code> 在构建时同步。
+            </p>
+          </div>
+          <div class="pm-summary-pills" id="pm-summary-pills" aria-live="polite"></div>
         </div>
-        <div class="pm-stats" id="pm-stats" aria-label="仓库资产统计">
-          <div class="pm-stat-card">
-            <span class="pm-stat-label">业务链路</span>
-            <strong class="pm-stat-value" id="stat-pipelines">-</strong>
-          </div>
-          <div class="pm-stat-card">
-            <span class="pm-stat-label">Workflows</span>
-            <strong class="pm-stat-value" id="stat-workflows">-</strong>
-          </div>
-          <div class="pm-stat-card">
-            <span class="pm-stat-label">核心脚本</span>
-            <strong class="pm-stat-value" id="stat-scripts">-</strong>
-          </div>
-          <div class="pm-stat-card">
-            <span class="pm-stat-label">Skills</span>
-            <strong class="pm-stat-value" id="stat-skills">-</strong>
-          </div>
+
+        <div class="pm-table-wrap">
+          <table class="pm-monitor-table">
+            <thead>
+              <tr>
+                <th>栏目 / 链路</th>
+                <th>运行状态</th>
+                <th>数据最新时间</th>
+                <th>预期节奏</th>
+                <th>说明书同步</th>
+              </tr>
+            </thead>
+            <tbody id="pm-monitor-body">
+              <tr>
+                <td colspan="5" class="pm-empty">正在读取各栏目最新状态...</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
-      <section class="pm-controls" aria-label="筛选与搜索">
-        <div class="pm-search-wrap">
-          <input
-            type="search"
-            id="pm-search"
-            class="pm-search"
-            placeholder="搜索业务名、脚本文件名（如 update_us_macro_calendar.py）、Workflow 或 JSON..."
-            autocomplete="off"
-          />
-        </div>
-        <div class="pm-filter-groups">
-          <div class="pm-filter-row" id="category-filters" role="group" aria-label="按业务分类筛选">
-            <button type="button" class="pm-chip is-active" data-category="all">全部分类</button>
-            <button type="button" class="pm-chip" data-category="content">内容生产</button>
-            <button type="button" class="pm-chip" data-category="market">市场行情</button>
-            <button type="button" class="pm-chip" data-category="macro">宏观与事件</button>
-            <button type="button" class="pm-chip" data-category="infra">运维与工具</button>
-          </div>
-          <div class="pm-filter-row" id="trigger-filters" role="group" aria-label="按触发方式筛选">
-            <button type="button" class="pm-chip is-active" data-trigger="all">全部触发</button>
-            <button type="button" class="pm-chip" data-trigger="hybrid">混合协同</button>
-            <button type="button" class="pm-chip" data-trigger="actions">GitHub Actions</button>
-            <button type="button" class="pm-chip" data-trigger="worker">Cloudflare Worker</button>
-            <button type="button" class="pm-chip" data-trigger="agent">云端 Agent</button>
-            <button type="button" class="pm-chip" data-trigger="manual">手动/请求</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="pm-workspace">
-        <aside class="pm-list-pane" aria-label="业务链路列表">
+      <section class="pm-workspace" id="pm-reader" aria-label="工作流说明书阅读器">
+        <aside class="pm-list-pane" aria-label="说明书目录">
           <div class="pm-pane-head">
-            <h2>业务链路</h2>
-            <span class="pm-count" id="pm-visible-count">0 条</span>
+            <h2>工作流说明书</h2>
+            <span class="pm-count" id="pm-visible-count">0 份</span>
           </div>
-          <div class="pm-list" id="pm-pipeline-list">
-            <p class="pm-empty">正在加载链路清单...</p>
+          <div class="pm-search-wrap">
+            <input
+              type="search"
+              id="pm-search"
+              class="pm-search"
+              placeholder="搜索说明书标题或正文关键词..."
+              autocomplete="off"
+            />
+          </div>
+          <div class="pm-list" id="pm-runbook-list">
+            <p class="pm-empty">正在加载说明书目录...</p>
           </div>
         </aside>
 
-        <section class="pm-detail-pane" id="pm-detail-pane" aria-label="链路可视化详情">
-          <p class="pm-empty">请选择左侧任意业务链路查看完整流程图。</p>
-        </section>
+        <article class="pm-detail-pane" id="pm-detail-pane" aria-label="说明书正文">
+          <p class="pm-empty">请选择左侧任意说明书查看详情。</p>
+        </article>
       </section>
     </main>
 
-    <script src="pipeline-map.js?v=20261217-2"></script>
+    <script src="pipeline-map.js?v=20261227-1"></script>
   </body>
 </html>

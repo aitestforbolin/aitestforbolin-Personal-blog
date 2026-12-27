@@ -29,6 +29,7 @@ on:
       - '**/*.svg'
       - '**/*.ico'
       - 'countries/*.md'
+      - '工作流说明书/*.md'
       - '_layouts/**'
       - '_includes/**'
       - '_sass/**'
@@ -110,12 +111,15 @@ jobs:
           source: ./
           destination: ./_site
           build_revision: ${{ steps.identity.outputs.commit }}
+      - name: Build runbooks bundle for pipeline-map
+        run: python scripts/build_runbooks_bundle.py --output _site/data/runbooks.json
       - name: Check public pages and latest content
         run: |
           test -s _site/index.html
           test -s _site/countries/germany/index.html
           test -s _site/data/daily-market-status.json
           test -s _site/data/world-notes.json
+          test -s _site/data/runbooks.json
           test -s _site/pages-deployment.json
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4

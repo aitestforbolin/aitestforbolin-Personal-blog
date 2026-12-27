@@ -1,518 +1,705 @@
 (() => {
-  const CATEGORY_LABELS = {
-    content: "内容生产",
-    market: "市场行情",
-    macro: "宏观与事件",
-    infra: "运维与工具",
-  };
+  const REPO_BLOB_BASE =
+    "https://github.com/aitestforbolin/aitestforbolin-Personal-blog/blob/main/";
+  const RUNBOOKS_URL = "../data/runbooks.json";
 
-  const TRIGGER_LABELS = {
-    hybrid: "混合协同",
-    actions: "GitHub Actions",
-    agent: "云端 Agent",
-    manual: "手动 / 请求",
-    worker: "Cloudflare Worker",
-  };
+  const GROUPS = [
+    { id: "overview", label: "总览与运维" },
+    { id: "content", label: "每日内容" },
+    { id: "market", label: "市场与宏观" },
+    { id: "other", label: "其他说明书" },
+  ];
 
-  const ROLE_LABELS = {
-    trigger: "1 · 触发",
-    collect: "采集",
-    agent: "Agent / Skill",
-    transform: "校验与转换",
-    publish: "发布",
-    output: "产出与触达",
-  };
+  // 轻量前端映射：仅负责监控表的数据源、预期节奏与前台入口；正文与同步日期全部来自 工作流说明书/*.md
+  const MONITOR_ITEMS = [
+    {
+      slug: "每日市场早报",
+      label: "每日市场早报",
+      group: "content",
+      pageUrl: "../daily-market-status/",
+      dataPath: "../data/daily-market-status.json",
+      schedule: "交易日 08:30",
+      cadence: "trading",
+    },
+    {
+      slug: "世界切片",
+      label: "世界切片",
+      group: "content",
+      pageUrl: "../world-notes/",
+      dataPath: "../data/world-notes.json",
+      schedule: "每日 06:00",
+      cadence: "daily",
+    },
+    {
+      slug: "新发现",
+      label: "新发现",
+      group: "content",
+      pageUrl: "../new-findings/",
+      dataPath: "../data/new-findings.json",
+      schedule: "每日 07:00",
+      cadence: "daily",
+    },
+    {
+      slug: "X讯息",
+      label: "X 讯息",
+      group: "content",
+      pageUrl: "../x-intelligence/",
+      dataPath: "../data/x-intelligence.json",
+      schedule: "每日 09:00",
+      cadence: "daily",
+    },
+    {
+      slug: "圆桌播客",
+      label: "圆桌播客",
+      group: "content",
+      pageUrl: "../roundtable/",
+      dataPath: "../data/roundtable.json",
+      schedule: "工作日 16:30",
+      cadence: "trading",
+    },
+    {
+      slug: null,
+      label: "YouTube 宝藏发现",
+      group: "content",
+      pageUrl: "../discover/",
+      dataPath: "../data/youtube-discovery.json",
+      schedule: "每周自动更新",
+      cadence: "periodic",
+    },
+    {
+      slug: "主要资产价格",
+      label: "主要资产价格",
+      group: "market",
+      pageUrl: "../index.html",
+      dataPath: null,
+      schedule: "实时拉取（Worker）",
+      cadence: "live",
+    },
+    {
+      slug: "比特币现货ETF资金流",
+      label: "比特币现货 ETF 资金流",
+      group: "market",
+      pageUrl: "../index.html",
+      dataPath: "../data/btc-etf-flow.json",
+      schedule: "交易日更新",
+      cadence: "trading",
+    },
+    {
+      slug: "美国数据日历",
+      label: "美国数据日历",
+      group: "market",
+      pageUrl: "../index.html#macro-calendar",
+      dataPath: "../data/us-macro-calendar.json",
+      schedule: "每日更新",
+      cadence: "daily",
+    },
+    {
+      slug: "美国宏观核心数据",
+      label: "美国宏观核心数据",
+      group: "market",
+      pageUrl: "../us-macro/",
+      dataPath: "../data/us-macro-snapshot.json",
+      schedule: "按发布日更新",
+      cadence: "periodic",
+    },
+    {
+      slug: "美联储SEP与FedWatch",
+      label: "美联储 SEP 与 FedWatch",
+      group: "market",
+      pageUrl: "../fed-rates/",
+      dataPath: "../data/fed-rates-snapshot.json",
+      schedule: "交易日 / 实时",
+      cadence: "trading",
+    },
+    {
+      slug: "Cloudflare调度总览",
+      label: "Cloudflare 调度总览",
+      group: "overview",
+      pageUrl: null,
+      dataPath: null,
+      schedule: "每 15 分钟巡检",
+      cadence: "meta",
+    },
+    {
+      slug: "链路透视",
+      label: "链路透视（本页）",
+      group: "overview",
+      pageUrl: null,
+      dataPath: null,
+      schedule: "推送自动构建",
+      cadence: "meta",
+    },
+  ];
+
+  const MONITOR_BY_SLUG = new Map(
+    MONITOR_ITEMS.filter((item) => item.slug).map((item) => [item.slug, item])
+  );
 
   const state = {
-    registry: null,
-    statuses: new Map(),
-    selectedId: null,
-    category: "all",
-    trigger: "all",
+    runbooks: [],
+    runbookBySlug: new Map(),
+    statuses: new Map(), // key: item.label -> { level, text, tsDate, ageText }
+    selectedSlug: null,
     query: "",
   };
 
   const els = {
-    statPipelines: document.getElementById("stat-pipelines"),
-    statWorkflows: document.getElementById("stat-workflows"),
-    statScripts: document.getElementById("stat-scripts"),
-    statSkills: document.getElementById("stat-skills"),
-    search: document.getElementById("pm-search"),
-    categoryFilters: document.getElementById("category-filters"),
-    triggerFilters: document.getElementById("trigger-filters"),
-    visibleCount: document.getElementById("pm-visible-count"),
-    list: document.getElementById("pm-pipeline-list"),
-    detail: document.getElementById("pm-detail-pane"),
-    refreshBtn: document.getElementById("pm-refresh-btn"),
-    lensBtn: document.getElementById("pm-lens-btn"),
     lastRefresh: document.getElementById("pm-last-refresh"),
+    refreshBtn: document.getElementById("pm-refresh-btn"),
+    summaryPills: document.getElementById("pm-summary-pills"),
+    monitorBody: document.getElementById("pm-monitor-body"),
+    visibleCount: document.getElementById("pm-visible-count"),
+    search: document.getElementById("pm-search"),
+    runbookList: document.getElementById("pm-runbook-list"),
+    detailPane: document.getElementById("pm-detail-pane"),
   };
 
-  function escapeHtml(value) {
-    return String(value ?? "")
+  function escapeHtml(str) {
+    return String(str ?? "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
-  function formatTimestamp(raw) {
-    if (!raw) return "";
+  function extractTimestamp(payload) {
+    if (!payload || typeof payload !== "object") return null;
+    const directKeys = [
+      "publishedAt",
+      "generatedAt",
+      "updatedAt",
+      "updated_at",
+      "lastSuccessAt",
+      "checkedAt",
+      "reportDate",
+    ];
+    for (const key of directKeys) {
+      if (typeof payload[key] === "string" && payload[key].trim()) {
+        return payload[key].trim();
+      }
+    }
+    if (Array.isArray(payload.editions) && payload.editions.length > 0) {
+      const first = payload.editions[0];
+      if (first && typeof first.date === "string" && first.date.trim()) {
+        return first.date.trim();
+      }
+    }
+    return null;
+  }
+
+  function parseTimestamp(raw) {
+    if (!raw) return null;
+    // 纯日期 YYYY-MM-DD 按北京时间当天 07:00 估算
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      const d = new Date(`${raw}T07:00:00+08:00`);
+      return Number.isNaN(d.getTime()) ? null : { date: d, dateOnly: true, raw };
+    }
     const d = new Date(raw);
-    if (Number.isNaN(d.getTime())) return String(raw);
-    return d.toLocaleString("zh-CN", {
-      timeZone: "Asia/Shanghai",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }) + " BJT";
+    return Number.isNaN(d.getTime()) ? null : { date: d, dateOnly: false, raw };
   }
 
-  function buildGithubUrl(relPath) {
-    const clean = relPath.split("#")[0];
-    const repo = (state.registry?.repoUrl || "").replace(/\/$/, "");
-    const branch = state.registry?.defaultBranch || "main";
-    if (clean.endsWith("/")) {
-      return `${repo}/tree/${branch}/${clean}`;
+  function formatBjt(parsed) {
+    if (!parsed) return "—";
+    if (parsed.dateOnly) return parsed.raw;
+    try {
+      const parts = new Intl.DateTimeFormat("zh-CN", {
+        timeZone: "Asia/Shanghai",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).formatToParts(parsed.date);
+      const get = (t) => parts.find((p) => p.type === t)?.value || "";
+      return `${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
+    } catch {
+      return parsed.raw.slice(0, 16).replace("T", " ");
     }
-    return `${repo}/blob/${branch}/${clean}`;
   }
 
-  function buildSiteUrl(pagePath) {
-    return `../${pagePath}`;
+  function formatAge(date) {
+    const diffMs = Date.now() - date.getTime();
+    if (diffMs < 0) return "刚刚";
+    const mins = Math.floor(diffMs / 60000);
+    if (mins < 60) return `${Math.max(1, mins)}分钟前`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 48) return `${hours}小时前`;
+    const days = Math.floor(hours / 24);
+    return `${days}天前`;
   }
 
-  function collectUniqueAssets(pipelines, key) {
-    const set = new Set();
-    for (const p of pipelines) {
-      for (const item of p[key] || []) set.add(item);
+  function evaluateFreshness(cadence, parsed) {
+    if (cadence === "live") {
+      return { level: "neutral", text: "实时拉取" };
     }
-    return set;
+    if (cadence === "meta") {
+      return { level: "neutral", text: "总览 / 运维" };
+    }
+    if (!parsed) {
+      return { level: "fail", text: "读取失败" };
+    }
+    const hours = (Date.now() - parsed.date.getTime()) / 3600000;
+    const limits =
+      cadence === "daily"
+        ? { ok: 36, warn: 72 }
+        : cadence === "trading"
+          ? { ok: 96, warn: 168 }
+          : { ok: 336, warn: 720 };
+
+    if (hours <= limits.ok) return { level: "ok", text: "正常" };
+    if (hours <= limits.warn) return { level: "warn", text: "偏旧" };
+    return { level: "fail", text: "疑断更" };
   }
 
-  function parseStatusPayload(source, payload) {
-    if (!payload || typeof payload !== "object") {
-      return { tone: "neutral", label: "无回执", detail: "" };
-    }
+  async function fetchJson(url, bustCache = false) {
+    const target = bustCache
+      ? `${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`
+      : url;
+    const res = await fetch(target, { cache: bustCache ? "no-store" : "default" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
 
-    if (source.type === "receipt-v2") {
-      const result = String(payload.result || "unknown").toLowerCase();
-      const ts =
-        payload.timestamps?.completedAt ||
-        payload.timestamps?.publishedAt ||
-        payload.timestamps?.startedAt;
-      const timeLabel = formatTimestamp(ts);
-      const errMsg =
-        payload.stages?.collection?.details?.message ||
-        payload.stages?.validation?.details?.message ||
-        "";
-      if (result === "success" || result === "published") {
-        return {
-          tone: "ok",
-          label: "最近成功",
-          detail: `${timeLabel} · runId: ${payload.runId || "-"}`,
-        };
-      }
-      if (result === "unchanged") {
-        return {
-          tone: "warn",
-          label: "源无更新",
-          detail: `${timeLabel} · 已检查并保持最新`,
-        };
-      }
-      if (result === "failed" || result === "error") {
-        return {
-          tone: "fail",
-          label: "最近失败",
-          detail: `${timeLabel}${errMsg ? ` · ${errMsg}` : ""}`,
-        };
-      }
-      return { tone: "neutral", label: result, detail: timeLabel };
+  async function refreshStatuses(bustCache = false) {
+    els.refreshBtn.disabled = true;
+    try {
+      await Promise.all(
+        MONITOR_ITEMS.map(async (item) => {
+          if (!item.dataPath) {
+            const evalRes = evaluateFreshness(item.cadence, null);
+            state.statuses.set(item.label, {
+              ...evalRes,
+              timeText: item.cadence === "live" ? "打开即拉取" : "无落盘数据",
+              ageText: "",
+            });
+            return;
+          }
+          try {
+            const data = await fetchJson(item.dataPath, bustCache);
+            const raw = extractTimestamp(data);
+            const parsed = parseTimestamp(raw);
+            const evalRes = evaluateFreshness(item.cadence, parsed);
+            state.statuses.set(item.label, {
+              ...evalRes,
+              timeText: parsed ? formatBjt(parsed) : "无时间戳",
+              ageText: parsed ? formatAge(parsed.date) : "",
+            });
+          } catch {
+            state.statuses.set(item.label, {
+              level: "fail",
+              text: "读取失败",
+              timeText: "—",
+              ageText: "",
+            });
+          }
+        })
+      );
+      const now = new Date();
+      els.lastRefresh.textContent = `检查于 ${formatBjt({ date: now, dateOnly: false })}`;
+      renderSummaryPills();
+      renderMonitorTable();
+      renderRunbookList();
+      if (state.selectedSlug) renderDetail(state.selectedSlug);
+    } finally {
+      els.refreshBtn.disabled = false;
     }
+  }
 
-    if (source.type === "run-status") {
-      const status = String(payload.status || "unknown").toLowerCase();
-      const ts = formatTimestamp(payload.updatedAt);
-      const reason = payload.reasonCode ? ` · ${payload.reasonCode}` : "";
-      if (status === "success") {
-        return {
-          tone: "ok",
-          label: `成功 (${payload.asOf || payload.runDate || ""})`,
-          detail: `${ts}${reason}`,
-        };
-      }
-      if (status === "failed") {
-        return { tone: "fail", label: "最近失败", detail: `${ts}${reason}` };
-      }
-      return { tone: "neutral", label: status, detail: ts };
+  function renderSummaryPills() {
+    let ok = 0;
+    let warn = 0;
+    let fail = 0;
+    for (const item of MONITOR_ITEMS) {
+      if (!item.dataPath) continue;
+      const st = state.statuses.get(item.label);
+      if (!st) continue;
+      if (st.level === "ok") ok += 1;
+      else if (st.level === "warn") warn += 1;
+      else if (st.level === "fail") fail += 1;
     }
+    const pills = [];
+    pills.push(`<span class="pm-pill pm-pill-ok">● ${ok} 正常</span>`);
+    if (warn > 0) pills.push(`<span class="pm-pill pm-pill-warn">● ${warn} 偏旧</span>`);
+    if (fail > 0) pills.push(`<span class="pm-pill pm-pill-fail">● ${fail} 需检查</span>`);
+    pills.push(
+      `<span class="pm-pill pm-pill-neutral">${state.runbooks.length} 份说明书</span>`
+    );
+    els.summaryPills.innerHTML = pills.join("");
+  }
 
-    // data-timestamp fallback (supports camelCase and snake_case fields across repo JSONs)
-    const rawTs =
-      payload.publishedAt ||
-      payload.updatedAt ||
-      payload.checked_at ||
-      payload.updated_at ||
-      payload.generatedAt ||
-      payload.fetchedAt ||
-      payload.asOf ||
-      payload.reportDate ||
-      payload.lastUpdated ||
-      payload.latest?.date ||
-      payload.meta?.updatedAt ||
-      payload.meta?.generatedAt ||
-      "";
-    if (rawTs) {
-      const dateTag = payload.reportDate || payload.latest?.date || payload.asOf || "";
-      const label = dateTag ? `已更新 (${dateTag})` : "数据就绪";
-      return {
-        tone: "ok",
-        label,
-        detail: `最近更新：${formatTimestamp(rawTs)}`,
+  function renderMonitorTable() {
+    const rows = MONITOR_ITEMS.map((item) => {
+      const st = state.statuses.get(item.label) || {
+        level: "neutral",
+        text: "检查中",
+        timeText: "—",
+        ageText: "",
       };
-    }
-    return { tone: "neutral", label: "静态数据", detail: source.path };
+      const rb = item.slug ? state.runbookBySlug.get(item.slug) : null;
+      const isSelected = Boolean(rb && rb.slug === state.selectedSlug);
+
+      const titleCell = rb
+        ? `<button type="button" class="pm-row-btn" data-select-slug="${escapeHtml(rb.slug)}">${escapeHtml(item.label)}</button>`
+        : `<span class="pm-row-label-static">${escapeHtml(item.label)}</span>`;
+
+      const pageLink = item.pageUrl
+        ? `<a class="pm-ext-link" href="${escapeHtml(item.pageUrl)}">打开 ↗</a>`
+        : "";
+
+      const syncCell = rb
+        ? `<span class="pm-mono">${escapeHtml(rb.lastSynced || "—")}</span>`
+        : `<span class="pm-muted">待补说明书</span>`;
+
+      const ageHtml = st.ageText ? `<span class="pm-age">${escapeHtml(st.ageText)}</span>` : "";
+
+      return `
+        <tr class="${isSelected ? "is-selected" : ""}">
+          <td><div class="pm-row-title">${titleCell}${pageLink}</div></td>
+          <td><span class="pm-pill pm-pill-${st.level}">● ${escapeHtml(st.text)}</span></td>
+          <td><span class="pm-mono">${escapeHtml(st.timeText)}</span>${ageHtml}</td>
+          <td><span class="pm-muted">${escapeHtml(item.schedule)}</span></td>
+          <td>${syncCell}</td>
+        </tr>
+      `;
+    });
+
+    els.monitorBody.innerHTML = rows.join("");
   }
 
-  async function fetchLiveStatuses(pipelines, cacheBust = "") {
-    const suffix = cacheBust ? `?t=${encodeURIComponent(cacheBust)}` : "";
-    await Promise.all(
-      pipelines.map(async (p) => {
-        if (!p.statusSource?.path) return;
-        try {
-          const resp = await fetch(`../${p.statusSource.path}${suffix}`, {
-            cache: "no-store",
-          });
-          if (!resp.ok) return;
-          const json = await resp.json();
-          state.statuses.set(p.id, parseStatusPayload(p.statusSource, json));
-        } catch {
-          // Ignore network errors when viewing offline/file://
-        }
-      })
-    );
+  function getStatusLevelForSlug(slug) {
+    const item = MONITOR_BY_SLUG.get(slug);
+    if (!item) return "neutral";
+    return state.statuses.get(item.label)?.level || "neutral";
   }
 
-  function pipelineMatches(p) {
-    if (state.category !== "all" && p.category !== state.category) return false;
-    if (state.trigger !== "all" && p.triggerMode !== state.trigger) return false;
+  function renderRunbookList() {
     const q = state.query.trim().toLowerCase();
-    if (!q) return true;
-    const haystack = [
-      p.id,
-      p.name,
-      p.summary,
-      p.schedule,
-      ...(p.workflows || []),
-      ...(p.skills || []),
-      ...(p.scripts || []),
-      ...(p.dataFiles || []),
-      ...(p.branches || []),
-      ...(p.pages || []),
-    ]
-      .join(" ")
-      .toLowerCase();
-    return haystack.includes(q);
-  }
+    const filtered = state.runbooks.filter((rb) => {
+      if (!q) return true;
+      return (
+        rb.title.toLowerCase().includes(q) ||
+        rb.slug.toLowerCase().includes(q) ||
+        rb.markdown.toLowerCase().includes(q)
+      );
+    });
 
-  function renderStats() {
-    const pipelines = state.registry.pipelines;
-    els.statPipelines.textContent = String(pipelines.length);
-    els.statWorkflows.textContent = String(
-      collectUniqueAssets(pipelines, "workflows").size
-    );
-    els.statScripts.textContent = String(
-      collectUniqueAssets(pipelines, "scripts").size
-    );
-    els.statSkills.textContent = String(
-      collectUniqueAssets(pipelines, "skills").size
-    );
-  }
-
-  function renderList() {
-    const visible = state.registry.pipelines.filter(pipelineMatches);
-    els.visibleCount.textContent = `${visible.length} / ${state.registry.pipelines.length}`;
-
-    if (!visible.length) {
-      els.list.innerHTML =
-        '<p class="pm-empty">没有匹配的链路，试试清空筛选条件或换个文件名关键词。</p>';
-      els.detail.innerHTML =
-        '<p class="pm-empty">当前筛选条件下无匹配链路。</p>';
+    els.visibleCount.textContent = `${filtered.length} 份`;
+    if (filtered.length === 0) {
+      els.runbookList.innerHTML = `<p class="pm-empty">没有匹配「${escapeHtml(state.query)}」的说明书。</p>`;
       return;
     }
 
-    if (!visible.some((p) => p.id === state.selectedId)) {
-      state.selectedId = visible[0].id;
+    const grouped = new Map(GROUPS.map((g) => [g.id, []]));
+    for (const rb of filtered) {
+      const meta = MONITOR_BY_SLUG.get(rb.slug);
+      const groupId = meta ? meta.group : "other";
+      grouped.get(groupId).push(rb);
     }
 
-    els.list.innerHTML = visible
-      .map((p) => {
-        const st = state.statuses.get(p.id);
-        const statusBadge = st
-          ? `<span class="pm-badge pm-badge-${st.tone}">${escapeHtml(st.label)}</span>`
-          : `<span class="pm-badge pm-badge-neutral">${escapeHtml(TRIGGER_LABELS[p.triggerMode] || p.triggerMode)}</span>`;
-        const selectedClass = p.id === state.selectedId ? " is-selected" : "";
-        return `
-          <button type="button" class="pm-item${selectedClass}" data-id="${escapeHtml(p.id)}">
-            <div class="pm-item-top">
-              <span class="pm-item-title">${escapeHtml(p.name)}</span>
-              ${statusBadge}
-            </div>
-            <div class="pm-item-meta">
-              <span>${escapeHtml(CATEGORY_LABELS[p.category] || p.category)}</span>
-              <span>·</span>
-              <span>${p.workflows.length} yml</span>
-              <span>·</span>
-              <span>${p.scripts.length} 脚本</span>
-              ${p.skills.length ? `<span>· ${p.skills.length} skill</span>` : ""}
-            </div>
-          </button>
-        `;
-      })
-      .join("");
+    // 同组内按 MONITOR_ITEMS 顺序排序
+    const orderIndex = new Map(
+      MONITOR_ITEMS.filter((i) => i.slug).map((i, idx) => [i.slug, idx])
+    );
 
-    els.list.querySelectorAll(".pm-item").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.selectedId = btn.dataset.id;
-        renderList();
-        renderDetail();
-      });
+    const html = [];
+    for (const group of GROUPS) {
+      const items = grouped.get(group.id);
+      if (!items || items.length === 0) continue;
+      items.sort(
+        (a, b) =>
+          (orderIndex.get(a.slug) ?? 999) - (orderIndex.get(b.slug) ?? 999) ||
+          a.title.localeCompare(b.title, "zh-CN")
+      );
+      html.push(`<div class="pm-group">`);
+      html.push(`<div class="pm-group-label">${escapeHtml(group.label)}</div>`);
+      html.push(`<div class="pm-group-items">`);
+      for (const rb of items) {
+        const active = rb.slug === state.selectedSlug ? "is-active" : "";
+        const level = getStatusLevelForSlug(rb.slug);
+        html.push(`
+          <button type="button" class="pm-item-btn ${active}" data-select-slug="${escapeHtml(rb.slug)}">
+            <span class="pm-item-main">
+              <span class="pm-dot pm-dot-${level}" aria-hidden="true"></span>
+              <span class="pm-item-title">${escapeHtml(rb.title)}</span>
+            </span>
+            <span class="pm-item-date">${escapeHtml(rb.lastSynced ? rb.lastSynced.slice(5) : "")}</span>
+          </button>
+        `);
+      }
+      html.push(`</div></div>`);
+    }
+
+    els.runbookList.innerHTML = html.join("");
+  }
+
+  // 极简原生 Markdown 渲染器（零外部依赖，先转义 HTML 防 XSS）
+  function renderInline(text) {
+    let out = escapeHtml(text);
+    const codeSpans = [];
+    out = out.replace(/`([^`]+)`/g, (_, code) => {
+      const idx = codeSpans.length;
+      codeSpans.push(`<code>${code}</code>`);
+      return `\u0000CODE${idx}\u0000`;
     });
 
-    renderDetail();
+    out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, rawHref) => {
+      const href = rawHref.trim();
+      let safeHref = null;
+      if (/^https?:\/\//i.test(href) || href.startsWith("#")) {
+        safeHref = href;
+      } else if (!/^[a-z]+:/i.test(href)) {
+        safeHref = REPO_BLOB_BASE + href.replace(/^\.?\//, "");
+      }
+      if (!safeHref) return label;
+      const external = /^https?:\/\//i.test(safeHref)
+        ? ' target="_blank" rel="noopener noreferrer"'
+        : "";
+      return `<a href="${escapeHtml(safeHref)}"${external}>${label}</a>`;
+    });
+
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/(^|[^\w*])\*([^*]+)\*(?=[^\w*]|$)/g, "$1<em>$2</em>");
+
+    out = out.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeSpans[Number(idx)]);
+    return out;
   }
 
-  function renderFileChip(path, isPage = false) {
-    const q = state.query.trim().toLowerCase();
-    const isMatch = q && path.toLowerCase().includes(q);
-    const href = isPage ? buildSiteUrl(path) : buildGithubUrl(path);
-    const label = isPage ? `↗ ${path}` : path.split("/").slice(-1)[0] || path;
-    const title = isPage ? `打开站内页面：${path}` : `在 GitHub 查看：${path}`;
-    return `<a class="pm-file-link${isMatch ? " is-match" : ""}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(title)}">${escapeHtml(label)}</a>`;
+  function parseTableRow(line) {
+    const trimmed = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+    return trimmed.split("|").map((cell) => cell.trim());
   }
 
-  function renderDetail() {
-    const p = state.registry.pipelines.find((x) => x.id === state.selectedId);
-    if (!p) return;
+  function renderMarkdown(md) {
+    // 去掉顶部已展示在标题栏的 H1 和 `> 最后同步：` 行，避免重复
+    const lines = md.replace(/\r\n/g, "\n").split("\n");
+    let startIdx = 0;
+    while (startIdx < lines.length && !lines[startIdx].trim()) startIdx += 1;
+    if (startIdx < lines.length && /^#\s+/.test(lines[startIdx])) {
+      startIdx += 1;
+      while (startIdx < lines.length && !lines[startIdx].trim()) startIdx += 1;
+      if (startIdx < lines.length && /^>\s*最后同步[:：]/.test(lines[startIdx])) {
+        startIdx += 1;
+      }
+    }
 
-    const st = state.statuses.get(p.id);
-    const statusHtml = st
-      ? `
-        <div class="pm-status-box${st.tone === "fail" ? " is-fail" : ""}">
-          <div>
-            <span class="pm-badge pm-badge-${st.tone}">${escapeHtml(st.label)}</span>
-            <span style="margin-left:8px;font-weight:600;">实时运行状态</span>
-          </div>
-          <div class="pm-status-detail">${escapeHtml(st.detail || p.statusSource?.path || "")}</div>
-        </div>
-      `
+    const html = [];
+    let i = startIdx;
+
+    while (i < lines.length) {
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      if (!trimmed) {
+        i += 1;
+        continue;
+      }
+
+      // Fenced code block
+      if (trimmed.startsWith("```")) {
+        const codeLines = [];
+        i += 1;
+        while (i < lines.length && !lines[i].trim().startsWith("```")) {
+          codeLines.push(lines[i]);
+          i += 1;
+        }
+        i += 1;
+        html.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+        continue;
+      }
+
+      // Horizontal rule
+      if (/^---+$/.test(trimmed) || /^\*\*\*+$/.test(trimmed)) {
+        html.push("<hr />");
+        i += 1;
+        continue;
+      }
+
+      // Headings
+      const heading = trimmed.match(/^(#{1,4})\s+(.+)$/);
+      if (heading) {
+        const level = Math.min(4, Math.max(2, heading[1].length));
+        html.push(`<h${level}>${renderInline(heading[2])}</h${level}>`);
+        i += 1;
+        continue;
+      }
+
+      // Blockquote
+      if (trimmed.startsWith(">")) {
+        const quoteLines = [];
+        while (i < lines.length && lines[i].trim().startsWith(">")) {
+          quoteLines.push(lines[i].trim().replace(/^>\s?/, ""));
+          i += 1;
+        }
+        html.push(
+          `<blockquote>${quoteLines.map((l) => `<p>${renderInline(l)}</p>`).join("")}</blockquote>`
+        );
+        continue;
+      }
+
+      // Table
+      if (
+        trimmed.includes("|") &&
+        i + 1 < lines.length &&
+        /^\|?[\s:-]+\|[\s|:-]+$/.test(lines[i + 1].trim())
+      ) {
+        const headers = parseTableRow(lines[i]);
+        i += 2;
+        const bodyRows = [];
+        while (i < lines.length && lines[i].trim().includes("|") && lines[i].trim() !== "") {
+          bodyRows.push(parseTableRow(lines[i]));
+          i += 1;
+        }
+        html.push('<div class="pm-md-table-wrap"><table><thead><tr>');
+        html.push(headers.map((h) => `<th>${renderInline(h)}</th>`).join(""));
+        html.push("</tr></thead><tbody>");
+        for (const row of bodyRows) {
+          html.push(
+            `<tr>${headers.map((_, idx) => `<td>${renderInline(row[idx] ?? "")}</td>`).join("")}</tr>`
+          );
+        }
+        html.push("</tbody></table></div>");
+        continue;
+      }
+
+      // Unordered list
+      if (/^\s*[-*]\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*[-*]\s+/, ""));
+          i += 1;
+        }
+        html.push(`<ul>${items.map((t) => `<li>${renderInline(t)}</li>`).join("")}</ul>`);
+        continue;
+      }
+
+      // Ordered list
+      if (/^\s*\d+\.\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*\d+\.\s+/, ""));
+          i += 1;
+        }
+        html.push(`<ol>${items.map((t) => `<li>${renderInline(t)}</li>`).join("")}</ol>`);
+        continue;
+      }
+
+      // Paragraph
+      const para = [];
+      while (
+        i < lines.length &&
+        lines[i].trim() &&
+        !lines[i].trim().startsWith("```") &&
+        !/^#{1,4}\s+/.test(lines[i].trim()) &&
+        !lines[i].trim().startsWith(">") &&
+        !/^\s*[-*]\s+/.test(lines[i]) &&
+        !/^\s*\d+\.\s+/.test(lines[i]) &&
+        !/^---+$/.test(lines[i].trim())
+      ) {
+        para.push(lines[i].trim());
+        i += 1;
+      }
+      html.push(`<p>${renderInline(para.join(" "))}</p>`);
+    }
+
+    return html.join("\n");
+  }
+
+  function renderDetail(slug) {
+    const rb = state.runbookBySlug.get(slug);
+    if (!rb) {
+      els.detailPane.innerHTML = `<p class="pm-empty">未找到对应说明书。</p>`;
+      return;
+    }
+
+    const meta = MONITOR_BY_SLUG.get(slug);
+    const st = meta ? state.statuses.get(meta.label) : null;
+    const sourceUrl = REPO_BLOB_BASE + encodeURI(rb.path);
+
+    const statusBadge = st
+      ? `<span class="pm-pill pm-pill-${st.level}">● ${escapeHtml(st.text)}${
+          st.timeText && st.timeText !== "无落盘数据" ? ` · ${escapeHtml(st.timeText)}` : ""
+        }</span>`
       : "";
 
-    const flowHtml = (p.stages || [])
-      .map((stage, idx) => {
-        const arrow = idx > 0 ? '<div class="pm-stage-arrow" aria-hidden="true">→</div>' : "";
-        const branchPill = stage.branch
-          ? `<span class="pm-branch-pill">branch: ${escapeHtml(stage.branch)}</span>`
-          : "";
-        const filesHtml = (stage.files || [])
-          .map((f) => renderFileChip(f, false))
-          .join("");
-        return `
-          ${arrow}
-          <article class="pm-stage" data-role="${escapeHtml(stage.role || "output")}">
-            <span class="pm-stage-role">${escapeHtml(ROLE_LABELS[stage.role] || stage.role || "阶段")}</span>
-            <strong class="pm-stage-label">${escapeHtml(stage.label)}</strong>
-            <p class="pm-stage-detail">${escapeHtml(stage.detail)}</p>
-            ${branchPill}
-            <div class="pm-file-list">${filesHtml}</div>
-          </article>
-        `;
-      })
-      .join("");
-
-    const primaryWorkflow = (p.workflows || [])[0];
-    const runActionHtml = primaryWorkflow
-      ? `<a class="pm-run-btn" href="${escapeHtml(state.registry.repoUrl)}/actions/workflows/${escapeHtml(primaryWorkflow.split("/").pop())}" target="_blank" rel="noopener noreferrer" title="打开该链路的 GitHub Actions 页面以手动触发运行">▶ 去 Actions 手动运行</a>`
+    const pageBtn = meta?.pageUrl
+      ? `<a class="pm-action-link" href="${escapeHtml(meta.pageUrl)}">打开前台栏目 ↗</a>`
       : "";
 
-    els.detail.innerHTML = `
-      <div class="pm-detail-header">
+    els.detailPane.innerHTML = `
+      <header class="pm-detail-bar">
         <div>
-          <p class="pm-eyebrow">${escapeHtml(p.id)} · ${escapeHtml(CATEGORY_LABELS[p.category] || p.category)}</p>
-          <h2>${escapeHtml(p.name)}</h2>
-          <p class="pm-detail-summary">${escapeHtml(p.summary)}</p>
-          <div class="pm-schedule-line">调度：${escapeHtml(p.schedule)}</div>
+          <h2>${escapeHtml(rb.title)}</h2>
+          <div class="pm-detail-meta">
+            ${statusBadge}
+            <span>说明书同步：<code class="pm-mono">${escapeHtml(rb.lastSynced || "—")}</code></span>
+            <span>源文件：<code>${escapeHtml(rb.path)}</code></span>
+          </div>
         </div>
-        <div class="pm-header-actions">
-          ${runActionHtml}
-          <span class="pm-badge pm-badge-neutral">${escapeHtml(TRIGGER_LABELS[p.triggerMode] || p.triggerMode)}</span>
+        <div class="pm-detail-actions">
+          ${pageBtn}
+          <a class="pm-action-link" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">GitHub 原文 ↗</a>
         </div>
-      </div>
-
-      ${statusHtml}
-
-      <div>
-        <h3 class="pm-section-title">端到端执行链路（点击文件直达 GitHub）</h3>
-        <div class="pm-flow">${flowHtml}</div>
-      </div>
+      </header>
+      <div class="pm-markdown">${renderMarkdown(rb.markdown)}</div>
     `;
   }
 
-  function syncFilterChips() {
-    els.categoryFilters.querySelectorAll(".pm-chip").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.category === state.category);
-    });
-    els.triggerFilters.querySelectorAll(".pm-chip").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.trigger === state.trigger);
-    });
-  }
-
-  function updateRefreshStamp() {
-    if (!els.lastRefresh) return;
-    const now = new Date().toLocaleTimeString("zh-CN", {
-      timeZone: "Asia/Shanghai",
-      hour12: false,
-    });
-    els.lastRefresh.textContent = `已同步 ${now} BJT`;
-  }
-
-  async function refreshAll(isManual = false) {
-    if (els.refreshBtn) {
-      els.refreshBtn.disabled = true;
-      els.refreshBtn.textContent = "↻ 刷新中...";
+  function selectRunbook(slug, { scroll = false } = {}) {
+    if (!state.runbookBySlug.has(slug)) return;
+    state.selectedSlug = slug;
+    if (window.location.hash !== `#${encodeURIComponent(slug)}`) {
+      history.replaceState(null, "", `#${encodeURIComponent(slug)}`);
     }
-    const bust = String(Date.now());
-    try {
-      const resp = await fetch(`../data/pipeline-registry.json?t=${bust}`, {
-        cache: "no-store",
-      });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      state.registry = await resp.json();
-      renderStats();
-      if (!isManual) {
-        renderList();
-      }
-      await fetchLiveStatuses(state.registry.pipelines, bust);
-      renderList();
-      updateRefreshStamp();
-    } catch (err) {
-      els.list.innerHTML = `<p class="pm-empty">加载 pipeline-registry.json 失败：${escapeHtml(err.message)}</p>`;
-    } finally {
-      if (els.refreshBtn) {
-        els.refreshBtn.disabled = false;
-        els.refreshBtn.textContent = "↻ 刷新状态";
-      }
+    renderMonitorTable();
+    renderRunbookList();
+    renderDetail(slug);
+    if (scroll) {
+      document.getElementById("pm-reader")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
 
-  let lensResetTimer = null;
-
-  function buildLensPrompt() {
-    const pipelines = state.registry?.pipelines || [];
-    const current = pipelines.find((p) => p.id === state.selectedId);
-    if (current) {
-      const workflows = Array.from(new Set(current.workflows || []));
-      const skills = Array.from(new Set(current.skills || []));
-      const scripts = Array.from(new Set(current.scripts || []));
-      const groups = [];
-      if (workflows.length > 0) groups.push(`Workflow：${workflows.join("、")}`);
-      if (skills.length > 0) groups.push(`Skill：${skills.join("、")}`);
-      if (scripts.length > 0) groups.push(`脚本：${scripts.join("、")}`);
-
-      let fileHint = "";
-      if (groups.length > 0) {
-        fileHint = `（${groups.join("；")}）`;
-      } else {
-        const stageFiles = Array.from(
-          new Set((current.stages || []).flatMap((s) => s.files || []))
-        );
-        if (stageFiles.length > 0) {
-          fileHint = `（相关文件：${stageFiles.join("、")}）`;
-        }
-      }
-      return `请使用 code-business-lens（代码业务透视仪）透视「${current.name}」这条链路的业务逻辑、可调旋钮与潜在隐患${fileHint}。`;
-    }
-    return "请使用 code-business-lens（代码业务透视仪）帮我分析这段代码/文件的业务逻辑、可调旋钮与潜在隐患：";
-  }
-
-  async function copyTextToClipboard(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return;
-    }
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(ta);
-    if (!ok) {
-      throw new Error("copy failed");
-    }
-  }
-
-  async function handleLensCopy() {
-    if (!els.lensBtn) return;
-    const promptText = buildLensPrompt();
-    try {
-      await copyTextToClipboard(promptText);
-      els.lensBtn.classList.add("is-copied");
-      els.lensBtn.textContent = "✓ 已复制透视口令";
-    } catch {
-      window.prompt("请手动复制以下透视口令：", promptText);
-      return;
-    }
-    if (lensResetTimer) clearTimeout(lensResetTimer);
-    lensResetTimer = setTimeout(() => {
-      if (!els.lensBtn) return;
-      els.lensBtn.classList.remove("is-copied");
-      els.lensBtn.textContent = "代码业务透视仪";
-    }, 2000);
-  }
-
-  function bindEvents() {
-    if (els.lensBtn) {
-      els.lensBtn.addEventListener("click", () => {
-        handleLensCopy();
-      });
-    }
-
-    if (els.refreshBtn) {
-      els.refreshBtn.addEventListener("click", () => {
-        refreshAll(true);
-      });
-    }
-
-    els.search.addEventListener("input", (e) => {
-      state.query = e.target.value;
-      renderList();
-    });
-
-    els.categoryFilters.addEventListener("click", (e) => {
-      const btn = e.target.closest(".pm-chip");
-      if (!btn) return;
-      state.category = btn.dataset.category;
-      syncFilterChips();
-      renderList();
-    });
-
-    els.triggerFilters.addEventListener("click", (e) => {
-      const btn = e.target.closest(".pm-chip");
-      if (!btn) return;
-      state.trigger = btn.dataset.trigger;
-      syncFilterChips();
-      renderList();
-    });
+  function getInitialSlug() {
+    const hash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+    if (hash && state.runbookBySlug.has(hash)) return hash;
+    if (state.runbookBySlug.has("Cloudflare调度总览")) return "Cloudflare调度总览";
+    return state.runbooks[0]?.slug || null;
   }
 
   async function init() {
-    bindEvents();
-    await refreshAll(false);
+    document.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-select-slug]");
+      if (!btn) return;
+      const slug = btn.getAttribute("data-select-slug");
+      const fromMonitor = Boolean(btn.closest(".pm-monitor-table"));
+      selectRunbook(slug, { scroll: fromMonitor });
+    });
+
+    els.search.addEventListener("input", (event) => {
+      state.query = event.target.value;
+      renderRunbookList();
+    });
+
+    els.refreshBtn.addEventListener("click", () => {
+      refreshStatuses(true);
+    });
+
+    try {
+      const bundle = await fetchJson(RUNBOOKS_URL);
+      state.runbooks = Array.isArray(bundle.runbooks) ? bundle.runbooks : [];
+      state.runbookBySlug = new Map(state.runbooks.map((rb) => [rb.slug, rb]));
+      const initial = getInitialSlug();
+      if (initial) {
+        state.selectedSlug = initial;
+        renderDetail(initial);
+      }
+      renderRunbookList();
+    } catch {
+      els.runbookList.innerHTML = `<p class="pm-empty">未找到 <code>data/runbooks.json</code>。线上由 GitHub Pages 构建时自动生成；本地预览请先运行 <code>python3 scripts/build_runbooks_bundle.py --output data/runbooks.json</code>。</p>`;
+      els.detailPane.innerHTML = `<p class="pm-empty">说明书清单加载失败。</p>`;
+    }
+
+    await refreshStatuses(false);
   }
 
   init();
