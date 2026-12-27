@@ -26,7 +26,9 @@ RECENT_MIN_POINTS = 50
 RECENT_WINDOW_DAYS = 365
 MAX_PER_CHANNEL = 2
 MAX_POOL_SIZE = 450
-TRANSLATE_BATCH_SIZE = 25
+TRANSLATE_BATCH_SIZE = 30
+GEMINI_INPUT_USD_PER_M = 1.5
+GEMINI_OUTPUT_USD_PER_M = 7.5
 
 DURATION_RE = re.compile(r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$")
 VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
@@ -210,7 +212,7 @@ def load_translation_cache(path: Path) -> dict[str, tuple[str, str]]:
     return cache
 
 
-def translate_batch_gemini(api_key: str, batch: list[dict]) -> dict[str, tuple[str, str]]:
+def translate_batch_gemini(api_key: str, batch: list[dict]) -> tuple[dict[str, tuple[str, str]], dict]:
     items_for_prompt = [
         {
             "id": v["id"],
@@ -234,6 +236,7 @@ def translate_batch_gemini(api_key: str, batch: list[dict]) -> dict[str, tuple[s
             "generationConfig": {
                 "temperature": 0.2,
                 "responseMimeType": "application/json",
+                "thinkingConfig": {"thinkingLevel": "LOW"},
             },
         }
     ).encode("utf-8")
@@ -246,6 +249,7 @@ def translate_batch_gemini(api_key: str, batch: list[dict]) -> dict[str, tuple[s
     with urllib.request.urlopen(req, timeout=60) as resp:
         raw = json.loads(resp.read().decode("utf-8"))
 
+    usage = raw.get("usageMetadata") or {}
     text = ""
     for cand in raw.get("candidates") or []:
         for part in (cand.get("content") or {}).get("parts") or []:
@@ -265,7 +269,7 @@ def translate_batch_gemini(api_key: str, batch: list[dict]) -> dict[str, tuple[s
             sz = str(entry.get("summaryZh") or "").strip()
             if vid and tz:
                 result[vid] = (tz, sz)
-    return result
+    return result, usage
 
 
 def enrich_chinese_metadata(
@@ -275,18 +279,26 @@ def enrich_chinese_metadata(
 ) -> list[dict]:
     pending = [v for v in videos if v["id"] not in cache]
     translated: dict[str, tuple[str, str]] = dict(cache)
+    prompt_tokens = 0
+    output_tokens = 0
 
     if pending and gemini_api_key:
-        print(f"Translating {len(pending)} new videos with {GEMINI_MODEL} (cached: {len(videos) - len(pending)})")
+        print(f"Translating {len(pending)} new videos with {GEMINI_MODEL} LOW thinking (cached: {len(videos) - len(pending)})")
         for i in range(0, len(pending), TRANSLATE_BATCH_SIZE):
             batch = pending[i : i + TRANSLATE_BATCH_SIZE]
             try:
-                batch_res = translate_batch_gemini(gemini_api_key, batch)
+                res = translate_batch_gemini(gemini_api_key, batch)
+                batch_res, usage = res if isinstance(res, tuple) else (res, {})
                 translated.update(batch_res)
+                prompt_tokens += int(usage.get("promptTokenCount") or 0)
+                output_tokens += int(usage.get("candidatesTokenCount") or 0) + int(usage.get("thoughtsTokenCount") or 0)
             except Exception as exc:
                 print(f"WARN: Gemini batch {i // TRANSLATE_BATCH_SIZE + 1} failed: {exc}", file=sys.stderr)
             if i + TRANSLATE_BATCH_SIZE < len(pending):
                 time.sleep(0.3)
+        if prompt_tokens or output_tokens:
+            est_usd = (prompt_tokens / 1_000_000) * GEMINI_INPUT_USD_PER_M + (output_tokens / 1_000_000) * GEMINI_OUTPUT_USD_PER_M
+            print(f"Gemini usage: input={prompt_tokens} tok, output+thoughts={output_tokens} tok, est=${est_usd:.4f}")
     elif pending:
         print("WARN: GEMINI_API_KEY not set; keeping English titles for new videos.", file=sys.stderr)
 
