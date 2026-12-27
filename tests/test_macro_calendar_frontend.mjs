@@ -80,10 +80,10 @@ function mountCalendar({ configured = true, fail = false, payloadOverrides = {} 
     ...payloadOverrides,
   };
   let source = fs.readFileSync(new URL("../macro-calendar.js", import.meta.url), "utf8");
-  const targetUrl = configured ? "https://calendar.example.workers.dev/" : "";
+  const targetUrl = configured ? "data/us-macro-calendar.json" : "";
   source = source.replace(
-    /const MACRO_CALENDAR_WORKER_URL = "[^"]*";/,
-    `const MACRO_CALENDAR_WORKER_URL = "${targetUrl}";`
+    /const MACRO_CALENDAR_DATA_URL = "[^"]*";/,
+    `const MACRO_CALENDAR_DATA_URL = "${targetUrl}";`
   );
   vm.runInNewContext(source, {
     globalThis: {},
@@ -100,7 +100,7 @@ function mountCalendar({ configured = true, fail = false, payloadOverrides = {} 
   return { eventList, status, listeners, requests, document, get interval() { return interval; } };
 }
 
-test("proxy calendar shows Forecast/Previous without Actual and fetches once on load", async () => {
+test("static calendar snapshot shows Forecast/Previous without Actual and fetches once on load", async () => {
   const app = mountCalendar();
   await new Promise(setImmediate);
   assert.equal(app.status.dataset.state, "notice");
@@ -110,7 +110,7 @@ test("proxy calendar shows Forecast/Previous without Actual and fetches once on 
   assert.match(html, /197K/);
   assert.match(html, /macro-metric-columns-3/);
   assert.equal(app.requests.length, 1);
-  assert.equal(app.requests[0].url, "https://calendar.example.workers.dev/");
+  assert.equal(app.requests[0].url, "data/us-macro-calendar.json");
   assert.equal(app.requests[0].options, undefined);
   assert.equal(app.interval, undefined);
   assert.equal(app.listeners.visibilitychange, undefined);
@@ -124,11 +124,11 @@ test("stale fallback displays warning notice while still rendering events", asyn
   assert.match(JSON.stringify(app.eventList.children), /200K/);
 });
 
-test("unconfigured proxy gives a clear notice without fetching", async () => {
+test("unconfigured data source gives a clear notice without fetching", async () => {
   const app = mountCalendar({ configured: false });
   await new Promise(setImmediate);
   assert.equal(app.requests.length, 0);
-  assert.equal(app.status.textContent, "日历代理尚未配置。");
+  assert.equal(app.status.textContent, "日历数据源尚未配置。");
 });
 
 test("upstream 502 displays an availability warning", async () => {

@@ -1,0 +1,84 @@
+# 用途：由 Cloudflare Cron（每日北京时间 08:15）或手动触发，抓取 Forex Factory 本周美国重点宏观日历并发布静态快照。
+name: Update US macro calendar
+
+on:
+  workflow_dispatch:
+    inputs:
+      trigger_source:
+        description: "可选：触发来源（如 cloudflare-cron / manual）"
+        required: false
+        default: "manual"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: us-macro-calendar-writer
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  update-us-macro-calendar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check calendar snapshot logic
+        run: python -m unittest tests.test_us_macro_calendar
+
+      - name: Fetch Forex Factory US macro calendar
+        run: python scripts/update_us_macro_calendar.py
+
+      - name: Validate snapshot JSON
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          snap = json.loads(Path("data/us-macro-calendar.json").read_text(encoding="utf-8"))
+          assert snap["schemaVersion"] == 2
+          assert snap["status"] == "healthy"
+          assert isinstance(snap["events"], list)
+          print(f"Validated {len(snap['events'])} US macro calendar events (generatedAt={snap['generatedAt']}).")
+          PY
+
+      - name: Commit and push snapshot
+        id: commit
+        run: |
+          if git diff --quiet -- data/us-macro-calendar.json; then
+            echo "US macro calendar snapshot is already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/us-macro-calendar.json
+          git commit -m "Update US macro calendar snapshot"
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if git rebase origin/main && git push origin HEAD:main; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git rebase --abort || true
+            sleep $((attempt * 5))
+          done
+
+          echo "::error::Unable to push US macro calendar snapshot after 3 attempts."
+          exit 1
+
+      - name: Deploy US macro calendar through unified Pages
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/deploy_pages.py

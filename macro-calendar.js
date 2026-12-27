@@ -1,5 +1,5 @@
 (function (root) {
-  const MACRO_CALENDAR_WORKER_URL = "https://update-us-calender.sth9z8wwrp.workers.dev/";
+  const MACRO_CALENDAR_DATA_URL = "data/us-macro-calendar.json";
   const DAY_MS = 86400000;
   const HORIZON_DAYS = 7;
   const LOOKBACK_DAYS = 2;
@@ -236,12 +236,12 @@
   }
 
   function loadCalendar() {
-    if (!MACRO_CALENDAR_WORKER_URL) {
-      status.textContent = "日历代理尚未配置。";
+    if (!MACRO_CALENDAR_DATA_URL) {
+      status.textContent = "日历数据源尚未配置。";
       status.dataset.state = "notice";
       return Promise.resolve();
     }
-    return fetch(MACRO_CALENDAR_WORKER_URL)
+    return fetch(MACRO_CALENDAR_DATA_URL)
       .then((response) => {
         if (!response.ok) throw new Error(`Calendar request failed: ${response.status}`);
         return response.json();
