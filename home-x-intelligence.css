@@ -5,15 +5,15 @@
 }
 
 .x-intelligence-home-head {
-  padding-bottom: 17px;
-  border-bottom: 1px solid rgba(24, 25, 22, 0.16);
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .x-intelligence-home-head h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3vw, 2.45rem);
-  line-height: 1.14;
+  font-size: clamp(1.35rem, 2.1vw, 1.72rem);
+  line-height: 1.22;
 }
 
 
@@ -26,15 +26,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 22px;
-  width: min(330px, 100%);
-  margin-top: 24px;
-  border-radius: 8px;
-  padding: 12px 15px;
+  gap: 20px;
+  width: min(290px, 100%);
+  margin-top: 20px;
+  border-radius: var(--radius-control, 6px);
+  padding: 11px 15px;
   background: var(--accent-dark);
   color: #fffdf8;
   text-decoration: none;
-  box-shadow: 0 10px 24px rgba(92, 49, 35, 0.14);
+  box-shadow: 0 8px 20px rgba(92, 49, 35, 0.12);
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 

@@ -1,7 +1,7 @@
-/* 首页阅读动线与紧凑入口；仅作用于首页。 */
+/* 首页阅读动线、编辑部排版标尺与统一视觉收口；仅作用于首页。 */
 .home-page .hero {
   min-height: 0;
-  padding: 24px 0 28px;
+  padding: 26px 0 30px;
 }
 
 .home-page .hero-copy {
@@ -19,17 +19,73 @@
 
 .home-page .hero h1 {
   max-width: none;
-  font-size: clamp(1.65rem, 3.4vw, 2.65rem);
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 4vw, 3.05rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
 }
 
 .home-page .hero-intro {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.96rem;
+  color: var(--muted);
+}
+
+/* 统一首页各一级版块的纵向节奏、眉标与主标题字号，确保 h1 > h2 > h3 */
+.home-page .section {
+  padding: clamp(44px, 5vw, 64px) 0;
 }
 
 .home-page #market-prices {
-  padding: 32px 0 44px;
+  padding: 30px 0 46px;
+}
+
+.home-page .section .eyebrow {
+  margin: 0 0 10px;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+}
+
+.home-page .section h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.7vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+
+.home-page .web3-region {
+  gap: clamp(32px, 4.5vw, 48px);
+}
+
+.home-page .web3-region-item h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.1vw, 1.72rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+}
+
+/* 统一首页按钮高度、字号与圆角 */
+.home-page .button,
+.home-page .market-link-button,
+.home-page .contact-links a {
+  min-height: 40px;
+  border-radius: var(--radius-control, 6px);
+  padding: 8px 16px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+/* 宏观日历空窗期收紧为单行轻量提示 */
+.home-page .macro-empty {
+  padding: 10px 14px;
+  border: 1px dashed rgba(24, 25, 22, 0.18);
+  border-radius: var(--radius-control, 6px);
+  background: rgba(24, 25, 22, 0.02);
+  font-size: 0.84rem;
+  text-align: left;
 }
 
 /* 行情下方只保留一组早报入口，避免标题和卡片重复占位。 */
@@ -67,11 +123,15 @@
 
 @media (max-width: 720px) {
   .home-page .hero {
-    padding: 20px 0 24px;
+    padding: 18px 0 22px;
+  }
+
+  .home-page .section {
+    padding: 36px 0;
   }
 
   .home-page #market-prices {
-    padding: 24px 0 32px;
+    padding: 22px 0 32px;
   }
 
   .daily-brief-entry {
@@ -81,5 +141,40 @@
 
   .daily-brief-actions .button {
     flex: 1 1 140px;
+  }
+}
+
+@media (max-width: 620px) {
+  .home-page .site-header {
+    gap: 8px;
+    padding: 10px 16px 8px;
+  }
+
+  .home-page .header-brand-group {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .home-page .header-ops-group {
+    gap: 5px;
+  }
+
+  .home-page .header-ops-link,
+  .home-page .header-tool-link {
+    padding: 3px 8px;
+    font-size: 0.7rem;
+  }
+
+  .home-page .nav-links {
+    gap: 16px;
+    padding: 0 24px 2px 0;
+    font-size: 0.8rem;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+  }
+
+  .home-page .hero h1 {
+    font-size: clamp(1.85rem, 8.5vw, 2.35rem);
   }
 }

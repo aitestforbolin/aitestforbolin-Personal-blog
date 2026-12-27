@@ -134,7 +134,7 @@
 .fed-entry-card--compact {
   padding: 14px 18px;
   gap: 8px;
-  border-radius: 12px;
+  border-radius: var(--radius-card, 10px);
 }
 
 .fed-hero--compact {

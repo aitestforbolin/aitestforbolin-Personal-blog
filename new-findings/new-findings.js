@@ -201,6 +201,47 @@
     return (bundle.editions || []).find(entry => entry.id === meta.id) || null;
   }
 
+  function renderHomeSummary(edition, item) {
+    const card = make("article", "", "nf-summary");
+    card.id = "finding-" + item.id;
+    const href = editionHref(edition.id, item.id);
+
+    const kicker = make("div", "", "nf-kicker-row");
+    kicker.append(make("span", item.category, "nf-tag"));
+    if (item.evidence) {
+      kicker.append(make("span", "·", "nf-kicker-sep"));
+      kicker.append(make("span", item.evidence, "nf-kicker-note"));
+    }
+    const minutes = estimateMinutes(item);
+    kicker.append(make("span", "·", "nf-kicker-sep"));
+    kicker.append(make("span", `预计阅读 ${minutes} 分钟`, "nf-kicker-note"));
+    card.append(kicker);
+
+    const heading = make("h3", "", "nf-summary-title");
+    heading.append(link(item.title, href));
+    card.append(heading);
+
+    if (item.summary) {
+      card.append(make("p", item.summary, "nf-deck nf-summary-deck"));
+    }
+
+    const headings = (item.sections || [])
+      .map(sec => sec.heading)
+      .filter(Boolean);
+    const validSourcesCount = (item.sources || []).filter(src => src.title && safeUrl(src.url)).length;
+
+    if (headings.length || validSourcesCount) {
+      const outline = make("div", "", "nf-summary-outline");
+      headings.forEach(text => outline.append(make("span", text, "nf-outline-chip")));
+      if (validSourcesCount) {
+        outline.append(make("span", `一手核实来源 ${validSourcesCount} 条`, "nf-outline-chip nf-outline-chip--muted"));
+      }
+      card.append(outline);
+    }
+
+    return card;
+  }
+
   async function initHome() {
     const { index, allEditions } = await loadArchiveState();
     if (!index.length) {
@@ -216,7 +257,7 @@
     }
 
     const lead = edition.items[0];
-    itemsContainer.append(renderEssay(edition, lead, { linkTitle: true }));
+    itemsContainer.append(renderHomeSummary(edition, lead));
 
     const meta = target.querySelector("[data-nf-meta]");
     if (meta) {
@@ -229,7 +270,7 @@
 
     const footerBtn = target.querySelector("[data-nf-reader-btn]");
     if (footerBtn) {
-      footerBtn.href = editionHref(edition.id);
+      footerBtn.href = editionHref(edition.id, lead.id);
     }
 
     status.hidden = true;
