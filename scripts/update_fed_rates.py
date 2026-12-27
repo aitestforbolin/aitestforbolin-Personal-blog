@@ -445,14 +445,23 @@ def compute_fedwatch(
         n_pre = mdate.day
         m_post = days_in_month - n_pre
 
-        # Pre-meeting rate S_t
+        has_next_anchor = (n_ym not in all_meeting_yms) and (n_ym in zq_prices)
+
+        # Pre-meeting rate S_t:
+        # 1) If previous month has no FOMC meeting, use its flat ZQ rate.
+        # 2) For the first upcoming meeting whose prior month had a meeting, back-solve S_t
+        #    from the meeting month's ZQ contract and the next non-meeting anchor month (CME official method).
+        # 3) Otherwise keep continuity E[t-1] = S_t (or fallback to EFFR if no anchor is available).
         if p_ym not in all_meeting_yms and p_ym in zq_prices:
             s_rate = 100.0 - zq_prices[p_ym][2]
+        elif not meeting_results and has_next_anchor and n_pre > 0:
+            anchor_e = 100.0 - zq_prices[n_ym][2]
+            s_rate = (days_in_month * avg_rate - m_post * anchor_e) / n_pre
         else:
             s_rate = prev_e
 
         # Post-meeting rate E_t (prefer next non-meeting anchor month per CME methodology)
-        if n_ym not in all_meeting_yms and n_ym in zq_prices:
+        if has_next_anchor:
             e_rate = 100.0 - zq_prices[n_ym][2]
         elif m_post > 0:
             e_rate = (days_in_month * avg_rate - n_pre * s_rate) / m_post

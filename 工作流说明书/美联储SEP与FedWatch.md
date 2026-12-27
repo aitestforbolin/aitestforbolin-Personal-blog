@@ -1,6 +1,6 @@
 # 美联储 SEP 与 CME FedWatch · 工作流说明书
 
-> 最后同步：2026-12-26
+> 最后同步：2026-12-27
 
 ## 1. 一句话定位与真实成本
 
@@ -16,7 +16,7 @@
 浏览器打开首页 #macro-calendar 或 /fed-rates/
   → fed-rates.js 请求 Cloudflare Worker：https://update-us-calender.sth9z8wwrp.workers.dev/fedwatch
   → 命中 6 小时边缘缓存直接返回；未命中则读取静态快照中的基准政策利率 + 并发拉取 Yahoo ZQ 期货
-  → 按 CME 官方二叉树卷积公式实时计算未来 8 次 FOMC 会议概率（异常时自动回退静态 JSON）
+  → 按 CME 官方锚点月反推 + 二叉树卷积公式实时计算未来 8 次 FOMC 会议概率（异常时自动回退静态 JSON）
 
 【通道 B · 低频美联储 SEP（一年 4 次按需手动更新）】
 FOMC 发布新 SEP 后 → 点击详情页下栏 SEP 标题旁「↻ 手动更新 SEP ↗」按钮
@@ -32,7 +32,7 @@ FOMC 发布新 SEP 后 → 点击详情页下栏 SEP 标题旁「↻ 手动更�
 - **按更新频率彻底解耦**：
   - CME FedWatch 每天随期货报价变化，耗时仅 ~1 秒且无需留历史归档，并入 `update-us-calender` Worker（`/fedwatch`）走 6 小时边缘缓存即可，**0 Cron 名额、0 KV、零仓库日常提交**；
   - 美联储 SEP 一年只出 4 次，保留静态快照 + 手动按钮；详情页下栏 SEP 副标题自动推算并提示 `等待 YYYY年M月D日 手动更新`。
-- **绕开 Cloudflare 抓 FRED 限流坑**：Worker 只抓 Yahoo ZQ 期货，当前目标利率区间与 EFFR 直接复用静态快照（仅在 FOMC 议息日变动）。
+- **绕开 Cloudflare 抓 FRED 限流坑 & 锚点月反推**：Worker 只抓 Yahoo ZQ 期货，当前目标利率区间直接复用静态快照；首场议息会议若上月也有会议，优先按 CME 官方锚点月公式从下月无会议合约反推会前利率（减少对静态 EFFR 的依赖），并明确接受免费 Yahoo 成交/结算价与 CME 盘口中间价之间约 **0.5%–2%** 的天然差异（不引入易失效的反爬或付费 API）。
 - **极简信息层级**：
   - 首页 `#macro-calendar` 双卡只保留核心数字（左卡：FedWatch 下次会议 + 最可能结果；右卡：`美联储 SEP ｜ YYYY年M月` + `YYYY 利率中位数 X.X%`）；
   - 详情页 `/fed-rates/` 顶部仅保留一行目标区间与同步时间；上栏只留 **8 次会议概率总览矩阵**；下栏保留 **点阵图 + 3 口径切换对比表（中位数 / 中央趋势 / 全区间）**，标题旁放「↻ 手动更新 SEP ↗」按钮。
@@ -69,7 +69,7 @@ FOMC 发布新 SEP 后 → 点击详情页下栏 SEP 标题旁「↻ 手动更�
   - `fed-rates/fed-rates.js`：并行拉取实时 Worker `/fedwatch` 与静态快照、渲染首页双卡（含下次 SEP 手动更新日期提醒）与详情页交互图表
   - `fed-rates/fed-rates.css`：首页双卡与详情页样式
 - **测试与总图**：
-  - `tests/test_fed_rates.py`：3 项离线单测（快照结构、SEP 摘要与点阵图、FedWatch 概率守恒）
+  - `tests/test_fed_rates.py`：4 项离线单测（快照结构、SEP 摘要与点阵图、FedWatch 概率守恒、锚点月反推起算利率）
   - `data/pipeline-registry.json`：全站管线地图登记项
 - **外部线上服务（不在仓库内）**：
   - Cloudflare Worker `update-us-calender.sth9z8wwrp.workers.dev`（`/fedwatch` 实时概率 + `/` 日历）

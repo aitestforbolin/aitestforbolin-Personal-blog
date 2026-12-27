@@ -312,7 +312,7 @@
           <tbody>${rowsHtml}</tbody>
         </table>
       </div>
-      <p class="fed-method-note">基于 30 天联邦基金期货（ZQ）实时计算（6 小时缓存），与盘中报价可能存在约 0.5%–1.5% 差异。</p>
+      <p class="fed-method-note">基于 30 天联邦基金期货（ZQ）实时计算（6 小时缓存），因 Yahoo 成交/结算价与 CME 盘口中间价口径不同，可能存在约 0.5%–2% 差异。</p>
     `;
   }
 
