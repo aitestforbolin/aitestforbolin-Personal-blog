@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 2,
+  "status": "success",
+  "reportDate": "2026-12-28",
+  "generatedAt": "2026-12-28T09:13:49.960102+08:00",
+  "sourceGeneratedAt": "2026-12-28T00:45:57.568647+00:00",
+  "sourcePostCount": 32,
+  "sourceListCount": 1,
+  "executionLineage": {
+    "runId": "x-intelligence:manual-52197240503",
+    "requestId": "manual-52197240503",
+    "triggerSha": "7fe22b7bc18f5ed810f05dbb50ccaa15d46461c4",
+    "githubRunId": 52197240503,
+    "scheduledAt": "2026-12-28T00:45:37.000Z",
+    "startedAt": "2026-12-28T00:45:57.568550+00:00",
+    "sourceCheckedAt": "2026-12-28T00:46:00.205807+00:00",
+    "sourceUpdatedAt": "2026-12-28T00:17:19+00:00",
+    "completedAt": "2026-12-28T00:46:00.205854+00:00",
+    "publishedAt": "2026-12-28T09:13:49.960102+08:00"
+  },
+  "overview": "今天的讨论集中在 BTC 链上成本修复、机构年度预测复盘和交易所账户风控。AI 侧关注 Hermes 电脑操作、自动化运维与开源防御；整理 3 项测试网、理财续订和云服务试用事项。",
+  "homeHighlights": [
+    "ScrapCage 宣布已在 Ink 测试网上线，可从项目原帖查看 collectible bots 竞技场入口。",
+    "0xStudy 称 MON 七天理财到期后仍能继续申购，其套保年化估算升至约 14%。",
+    "据 BlockBeats，BTC MVRV 回升至 0.99，价格反弹与链上平均成本下降共同缩小盈亏缺口。",
+    "Teknium 预告下一版 Hermes Agent 将提升电脑操作的速度、成本、准确率与能力。"
+  ],
+  "actionItems": [
+    {
+      "title": "ScrapCage Ink 测试网体验",
+      "type": "测试网",
+      "project": "ScrapCage / Ink",
+      "detail": "项目原帖宣布已在 Ink 测试网上线，并邀请获取 collectible bots 竞技场席位。素材没有展开具体操作步骤、奖励安排或截止时间。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/0xSleepinRain/status/2137066657122304413"
+      ]
+    },
+    {
+      "title": "MON 七天理财到期续申购",
+      "type": "质押理财",
+      "project": "MON",
+      "detail": "0xStudy 称七天理财到期后还能继续申购；省去重新买卖的手续费后，其包含套保资金的年化估算由约 9% 升至 14%。帖子未给出平台固定利率或完整规则，并提醒对冲存在风险。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/0xStudy/status/2136993034911060281"
+      ]
+    },
+    {
+      "title": "AWS 新账户赠金试用",
+      "type": "其他",
+      "project": "AWS",
+      "detail": "0xStudy 分享注册 AWS、升级并完成任务获取约 200 美元赠金的体验，称有效期一年，可用于云主机。素材未附完整官方资格与计费条款，领取额度及可用产品需在注册页面核对。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/0xStudy/status/2137126001520136264"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "crypto",
+      "name": "币圈 / Web3",
+      "items": [
+        {
+          "title": "BTC 链上成本与价格缺口收窄",
+          "summary": "BlockBeats 据 Axel Adler Jr. 数据称，BTC MVRV 从 0.82 回升至 0.99；近三周价格涨至 49,346 美元，链上平均成本降至 49,477 美元，已有 53.6% 流通 BTC 处于浮盈。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2137099444286079057"
+          ]
+        },
+        {
+          "title": "Darkfost 统计 BTC 熊市持续时间",
+          "summary": "Darkfost 以十二月五日低点计算，本轮熊市为 425 天，超过其统计的 2013—2015 年 406 天；若最终底部尚未出现，则计数达到 447 天。他认为完整周期仍与往轮相近。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2137114986904453154"
+          ]
+        },
+        {
+          "title": "Haseeb 复盘预测中的宏观失误",
+          "summary": "Haseeb Qureshi 自评 21 项命中、七项失误、四项存疑，承认 BTC 价格、被盗总额与稳定币供给等大项判断错误；股票永续和 Agent 支付扩散缓慢等趋势则符合预期。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2136994852361638399"
+          ]
+        },
+        {
+          "title": "a16z Frontier 赎回 HYPE 已到账",
+          "summary": "余烬监测称，a16z Frontier 七天前申请赎回的 510,227 枚 HYPE 已到账，约合 3,544 万美元；截至帖子发布仍在原钱包，没有转移或卖出操作。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2137006402422063510"
+          ]
+        },
+        {
+          "title": "何一解释账户封禁与补充信息",
+          "summary": "何一称，永久封号通常涉及高风险地址或行为，包括买卖 KYC、使用他人账户及虚假地址；冻结通常涉案，仍可交易但要求补充资料的情况多因监管合规要求。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2137091391998357786"
+          ]
+        },
+        {
+          "title": "Ink 测试网与生态空投预期受关注",
+          "summary": "ScrapCage 宣布 Ink 测试网上线。雨中狂睡另认为 Ink 生态的投机活跃主要由空投预期驱动，并将其与 Elysium、Base、X Layer 的机会作比较。",
+          "sourceUrls": [
+            "https://x.com/0xSleepinRain/status/2137066657122304413",
+            "https://x.com/0xSleepinRain/status/2137219357755547954"
+          ]
+        },
+        {
+          "title": "Bankless 展望 AI 与代币价值捕获",
+          "summary": "BlockBeats 整理 David Hoffman 的六项展望，涉及开放权重模型监管、去中心化 AI、收入回购及价值储存类代币；他预计年末总市值达 2.5 至 3 万亿美元，并关注社区升级争议。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2137148998066589974"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "name": "AI / 科技",
+      "items": [
+        {
+          "title": "Hermes Agent 预告电脑操作提升",
+          "summary": "Teknium 称下一版 Hermes Agent 将大幅改善电脑操作的速度、成本、准确率与能力；brucexu 表示自己也在优化此方向，期待实现细节。素材未提供具体统计正文。",
+          "sourceUrls": [
+            "https://x.com/brucexu_eth/status/2137290026698559526"
+          ]
+        },
+        {
+          "title": "Citrini 分析师展望 Agent 网安业务",
+          "summary": "Jukan 认为编程、智能体和网络安全都能持续消耗推理算力，预测 Anthropic 将直接进入网安市场，让 Agent 集群承担持续检测与响应，并挤压传统厂商利润空间。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2137145718960005441"
+          ]
+        },
+        {
+          "title": "Vitalik 主张开源防御与权力平衡",
+          "summary": "Vitalik 区分相信超级智能与相信世界必然更脆弱，主张加强开放防御技术、放缓前沿实验室发展，并保持多方权力平衡，避免形成难以逆转的单一主导者。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2137069039734120773"
+          ]
+        },
+        {
+          "title": "马斯克回应 Gemini Neon 2 传闻",
+          "summary": "马斯克称 Grok 4.8 在数项基准超过 Neon，但若流传的 Neon 2 成绩属实，可能需要 3.6T 参数模型才能匹敌；讨论起于泄露基准，并未给出完整官方测试。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2137055470263349259"
+          ]
+        },
+        {
+          "title": "brucexu 展示多平台 Agent 测试",
+          "summary": "brucexu 称正用 Mac Studio、多个虚拟机及手机平台测试主流 Harness，自动截图并导出视频；此前使用 Grok Bot 的 Mac 时遇到额度不足。其目标包括行业研究和竞品调研。",
+          "sourceUrls": [
+            "https://x.com/brucexu_eth/status/2137110778922828171"
+          ]
+        },
+        {
+          "title": "MCP 运维连接代码与错误反馈",
+          "summary": "Justin 称已为 SaaS 加入管理 MCP，让 Agent 协助运维；brucexu 建议进一步接入代码库、CI/CD、网站统计和报错，形成更完整的自动修复流程。",
+          "sourceUrls": [
+            "https://x.com/brucexu_eth/status/2137123595147227380"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "macro",
+      "name": "宏观 / 美股",
+      "items": [
+        {
+          "title": "GPU 租金回落引发算力市场关注",
+          "summary": "BlockBeats 称 H100 小时报价从 2.81 美元降至 2.46 美元，四款英伟达 GPU 周租金均回落；据其引用 Ornn 数据，H200 从十一月十一日 7.75 美元降至十二月二十五日 4.57 美元。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2137028803071443370"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "name": "其他值得看",
+      "items": []
+    }
+  ]
+}
