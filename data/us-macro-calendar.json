@@ -1,42 +1,42 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-27T03:02:22Z",
+  "generatedAt": "2026-12-28T00:15:52Z",
   "timezone": "Asia/Shanghai",
   "status": "healthy",
   "events": [
     {
-      "id": "us-03291c1a3129",
+      "id": "us-73525f943fe8",
       "eventType": "data",
       "country": "US",
       "period": null,
-      "scheduledAt": "2026-12-22T23:00:00+08:00",
-      "scheduledAtEt": "2026-12-22T10:00:00-05:00",
+      "scheduledAt": "2026-12-31T03:00:00+08:00",
+      "scheduledAtEt": "2026-12-30T14:00:00-05:00",
       "dateStatus": "confirmed",
-      "title": "CB Consumer Confidence",
-      "category": "macro",
-      "importance": "medium",
-      "stars": 3,
+      "title": "FOMC 会议纪要",
+      "category": "fed",
+      "importance": "high",
+      "stars": 5,
       "source": "Forex Factory",
       "sourceUrl": "https://www.forexfactory.com/calendar",
       "metrics": [
         {
           "id": "metric-1",
-          "label": "公布值",
-          "forecast": "101.6",
-          "previous": "103.3",
+          "label": "会议纪要",
+          "forecast": null,
+          "previous": null,
           "unit": null,
           "sourceUrl": "https://www.forexfactory.com/calendar"
         }
       ],
-      "retrievedAt": "2026-12-27T03:02:22Z"
+      "retrievedAt": "2026-12-28T00:15:52Z"
     },
     {
-      "id": "us-6b07195735c2",
+      "id": "us-bbd201cc4642",
       "eventType": "data",
       "country": "US",
       "period": null,
-      "scheduledAt": "2026-12-23T21:30:00+08:00",
-      "scheduledAtEt": "2026-12-23T08:30:00-05:00",
+      "scheduledAt": "2026-12-31T21:30:00+08:00",
+      "scheduledAtEt": "2026-12-31T08:30:00-05:00",
       "dateStatus": "confirmed",
       "title": "美国每周初请失业金",
       "category": "jobs",
@@ -48,107 +48,13 @@
         {
           "id": "metric-1",
           "label": "初请失业金人数",
-          "forecast": "190K",
+          "forecast": "189K",
           "previous": "181K",
           "unit": null,
           "sourceUrl": "https://www.forexfactory.com/calendar"
         }
       ],
-      "retrievedAt": "2026-12-27T03:02:22Z"
-    },
-    {
-      "id": "us-cd610108439c",
-      "eventType": "data",
-      "country": "US",
-      "period": null,
-      "scheduledAt": "2026-12-23T21:30:00+08:00",
-      "scheduledAtEt": "2026-12-23T08:30:00-05:00",
-      "dateStatus": "confirmed",
-      "title": "Final GDP Price Index q/q",
-      "category": "macro",
-      "importance": "medium",
-      "stars": 3,
-      "source": "Forex Factory",
-      "sourceUrl": "https://www.forexfactory.com/calendar",
-      "metrics": [
-        {
-          "id": "metric-1",
-          "label": "公布值",
-          "forecast": "1.9%",
-          "previous": "1.9%",
-          "unit": null,
-          "sourceUrl": "https://www.forexfactory.com/calendar"
-        }
-      ],
-      "retrievedAt": "2026-12-27T03:02:22Z"
-    },
-    {
-      "id": "us-ce69264cb6d2",
-      "eventType": "data",
-      "country": "US",
-      "period": null,
-      "scheduledAt": "2026-12-23T21:30:00+08:00",
-      "scheduledAtEt": "2026-12-23T08:30:00-05:00",
-      "dateStatus": "confirmed",
-      "title": "美国PCE / 个人消费与收入",
-      "category": "inflation",
-      "importance": "high",
-      "stars": 5,
-      "source": "Forex Factory",
-      "sourceUrl": "https://www.forexfactory.com/calendar",
-      "metrics": [
-        {
-          "id": "metric-1",
-          "label": "核心PCE环比",
-          "forecast": "0.2%",
-          "previous": "0.3%",
-          "unit": null,
-          "sourceUrl": "https://www.forexfactory.com/calendar"
-        },
-        {
-          "id": "metric-2",
-          "label": "个人收入环比",
-          "forecast": "0.3%",
-          "previous": "0.7%",
-          "unit": null,
-          "sourceUrl": "https://www.forexfactory.com/calendar"
-        },
-        {
-          "id": "metric-3",
-          "label": "个人消费支出(PCE)环比",
-          "forecast": "0.3%",
-          "previous": "0.3%",
-          "unit": null,
-          "sourceUrl": "https://www.forexfactory.com/calendar"
-        }
-      ],
-      "retrievedAt": "2026-12-27T03:02:22Z"
-    },
-    {
-      "id": "us-e281339049f9",
-      "eventType": "data",
-      "country": "US",
-      "period": null,
-      "scheduledAt": "2026-12-23T21:30:00+08:00",
-      "scheduledAtEt": "2026-12-23T08:30:00-05:00",
-      "dateStatus": "confirmed",
-      "title": "美国GDP",
-      "category": "growth",
-      "importance": "high",
-      "stars": 5,
-      "source": "Forex Factory",
-      "sourceUrl": "https://www.forexfactory.com/calendar",
-      "metrics": [
-        {
-          "id": "metric-1",
-          "label": "GDP年化环比",
-          "forecast": "4.3%",
-          "previous": "4.3%",
-          "unit": null,
-          "sourceUrl": "https://www.forexfactory.com/calendar"
-        }
-      ],
-      "retrievedAt": "2026-12-27T03:02:22Z"
+      "retrievedAt": "2026-12-28T00:15:52Z"
     }
   ]
 }
