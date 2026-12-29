@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 2,
+  "status": "success",
+  "reportDate": "2026-12-29",
+  "generatedAt": "2026-12-29T09:21:39.647597+08:00",
+  "sourceGeneratedAt": "2026-12-29T00:45:56.038811+00:00",
+  "sourcePostCount": 86,
+  "sourceListCount": 1,
+  "executionLineage": {
+    "runId": "x-intelligence:manual-52419511958",
+    "requestId": "manual-52419511958",
+    "triggerSha": "30a6e20bfad9f98e60093af13c452dc9c396046c",
+    "githubRunId": 52419511958,
+    "scheduledAt": "2026-12-29T00:45:37.000Z",
+    "startedAt": "2026-12-29T00:45:56.038717+00:00",
+    "sourceCheckedAt": "2026-12-29T00:45:58.578055+00:00",
+    "sourceUpdatedAt": "2026-12-29T00:45:40+00:00",
+    "completedAt": "2026-12-29T00:45:58.578179+00:00",
+    "publishedAt": "2026-12-29T09:21:39.647597+08:00"
+  },
+  "overview": "今天的主线是服务关停与安全检查、跟单金库的真实收益，以及机构对 AI 投资回报的分歧。AI 侧关注 Claude 设备检查测试叫停、论文撤稿与配额重置；整理 4 项资产数据处置、安全更新及科研任务事项。",
+  "homeHighlights": [
+    "据深潮周历，Jules 与百度文心智能体平台将于 12 月 31 日停止服务，使用者应提前核对数据导出安排。",
+    "据 BlockBeats，Turbos Finance 已启动关停流程，存有资产的用户需查看项目退出安排。",
+    "Addy Osmani 称 Claude Desktop 部分账户的反滥用设备检查测试已关闭，未读取聊天记录。",
+    "据 Bitquery 统计，Hyperliquid 用户自建金库中 64% 的存款钱包处于亏损状态。"
+  ],
+  "actionItems": [
+    {
+      "title": "Jules 与文心智能体关停前保存数据",
+      "type": "风控",
+      "project": "Google Jules / 百度文心智能体平台",
+      "detail": "据深潮本周日历，两项服务将于 12 月 31 日停止；PANews 也将其列入年末关停清单。正在使用者可提前核对平台通知、保存项目及导出可取回数据，素材未提供具体截止时刻和导出路径。",
+      "deadline": "2026-12-31",
+      "sourceUrls": [
+        "https://x.com/TechFlowPost/status/2137380863251726822",
+        "https://x.com/PANewsCN/status/2137390584272703520"
+      ]
+    },
+    {
+      "title": "Turbos Finance 关停资产检查",
+      "type": "风控",
+      "project": "Turbos Finance",
+      "detail": "据 BlockBeats，Turbos 已于 12 月 28 日启动关停流程。持有该协议仓位或流动性的用户需查看项目退出安排，素材未给出提现截止、迁移地址或具体操作步骤。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/BlockBeatsAsia/status/2137405430590853538"
+      ]
+    },
+    {
+      "title": "Node.js 26.x 安全升级提醒",
+      "type": "风控",
+      "project": "Node.js",
+      "detail": "brucexu 提醒 Node.js 26.x 用户尽快升级，称 JSON.parse 存在特定条件下可触发远程代码执行的内存破坏问题。素材未列出修复版本号，维护相关服务者可从原帖链接核对公告与升级范围。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/brucexu_eth/status/2137386226613379344"
+      ]
+    },
+    {
+      "title": "Minos SN107 科研任务参与更新",
+      "type": "其他",
+      "project": "Minos / SN107",
+      "detail": "0xStudy 更新称已收四次奖励、累计约 40 USDT；需闲置 Mac、稳定网络和足量 Codex Pro 额度，样本排队约十三小时、二十份任务耗时约四小时。其称奖励到账随机，任务约消耗 5% 至 8% 额度。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/0xStudy/status/2137678682076700853"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "crypto",
+      "name": "币圈 / Web3",
+      "items": [
+        {
+          "title": "Turbos 关停反映 Sui 交易业务收缩",
+          "summary": "BlockBeats 称 Turbos 启动关停，近三十天协议收入约两万美元；Sui 同期周 DEX 成交额较两年前下降近 97%，钱包和衍生品项目也相继收缩，生态正尝试稳定币支付与 AI 服务。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2137405430590853538"
+          ]
+        },
+        {
+          "title": "Bitget 白皮书提出托管交易分离",
+          "summary": "Bitget UEX 白皮书介绍 OCN 将资产托管与交易执行分开；AB 转述称用户资产置于六家合规托管机构，平台映射交易额度并结算净盈亏，同时继续布局传统资产交易。",
+          "sourceUrls": [
+            "https://x.com/_FORAB/status/2137516581613605210"
+          ]
+        },
+        {
+          "title": "Hyperliquid 自建金库多数钱包亏损",
+          "summary": "BlockBeats 据 Bitquery 数据称，截至十一月二十日，45,275 个存款钱包中 64% 亏损、合计净亏 3,230 万美元；带单员自有资金加分润后仍净亏 4,980 万美元。另文拆解跟单滑点与分润影响。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2137541578285830289",
+            "https://x.com/BlockBeatsAsia/status/2137443439499239707"
+          ]
+        },
+        {
+          "title": "BTC 已实现亏损创新高但含搬家影响",
+          "summary": "Darkfost 称截至十二月五日，累计链上已实现亏损达 2,920 亿美元；他同时指出市值增长及安全目的的链上转移都会影响口径，部分 UTXO 花费并非实际卖出。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2137496049841520704"
+          ]
+        },
+        {
+          "title": "Avalanche USDe 高度集中于循环贷",
+          "summary": "余烬称，一个地址以三千万美元本金在 Aave V4 循环借贷，持有约 3.1 亿枚 USDe、杠杆约十倍，占 Avalanche 全链 USDe 总量约 93.6%。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2137469359518077412"
+          ]
+        },
+        {
+          "title": "Mt. Gox 半年后大额转移 BTC",
+          "summary": "据 Onchain Lens，Mt. Gox 分两笔向未标记钱包转出 34,358 枚 BTC，约 16.6 亿美元，为六个月来首次变动；其称债权人还款期限已延至 2027 年 10 月 31 日。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2137423526001021212"
+          ]
+        },
+        {
+          "title": "韩国 KOL 涉 Meme 操纵获刑",
+          "summary": "深潮据 Digital Asset 报道，EtherFather 因 CATFI 操纵案被二审维持四年刑期，另因 KIMCHI 被起诉；报道梳理开发者分仓、虚假宣传与 KOL 推荐间的利益关联。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2137487104754307120"
+          ]
+        },
+        {
+          "title": "UGR 极端控盘引发价格暴跌",
+          "summary": "余烬称 UGR 开发者发行时买下约 99.91% 筹码、分至约两千个钱包，少量流通筹码参与定价；随后卖出约 67 万美元便使价格跌约 80%，剩余筹码仍高度集中。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2137366962745532890"
+          ]
+        },
+        {
+          "title": "Minos 用户更新随机奖励到账",
+          "summary": "0xStudy 称此前停发疑虑后已累计收到四次、约 40 USDT 奖励，但排队和执行耗时较长，到账无固定规律；其样本需要闲置 Mac、稳定网络及多余 Codex Pro 额度。",
+          "sourceUrls": [
+            "https://x.com/0xStudy/status/2137678682076700853"
+          ]
+        },
+        {
+          "title": "年末关停清单涉及资产与数据",
+          "summary": "PANews 统计十二月二十七日至一月一日有 31 个加密与 AI 项目面临关停、服务下线或迁移节点，其中 23 个集中在十二月三十一日，点名 ICON、Velocity、Jules 和文心平台。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2137390584272703520"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "name": "AI / 科技",
+      "items": [
+        {
+          "title": "Claude 设备检查测试已关闭",
+          "summary": "Addy Osmani 称，设备检查只在部分 Claude Desktop 账户测试，用于识别养号与倒卖，未读取聊天记录，现已关闭。PANews 与深潮转述开发者离线测试发现大量系统与设备查询。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2137403562397426090",
+            "https://x.com/TechFlowPost/status/2137408718241468835",
+            "https://x.com/_FORAB/status/2137375250337890705"
+          ]
+        },
+        {
+          "title": "Stream3D-VLM 据报因数据污染撤稿",
+          "summary": "AB 称 Stream3D-VLM 论文作者承认发布的 4B 模型训练误混测试集，决定从 ECCV 撤稿；复现者发现改变视频时段后命中率骤降，甚至复现了明显错误的测试答案。",
+          "sourceUrls": [
+            "https://x.com/_FORAB/status/2137492462994403592"
+          ]
+        },
+        {
+          "title": "Antigravity 再次重置 Gemini 配额",
+          "summary": "Antigravity 引用 Varun Mohan 消息称，再次为全部用户重置 Gemini 配额，原每周刷新时刻不变，旨在支持年末使用 Neon 与 Helium 构建项目。",
+          "sourceUrls": [
+            "https://x.com/antigravity/status/2137659072765911178"
+          ]
+        },
+        {
+          "title": "Antigravity 手机端解释交互设计",
+          "summary": "官方介绍 Needs You 筛选、配对机器与远程环境统一切换、单手批准、行内计划评论和代码差异，以及折叠屏和平板并排布局，方便长任务离开桌面后继续处理。",
+          "sourceUrls": [
+            "https://x.com/antigravity/status/2137356588222460088"
+          ]
+        },
+        {
+          "title": "Grok 新模型发布与评分传闻",
+          "summary": "AB 转述匿名账号 PM 称，新 Grok 模型将于十二月二十九日发布，Artificial Analysis 综合分或为 60；该消息来自泄露账号，素材没有官方发布日期确认。",
+          "sourceUrls": [
+            "https://x.com/_FORAB/status/2137505688155033917"
+          ]
+        },
+        {
+          "title": "中国人工智能法草案据报进入初审",
+          "summary": "深潮称十二月二十八日人工智能法草案提请全国人大常委会初审，六章八十一条，并对关键人工智能治理作特别规定；其回顾算法、深度合成及生成内容标识规则的演进。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2137390845716496436"
+          ]
+        },
+        {
+          "title": "Hinton 呼吁强化前沿模型监管",
+          "summary": "据 PANews 与深潮转述 ABC 访谈，Hinton 以核事故类比 AI 风险，担心重大事故后政界才行动，并主张上市前证明利大于弊、限制前沿权重公开下载。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2137437893862056035",
+            "https://x.com/PANewsCN/status/2137436610883109307"
+          ]
+        },
+        {
+          "title": "银行安全开支与本地模型受关注",
+          "summary": "AB 转述路透称三家国有银行计划把明年网安预算提高 10% 至 15%；BlockBeats 汇总十二月至少十二起银行支付安全事件，称并非所有事件均证实与 AI 有关。",
+          "sourceUrls": [
+            "https://x.com/_FORAB/status/2137521827736166780",
+            "https://x.com/BlockBeatsAsia/status/2137364463884112208"
+          ]
+        },
+        {
+          "title": "brucexu 用 Claude Design 前置设计",
+          "summary": "brucexu 分享先在 Claude Design 脑暴、标记修改，形成产品设计后再开发测试的流程，认为相较过去边写边反复解释需求，当前设计到上线的衔接更顺畅。",
+          "sourceUrls": [
+            "https://x.com/brucexu_eth/status/2137640660887101782"
+          ]
+        },
+        {
+          "title": "Nadella 据报强调 AI 当下收益",
+          "summary": "AB 转述 Nadella 长文称，AI 黄金时代不能只留下技术奇观，还要让当代人受益；他主张模型与 Agent 纳入内部风险管理，控制权和紧急停止机制留给人类。",
+          "sourceUrls": [
+            "https://x.com/_FORAB/status/2137351083769094396"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "macro",
+      "name": "宏观 / 美股",
+      "items": [
+        {
+          "title": "大摩展望聚焦 AI 电力与资产上链",
+          "summary": "深潮整理大摩十一项投资主题，关注数据中心供电、就地发电、GPU 抵押融资、企业推理开支和代币化交易；对人头收费软件及依赖储备利息的 Circle 持谨慎态度。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2137440465511477357"
+          ]
+        },
+        {
+          "title": "彭博讨论 AI 开支与 K 型消费",
+          "summary": "BlockBeats 转述 Tom Keene 与 Scarlet Fu 展望，关注 Token 降价能否带动足量需求、AI 资本开支回报，以及美国企业争夺高收入消费者下的 K 型分化。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2137385836111134975"
+          ]
+        },
+        {
+          "title": "美国出口管制法案生效路径受关注",
+          "summary": "AB 称特朗普反对新出口管制法案，担心影响中美贸易并推动中国自研芯片；其报道特朗普未签署也未否决，而是允许按程序自动生效。",
+          "sourceUrls": [
+            "https://x.com/_FORAB/status/2137355964873580822"
+          ]
+        },
+        {
+          "title": "Saylor 比较 STRC 与信贷 ETF",
+          "summary": "Saylor 称过去一年七只比较的信贷 ETF 均未跑赢短期国债，五只亏损；STRC 回报 11.2%、夏普比率为正，他认为其为信用风险提供了回报。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2137711615340605622"
+          ]
+        },
+        {
+          "title": "本周关注美联储纪要与年末休市",
+          "summary": "深潮日历列出十二月三十日芝加哥 PMI、七年期美债拍卖，三十一日初请失业金及美联储会议纪要，一月一日美股和欧美主要市场元旦休市。",
+          "sourceUrls": [
+            "https://x.com/TechFlowPost/status/2137380863251726822"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "name": "其他值得看",
+      "items": [
+        {
+          "title": "陈然访谈讨论获客与 Token 成本",
+          "summary": "brucexu 转述陈然访谈：先找需求流量再做产品，把模型调度视作供应链成本，Build in Public 应匹配真实用户；后续补充信息源应多关注真正用 AI 做成生意的人。",
+          "sourceUrls": [
+            "https://x.com/brucexu_eth/status/2137475454688784565",
+            "https://x.com/brucexu_eth/status/2137483781472981212"
+          ]
+        },
+        {
+          "title": "陶哲轩谈认知富足与思维锻炼",
+          "summary": "PANews 转述陶哲轩 EBS 访谈称，即时获取 AI 答案可能形成认知肥胖，缺少亲自理解和推理；他设想类似健身的脑力活动与数学健身房，帮助人们主动保持思维训练。",
+          "sourceUrls": [
+            "https://x.com/PANewsCN/status/2137497573867098553"
+          ]
+        }
+      ]
+    }
+  ]
+}
