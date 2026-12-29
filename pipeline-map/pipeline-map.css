@@ -1,24 +1,24 @@
 :root {
-  --pm-bg: #f6f5f1;
+  --pm-bg: #faf9f7;
   --pm-surface: #ffffff;
-  --pm-surface-soft: #faf9f6;
-  --pm-ink: #16181d;
-  --pm-muted: #5d6470;
-  --pm-border: #e3e1d8;
-  --pm-border-strong: #cfcbb9;
-  --pm-accent: #1d4ed8;
-  --pm-accent-soft: #eff4ff;
-  --pm-ok: #15803d;
-  --pm-ok-bg: #ecfdf3;
-  --pm-warn: #b45309;
-  --pm-warn-bg: #fffbeb;
-  --pm-fail: #b91c1c;
-  --pm-fail-bg: #fef2f2;
-  --pm-neutral: #525866;
-  --pm-neutral-bg: #f1f2f4;
-  --pm-radius: 14px;
+  --pm-surface-soft: rgba(29, 29, 31, 0.03);
+  --pm-ink: #1d1d1f;
+  --pm-muted: #6e6e73;
+  --pm-border: rgba(29, 29, 31, 0.06);
+  --pm-border-strong: rgba(29, 29, 31, 0.14);
+  --pm-accent: #a44f34;
+  --pm-accent-soft: rgba(164, 79, 52, 0.08);
+  --pm-ok: #246b47;
+  --pm-ok-bg: rgba(36, 107, 71, 0.09);
+  --pm-warn: #9e6e1d;
+  --pm-warn-bg: rgba(158, 110, 29, 0.1);
+  --pm-fail: #b23b2e;
+  --pm-fail-bg: rgba(178, 59, 46, 0.09);
+  --pm-neutral: #6e6e73;
+  --pm-neutral-bg: rgba(29, 29, 31, 0.05);
+  --pm-radius: 16px;
   --pm-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --pm-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+  --pm-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
 }
 
 * {
@@ -30,7 +30,7 @@ body {
   background: var(--pm-bg);
   color: var(--pm-ink);
   font-family: var(--pm-sans);
-  line-height: 1.6;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -44,9 +44,10 @@ code {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(246, 245, 241, 0.92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--pm-border);
+  background: rgba(250, 249, 247, 0.86);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(29, 29, 31, 0.05);
 }
 
 .pm-header-inner {
@@ -68,15 +69,15 @@ code {
 }
 
 .pm-brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   background: var(--pm-ink);
   color: #fff;
   display: grid;
   place-items: center;
   font-weight: 700;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .pm-brand strong {

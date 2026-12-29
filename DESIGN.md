@@ -40,18 +40,18 @@
 
 > 状态与涨跌尽量采用 **「6px 语义小圆点 + 文字」** 的轻盈表达，避免重色底块标签。
 
-### 2.2 字体与排版标尺
+### 2.2 字体与排版标尺（全站 100% 统一无衬线）
 
-- **标题字体（`--font-display` / `--font-serif`）**：`"Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, "Times New Roman", serif`
-  - 用于站名徽标、Hero 主标题与长文专栏标题，字重偏克制（`600` 优先于厚重 `700`）。
-- **正文字体（`--font-body`）**：`-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif`
-  - 正文阅读行高 `1.75–1.8`，保证长文舒展不憋闷。
+- **全站唯一主体字体（`--font-body` / `--font-site`）**：`-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif`
+  - **硬规则**：标题（`h1`–`h3`）、正文、导航、按钮、金融数字与资产名称**100% 统一使用同一套系统无衬线体**（`--font-display` 与 `--font-serif` 别名亦指向 `--font-body`）。**严禁再引入宋体 / Georgia / Iowan Old Style 等衬线字体造成混排割裂**。
+  - 层级完全靠**字号反差、字重（`600/650` vs `400`）与墨黑/灰文字对比**建立；正文阅读行高 `1.7–1.8`。
+- **等宽字体（仅限代码/路径）**：`ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`，仅用于 `pipeline-map`、`toolkit` 等代码/命令/文件路径片段。
 - **金融与时间数字**：所有价格、涨跌幅、宏观指标与时间戳必须开启 `font-variant-numeric: tabular-nums`。
 - **清晰留白层级（`h1 > h2 > h3`）**：
-  - 版块眉标：`13px`，`font-weight: 600`，`letter-spacing: 0.06em–0.08em`，颜色 `var(--muted)` 或 `var(--accent)`。
-  - `h1`（Hero 主标题）：`clamp(2.25rem, 4.5vw, 3.1rem)`，`line-height: 1.08`，`letter-spacing: -0.03em`。
-  - `h2`（一级版块 / 专栏主标题）：`clamp(1.5rem, 2.6vw, 2rem)`，`line-height: 1.22`。
-  - `h3`（文章/卡片标题）：`clamp(1.1rem, 1.8vw, 1.5rem)`，`line-height: 1.3`。
+  - 版块眉标：`12px–13px`，`font-weight: 600`，`letter-spacing: 0.06em–0.08em`，颜色 `var(--muted)` 或 `var(--accent)`。
+  - `h1`（Hero 主标题）：`clamp(2.25rem, 4.4vw, 3.1rem)`，`font-weight: 600`，`line-height: 1.08`，`letter-spacing: -0.03em`。
+  - `h2`（一级版块 / 专栏主标题）：`clamp(1.5rem, 2.6vw, 2.1rem)`，`font-weight: 600`，`line-height: 1.2`。
+  - `h3`（文章/卡片标题）：`clamp(1.1rem, 1.8vw, 1.5rem)`，`font-weight: 600`，`line-height: 1.3`。
 
 ### 2.3 圆角、表面层次与按钮
 

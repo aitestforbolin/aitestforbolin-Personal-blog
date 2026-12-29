@@ -1,18 +1,29 @@
 :root {
   color-scheme: light;
-  --font-site: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif;
-  --bg: #fbf7f0;
-  --surface: #fffdf8;
-  --surface-strong: #f2eadf;
-  --text: #2d2a26;
-  --muted: #756c61;
-  --line: #e4d8c9;
-  --accent: #b86b4b;
-  --accent-dark: #8f4d35;
-  --green: #5d7b5a;
-  --gold: #d9a441;
-  --shadow: 0 24px 70px rgba(67, 48, 32, 0.12);
+  --font-site: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-body: var(--font-site);
+  --font-display: var(--font-site);
+  --font-serif: var(--font-site);
+  --bg: #faf9f7;
+  --surface: #ffffff;
+  --surface-strong: rgba(29, 29, 31, 0.04);
+  --surface-soft: rgba(29, 29, 31, 0.05);
+  --text: #1d1d1f;
+  --ink: #1d1d1f;
+  --paper: #ffffff;
+  --muted: #6e6e73;
+  --subtle: #86868b;
+  --line: rgba(29, 29, 31, 0.06);
+  --accent: #a44f34;
+  --accent-dark: #733621;
+  --green: #246b47;
+  --red: #b23b2e;
+  --gold: #9e6e1d;
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --shadow-card: 0 2px 12px rgba(29, 29, 31, 0.03), 0 12px 32px rgba(29, 29, 31, 0.03);
+  --shadow: 0 16px 40px rgba(29, 29, 31, 0.08);
 }
 
 * {
@@ -26,12 +37,11 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 14% 16%, rgba(255, 236, 199, 0.8), transparent 26rem),
-    linear-gradient(180deg, #fbf7f0 0%, #f6efe5 100%);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font-site);
-  line-height: 1.7;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
@@ -85,19 +95,19 @@ main {
 
 .eyebrow {
   margin: 0 0 12px;
-  color: var(--accent-dark);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 h1,
 h2 {
   margin: 0;
-  font-family: "Songti SC", "STSong", "SimSun", serif;
-  font-weight: 700;
-  letter-spacing: 0;
+  font-family: var(--font-site);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 h1 {
@@ -856,7 +866,7 @@ h2 {
 
 .macro-importance {
   color: var(--accent-dark);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-site);
   font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -1082,7 +1092,7 @@ h2 {
 
 .briefing-home-card h3 {
   margin: 14px 0 8px;
-  font-family: "Songti SC", "STSong", "SimSun", serif;
+  font-family: var(--font-site);
   font-size: 1.38rem;
   line-height: 1.32;
 }
@@ -1129,7 +1139,7 @@ h2 {
 
 .more-links span {
   color: var(--accent-dark);
-  font-family: "Songti SC", "STSong", "SimSun", serif;
+  font-family: var(--font-site);
   font-size: 1.35rem;
   font-weight: 700;
 }
@@ -1307,7 +1317,7 @@ h2 {
 
 .briefing-story h3 {
   margin: 6px 0 10px;
-  font-family: "Songti SC", "STSong", "SimSun", serif;
+  font-family: var(--font-site);
   font-size: 1.32rem;
   line-height: 1.34;
 }

@@ -3,16 +3,16 @@
  * One restrained editorial type scale. Data and publishing logic stay untouched.
  */
 .briefing-page-body {
-  --brief-ink: #242521;
-  --brief-muted: #706e67;
-  --brief-soft: #f1f0eb;
-  --brief-positive: #2c6c4d;
-  --brief-negative: #a94438;
+  --brief-ink: var(--text, #1d1d1f);
+  --brief-muted: var(--muted, #6e6e73);
+  --brief-soft: var(--surface-strong, rgba(29, 29, 31, 0.04));
+  --brief-positive: var(--green, #246b47);
+  --brief-negative: var(--red, #b23b2e);
   --brief-note-size: 13px;
   --brief-body-size: 16px;
   --brief-group-size: 18px;
   --brief-section-size: 26px;
-  background: var(--paper);
+  background: var(--bg);
   color: var(--brief-ink);
 }
 

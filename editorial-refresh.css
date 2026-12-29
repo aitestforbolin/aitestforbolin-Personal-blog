@@ -19,11 +19,10 @@
   --gold: #9e6e1d;
   --ink: #1d1d1f;
   --paper: #ffffff;
-  --font-display: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC",
-    Georgia, "Times New Roman", "SimSun", serif;
-  --font-serif: var(--font-display);
   --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-display: var(--font-body);
+  --font-serif: var(--font-body);
   --radius-card: 16px;
   --radius-control: 10px;
   --shadow-card: 0 2px 12px rgba(29, 29, 31, 0.03), 0 12px 32px rgba(29, 29, 31, 0.03);
@@ -128,7 +127,7 @@ body {
   border-radius: 8px;
   background: var(--ink);
   color: var(--paper);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1;
 }

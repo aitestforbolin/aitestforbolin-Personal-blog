@@ -53,8 +53,9 @@
 
 .market-quote-heading strong {
   overflow: hidden;
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 0.94rem;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -62,20 +63,20 @@
 .market-quote-heading small {
   overflow: hidden;
   color: var(--muted);
-  font-size: 0.64rem;
-  font-weight: 750;
-  letter-spacing: 0.03em;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .market-quote-value {
   overflow: hidden;
-  font-family: var(--font-serif);
-  font-size: clamp(1.12rem, 1.65vw, 1.42rem);
+  font-family: var(--font-body);
+  font-size: clamp(1.08rem, 1.55vw, 1.32rem);
   font-variant-numeric: tabular-nums;
-  font-weight: 780;
-  letter-spacing: -0.025em;
+  font-weight: 650;
+  letter-spacing: -0.02em;
   line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;

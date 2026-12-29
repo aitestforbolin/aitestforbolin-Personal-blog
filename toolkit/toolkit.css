@@ -1,27 +1,27 @@
 :root {
-  --tk-bg: #f2f0e9;
-  --tk-surface: #fbfaf6;
+  --tk-bg: #faf9f7;
+  --tk-surface: #ffffff;
   --tk-surface-pure: #ffffff;
-  --tk-surface-soft: #f6f4ec;
-  --tk-ink: #181916;
-  --tk-muted: #5d5e57;
-  --tk-line: #dad5ca;
-  --tk-line-strong: #c2bbb0;
+  --tk-surface-soft: rgba(29, 29, 31, 0.04);
+  --tk-ink: #1d1d1f;
+  --tk-muted: #6e6e73;
+  --tk-line: rgba(29, 29, 31, 0.06);
+  --tk-line-strong: rgba(29, 29, 31, 0.14);
   --tk-accent: #a44f34;
-  --tk-accent-dark: #7a3721;
-  --tk-accent-soft: #fdf2ee;
-  --tk-local: #226644;
-  --tk-local-bg: #eaf6ef;
-  --tk-public: #8a5c14;
-  --tk-public-bg: #fdf6e4;
-  --tk-isolated: #9c4221;
-  --tk-isolated-bg: #fdf1eb;
-  --tk-radius: 14px;
-  --tk-serif: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
-  --tk-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --tk-accent-dark: #733621;
+  --tk-accent-soft: rgba(164, 79, 52, 0.08);
+  --tk-local: #246b47;
+  --tk-local-bg: rgba(36, 107, 71, 0.09);
+  --tk-public: #9e6e1d;
+  --tk-public-bg: rgba(158, 110, 29, 0.1);
+  --tk-isolated: #a44f34;
+  --tk-isolated-bg: rgba(164, 79, 52, 0.08);
+  --tk-radius: 16px;
+  --tk-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --tk-serif: var(--tk-sans);
   --tk-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --tk-shadow: 0 10px 28px rgba(24, 25, 22, 0.06);
-  --tk-shadow-lg: 0 24px 64px rgba(24, 25, 22, 0.18);
+  --tk-shadow: 0 2px 12px rgba(29, 29, 31, 0.03), 0 12px 32px rgba(29, 29, 31, 0.03);
+  --tk-shadow-lg: 0 16px 40px rgba(29, 29, 31, 0.1);
 }
 
 * {
@@ -30,14 +30,10 @@
 
 body {
   margin: 0;
-  background:
-    linear-gradient(rgba(24, 25, 22, 0.018) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(24, 25, 22, 0.018) 1px, transparent 1px),
-    var(--tk-bg);
-  background-size: 32px 32px;
+  background: var(--tk-bg);
   color: var(--tk-ink);
   font-family: var(--tk-sans);
-  line-height: 1.58;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -65,10 +61,10 @@ textarea:focus-visible {
   position: sticky;
   top: 0;
   z-index: 25;
-  background: rgba(242, 240, 233, 0.92);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(24, 25, 22, 0.12);
+  background: rgba(250, 249, 247, 0.86);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(29, 29, 31, 0.05);
 }
 
 .tk-header-inner {
@@ -90,22 +86,24 @@ textarea:focus-visible {
 }
 
 .tk-brand-mark {
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--tk-ink);
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
   background: var(--tk-ink);
-  color: var(--tk-surface);
+  color: #ffffff;
   display: grid;
   place-items: center;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.05rem;
+  font-family: var(--tk-sans);
+  font-size: 0.98rem;
   font-weight: 700;
 }
 
 .tk-brand strong {
   display: block;
-  font-family: Georgia, var(--tk-serif);
-  font-size: 0.98rem;
+  font-family: var(--tk-sans);
+  font-size: 0.96rem;
+  font-weight: 650;
   line-height: 1.15;
 }
 

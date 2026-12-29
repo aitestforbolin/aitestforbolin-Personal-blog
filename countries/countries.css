@@ -22,7 +22,7 @@
 .country-index-head h1,
 .country-masthead h1 {
   margin: 6px 0 12px;
-  font-family: "Iowan Old Style", "Songti SC", "Noto Serif CJK SC", "STSong", serif;
+  font-family: var(--font-body);
   font-size: clamp(2.8rem, 8vw, 5.4rem);
   font-weight: 600;
   letter-spacing: -0.045em;
@@ -47,7 +47,7 @@
 
 .country-index-meta strong {
   color: var(--accent-dark);
-  font-family: "Iowan Old Style", Georgia, serif;
+  font-family: var(--font-body);
   font-size: 1.8rem;
 }
 
@@ -71,7 +71,7 @@
 .country-map-head h2,
 .country-regions-head h2 {
   margin: 5px 0 0;
-  font-family: "Iowan Old Style", "Songti SC", "Noto Serif CJK SC", "STSong", serif;
+  font-family: var(--font-body);
   font-size: clamp(1.7rem, 4vw, 2.4rem);
   font-weight: 600;
 }
@@ -206,7 +206,7 @@
 
 .country-region-head h3 {
   margin: 0;
-  font-family: "Iowan Old Style", "Songti SC", "Noto Serif CJK SC", "STSong", serif;
+  font-family: var(--font-body);
   font-size: 1.25rem;
 }
 
@@ -255,7 +255,7 @@
 }
 
 .country-card-copy strong {
-  font-family: "Iowan Old Style", "Songti SC", "Noto Serif CJK SC", "STSong", serif;
+  font-family: var(--font-body);
   font-size: 1.12rem;
 }
 
@@ -313,7 +313,7 @@
 
 .country-note p {
   margin: 0;
-  font-family: "Iowan Old Style", "Songti SC", "Noto Serif CJK SC", "STSong", serif;
+  font-family: var(--font-body);
   font-size: clamp(1.03rem, 1.8vw, 1.12rem);
   line-height: 2;
   letter-spacing: 0.005em;

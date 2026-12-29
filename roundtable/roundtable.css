@@ -13,9 +13,10 @@
 
 .rt-masthead {
   background: var(--surface, #ffffff);
-  border: 1px solid var(--line, rgba(15, 23, 42, 0.12));
-  border-radius: 18px;
-  padding: 24px;
+  border: 1px solid var(--line, rgba(29, 29, 31, 0.06));
+  border-radius: var(--radius-card, 16px);
+  box-shadow: var(--shadow-card, 0 2px 12px rgba(29, 29, 31, 0.03), 0 12px 32px rgba(29, 29, 31, 0.03));
+  padding: 26px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -37,7 +38,7 @@
 
 .rt-subtitle {
   margin: 0;
-  color: var(--muted, #64748b);
+  color: var(--muted, #6e6e73);
   font-size: 0.94rem;
 }
 
@@ -53,20 +54,21 @@
 .rt-btn-sm {
   font: inherit;
   font-size: 0.84rem;
-  border-radius: 10px;
-  border: 1px solid var(--line, rgba(15, 23, 42, 0.16));
-  background: var(--surface, #ffffff);
-  color: inherit;
-  padding: 8px 13px;
+  font-weight: 500;
+  border-radius: 999px;
+  border: 0;
+  background: var(--surface-soft, rgba(29, 29, 31, 0.05));
+  color: var(--ink, #1d1d1f);
+  padding: 8px 15px;
   cursor: pointer;
   text-decoration: none;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .rt-btn:hover,
 .rt-btn-sm:hover,
 .rt-select:hover {
-  border-color: #2563eb;
+  background: rgba(29, 29, 31, 0.1);
 }
 
 .rt-btn-sm {
