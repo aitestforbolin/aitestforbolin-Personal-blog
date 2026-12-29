@@ -1,44 +1,54 @@
-/* 首页阅读动线、编辑部排版标尺与统一视觉收口；仅作用于首页。 */
+/* 首页阅读动线、方向 B（Apple HIG 极简轻盈现代杂志风）统一视觉收口；仅作用于首页。 */
+.home-page main,
+.home-page .site-footer {
+  width: min(1080px, calc(100% - 48px));
+}
+
 .home-page .hero {
   min-height: 0;
-  padding: 26px 0 30px;
+  padding: 40px 0 36px;
 }
 
 .home-page .hero-copy {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px 20px;
+  gap: 10px 20px;
   max-width: none;
 }
 
 .home-page .hero .eyebrow {
   flex-basis: 100%;
   margin: 0;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }
 
 .home-page .hero h1 {
   max-width: none;
   font-family: var(--font-display);
-  font-size: clamp(2.15rem, 4vw, 3.05rem);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.12;
+  font-size: clamp(2.25rem, 4.4vw, 3.1rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
 }
 
 .home-page .hero-intro {
   margin: 0;
-  font-size: 0.96rem;
+  font-size: 1rem;
   color: var(--muted);
 }
 
-/* 统一首页各一级版块的纵向节奏、眉标与主标题字号，确保 h1 > h2 > h3 */
+/* 统一首页各一级版块的纵向呼吸感，去掉生硬横线，靠大留白自然分段 */
 .home-page .section {
-  padding: clamp(44px, 5vw, 64px) 0;
+  padding: clamp(44px, 5.2vw, 64px) 0;
+  border-top: 0;
   scroll-margin-top: 76px;
 }
 
-/* 顶部右侧：单按钮折叠版块目录 */
+/* 顶部右侧：无边框柔和浅灰目录按钮 */
 .home-toc-menu {
   position: relative;
   flex-shrink: 0;
@@ -48,20 +58,20 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 13px;
-  border: 1px solid rgba(24, 25, 22, 0.24);
+  padding: 7px 14px;
+  border: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.68);
+  background: var(--surface-soft);
   color: var(--ink);
   font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
   list-style: none;
   user-select: none;
-  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition: background 150ms ease, color 150ms ease;
 }
 
 .home-toc-trigger::-webkit-details-marker {
@@ -70,7 +80,6 @@
 
 .home-toc-trigger:hover,
 .home-toc-menu[open] .home-toc-trigger {
-  border-color: var(--ink);
   background: var(--ink);
   color: var(--paper);
 }
@@ -99,9 +108,9 @@
   min-width: 224px;
   padding: 8px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-card, 10px);
+  border-radius: var(--radius-card, 16px);
   background: var(--surface);
-  box-shadow: 0 18px 44px rgba(24, 25, 22, 0.14);
+  box-shadow: var(--shadow);
 }
 
 .home-toc-panel a {
@@ -109,7 +118,7 @@
   align-items: baseline;
   gap: 12px;
   padding: 9px 12px;
-  border-radius: var(--radius-control, 6px);
+  border-radius: var(--radius-control, 10px);
   color: var(--ink);
   text-decoration: none;
   transition: background 140ms ease, color 140ms ease;
@@ -117,17 +126,16 @@
 
 .home-toc-panel a:hover,
 .home-toc-panel a:focus-visible {
-  background: rgba(164, 79, 52, 0.09);
-  color: var(--accent-dark);
+  background: var(--surface-soft);
+  color: var(--ink);
 }
 
 .home-toc-panel a span {
-  color: var(--accent-dark);
+  color: var(--subtle);
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
-  opacity: 0.78;
+  letter-spacing: 0.04em;
 }
 
 .home-toc-panel a strong {
@@ -137,21 +145,23 @@
 }
 
 .home-page #market-prices {
-  padding: 30px 0 46px;
+  padding: 20px 0 44px;
 }
 
 .home-page .section .eyebrow {
-  margin: 0 0 10px;
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }
 
 .home-page .section h2 {
   font-family: var(--font-display);
-  font-size: clamp(1.65rem, 2.7vw, 2.25rem);
-  font-weight: 700;
+  font-size: clamp(1.55rem, 2.6vw, 2.1rem);
+  font-weight: 600;
   letter-spacing: -0.02em;
-  line-height: 1.18;
+  line-height: 1.2;
 }
 
 .home-page .web3-region {
@@ -160,29 +170,106 @@
 
 .home-page .web3-region-item h3 {
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2.1vw, 1.72rem);
-  font-weight: 700;
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  font-weight: 600;
   letter-spacing: -0.015em;
-  line-height: 1.22;
+  line-height: 1.24;
 }
 
-/* 统一首页按钮高度、字号与圆角 */
+/* 统一首页所有表面卡片为方向 B 纯白 16px 轻弥散面块，去掉多余实线框 */
+.home-page .home-rt-bar,
+.home-page .market-snapshot,
+.home-page .nf-panel,
+.home-page .wn-home-panel,
+.home-page .us-macro-card,
+.home-page .fed-card,
+.home-page .xi-home-card,
+.home-page .btc-etf-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* 首页行情快照行：极淡分隔线、无生硬内框 */
+.home-page .market-quote-card {
+  border-bottom: 1px solid rgba(29, 29, 31, 0.05);
+  padding: 13px 22px;
+}
+
+.home-page .market-quote-card:hover {
+  background: rgba(29, 29, 31, 0.022);
+  box-shadow: none;
+}
+
+.home-page .market-snapshot-footer {
+  border-top: 1px solid rgba(29, 29, 31, 0.05);
+  padding: 12px 22px;
+}
+
+/* 首页内部各子模块去掉多余横线 */
+.home-page .us-macro-group,
+.home-page .us-macro-card-head,
+.home-page .nf-panel-head,
+.home-page .nf-panel-footer,
+.home-page .wn-home-meta {
+  border-color: var(--line);
+}
+
+.home-page .us-macro-group {
+  border-bottom: 0;
+}
+
+.home-page .nf-panel-footer {
+  background: rgba(29, 29, 31, 0.02);
+}
+
+/* 统一首页按钮高度、字号与药丸圆角 */
 .home-page .button,
 .home-page .market-link-button,
-.home-page .contact-links a {
+.home-page .contact-links a,
+.home-page .nf-btn,
+.home-page .wn-home-cta {
   min-height: 40px;
-  border-radius: var(--radius-control, 6px);
-  padding: 8px 16px;
+  border-radius: 999px;
+  padding: 8px 18px;
   font-size: 0.84rem;
-  font-weight: 700;
+  font-weight: 600;
+}
+
+.home-page .nf-btn--primary,
+.home-page .wn-home-cta {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.home-page .nf-btn--primary:hover,
+.home-page .wn-home-cta:hover {
+  background: #333336;
+  border-color: #333336;
+  color: #ffffff;
+}
+
+.home-page .nf-btn--outline {
+  background: var(--surface-soft);
+  border-color: transparent;
+  color: var(--ink);
+}
+
+.home-page .nf-btn--outline:hover {
+  background: rgba(29, 29, 31, 0.09);
+  border-color: transparent;
+  color: var(--ink);
 }
 
 /* 宏观日历空窗期收紧为单行轻量提示 */
 .home-page .macro-empty {
-  padding: 10px 14px;
-  border: 1px dashed rgba(24, 25, 22, 0.18);
-  border-radius: var(--radius-control, 6px);
-  background: rgba(24, 25, 22, 0.02);
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface-strong);
+  color: var(--muted);
   font-size: 0.84rem;
   text-align: left;
 }
@@ -201,11 +288,11 @@
 }
 
 .daily-brief-entry h2 {
-  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-size: clamp(1.5rem, 2.8vw, 1.95rem);
 }
 
 .daily-brief-copy > p:last-child {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
 }
 
@@ -285,5 +372,26 @@
 
   .home-page .hero h1 {
     font-size: clamp(1.85rem, 8.5vw, 2.35rem);
+  }
+
+  .home-page .market-quote-card {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
+  .home-page .market-quote-primary {
+    gap: 10px;
+  }
+
+  .home-page .market-quote-heading {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .home-page .market-quote-value {
+    flex: 0 0 auto;
+    overflow: visible;
+    text-overflow: clip;
+    font-size: 1.02rem;
   }
 }

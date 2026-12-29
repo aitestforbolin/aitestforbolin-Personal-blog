@@ -12,3 +12,9 @@
 - **永远不要使用 GitHub Actions `schedule`（`cron`）自动排期**。
 - 所有定时任务统一由外部调度器（如 Cloudflare Cron）通过 `workflow_dispatch` 触发，或采用前端直连边缘缓存，禁止在 `.github/workflows/*.yml` 中新增或恢复 `on.schedule`。
 
+## 前端视觉规范（必读）
+
+- 仓库根目录的 `DESIGN.md` 存放 Bolin Brief 的前端设计规范（**方向 B · 极简轻盈现代杂志风**：Apple HIG 主导、清透暖白 `#faf9f7` + 纯白面块、大留白、极淡边界、无多余线条与稿纸网格噪点，以及刻意保留的暗色特例）。
+- 凡新建页面、新增栏目模块或改动 CSS/HTML 布局，**修改前先读 `DESIGN.md`**，严格遵守去线条/大留白原则与统一 Token，禁止随意画实线边框、叠加网格底纹或混入后台表单风。
+
+
