@@ -54,14 +54,16 @@ class VerifySiteTests(unittest.TestCase):
     def test_check_html_assets_catches_missing_local_script(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "ok.js").write_text("console.log(1);", encoding="utf-8")
-            (root / "index.html").write_text(
+            site_dir = root / "site"
+            site_dir.mkdir(parents=True)
+            (site_dir / "ok.js").write_text("console.log(1);", encoding="utf-8")
+            (site_dir / "index.html").write_text(
                 '<script src="ok.js"></script><script src="missing.js"></script><link rel="stylesheet" href="https://example.com/a.css">',
                 encoding="utf-8",
             )
             results = {r["page"]: r for r in verify_site.check_html_assets(root)}
-            self.assertEqual(results["index.html"]["status"], "fail")
-            self.assertEqual(results["index.html"]["missing_assets"], ["missing.js"])
+            self.assertEqual(results["site/index.html"]["status"], "fail")
+            self.assertEqual(results["site/index.html"]["missing_assets"], ["missing.js"])
 
     def test_repo_offline_contracts_pass(self) -> None:
         report = verify_site.build_report(ROOT, offline=True, skip_tests=True)

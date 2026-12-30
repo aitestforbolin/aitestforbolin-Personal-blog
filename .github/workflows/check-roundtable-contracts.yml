@@ -9,7 +9,7 @@ on:
       - 'scripts/*roundtable*'
       - 'tests/test_roundtable*'
       - 'data/roundtable/sources.json'
-      - 'roundtable/**'
+      - 'site/roundtable/**'
   push:
     branches: [main, 'test/roundtable-youtube-single-20261210']
     paths:
@@ -19,7 +19,7 @@ on:
       - 'scripts/*roundtable*'
       - 'tests/test_roundtable*'
       - 'data/roundtable/sources.json'
-      - 'roundtable/**'
+      - 'site/roundtable/**'
 permissions:
   contents: read
 jobs:
@@ -38,5 +38,5 @@ jobs:
 
       - name: Check audit frontend
         run: |
-          node --check roundtable/roundtable.js
+          node --check site/roundtable/roundtable.js
           node tests/test_roundtable_frontend.mjs

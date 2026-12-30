@@ -11,10 +11,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TARGET = ROOT / "data" / "new-findings.json"
-CHECK_SCRIPT = ROOT / "new-findings" / "check.py"
+CHECK_SCRIPT = ROOT / "scripts" / "check_new_findings.py"
 
 
-# 动态加载 new-findings/check.py，确保主干与本地共用同一套校验与归档逻辑。
+# 动态加载 scripts/check_new_findings.py，确保主干与本地共用同一套校验与归档逻辑。
 def _load_checker():
     spec = importlib.util.spec_from_file_location("new_findings_check", CHECK_SCRIPT)
     if spec is None or spec.loader is None:

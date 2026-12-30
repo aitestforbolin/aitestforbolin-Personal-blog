@@ -1,6 +1,6 @@
 # 比特币现货 ETF 资金流 · 工作流说明书
 
-> 最后同步：2026-12-26
+> 最后同步：2026-12-30
 
 ## 1. 一句话定位与真实成本
 
@@ -26,7 +26,7 @@
   └─ 4. 触发统一部署：scripts/deploy_pages.py → 全站 GitHub Pages 上线
   │
   ▼
-首页 index.html（#btc-etf-flow）加载 btc-etf-flow-signal.js
+首页 site/index.html（#btc-etf-flow）加载 site/btc-etf-flow-signal.js
   → fetch("data/btc-etf-flow.json", { cache: "no-store" })
   → 百万美元换算为亿美元，渲染 3 张信号卡
 ```
@@ -43,7 +43,7 @@
   - 砍掉 GitHub Actions `schedule` 自动排期（永久禁用，统一使用 Cloudflare Cron）；
   - 砍掉“数据未变仍每次刷新 `updated_at` 触发 commit 与全站 Pages 部署”的空跑行为；
   - 砍掉 `data/btc-etf-flow.json` 中前端不读取的冗余元字段 `source`、`source_url`、`unit`（仅保留 `updated_at`、`latest`、`rows`）；
-  - 砍掉 `editorial-refresh.css` 中旧版图表卡片残留的 5 组僵尸样式（`.btc-etf-panel`、`.btc-etf-stat`、`.btc-etf-chart`、`.btc-etf-source-link`、`.btc-etf-summary`）、合并 `btc-etf-flow-signal.css` 重复选择器并清理 `index.html` 重复的 `data-btc-etf-flow` 属性；
+  - 砍掉 `site/editorial-refresh.css` 中旧版图表卡片残留的 5 组僵尸样式（`.btc-etf-panel`、`.btc-etf-stat`、`.btc-etf-chart`、`.btc-etf-source-link`、`.btc-etf-summary`）、合并 `site/btc-etf-flow-signal.css` 重复选择器并清理 `site/index.html` 重复的 `data-btc-etf-flow` 属性；
   - 砍掉各基金明细、BTC 价格联动和历史柱状图，首页仅保留 3 个核心信号数字。
 
 ---
@@ -54,9 +54,9 @@
 | :--- | :--- |
 | 调整抓取时间点 | **Cloudflare 后台** 对应 Cron 触发器（或在 GitHub Actions 手动 Run） |
 | 更换数据源或桥接地址、调整统计窗口天数 | `scripts/update_btc_etf_flow.py`（顶部常量 `FARSIDE_BRIDGE_URL`、`SUMMARY_DAYS`） |
-| 改区块标题、说明文案或外链来源 | `index.html`（`#btc-etf-flow` 区块） |
-| 改数值换算（亿美元）或 3 张信号卡文案 | `btc-etf-flow-signal.js` |
-| 改信号卡配色、网格布局与移动端适配 | `btc-etf-flow-signal.css` 与 `editorial-refresh.css`（`.btc-etf-flow-head`） |
+| 改区块标题、说明文案或外链来源 | `site/index.html`（`#btc-etf-flow` 区块） |
+| 改数值换算（亿美元）或 3 张信号卡文案 | `site/btc-etf-flow-signal.js` |
+| 改信号卡配色、网格布局与移动端适配 | `site/btc-etf-flow-signal.css` 与 `site/editorial-refresh.css`（`.btc-etf-flow-head`） |
 
 ---
 
@@ -69,10 +69,10 @@
 - **静态数据**：
   - `data/btc-etf-flow.json`：精简版资金流快照（仅含 `updated_at`、`latest`、`rows`）
 - **首页前端展示**：
-  - `index.html`（`#btc-etf-flow` 区块）：首页容器、标题与 Farside Investors 外链
-  - `btc-etf-flow-signal.js`：拉取静态 JSON、单位换算并渲染 3 张信号卡片
-  - `btc-etf-flow-signal.css`：3 格信号卡片及移动端响应式样式
-  - `editorial-refresh.css`（`.btc-etf-flow-head` 规则）：首页改版后的区块标题与分割线样式
+  - `site/index.html`（`#btc-etf-flow` 区块）：首页容器、标题与 Farside Investors 外链
+  - `site/btc-etf-flow-signal.js`：拉取静态 JSON、单位换算并渲染 3 张信号卡片
+  - `site/btc-etf-flow-signal.css`：3 格信号卡片及移动端响应式样式
+  - `site/editorial-refresh.css`（`.btc-etf-flow-head` 规则）：首页改版后的区块标题与分割线样式
 - **测试与总图**：
   - `tests/test_btc_etf_flow.py`：4 项离线单元测试（字段精简、单基金缺失、Total 未齐保留旧数据、数据未变跳过写入、直连回退）
   - `tests/test_pages_deployment.py`：校验工作流正确接入全站统一部署链路

@@ -1,6 +1,6 @@
 # X 讯息 · 工作流说明书
 
-> 最后同步：2026-12-26
+> 最后同步：2026-12-30
 
 ## 1. 一句话定位与真实成本
 
@@ -59,7 +59,7 @@
 | 改时间窗口（24h）、预算上限（\$0.50）或最大页数（50） | `.github/workflows/update-x-intelligence-input.yml` 环境变量 |
 | 改主备 API 密钥（`SOCIALDATA_API_KEY` / `TWITTERAPI_IO_API_KEY`） | GitHub 仓库 Settings → Secrets and variables → Actions |
 | 改每日采集触发时间（默认 08:45） | **Cloudflare 后台**对应 Cron Worker |
-| 改首页卡片或 `/x-intelligence/` 专页样式 | `home-x-intelligence.{js,css}` 或 `x-intelligence/x-intelligence.{js,css}` |
+| 改首页卡片或 `/x-intelligence/` 专页样式 | `home-x-intelligence.{js,css}` 或 `site/x-intelligence/x-intelligence.{js,css}` |
 
 ---
 
@@ -84,11 +84,11 @@
 - `data/x-intelligence/archive/YYYY-MM-DD.json`：历史按日归档目录。
 
 ### 前端展示
-- `home-x-intelligence.js`：首页「X 讯息」卡片数据加载与要点渲染。
-- `home-x-intelligence.css`：首页「X 讯息」卡片样式。
-- `x-intelligence/index.html`：`/x-intelligence/` 专页 HTML 结构。
-- `x-intelligence/x-intelligence.js`：专页渲染、历史日期查档与旧版 v1 归档兼容。
-- `x-intelligence/x-intelligence.css`：专页排版与卡片样式。
+- `site/home-x-intelligence.js`：首页「X 讯息」卡片数据加载与要点渲染。
+- `site/home-x-intelligence.css`：首页「X 讯息」卡片样式。
+- `site/x-intelligence/index.html`：`/x-intelligence/` 专页 HTML 结构。
+- `site/x-intelligence/x-intelligence.js`：专页渲染、历史日期查档与旧版 v1 归档兼容。
+- `site/x-intelligence/x-intelligence.css`：专页排版与卡片样式。
 
 ### 离线测试
 - `tests/test_x_intelligence_fallback.py`：覆盖主备切换、重试、分页、预算熔断与失败保留旧包。

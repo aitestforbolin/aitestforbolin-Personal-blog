@@ -87,10 +87,10 @@
 
 ## 3. 页面类型与刻意保留的特例
 
-1. **主站与标准阅读/情报页**（首页、`new-findings/`、`world-notes/`、`roundtable/`、`x-intelligence/`、`countries/`）：严格遵循本规范的清透暖白 + 轻盈杂志风。
-2. **数据看板页**（`daily-market-status/`、`us-macro/`、`fed-rates/`、`pipeline-map/`）：保持同样的暖白纸面、极淡边框与大留白，数字统一 `tabular-nums`，用小圆点与字号层级呈现信息，去掉沉重表格线。
+1. **主站与标准阅读/情报页**（`site/index.html`、`site/new-findings/`、`site/world-notes/`、`site/roundtable/`、`site/x-intelligence/`、`site/countries/`）：严格遵循本规范的清透暖白 + 轻盈杂志风。
+2. **数据看板页**（`site/daily-market-status/`、`site/us-macro/`、`site/fed-rates/`、`site/pipeline-map/`）：保持同样的暖白纸面、极淡边框与大留白，数字统一 `tabular-nums`，用小圆点与字号层级呈现信息，去掉沉重表格线。
 3. **刻意保留的视觉特例（勿误改）**：
-   - `discover/`（*Tonight* 夜间 YouTube 发现页）：刻意采用暗色夜间模式（`#0e1015` / `#161a23`），适配晚间影音浏览场景。**不要把它改回亮色，也不要把暗色 Token 引入主站。**
+   - `site/discover/`（*Tonight* 夜间 YouTube 发现页）：刻意采用暗色夜间模式（`#0e1015` / `#161a23`），适配晚间影音浏览场景。**不要把它改回亮色，也不要把暗色 Token 引入主站。**
 
 ---
 

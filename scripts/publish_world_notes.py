@@ -90,7 +90,7 @@ def parse_front_matter(text):
 # 按已存在的国家笔记为报道填写对应入口。
 def resolve_country_links(items):
     candidates = []
-    for path in sorted((ROOT / 'countries').glob('*.md')):
+    for path in sorted((ROOT / 'site' / 'countries').glob('*.md')):
         front_matter = re.match(r'\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)', path.read_text(encoding='utf-8'), re.S)
         if not front_matter:
             continue
@@ -122,7 +122,7 @@ def validate_replacement(request, existing):
 
 # 汇总全部历史归档，生成按国家笔记 slug 倒序排列的世界切片索引，供国家笔记页底部展示。
 def build_country_index(archive_dir):
-    legacy_path = ROOT / '_data/world_notes_country_links.json'
+    legacy_path = ROOT / 'site/_data/world_notes_country_links.json'
     legacy_links = json.loads(legacy_path.read_text(encoding='utf-8')) if legacy_path.exists() else {}
     by_country = {}
     for path in sorted(archive_dir.glob('*.json'), reverse=True):

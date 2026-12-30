@@ -5,7 +5,7 @@ import test from "node:test";
 import vm from "node:vm";
 
 const config = JSON.parse(fs.readFileSync(new URL("../data/us-macro-config.json", import.meta.url)));
-const source = fs.readFileSync(new URL("../us-macro/us-macro.js", import.meta.url), "utf8");
+const source = fs.readFileSync(new URL("../site/us-macro/us-macro.js", import.meta.url), "utf8");
 function mount({ page = false, fail = false, status = "healthy" } = {}) {
   const grid = { innerHTML: "" }, updated = { textContent: "" }, quality = { textContent: "" }, listeners = {}, intervals = [], calls = [];
   const root = { querySelector(selector) { return selector === "[data-us-macro-updated]" ? updated : selector === "[data-us-macro-quality]" ? quality : grid; } };

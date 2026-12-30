@@ -11,7 +11,7 @@ class Element {
 }
 const nodes=Object.fromEntries(['extractionAudit','auditVideos','auditSummary'].map(id=>[id,new Element()]));
 const document={getElementById:id=>nodes[id],createElement:tag=>new Element(tag)};
-const source=fs.readFileSync(new URL('../roundtable/roundtable.js',import.meta.url),'utf8');
+const source=fs.readFileSync(new URL('../site/roundtable/roundtable.js',import.meta.url),'utf8');
 const fn=source.slice(source.indexOf('  function renderExtractionAudit'),source.indexOf('  function jumpTo'));
 const ctx=vm.createContext({document,URL,fmtTime:s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`});
 vm.runInContext(fn,ctx);

@@ -1,6 +1,6 @@
 # 美联储 SEP 与 CME FedWatch · 工作流说明书
 
-> 最后同步：2026-12-27
+> 最后同步：2026-12-30
 
 ## 1. 一句话定位与真实成本
 
@@ -50,8 +50,8 @@ FOMC 发布新 SEP 后 → 点击详情页下栏 SEP 标题旁「↻ 手动更�
 | :--- | :--- |
 | 改 FedWatch 实时计算或兜底会议表 | **Cloudflare 后台** `fedwatch` Worker（`/` 与 `/fedwatch`） |
 | 季更 SEP / 议息后刷新基准目标利率 | 点击 `/fed-rates/` 下栏 SEP 标题旁「↻ 手动更新 SEP ↗」按钮 |
-| 改首页双卡文案、SEP 提醒小字或详情页图表 | `fed-rates/fed-rates.js` 与 `fed-rates/fed-rates.css` |
-| 改详情页上下栏布局或首页合并区标题 | `fed-rates/index.html` 与 `index.html`（`#macro-calendar`） |
+| 改首页双卡文案、SEP 提醒小字或详情页图表 | `site/fed-rates/fed-rates.js` 与 `site/fed-rates/fed-rates.css` |
+| 改详情页上下栏布局或首页合并区标题 | `site/fed-rates/index.html` 与 `site/index.html`（`#macro-calendar`） |
 
 ---
 
@@ -64,10 +64,10 @@ FOMC 发布新 SEP 后 → 点击详情页下栏 SEP 标题旁「↻ 手动更�
 - **静态数据**：
   - `data/fed-rates-snapshot.json`：SEP、点阵图、基准政策利率与 FedWatch 兜底快照
 - **前端展示**：
-  - `index.html`（`#macro-calendar` 合并区块）：首页日历 + FedWatch/SEP 双卡容器
-  - `fed-rates/index.html`：独立详情页（上栏 CME FedWatch、下栏 SEP 及标题旁手动更新按钮）
-  - `fed-rates/fed-rates.js`：并行拉取实时 `fedwatch` Worker 与静态快照、渲染首页双卡（含下次 SEP 手动更新日期提醒）与详情页交互图表
-  - `fed-rates/fed-rates.css`：首页双卡与详情页样式
+  - `site/index.html`（`#macro-calendar` 合并区块）：首页日历 + FedWatch/SEP 双卡容器
+  - `site/fed-rates/index.html`：独立详情页（上栏 CME FedWatch、下栏 SEP 及标题旁手动更新按钮）
+  - `site/fed-rates/fed-rates.js`：并行拉取实时 `fedwatch` Worker 与静态快照、渲染首页双卡（含下次 SEP 手动更新日期提醒）与详情页交互图表
+  - `site/fed-rates/fed-rates.css`：首页双卡与详情页样式
 - **测试与总图**：
   - `tests/test_fed_rates.py`：4 项离线单测（快照结构、SEP 摘要与点阵图、FedWatch 概率守恒、锚点月反推起算利率）
   - `data/pipeline-registry.json`：全站管线地图登记项

@@ -29,7 +29,7 @@ class DailyMarketStatusSectorTests(unittest.TestCase):
         self.assertIn("VIX", ids)
 
     def test_page_has_complete_sector_groups(self):
-        folder = ROOT / "daily-market-status"
+        folder = ROOT / "site" / "daily-market-status"
         page = (folder / "daily-market-status.js").read_text(encoding="utf-8")
         for sector in STANDARD_SECTORS | {"SOX"}:
             self.assertIn(f'"{sector}"', page)
@@ -43,7 +43,7 @@ class DailyMarketStatusSectorTests(unittest.TestCase):
         self.assertFalse((folder / "x-copy.js").exists())
 
     def test_market_briefing_uses_only_the_published_snapshot(self):
-        source = (ROOT / "daily-market-status" / "daily-market-status.js").read_text(encoding="utf-8")
+        source = (ROOT / "site" / "daily-market-status" / "daily-market-status.js").read_text(encoding="utf-8")
         self.assertIn("data/daily-market-status.json", source)
         self.assertNotIn("daily-market-status-preview.json", source)
         self.assertNotIn("chatgpt.site", source)
@@ -53,15 +53,15 @@ class DailyMarketStatusSectorTests(unittest.TestCase):
     def test_active_briefing_chain_is_equities_only(self):
         packet = (ROOT / "scripts" / "build_market_briefing_packet.py").read_text(encoding="utf-8")
         assembly = (ROOT / "scripts" / "assemble_market_briefing.py").read_text(encoding="utf-8")
-        page = (ROOT / "daily-market-status" / "daily-market-status.js").read_text(encoding="utf-8")
-        html = (ROOT / "daily-market-status" / "index.html").read_text(encoding="utf-8")
+        page = (ROOT / "site" / "daily-market-status" / "daily-market-status.js").read_text(encoding="utf-8")
+        html = (ROOT / "site" / "daily-market-status" / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("MACROS =", packet)
         self.assertNotIn("macro_" + "asset", packet)
         self.assertNotIn("macro" + "Assets", assembly + page)
         self.assertNotIn('id="macro-assets"', html)
 
     def test_homepage_uses_independent_yahoo_quotes(self):
-        source = (ROOT / "home-market-snapshot.js").read_text(encoding="utf-8")
+        source = (ROOT / "site" / "home-market-snapshot.js").read_text(encoding="utf-8")
         self.assertIn("wss://streamer.finance.yahoo.com/", source)
         self.assertIn("update-home-yahoo-quotes", source)
         for dependency in ("daily-market-status", "chatgpt.site", "tradingview.com"):

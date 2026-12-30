@@ -6,7 +6,7 @@ import vm from "node:vm";
 import fs from "node:fs";
 
 const require = createRequire(import.meta.url);
-const model = require("../macro-calendar.js");
+const model = require("../site/macro-calendar.js");
 const events = [
   { id: "retail", country: "US", scheduledAt: "2026-09-16T20:30:00+08:00" },
   { id: "fomc", country: "US", scheduledAt: "2026-09-17T02:00:00+08:00" },
@@ -79,7 +79,7 @@ function mountCalendar({ configured = true, fail = false, payloadOverrides = {} 
     ],
     ...payloadOverrides,
   };
-  let source = fs.readFileSync(new URL("../macro-calendar.js", import.meta.url), "utf8");
+  let source = fs.readFileSync(new URL("../site/macro-calendar.js", import.meta.url), "utf8");
   const targetUrl = configured ? "data/us-macro-calendar.json" : "";
   source = source.replace(
     /const MACRO_CALENDAR_DATA_URL = "[^"]*";/,

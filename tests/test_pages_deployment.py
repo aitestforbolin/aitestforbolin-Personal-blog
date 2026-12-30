@@ -91,11 +91,12 @@ class WorkflowContractTests(unittest.TestCase):
                      "data/x-intelligence-input.json", "data/x-intelligence-refresh-status.json",
                      "data/roundtable/latest_input_packet.json", "data/roundtable/publish_request.json",
                      "data/market-briefing-commentary.json", "data/pages-deployment-probe.json",
-                     "scripts/update_btc_etf_flow.py", "cloudflare/roundtable-trigger/index.js"):
+                     "scripts/update_btc_etf_flow.py", "cloudflare/roundtable-trigger/index.js",
+                     "world-notes/EDITORIAL.md"):
             with self.subTest(path=path):
                 self.assertFalse(matches(path))
-        for path in ("index.html", "styles.css", "world-notes/world-notes.js",
-                     "countries/germany.md", "_layouts/country.html", "data/new-findings.json"):
+        for path in ("site/index.html", "site/styles.css", "site/world-notes/world-notes.js",
+                     "site/countries/germany.md", "site/_layouts/country.html", "data/new-findings.json"):
             with self.subTest(path=path):
                 self.assertTrue(matches(path))
 

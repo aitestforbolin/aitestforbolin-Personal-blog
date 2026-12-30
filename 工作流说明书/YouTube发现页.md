@@ -1,6 +1,6 @@
 # YouTube 发现页（Tonight）· 工作流说明书
 
-> 最后同步：2026-12-27
+> 最后同步：2026-12-30
 
 ## 1. 一句话定位与真实成本
 
@@ -52,7 +52,7 @@ Cloudflare 单 Cron 路由（trigger-pm-rader，每周日北京时间 06:00 / UT
 | :--- | :--- |
 | 调整 TKSST / HN 配比、HN 去科技黑名单或同频道上限（2） | `scripts/update_youtube_discovery.py` 顶部常量与 `HN_TECH_EXCLUDE_RE` |
 | 调整中文标题/简介的语气风格或模型 | `scripts/update_youtube_discovery.py` 中的 `GEMINI_MODEL` 与 `translate_batch_gemini()` |
-| 调整单页抽卡数量（6 张）或屏蔽/已看交互 | `discover/discover.js`（顶部 `COUNT = 6`） |
+| 调整单页抽卡数量（6 张）或屏蔽/已看交互 | `site/discover/discover.js`（顶部 `COUNT = 6`） |
 | 调整每周自动刷新时间 | Cloudflare 后台 `trigger-pm-rader` Worker 的 `JOBS` 数组 |
 | 临时立即刷新一次视频池 | GitHub Actions 手动运行 `Update YouTube Discovery` |
 
@@ -67,11 +67,11 @@ Cloudflare 单 Cron 路由（trigger-pm-rader，每周日北京时间 06:00 / UT
 | 采集与测试 | `scripts/update_youtube_discovery.py` | TKSST + 去计算机化 HN 双轨拉取、YouTube 质检、同频道限流与 Gemini 增量中文化 |
 | 采集与测试 | `tests/test_youtube_discovery.py` | 离线单测：链接提取、HN 科技过滤、双轨合并限流与翻译缓存复用 |
 | 数据快照 | `data/youtube-discovery.json` | 线上视频池（含中英文标题、中文看点、频道、时长、缩略图、来源与 HN 赞数） |
-| 前端展示 | `discover/index.html` | 「Tonight · YouTube 发现」页面骨架与 PWA 元信息 |
-| 前端展示 | `discover/discover.js` | 抽 6 张不同频道卡片、中文文案与来源渲染、本地已看记录与一键屏蔽频道补抽 |
-| 前端展示 | `discover/discover.css` | 深色极简双列/单列响应式卡片样式与 iOS 安全区适配 |
-| 前端展示 | `discover/manifest.json` | PWA 清单（支持手机添加到主屏幕独立运行） |
-| 前端展示 | `discover/icon.svg` | 网页标签页 favicon 与矢量图标 |
-| 前端展示 | `discover/icon-180.png` | iOS 主屏幕书签图标（180×180） |
-| 站内集成 | `index.html` | 首页顶部工具栏的「发现页」入口 |
-| 站内集成 | `pipeline-map/pipeline-map.js` | 链路透视监控条目（绑定本说明书与周更状态灯） |
+| 前端展示 | `site/discover/index.html` | 「Tonight · YouTube 发现」页面骨架与 PWA 元信息 |
+| 前端展示 | `site/discover/discover.js` | 抽 6 张不同频道卡片、中文文案与来源渲染、本地已看记录与一键屏蔽频道补抽 |
+| 前端展示 | `site/discover/discover.css` | 深色极简双列/单列响应式卡片样式与 iOS 安全区适配 |
+| 前端展示 | `site/discover/manifest.json` | PWA 清单（支持手机添加到主屏幕独立运行） |
+| 前端展示 | `site/discover/icon.svg` | 网页标签页 favicon 与矢量图标 |
+| 前端展示 | `site/discover/icon-180.png` | iOS 主屏幕书签图标（180×180） |
+| 站内集成 | `site/index.html` | 首页顶部工具栏的「发现页」入口 |
+| 站内集成 | `site/pipeline-map/pipeline-map.js` | 链路透视监控条目（绑定本说明书与周更状态灯） |

@@ -85,8 +85,8 @@ class WorldNotesPublicationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             data = root / 'data'
-            notes = root / 'countries'
-            notes.mkdir()
+            notes = root / 'site' / 'countries'
+            notes.mkdir(parents=True)
             (data / 'world-notes/archive').mkdir(parents=True)
             (notes / 'taiwan.md').write_text(
                 '---\nlayout: country\ntitle: 台湾\npermalink: /countries/taiwan/\n'

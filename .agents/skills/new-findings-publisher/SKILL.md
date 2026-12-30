@@ -122,7 +122,7 @@ Overwrite `data/new-findings.json` with **only today's single edition** (all his
 
 1. Run the single-edition validator against `data/new-findings/archive/`:
    ```bash
-   python3 new-findings/check.py data/new-findings.json
+   python3 scripts/check_new_findings.py data/new-findings.json
    ```
    This verifies schema, strict edition-ID progression, and full-history dedup (slug / title / normalized source URLs). Fix any issue before proceeding. Do **not** touch `data/new-findings/index.json` or `data/new-findings/archive/` locally — Actions generates them on `main`.
 2. Clean up `/tmp/nf-kb/` and verify `git status` shows **only** `data/new-findings.json` modified.

@@ -40,7 +40,7 @@ TIMESTAMP_KEYS = (
     "reportDate",
 )
 
-# Aligned with pipeline-map/pipeline-map.js and actual workflow cadences.
+# Aligned with site/pipeline-map/pipeline-map.js and actual workflow cadences.
 # max_warn_h / max_fail_h are None for manual quarterly snapshots (validity checked only).
 DATA_SPECS: list[dict] = [
     {
@@ -126,16 +126,16 @@ DATA_SPECS: list[dict] = [
 ]
 
 LOCAL_PAGES: list[str] = [
-    "index.html",
-    "daily-market-status/index.html",
-    "world-notes/index.html",
-    "new-findings/index.html",
-    "x-intelligence/index.html",
-    "roundtable/index.html",
-    "discover/index.html",
-    "us-macro/index.html",
-    "fed-rates/index.html",
-    "pipeline-map/index.html",
+    "site/index.html",
+    "site/daily-market-status/index.html",
+    "site/world-notes/index.html",
+    "site/new-findings/index.html",
+    "site/x-intelligence/index.html",
+    "site/roundtable/index.html",
+    "site/discover/index.html",
+    "site/us-macro/index.html",
+    "site/fed-rates/index.html",
+    "site/pipeline-map/index.html",
 ]
 
 LIVE_PAGES: list[str] = [
@@ -288,7 +288,8 @@ def check_html_assets(root: Path) -> list[dict]:
             clean = ref.split("?", 1)[0].split("#", 1)[0].strip()
             if not clean or clean.startswith(("http://", "https://", "//", "data:", "{{")):
                 continue
-            target = (root / clean.lstrip("/")) if clean.startswith("/") else (page_path.parent / clean)
+            site_root = root / "site"
+            target = (site_root / clean.lstrip("/")) if clean.startswith("/") else (page_path.parent / clean)
             if not target.resolve().exists():
                 item["missing_assets"].append(ref)
         if item["missing_assets"]:

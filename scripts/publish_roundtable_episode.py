@@ -6,7 +6,7 @@ update episode archive and permanent video deduplication ledger.
 Zero monthly cost ($0):
 - Voices: Free Microsoft Edge Neural TTS (`zh-CN-YunxiNeural`, `zh-CN-XiaoxiaoNeural`, `zh-CN-YunjianNeural`)
 - Audio hosting: Dedicated `roundtable-audio-cdn` branch served via jsDelivr
-- Static page: Free GitHub Pages (`roundtable/index.html`)
+- Static page: Free GitHub Pages (`site/roundtable/index.html`)
 """
 
 from __future__ import annotations
