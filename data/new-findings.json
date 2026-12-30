@@ -1,57 +1,57 @@
 {
   "editions": [
     {
-      "id": "2026-12-30-01",
-      "date": "2026-12-30",
+      "id": "2026-12-31-01",
+      "date": "2026-12-31",
       "items": [
         {
-          "id": "ai-misses-retracted-papers-free-checks",
-          "category": "研究与信源",
+          "id": "live-camera-ai-coaching-limits",
+          "category": "日常工具",
           "reading_minutes": 3,
-          "title": "AI联网也漏看撤稿：三个免费入口查清“退货论文”",
-          "summary": "遇到陌生结论，很多人会顺手问 AI“这研究靠谱吗”。可近两年几项实测给出了反常识结果：就算开了联网，大模型仍常把已撤稿论文当成可靠依据。查清一篇研究的“退货状态”，其实不必写代码，用三个免费入口就能完成。",
-          "evidence": "多人独立实测",
+          "title": "手机架好让AI盯着教：能解放双手，但别信它看全了",
+          "summary": "拼家具、查家电故障或看外文菜单时，很多人想支起手机让 AI 边看边教。2026 年 12 月中旬，OpenAI 与 Google 接连更新实时视频对话，但官方同时点明了免费门槛、盲区与留存规则。",
+          "evidence": "官方确认",
           "sections": [
             {
-              "heading": "越出名的错论文，AI 反而越容易漏看",
+              "heading": "两家 12 月刚更新：到底谁免费、谁能边看边聊",
               "paragraphs": [
-                "2025 年下半年，两组学者分别测过常见对话工具的辨伪能力：Metze 等人让 21 款模型筛查 132 篇文献，平均连一半的撤稿论文都没认出来，还把同作者近 18% 的正常论文误判成撤稿；Thelwall 团队把 217 篇已撤稿、被发关注声明或在 PubPeer 遭质疑的论文交给 ChatGPT 评估各 30 次，6510 份报告里竟无一份提及这些问题。",
-                "2026 年 10 月的 EMNLP Findings 研究更进一步，直接把含撤稿提示的网页搜索结果交给 11 款开源权重模型。直问状态时，正确率确从 11.0% 升至 94.0%；但在其中 10 款模型的文献推荐测试里，哪怕提示词要求警示，仍有 10.2% 的回答未加提醒就推了撤稿论文。更反直觉的是，引用超 500 次的名篇正确率仅 89.3%，低于 0–9 次引用撤稿的 96.4%——旧语料里的口碑压过了眼前的联网更新。"
+                "2026 年 12 月 18 日，OpenAI 把原生全双工视频放进 ChatGPT 语音，能边听、边说、边看。但实时视频与屏幕共享目前只对 iOS 和安卓付费档（Plus、Pro 等）开放，App 须升至 1.2026.314 及以上，网页与桌面端不支持；Free 和 Go 用户拿到的轻量版 Live 1.2 Quip 仅限纯语音。付费用户开视频不会加速消耗常规额度，但可能另有独立上限。",
+                "Google 此前已向安卓和 iOS 普通账号免费开放 Gemini Live 摄像头与屏幕共享（须满 18 岁），12 月 16 日把手机端底层升至支持七十多种语言的 Gemini Live 1。容易看混的一点是：宣传片里能同时看听说、主动插话的全双工 Duplex 1，目前只在 Google AI Studio 开放体验，暂未全面进入普通手机 App。"
               ]
             },
             {
-              "heading": "免写代码的三个免费“验身”入口",
+              "heading": "最易翻车的不是听不清，而是它假装“看见了”",
               "paragraphs": [
-                "最直接的官方退货单是 Retraction Watch Database（retractiondatabase.org）。它于 2023 年 9 月被非营利机构 Crossref 收购并向公众免费开放，每个工作日更新，截至 2026 年 2 月已收录 68,154 条记录，补上了不少出版商未主动上报的缺口。查单篇时，填两三个标题关键词、作者或 DOI，比整段复制标题更容易命中。",
-                "正式撤稿常比外界察觉晚几年。想提前听见吹哨声，可在 Chrome、Firefox 或 Edge 装上 PubPeer 的官方免费扩展，平时完全隐身，只在期刊网页或 PubMed 论文存在同行讨论时弹出提醒。若习惯攒 PDF，开源免费的 Zotero 桌面端内置了撤稿警示，比对时不会泄露你的完整书目清单。"
+                "动手做事时，最要紧的是画面判断靠不靠谱。OpenAI 在发布说明里直接提醒：实时视频可能漏掉快速动作、看错细小文字，甚至在你跳过某一步时照样说“已经完成”。所以它适合认外文菜单、找陌生软件开关或口头理清步骤，却不适合独自判断电路接线、燃气阀门或螺丝是否拧紧。",
+                "隐私留存也别凭直觉。按 2026 年 12 月的说明，OpenAI 明确实时语音音频留存 30 天，音视频须手动勾选才用于训练；Google 把实时音视频训练开关单独拆开，但“聊天内容”若仍开启，文字稿依旧可能用于训练。即便关掉历史，新对话仍会留存约两个月，被人工抽查的记录更可能保存至多三年。另外，旁人说话易打断对话，戴耳机或开手机“语音突显”会稳得多。"
               ]
             }
           ],
           "caveats": [
-            "“查无记录”不代表绝对可靠，工具各有盲区：Zotero 自动提醒仅限桌面端（网页版无此功能）且只认 DOI 或 PubMed 编号；PubPeer 扩展仅扫描网页而不识别本地 PDF；库里虽力求收全正式撤稿，但“关注声明”和“更正”并非全覆盖，出版商同步也常有滞后。",
-            "亮红灯只代表值得点进去多看一眼，并非直接判死刑：PubPeer 也包含中立或正面讨论，少数撤稿源于出版失误；且网页版数据库如今至少须填一个条件，单次最多显示 50 条。普通泛读不必篇篇核验，把这套动作留给影响判断的关键论据即可。"
+            "涉及水电、燃气、行车或用药等高风险场景，绝不能拿 AI 的口头确认当安全核验；细小字迹与快速手部动作很容易被误判。",
+            "持续直播画面会增加流量、耗电与发热，也容易录进桌面杂物或敏感信息；若只需认清一个标签或按钮，直接拍张清晰静态照提问往往更准、更省心。"
           ],
           "next_step": [
-            "花 2 分钟从 pubpeer.com/extensions 给常用浏览器装上免费 PubPeer 扩展，先不用管它，等读到被质疑的论文时它会自动亮起。",
-            "收藏 retractiondatabase.org，挑一篇最近在书里、播客或 AI 总结里见过的“神研究”，只用核心关键词或 DOI 花 5 分钟搜一遍。",
-            "平时会存英文论文 PDF 的人，顺手装好 Zotero 桌面端，把带 DOI 的关键篇目放进去看看有无内置警示；一周后只保留“引用前查一下”这个轻习惯。"
+            "第 1 步：挑一件低风险小事试手，比如读外文说明书、找手机里的冷门设置，或理顺桌面线缆；先把证件、账单与屏幕密码移出镜头。",
+            "第 2 步：花 10 分钟实测一次。零成本体验选 Gemini Live，ChatGPT 付费用户确认升级 App 后再开实时视频；戴上耳机、支稳手机，开头先说“等我叫你再回答”，遇到小字凑近停两秒再问。",
+            "第 3 步：结束前扫一眼文字稿与隐私开关，看它有没有漏听或瞎猜。如果拍张照十秒能解决，以后就别一直开着实时视频。"
           ],
           "sources": [
             {
-              "title": "ACL Anthology（EMNLP 2026 Findings）：Web Search Is Not Enough — LLMs Fail to Account for Paper Retraction Status",
-              "url": "https://aclanthology.org/2026.findings-emnlp.2070/"
+              "title": "OpenAI 官方博客（2026-12-18）：GPT-Live-1.2 全双工视频发布与局限说明",
+              "url": "https://openai.com/index/introducing-gpt-live-1-2/"
             },
             {
-              "title": "Retraction Watch：AI unreliable in identifying retracted research papers, says study",
-              "url": "https://retractionwatch.com/2025/11/19/ai-unreliable-identifying-retracted-research-papers-study/"
+              "title": "OpenAI 帮助中心（2026-12-29）：ChatGPT Voice 分档限制、版本要求与留存说明",
+              "url": "https://help.openai.com/en/articles/20001274-chatgpt-voice"
             },
             {
-              "title": "Crossref 官方文档：Retraction Watch 开放数据说明",
-              "url": "https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/"
+              "title": "Google 官方博客（2026-12-16）：Gemini Live 1 与 Duplex 1 区分及可用范围",
+              "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/"
             },
             {
-              "title": "PubPeer 官方页面：浏览器扩展与 Zotero 插件",
-              "url": "https://pubpeer.com/extensions"
+              "title": "Google 帮助中心（2026-12-14）：Gemini Apps 隐私中心与历史留存规则",
+              "url": "https://support.google.com/gemini/answer/13594961?hl=en"
             }
           ]
         }
