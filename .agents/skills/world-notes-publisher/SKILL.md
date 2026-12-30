@@ -1,3 +1,8 @@
+---
+name: world-notes-publisher
+description: 每日北京时间 06:00 核实并发布全球 5 个不同国家/地区的《世界切片》（World Notes）报道与配图，提交 data/world-notes-publish-request.json 并核验公开上线。
+---
+
 # 世界切片发布规则
 
 仓库 aitestforbolin/aitestforbolin-Personal-blog，分支 main，日期使用 Asia/Shanghai。每天北京时间 06:00 独立执行。每期固定五条，五条核实完成后一次发布。

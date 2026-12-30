@@ -13,8 +13,7 @@
 | [`scripts/`](scripts/) | **后台脚本**：采集、校验、音频合成、打包与统一部署脚本 | 交给 AI 维护即可 |
 | [`tests/`](tests/) | **自动化测试**：Python 与 Node 契约单测 | 交给 AI 运行即可 |
 | [`archive/`](archive/) | **历史留档**：已退役实验与旧版日志，仅供备查 | 不用管 |
-| [`world-notes/`](world-notes/) | 仅保留 `EDITORIAL.md`（外部 06:00 ChatGPT 定时任务硬编码直读，路径固定勿动） | 改采编规则时看 |
-| `.github/` & `.agents/` | GitHub Actions 流水线与 AI Skill 规范（平台固定位置） | 不用管 |
+| `.github/` & `.agents/` | GitHub Actions 流水线与全部 6 条 AI Skill 规范（含世界切片、早报、播客等） | 不用管 |
 
 ---
 

@@ -92,7 +92,7 @@ class WorkflowContractTests(unittest.TestCase):
                      "data/roundtable/latest_input_packet.json", "data/roundtable/publish_request.json",
                      "data/market-briefing-commentary.json", "data/pages-deployment-probe.json",
                      "scripts/update_btc_etf_flow.py", "cloudflare/roundtable-trigger/index.js",
-                     "world-notes/EDITORIAL.md"):
+                     ".agents/skills/world-notes-publisher/SKILL.md"):
             with self.subTest(path=path):
                 self.assertFalse(matches(path))
         for path in ("site/index.html", "site/styles.css", "site/world-notes/world-notes.js",
