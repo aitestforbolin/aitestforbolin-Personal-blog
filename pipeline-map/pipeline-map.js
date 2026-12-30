@@ -129,6 +129,15 @@
       schedule: "推送自动构建",
       cadence: "meta",
     },
+    {
+      slug: "全站巡检与自愈",
+      label: "全站巡检与自愈",
+      group: "overview",
+      pageUrl: null,
+      dataPath: null,
+      schedule: "每日 10:00 / 20:00 哨兵",
+      cadence: "meta",
+    },
   ];
 
   const MONITOR_BY_SLUG = new Map(
