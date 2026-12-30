@@ -61,7 +61,7 @@ description: Bolin Brief 全站巡检与分级自愈技能：先读 Cloudflare �
 - **交付动作（首周稳妥模式：开 PR 等一键确认）**：
   - 切独立分支 `autofix/YYYY-MM-DD-<short-slug>` 提交并推送；
   - 用 `gh pr create` 创建清晰 PR（写明现象、根因、改动文件与验证输出）；
-  - 发送 1 封简洁通知邮件到 `laibocszd@gmail.com`（主题：`【网站小修待确认】<一句话摘要>`，附 PR 链接与 3 行摘要，用户点 Merge 即可上线）。
+  - 发送 1 封简洁通知邮件到当前已连接的默认 Gmail 主号邮箱（运行时通过 `gmail readonly sendas --json` 取 `isPrimary: true` 的 `sendAsEmail`，主题：`【网站小修待确认】<一句话摘要>`，附 PR 链接与 3 行摘要，用户点 Merge 即可上线）。
   - *（注：不直推 `main`，不新增 `.github/workflows/*.yml`，绝不使用 GitHub Actions `on.schedule`。）*
 
 ### L2 · 重大事项拍板升级（立刻停手 + 发 1 封选择题邮件）
@@ -71,7 +71,7 @@ description: Bolin Brief 全站巡检与分级自愈技能：先读 Cloudflare �
   3. 修复需触及 `.github/workflows/`、Cloudflare Worker 配置、`DESIGN.md` 视觉风格大改、或 `tests/` 断言变更；
   4. 改动超过 L1 爆炸半径（> 5 文件或 > 150 行）；
   5. L0 重跑或 L1 修复 1 次后仍未恢复。
-- **交付动作**：通过 `gmail` CLI 发送 1 封结构化决策邮件到 `laibocszd@gmail.com`（严禁对其他邮箱发信）：
+- **交付动作**：先通过 `gmail readonly sendas --json` 获取当前已连接默认 Gmail 主号邮箱（`isPrimary: true` 的 `sendAsEmail`），再通过 `gmail` CLI 发送 1 封结构化决策邮件到该主号邮箱（严禁对其他外部邮箱发信）：
   - **主题**：`【网站需拍板】<栏目/页面> — <一句话问题>`
   - **正文（控制在 1 分钟读完）**：
     1. **坏了什么**：受影响页面/栏目与发生时间；
