@@ -1,52 +1,31 @@
 {
-  "requestId": "manual-52419511958",
-  "overview": "今天的主线是服务关停与安全检查、跟单金库的真实收益，以及机构对 AI 投资回报的分歧。AI 侧关注 Claude 设备检查测试叫停、论文撤稿与配额重置；整理 4 项资产数据处置、安全更新及科研任务事项。",
+  "requestId": "manual-52648583422",
+  "overview": "Claude 设备检查道歉与学界抵制持续发酵，Antigravity 和腾讯推进可执行任务的 AI 助手。加密侧聚焦股票永续监管、机构买盘减速与历史授权风险，本期整理 2 项钱包安全操作。",
   "homeHighlights": [
-    "据深潮周历，Jules 与百度文心智能体平台将于 12 月 31 日停止服务，使用者应提前核对数据导出安排。",
-    "据 BlockBeats，Turbos Finance 已启动关停流程，存有资产的用户需查看项目退出安排。",
-    "Addy Osmani 称 Claude Desktop 部分账户的反滥用设备检查测试已关闭，未读取聊天记录。",
-    "据 Bitquery 统计，Hyperliquid 用户自建金库中 64% 的存款钱包处于亏损状态。"
+    "曾使用 Ultron、Velo、Butter 或 SiFi 的钱包应检查历史授权。",
+    "Claude 设备检查测试全面停止，已收集数据正在删除。",
+    "Antigravity 上线跨端插件同步、对话分叉与交互式 MCP Apps。",
+    "股票永续审批遭法院暂停，HYPE 随监管担忧下跌。"
   ],
   "actionItems": [
     {
-      "title": "Jules 与文心智能体关停前保存数据",
+      "title": "Ultron、Velo 检查并撤销授权",
       "type": "风控",
-      "project": "Google Jules / 百度文心智能体平台",
-      "detail": "据深潮本周日历，两项服务将于 12 月 31 日停止；PANews 也将其列入年末关停清单。正在使用者可提前核对平台通知、保存项目及导出可取回数据，素材未提供具体截止时刻和导出路径。",
-      "deadline": "2026-12-31",
+      "project": "Ultron / Velo Finance",
+      "detail": "曾授权上述协议的用户，进入币安钱包「授权管理」检查并撤销相关授权。涉事合约黑名单只阻止新授权，旧授权仍然有效。",
+      "deadline": null,
       "sourceUrls": [
-        "https://x.com/TechFlowPost/status/2137380863251726822",
-        "https://x.com/PANewsCN/status/2137390584272703520"
+        "https://x.com/binancezh/status/2137883092929122383"
       ]
     },
     {
-      "title": "Turbos Finance 关停资产检查",
+      "title": "Butter、SiFi 清理历史授权",
       "type": "风控",
-      "project": "Turbos Finance",
-      "detail": "据 BlockBeats，Turbos 已于 12 月 28 日启动关停流程。持有该协议仓位或流动性的用户需查看项目退出安排，素材未给出提现截止、迁移地址或具体操作步骤。",
+      "project": "Butter Network / SiFi",
+      "detail": "BlockBeats 报道两项目攻击涉及用户过去的代币授权；曾交互的钱包应检查并清理相关历史授权。",
       "deadline": null,
       "sourceUrls": [
-        "https://x.com/BlockBeatsAsia/status/2137405430590853538"
-      ]
-    },
-    {
-      "title": "Node.js 26.x 安全升级提醒",
-      "type": "风控",
-      "project": "Node.js",
-      "detail": "brucexu 提醒 Node.js 26.x 用户尽快升级，称 JSON.parse 存在特定条件下可触发远程代码执行的内存破坏问题。素材未列出修复版本号，维护相关服务者可从原帖链接核对公告与升级范围。",
-      "deadline": null,
-      "sourceUrls": [
-        "https://x.com/brucexu_eth/status/2137386226613379344"
-      ]
-    },
-    {
-      "title": "Minos SN107 科研任务参与更新",
-      "type": "其他",
-      "project": "Minos / SN107",
-      "detail": "0xStudy 更新称已收四次奖励、累计约 40 USDT；需闲置 Mac、稳定网络和足量 Codex Pro 额度，样本排队约十三小时、二十份任务耗时约四小时。其称奖励到账随机，任务约消耗 5% 至 8% 额度。",
-      "deadline": null,
-      "sourceUrls": [
-        "https://x.com/0xStudy/status/2137678682076700853"
+        "https://x.com/TechFlowPost/status/2137759370444505339"
       ]
     }
   ],
@@ -56,74 +35,88 @@
       "name": "币圈 / Web3",
       "items": [
         {
-          "title": "Turbos 关停反映 Sui 交易业务收缩",
-          "summary": "BlockBeats 称 Turbos 启动关停，近三十天协议收入约两万美元；Sui 同期周 DEX 成交额较两年前下降近 97%，钱包和衍生品项目也相继收缩，生态正尝试稳定币支付与 AI 服务。",
+          "title": "股票永续禁令波及 HYPE",
+          "summary": "据 BlockBeats，美国法院暂停 Kalshi、Coinbase、Bitnomial 股票永续产品批准，初步认为其可能属 SEC 管辖。禁令未要求 Hyperliquid 停盘，但 HYPE 一度跌约 6.7%。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2137405430590853538"
+            "https://x.com/BlockBeatsAsia/status/2138062509747663349"
           ]
         },
         {
-          "title": "Bitget 白皮书提出托管交易分离",
-          "summary": "Bitget UEX 白皮书介绍 OCN 将资产托管与交易执行分开；AB 转述称用户资产置于六家合规托管机构，平台映射交易额度并结算净盈亏，同时继续布局传统资产交易。",
+          "title": "Ultron 与 Velo 授权风险",
+          "summary": "币安钱包披露两项目发生未授权转账，涉事合约已被拉黑；黑名单只阻止新授权，历史授权仍有效。",
           "sourceUrls": [
-            "https://x.com/_FORAB/status/2137516581613605210"
+            "https://x.com/binancezh/status/2137883092929122383"
           ]
         },
         {
-          "title": "Hyperliquid 自建金库多数钱包亏损",
-          "summary": "BlockBeats 据 Bitquery 数据称，截至十一月二十日，45,275 个存款钱包中 64% 亏损、合计净亏 3,230 万美元；带单员自有资金加分润后仍净亏 4,980 万美元。另文拆解跟单滑点与分润影响。",
+          "title": "圣诞攻击暴露历史授权风险",
+          "summary": "据 BlockBeats 引述 Cointelegraph，圣诞三天至少 13 家加密项目或平台遭攻击；Butter Network、SiFi 合计损失约 460 万美元，均涉及用户历史授权。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2137541578285830289",
-            "https://x.com/BlockBeatsAsia/status/2137443439499239707"
+            "https://x.com/TechFlowPost/status/2137759370444505339"
           ]
         },
         {
-          "title": "BTC 已实现亏损创新高但含搬家影响",
-          "summary": "Darkfost 称截至十二月五日，累计链上已实现亏损达 2,920 亿美元；他同时指出市值增长及安全目的的链上转移都会影响口径，部分 UTXO 花费并非实际卖出。",
+          "title": "Strategy 与 BitMine 暂停增持",
+          "summary": "据 BlockBeats，两家公司上周未披露新买币记录，合计近 2.7 亿美元回购股票。BitMine 已持有全网 5% 的 ETH，Tom Lee 确认本轮增持结束。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2137496049841520704"
+            "https://x.com/BlockBeatsAsia/status/2137907740131385410"
           ]
         },
         {
-          "title": "Avalanche USDe 高度集中于循环贷",
-          "summary": "余烬称，一个地址以三千万美元本金在 Aave V4 循环借贷，持有约 3.1 亿枚 USDe、杠杆约十倍，占 Avalanche 全链 USDe 总量约 93.6%。",
+          "title": "上市矿企卖币超过同期产量",
+          "summary": "BlockBeats 引述 Natalie Brunell：10 家上市矿企在 12 月前 22 天预计卖出 17,021 枚 BTC；律动统计同期全网新增约 9,344 枚。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2137469359518077412"
+            "https://x.com/BlockBeatsAsia/status/2137885091422679082"
           ]
         },
         {
-          "title": "Mt. Gox 半年后大额转移 BTC",
-          "summary": "据 Onchain Lens，Mt. Gox 分两笔向未标记钱包转出 34,358 枚 BTC，约 16.6 亿美元，为六个月来首次变动；其称债权人还款期限已延至 2027 年 10 月 31 日。",
+          "title": "新币首月正收益占比仅 23.1%",
+          "summary": "BlockBeats 引述 Principia：截至 12 月 26 日，720 次满 30 天的上币记录中，23.1% 录得正收益，中位数为 −30.4%；币安 Alpha 首月中位数为 −41.1%。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2137423526001021212"
+            "https://x.com/BlockBeatsAsia/status/2137862441513975815"
           ]
         },
         {
-          "title": "韩国 KOL 涉 Meme 操纵获刑",
-          "summary": "深潮据 Digital Asset 报道，EtherFather 因 CATFI 操纵案被二审维持四年刑期，另因 KIMCHI 被起诉；报道梳理开发者分仓、虚假宣传与 KOL 推荐间的利益关联。",
+          "title": "SoSoValue：山寨币年内多数亏损",
+          "summary": "据 PANews 引述 SoSoValue，截至 12 月 27 日，样本中的 86 个年初前百山寨币仅 10 个正收益，46 个跌幅至少 50%，收益率中位数 −51.7%。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2137487104754307120"
+            "https://x.com/PANewsCN/status/2137742364118860212"
           ]
         },
         {
-          "title": "UGR 极端控盘引发价格暴跌",
-          "summary": "余烬称 UGR 开发者发行时买下约 99.91% 筹码、分至约两千个钱包，少量流通筹码参与定价；随后卖出约 67 万美元便使价格跌约 80%，剩余筹码仍高度集中。",
+          "title": "TradeXYZ 与 Entropy 争未上市定价",
+          "summary": "据 BlockBeats，两平台提供跟踪未上市公司估值的永续合约。Entropy 同类五标的持仓为 TradeXYZ 的 7.27 倍，差额主要来自提前上线的 OpenAI 合约。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2137366962745532890"
+            "https://x.com/BlockBeatsAsia/status/2137760676194275675"
           ]
         },
         {
-          "title": "Minos 用户更新随机奖励到账",
-          "summary": "0xStudy 称此前停发疑虑后已累计收到四次、约 40 USDT 奖励，但排队和执行耗时较长，到账无固定规律；其样本需要闲置 Mac、稳定网络及多余 Codex Pro 额度。",
+          "title": "TRON 稳定币年结算超 8.4 万亿",
+          "summary": "PANews 引述 Onchain Lens 估算，TRON 今年稳定币结算超 8.4 万亿美元；10 月 2 日至 12 月 28 日约 2.19 万亿美元，日均较第三季度增 3.4%。",
           "sourceUrls": [
-            "https://x.com/0xStudy/status/2137678682076700853"
+            "https://x.com/PANewsCN/status/2137842551373918282"
           ]
         },
         {
-          "title": "年末关停清单涉及资产与数据",
-          "summary": "PANews 统计十二月二十七日至一月一日有 31 个加密与 AI 项目面临关停、服务下线或迁移节点，其中 23 个集中在十二月三十一日，点名 ICON、Velocity、Jules 和文心平台。",
+          "title": "俄罗斯本土 BTC 交易存在溢价",
+          "summary": "据 BlockBeats，俄罗斯本国银行比特币报价比国际市场高逾 5%，开市初一度溢价 25%；当地流动性有限，购入的币无法提至个人钱包。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2137390584272703520"
+            "https://x.com/PANewsCN/status/2137750869911482832"
+          ]
+        },
+        {
+          "title": "PolyBeats 年报披露模拟跟单",
+          "summary": "BlockBeats 称，按快讯方向模拟 971 笔、每笔 100 美元的交易，组合收益率为 18%。BetInt 另称古巴打击前有 61 个新账户押注，并呼吁调查。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2137779394382831776",
+            "https://x.com/PANewsCN/status/2137769062373658867"
+          ]
+        },
+        {
+          "title": "Venice 将部分营收用于回购 VVV",
+          "summary": "BlockBeats 引述 Venice 首席战略官 Jon：平台约九成收入以法币支付，每月回购 VVV 约占当月营收的 10%–12%。",
+          "sourceUrls": [
+            "https://x.com/BlockBeatsAsia/status/2137817143055917168"
           ]
         }
       ]
@@ -133,77 +126,79 @@
       "name": "AI / 科技",
       "items": [
         {
-          "title": "Claude 设备检查测试已关闭",
-          "summary": "Addy Osmani 称，设备检查只在部分 Claude Desktop 账户测试，用于识别养号与倒卖，未读取聊天记录，现已关闭。PANews 与深潮转述开发者离线测试发现大量系统与设备查询。",
+          "title": "Claude 设备检查全面停止",
+          "summary": "Addy Osmani 道歉称设备检测范围过宽、披露不足，测试已对所有人关闭。PANews 报道，桌面测试涉及不足 10% 个人账号，移动端也有类似测试，数据正在删除。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2137403562397426090",
-            "https://x.com/TechFlowPost/status/2137408718241468835",
-            "https://x.com/_FORAB/status/2137375250337890705"
+            "https://x.com/_FORAB/status/2137859798452580621",
+            "https://x.com/addyosmani/status/2137782466043654191",
+            "https://x.com/PANewsCN/status/2137722445654356041"
           ]
         },
         {
-          "title": "Stream3D-VLM 据报因数据污染撤稿",
-          "summary": "AB 称 Stream3D-VLM 论文作者承认发布的 4B 模型训练误混测试集，决定从 ECCV 撤稿；复现者发现改变视频时段后命中率骤降，甚至复现了明显错误的测试答案。",
+          "title": "Antigravity 上线四项跨端更新",
+          "summary": "Google 宣布增强文件查看器、网页远程对话分叉、交互式 MCP Apps 和跨端插件同步。含 hooks 的同步插件在桌面激活前需本地审核。",
           "sourceUrls": [
-            "https://x.com/_FORAB/status/2137492462994403592"
+            "https://x.com/antigravity/status/2138005673271075090",
+            "https://x.com/antigravity/status/2138005739515846728"
           ]
         },
         {
-          "title": "Antigravity 再次重置 Gemini 配额",
-          "summary": "Antigravity 引用 Varun Mohan 消息称，再次为全部用户重置 Gemini 配额，原每周刷新时刻不变，旨在支持年末使用 Neon 与 Helium 构建项目。",
+          "title": "腾讯小元上线，仍需邀请码",
+          "summary": "据深潮，元宝团队的个人助手小元已上架应用商店，支持外卖、打车、机票和会议安排，并配有可操作浏览器的云桌面。",
           "sourceUrls": [
-            "https://x.com/antigravity/status/2137659072765911178"
+            "https://x.com/TechFlowPost/status/2137916984268644356"
           ]
         },
         {
-          "title": "Antigravity 手机端解释交互设计",
-          "summary": "官方介绍 Needs You 筛选、配对机器与远程环境统一切换、单手批准、行内计划评论和代码差异，以及折叠屏和平板并排布局，方便长任务离开桌面后继续处理。",
+          "title": "索尼隐私政策加入 AI 训练用途",
+          "summary": "深潮引述 The Verge：部分玩家 12 月 26 日才收到 9 月 29 日生效的新规通知。政策列入游戏、社交、消息等个人信息，索尼未披露具体训练数据或明确退出方式。",
           "sourceUrls": [
-            "https://x.com/antigravity/status/2137356588222460088"
+            "https://x.com/TechFlowPost/status/2137930231251874057"
           ]
         },
         {
-          "title": "Grok 新模型发布与评分传闻",
-          "summary": "AB 转述匿名账号 PM 称，新 Grok 模型将于十二月二十九日发布，Artificial Analysis 综合分或为 60；该消息来自泄露账号，素材没有官方发布日期确认。",
+          "title": "Claude 研究限制引发学界抵制",
+          "summary": "据 BlockBeats，Claude 新版限制模型预训练研究后，部分大学团队取消订阅、转向其他模型；Thomas Wolf 提议开放资源时排除 Anthropic，社区出现相应许可。",
           "sourceUrls": [
-            "https://x.com/_FORAB/status/2137505688155033917"
+            "https://x.com/TechFlowPost/status/2137824969325490589"
           ]
         },
         {
-          "title": "中国人工智能法草案据报进入初审",
-          "summary": "深潮称十二月二十八日人工智能法草案提请全国人大常委会初审，六章八十一条，并对关键人工智能治理作特别规定；其回顾算法、深度合成及生成内容标识规则的演进。",
+          "title": "Mira Live 展示实时跨应用 Agent",
+          "summary": "Mira 称其 Live Context 层能看到屏幕、听取工作时的语音，并实时跨应用行动。brucexu 表示体验 Skydive 后开始关注此类商业替代品。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2137390845716496436"
+            "https://x.com/brucexu_eth/status/2137853851189559723",
+            "https://x.com/Mirasim_ADE/status/2137824785531105457"
           ]
         },
         {
-          "title": "Hinton 呼吁强化前沿模型监管",
-          "summary": "据 PANews 与深潮转述 ABC 访谈，Hinton 以核事故类比 AI 风险，担心重大事故后政界才行动，并主张上市前证明利大于弊、限制前沿权重公开下载。",
+          "title": "AB 称谷歌模型代码遭复制",
+          "summary": "AB Kuai.Dong 称，谷歌证实圣诞期间 Gemini 4 Hydrogen、Carbon 模型代码被复制，入口涉及员工凭证，发生于独立云端测试环境。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2137437893862056035",
-            "https://x.com/PANewsCN/status/2137436610883109307"
+            "https://x.com/_FORAB/status/2138073193151930873"
           ]
         },
         {
-          "title": "银行安全开支与本地模型受关注",
-          "summary": "AB 转述路透称三家国有银行计划把明年网安预算提高 10% 至 15%；BlockBeats 汇总十二月至少十二起银行支付安全事件，称并非所有事件均证实与 AI 有关。",
+          "title": "Gemini Agent 代打电话取消预约",
+          "summary": "Kory Mathewson 分享 Gemini Agent 成功拨号取消难以通过邮件取消的预约，Gemini 官方转发了这则体验。",
           "sourceUrls": [
-            "https://x.com/_FORAB/status/2137521827736166780",
-            "https://x.com/BlockBeatsAsia/status/2137364463884112208"
+            "https://x.com/GeminiApp/status/2137996888368652392",
+            "https://x.com/korymath/status/2137637084114673893"
           ]
         },
         {
-          "title": "brucexu 用 Claude Design 前置设计",
-          "summary": "brucexu 分享先在 Claude Design 脑暴、标记修改，形成产品设计后再开发测试的流程，认为相较过去边写边反复解释需求，当前设计到上线的衔接更顺畅。",
+          "title": "Gemini 图像入口简化风格转换",
+          "summary": "Gemini 官方介绍，可通过 Images 标签或加号菜单中的 Create images 给照片换风格，无需复杂提示词。",
           "sourceUrls": [
-            "https://x.com/brucexu_eth/status/2137640660887101782"
+            "https://x.com/GeminiApp/status/2137731721760227552"
           ]
         },
         {
-          "title": "Nadella 据报强调 AI 当下收益",
-          "summary": "AB 转述 Nadella 长文称，AI 黄金时代不能只留下技术奇观，还要让当代人受益；他主张模型与 Agent 纳入内部风险管理，控制权和紧急停止机制留给人类。",
+          "title": "Google AI Pro 出现账号定向折扣",
+          "summary": "0xStudy 与 Benjieming 分享移动端订阅实测，出现首月 1.99 美元或前 3 个月 4.99 美元优惠；不同账号、应用入口和支付方式的结果有差异。",
           "sourceUrls": [
-            "https://x.com/_FORAB/status/2137351083769094396"
+            "https://x.com/0xStudy/status/2138058634328420445",
+            "https://x.com/Benjieming1Q84/status/2137871016953328097"
           ]
         }
       ]
@@ -213,38 +208,24 @@
       "name": "宏观 / 美股",
       "items": [
         {
-          "title": "大摩展望聚焦 AI 电力与资产上链",
-          "summary": "深潮整理大摩十一项投资主题，关注数据中心供电、就地发电、GPU 抵押融资、企业推理开支和代币化交易；对人头收费软件及依赖储备利息的 Circle 持谨慎态度。",
+          "title": "PIMCO：AI 企业发债占比升至 23%",
+          "summary": "BlockBeats 引述 PIMCO：美国非金融企业投资级新债中，AI 相关企业占比从 2023 年约 4%，升至今年 11 月 11 日前约 23%，增量主要来自大型云厂商。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2137440465511477357"
+            "https://x.com/BlockBeatsAsia/status/2137722773309206821"
           ]
         },
         {
-          "title": "彭博讨论 AI 开支与 K 型消费",
-          "summary": "BlockBeats 转述 Tom Keene 与 Scarlet Fu 展望，关注 Token 降价能否带动足量需求、AI 资本开支回报，以及美国企业争夺高收入消费者下的 K 型分化。",
+          "title": "Sherritt 复产成本远超市值",
+          "summary": "据 BlockBeats，持有古巴 Moa 镍钴项目一半股权的 Sherritt，估计复产需逾 5 亿加元，12 月 24 日市值约 1.41 亿；公司正接受退市审查，资金预计可维持至明年 3 月。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2137385836111134975"
+            "https://x.com/BlockBeatsAsia/status/2137741646095687742"
           ]
         },
         {
-          "title": "美国出口管制法案生效路径受关注",
-          "summary": "AB 称特朗普反对新出口管制法案，担心影响中美贸易并推动中国自研芯片；其报道特朗普未签署也未否决，而是允许按程序自动生效。",
+          "title": "Tom Sosnoff 看好加密仍强调现金",
+          "summary": "据深潮，Sosnoff 预计加密为 2027 年表现最强资产类别，并认为 Coinbase 对币市敏感度升高；他反思今年部分板块仓位过重，主张保留现金等待多空机会。",
           "sourceUrls": [
-            "https://x.com/_FORAB/status/2137355964873580822"
-          ]
-        },
-        {
-          "title": "Saylor 比较 STRC 与信贷 ETF",
-          "summary": "Saylor 称过去一年七只比较的信贷 ETF 均未跑赢短期国债，五只亏损；STRC 回报 11.2%、夏普比率为正，他认为其为信用风险提供了回报。",
-          "sourceUrls": [
-            "https://x.com/PANewsCN/status/2137711615340605622"
-          ]
-        },
-        {
-          "title": "本周关注美联储纪要与年末休市",
-          "summary": "深潮日历列出十二月三十日芝加哥 PMI、七年期美债拍卖，三十一日初请失业金及美联储会议纪要，一月一日美股和欧美主要市场元旦休市。",
-          "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2137380863251726822"
+            "https://x.com/TechFlowPost/status/2137819300643881429"
           ]
         }
       ]
@@ -252,23 +233,7 @@
     {
       "id": "other",
       "name": "其他值得看",
-      "items": [
-        {
-          "title": "陈然访谈讨论获客与 Token 成本",
-          "summary": "brucexu 转述陈然访谈：先找需求流量再做产品，把模型调度视作供应链成本，Build in Public 应匹配真实用户；后续补充信息源应多关注真正用 AI 做成生意的人。",
-          "sourceUrls": [
-            "https://x.com/brucexu_eth/status/2137475454688784565",
-            "https://x.com/brucexu_eth/status/2137483781472981212"
-          ]
-        },
-        {
-          "title": "陶哲轩谈认知富足与思维锻炼",
-          "summary": "PANews 转述陶哲轩 EBS 访谈称，即时获取 AI 答案可能形成认知肥胖，缺少亲自理解和推理；他设想类似健身的脑力活动与数学健身房，帮助人们主动保持思维训练。",
-          "sourceUrls": [
-            "https://x.com/PANewsCN/status/2137497573867098553"
-          ]
-        }
-      ]
+      "items": []
     }
   ]
 }
