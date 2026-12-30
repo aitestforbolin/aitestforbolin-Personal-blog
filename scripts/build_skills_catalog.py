@@ -39,7 +39,10 @@ GROUPS = [
 FILENAME_TO_GROUP = {
     "本地工具Skill.md": "local",
     "跨账号全局Skill.md": "global",
+    "自动内容生产流Skill.md": "auto",
 }
+
+AUTO_MIRROR_FILENAME = "自动内容生产流Skill.md"
 
 
 def strip_code_ticks(text: str) -> str:
@@ -172,13 +175,18 @@ def build_catalog(
 
     docs: list[dict] = []
     skills: list[dict] = []
+    auto_mirror_names: set[str] | None = None
 
     for md_path in sorted(docs_dir.glob("*.md"), key=lambda p: p.name):
         doc_meta, parsed_skills = parse_markdown_catalog(md_path)
         docs.append(doc_meta)
-        skills.extend(parsed_skills)
+        if md_path.name == AUTO_MIRROR_FILENAME:
+            auto_mirror_names = {s["name"] for s in parsed_skills}
+        else:
+            skills.extend(parsed_skills)
 
-    skills.extend(scan_repo_skills(repo_skills_dir))
+    repo_skills = scan_repo_skills(repo_skills_dir)
+    skills.extend(repo_skills)
 
     group_order = {g["id"]: idx for idx, g in enumerate(GROUPS)}
     skills.sort(key=lambda s: (group_order.get(s["group"], 99), s["name"]))
@@ -192,6 +200,7 @@ def build_catalog(
         "groups": GROUPS,
         "sources": docs,
         "skills": skills,
+        "_autoMirrorNames": sorted(auto_mirror_names) if auto_mirror_names is not None else None,
     }
 
 
@@ -230,6 +239,17 @@ def validate_catalog(catalog: dict) -> list[str]:
         if count == 0:
             errors.append(f"分类 {gid} 下没有任何 Skill 条目")
 
+    mirror_names = catalog.get("_autoMirrorNames")
+    if mirror_names is not None:
+        scanned_auto = {s["name"] for s in skills if s.get("group") == "auto"}
+        mirror_set = set(mirror_names)
+        missing = sorted(scanned_auto - mirror_set)
+        extra = sorted(mirror_set - scanned_auto)
+        if missing:
+            errors.append(f"{AUTO_MIRROR_FILENAME} 漏记了仓库 Skill: {', '.join(missing)}")
+        if extra:
+            errors.append(f"{AUTO_MIRROR_FILENAME} 包含已不存在的仓库 Skill: {', '.join(extra)}")
+
     return errors
 
 
@@ -264,8 +284,9 @@ def main(argv: list[str] | None = None) -> int:
     if not output_path.is_absolute():
         output_path = ROOT / output_path
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_payload = {k: v for k, v in catalog.items() if not k.startswith("_")}
     output_path.write_text(
-        json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + "\n",
+        json.dumps(output_payload, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
     print(f"Wrote {len(catalog['skills'])} skills to {output_path}")
