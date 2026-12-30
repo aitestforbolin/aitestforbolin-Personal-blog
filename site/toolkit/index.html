@@ -8,7 +8,7 @@
       name="description"
       content="Bolin Brief 个人武器墙：一处查看本地开源大牌工具与主动 AI Skill，按场景一键复制派单/呼出口令，保留离线人工兜底手册与个人流程笔记。"
     />
-    <link rel="stylesheet" href="toolkit.css?v=20261229-hig-b2" />
+    <link rel="stylesheet" href="toolkit.css?v=20261230-skills-catalog-1" />
   </head>
   <body>
     <header class="tk-header">
@@ -17,7 +17,7 @@
           <span class="tk-brand-mark" aria-hidden="true">B</span>
           <span>
             <strong>Bolin Brief</strong>
-            <small>Toolkit &amp; Skill Kit · 个人武器墙</small>
+            <small>Skill Kit &amp; Toolkit · 个人武器台</small>
           </span>
         </a>
         <nav class="tk-nav" aria-label="快捷入口">
@@ -25,7 +25,7 @@
             type="button"
             class="tk-export-btn"
             id="tk-export-notes-btn"
-            title="把你在各工具与 Skill 里记录的实战笔记导出为 Markdown 备份"
+            title="把你在各 Skill 与工具里记录的实战笔记导出为 Markdown 备份"
           >
             导出我的流程笔记
           </button>
@@ -38,16 +38,16 @@
     <main class="tk-main">
       <section class="tk-hero">
         <div class="tk-hero-copy">
-          <p class="tk-eyebrow" id="tk-eyebrow">Local Open-Source Engines · 免会员 · 隐私不出门</p>
-          <h1 id="tk-hero-title">个人本地工具箱</h1>
+          <p class="tk-eyebrow" id="tk-eyebrow">Skill Catalog · 自动汇总 · 单一真源</p>
+          <h1 id="tk-hero-title">Skill 说明书与武器墙</h1>
           <p class="tk-subtitle" id="tk-hero-subtitle">
-            不用背命令，也不用懂代码——先看这面图标墙，记住你电脑里能调用哪些免费大牌工具。平时点一下<strong>「复制 AI 口令」</strong>让桌面 AI 替你执行；点开卡片也留好了<strong>离线人工兜底步骤</strong>与<strong>个人流程笔记</strong>，即使没有 AI 也能照着做。
+            由 <code>Skill说明书/*.md</code> 与仓库 <code>.agents/skills/</code> 在构建期自动汇总生成：一屏看清<strong>本地工具 Skill</strong>、<strong>跨账号全局 Skill</strong>与<strong>自动内容生产流</strong>，按场景一键复制呼出口令。
           </p>
         </div>
-        <div class="tk-summary-pill" aria-label="武器墙概览">
+        <div class="tk-summary-pill" aria-label="武器台概览">
           <div>
             <span class="tk-summary-num" id="tk-total-count">-</span>
-            <span class="tk-summary-label" id="tk-total-label">精选大牌工具</span>
+            <span class="tk-summary-label" id="tk-total-label">现役 Skill 总数</span>
           </div>
           <div class="tk-summary-divider" aria-hidden="true"></div>
           <div>
@@ -57,14 +57,14 @@
         </div>
       </section>
 
-      <nav class="tk-mode-switch" id="tk-mode-switch" role="tablist" aria-label="切换本地工具与 AI Skill">
-        <button type="button" class="tk-mode-btn is-active" role="tab" aria-selected="true" data-mode="tools">
+      <nav class="tk-mode-switch" id="tk-mode-switch" role="tablist" aria-label="切换 Skill 说明书与本地开源工具">
+        <button type="button" class="tk-mode-btn is-active" role="tab" aria-selected="true" data-mode="skills">
+          <span>Skill 说明书</span>
+          <span class="tk-mode-count" id="tk-mode-skills-count">-</span>
+        </button>
+        <button type="button" class="tk-mode-btn" role="tab" aria-selected="false" data-mode="tools">
           <span>本地开源工具</span>
           <span class="tk-mode-count" id="tk-mode-tools-count">-</span>
-        </button>
-        <button type="button" class="tk-mode-btn" role="tab" aria-selected="false" data-mode="skills">
-          <span>AI Skill 武器库</span>
-          <span class="tk-mode-count" id="tk-mode-skills-count">-</span>
         </button>
       </nav>
 
@@ -137,7 +137,7 @@
 
     <div class="tk-toast" id="tk-toast" role="status" aria-live="polite" hidden></div>
 
-    <script src="toolkit-data.js?v=20261221-2"></script>
-    <script src="toolkit.js?v=20261221-2"></script>
+    <script src="toolkit-data.js?v=20261230-skills-catalog-1"></script>
+    <script src="toolkit.js?v=20261230-skills-catalog-1"></script>
   </body>
 </html>

@@ -20,6 +20,7 @@ on:
     paths:
       - 'site/**'
       - '工作流说明书/*.md'
+      - 'Skill说明书/*.md'
       - '_config.yml'
       - 'Gemfile'
       - 'Gemfile.lock'
@@ -92,6 +93,8 @@ jobs:
           python -m unittest discover -s tests -p 'test_pages_deployment.py' -v
       - name: Build runbooks bundle for pipeline-map
         run: python scripts/build_runbooks_bundle.py --output _build_src/data/runbooks.json
+      - name: Build skills catalog bundle for toolkit
+        run: python scripts/build_skills_catalog.py --output _build_src/data/skills-catalog.json
       # 保留国家笔记的 Markdown、布局和 permalink 转换能力。
       - name: Build with Jekyll
         uses: actions/jekyll-build-pages@v1
@@ -107,6 +110,7 @@ jobs:
           test -s _site/data/daily-market-status.json
           test -s _site/data/world-notes.json
           test -s _site/data/runbooks.json
+          test -s _site/data/skills-catalog.json
           test -s _site/pages-deployment.json
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
@@ -154,5 +158,3 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
-
-

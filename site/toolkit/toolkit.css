@@ -994,6 +994,24 @@ textarea:focus-visible {
   border-color: rgba(164, 79, 52, 0.22);
 }
 
+.tk-risk-badge.is-group-local {
+  background: var(--tk-local-bg);
+  color: var(--tk-local);
+  border-color: rgba(36, 107, 71, 0.16);
+}
+
+.tk-risk-badge.is-group-global {
+  background: var(--tk-accent-soft);
+  color: var(--tk-accent-dark);
+  border-color: rgba(164, 79, 52, 0.16);
+}
+
+.tk-risk-badge.is-group-auto {
+  background: var(--tk-surface-soft);
+  color: var(--tk-muted);
+  border-color: var(--tk-line);
+}
+
 .tk-skill-when {
   margin: 0;
   padding: 9px 11px;
@@ -1013,6 +1031,54 @@ textarea:focus-visible {
   font-family: var(--tk-mono);
   font-size: 0.74rem;
   color: var(--tk-muted);
+}
+
+.tk-skill-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: var(--tk-muted);
+}
+
+.tk-skill-invoke-pill {
+  font-family: var(--tk-mono);
+  font-size: 0.75rem;
+  color: var(--tk-ink);
+  background: var(--tk-surface-soft);
+  padding: 3px 8px;
+  border-radius: 6px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-source-foot {
+  margin-top: 24px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--tk-surface);
+  border: 1px solid var(--tk-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.79rem;
+  color: var(--tk-muted);
+}
+
+.tk-source-foot a {
+  color: var(--tk-accent-dark);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.tk-source-foot a:hover {
+  text-decoration: underline;
 }
 
 /* Collapsible background auto-run skills */

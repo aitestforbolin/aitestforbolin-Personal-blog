@@ -4,8 +4,35 @@
   const DATA = window.BOLIN_TOOLKIT_DATA;
   if (!DATA) return;
 
-  const SKILL_KIT = DATA.skillKit || { guardrails: [], categories: [], manualSkills: [], autoSkills: [] };
+  const CATALOG_URL = "../data/skills-catalog.json";
   const NOTES_STORAGE_KEY = "bolin_toolkit_personal_notes_v1";
+
+  const SKILL_GUARDRAILS = [
+    {
+      id: "single-source",
+      icon: "shield",
+      title: "单一真源 · 构建期自动汇总",
+      desc: "自动内容流直扫 .agents/skills/；全局与本地 Skill 由 Skill说明书/*.md 生成，无需手改前端代码。"
+    },
+    {
+      id: "three-tiers",
+      icon: "sparkles",
+      title: "三层边界清晰",
+      desc: "桌面 Hermes 专注本地工具执行；Antigravity 专注思考、复盘与工程；仓库定时流全自动运行。"
+    },
+    {
+      id: "copy-invoke",
+      icon: "bot",
+      title: "按场景扫视 · 一键复制呼出",
+      desc: "主动 Skill 点「复制呼出词」直接贴给对应 Agent；后台静默与定时 Skill 仅作全貌备查。"
+    }
+  ];
+
+  const GROUP_META = {
+    local: { label: "本地工具 Skill", icon: "terminal", accent: "#246b47", badgeClass: "is-group-local" },
+    global: { label: "跨账号全局 Skill", icon: "sparkles", accent: "#a44f34", badgeClass: "is-group-global" },
+    auto: { label: "自动内容生产流", icon: "relay", accent: "#6e6e73", badgeClass: "is-group-auto" }
+  };
 
   const ICONS = {
     folder:
@@ -24,8 +51,6 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-4.5-4.5L9 18"/></svg>',
     sliders:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="17" r="2" fill="currentColor"/></svg>',
-    sparkle:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/><path d="M19 4v3m-1.5-1.5h3"/></svg>',
     sparkles:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/><path d="M19 4v3m-1.5-1.5h3"/></svg>',
     cutout:
@@ -46,24 +71,22 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4"/><circle cx="9.5" cy="13" r="1" fill="currentColor"/><circle cx="14.5" cy="13" r="1" fill="currentColor"/></svg>',
     share:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l10-10"/><path d="M9 7h8v8"/><rect x="4" y="14" width="6" height="6" rx="1.5"/></svg>',
-    fusion:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="12" cy="17" r="3"/><path d="M9.6 8.5L11 14.2M14.4 8.5L13 14.2M10 7h4"/></svg>',
-    lens:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/><path d="M9 11h4M11 9v4"/></svg>',
-    review:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M15 16l2 2 4-4"/></svg>',
+    terminal:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9l3 3-3 3"/><path d="M12.5 15H17"/></svg>',
     relay:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7M8.5 6h3.5a3 3 0 0 1 3 3v.5"/></svg>'
   };
 
   const state = {
-    mode: "tools",
+    mode: "skills",
     category: "all",
-    skillCategory: "all",
+    skillGroup: "all",
     risk: "all",
     query: "",
     activeId: null,
     activeKind: null,
+    catalog: null,
+    catalogStatus: "loading",
     notes: loadNotes()
   };
 
@@ -98,6 +121,33 @@
 
   let toastTimer = null;
   const unsavedNoteKeys = new Set();
+
+  function getSkills() {
+    return state.catalog && Array.isArray(state.catalog.skills) ? state.catalog.skills : [];
+  }
+
+  function getSkillGroups() {
+    if (state.catalog && Array.isArray(state.catalog.groups) && state.catalog.groups.length) {
+      return state.catalog.groups;
+    }
+    return [
+      { id: "local", label: "本地工具 Skill" },
+      { id: "global", label: "跨账号全局 Skill" },
+      { id: "auto", label: "自动内容生产流" }
+    ];
+  }
+
+  function getIconSvg(name) {
+    if (name === "sparkle") return ICONS.sparkles;
+    return ICONS[name] || ICONS.sparkles;
+  }
+
+  function isCopyableSkill(skill) {
+    const trigger = String(skill.trigger || "");
+    const invoke = String(skill.invoke || "").trim();
+    if (!invoke) return false;
+    return !trigger.includes("静默") && !trigger.includes("自动");
+  }
 
   function noteStatusText(noteKey, savedNote) {
     if (unsavedNoteKeys.has(noteKey)) return "未保存（本地存储不可用，请复制备份）";
@@ -141,9 +191,9 @@
     return found ? found.label : catId;
   }
 
-  function getSkillCategoryLabel(catId) {
-    const found = SKILL_KIT.categories.find((c) => c.id === catId);
-    return found ? found.label : catId;
+  function getGroupLabel(groupId) {
+    const found = getSkillGroups().find((g) => g.id === groupId);
+    return found ? found.label : groupId;
   }
 
   function getSkillNoteKey(skillId) {
@@ -200,12 +250,15 @@
   }
 
   function updateSummary() {
+    const skills = getSkills();
     if (els.modeToolsCount) els.modeToolsCount.textContent = String(DATA.tools.length);
-    if (els.modeSkillsCount) els.modeSkillsCount.textContent = String(SKILL_KIT.manualSkills.length);
+    if (els.modeSkillsCount) {
+      els.modeSkillsCount.textContent = state.catalogStatus === "ready" ? String(skills.length) : "-";
+    }
 
     if (state.mode === "skills") {
-      els.totalCount.textContent = String(SKILL_KIT.manualSkills.length);
-      if (els.totalLabel) els.totalLabel.textContent = "主动 AI Skill";
+      els.totalCount.textContent = state.catalogStatus === "ready" ? String(skills.length) : "-";
+      if (els.totalLabel) els.totalLabel.textContent = "现役 Skill 总数";
     } else {
       els.totalCount.textContent = String(DATA.tools.length);
       if (els.totalLabel) els.totalLabel.textContent = "精选大牌工具";
@@ -217,23 +270,23 @@
 
   function renderHeroAndChrome() {
     if (state.mode === "skills") {
-      if (els.eyebrow) els.eyebrow.textContent = "AI Skill Kit · 按卡点呼出 · 不再遗忘";
-      if (els.heroTitle) els.heroTitle.textContent = "AI Skill 武器库";
+      if (els.eyebrow) els.eyebrow.textContent = "Skill Catalog · 自动汇总 · 单一真源";
+      if (els.heroTitle) els.heroTitle.textContent = "Skill 说明书与武器墙";
       if (els.heroSubtitle) {
         els.heroSubtitle.innerHTML =
-          "解决「明明建过好用的 Skill，真遇到问题却想不起来用」的痛点。这里只放需要你<strong>主动呼出的核心武器</strong>，按卡点一眼定位并<strong>一键复制呼出口令</strong>；定时自动跑的栏目发布 Skill 收在页面底部备查。";
+          "由 <code>Skill说明书/*.md</code> 与仓库 <code>.agents/skills/</code> 在构建期自动汇总生成：一屏看清<strong>本地工具 Skill</strong>、<strong>跨账号全局 Skill</strong>与<strong>自动内容生产流</strong>，按场景一键复制呼出口令。";
       }
       if (els.search) {
-        els.search.placeholder = "按卡点搜 Skill：比如 决策纠结、多模型、看懂代码、周复盘、403 自动发布...";
+        els.search.placeholder = "按场景或名称搜 Skill：比如 下载推文、决策审议、查社区、周报、巡检、Hermes...";
       }
       if (els.riskFilters) els.riskFilters.hidden = true;
-      if (els.gridTip) els.gridTip.textContent = "点击任意卡片可查看适用时机、快捷变体口令与个人使用笔记";
+      if (els.gridTip) els.gridTip.textContent = "点击任意卡片可查看来源文件、呼出方式与个人使用笔记";
     } else {
-      if (els.eyebrow) els.eyebrow.textContent = "Local Open-Source Engines · 免会员 · 隐私不出门";
-      if (els.heroTitle) els.heroTitle.textContent = "个人本地工具箱";
+      if (els.eyebrow) els.eyebrow.textContent = "Local Open-Source Engines · 离线参考 · 隐私不出门";
+      if (els.heroTitle) els.heroTitle.textContent = "本地开源工具参考";
       if (els.heroSubtitle) {
         els.heroSubtitle.innerHTML =
-          "不用背命令，也不用懂代码——先看这面图标墙，记住你电脑里能调用哪些免费大牌工具。平时点一下<strong>「复制 AI 口令」</strong>让桌面 AI 替你执行；点开卡片也留好了<strong>离线人工兜底步骤</strong>与<strong>个人流程笔记</strong>，即使没有 AI 也能照着做。";
+          "不用背命令，也不用懂代码——记住电脑里能调用哪些免费大牌开源引擎。平时点<strong>「复制 AI 派单口令」</strong>交给桌面 AI 执行；点开卡片也留好了<strong>离线人工兜底步骤</strong>与<strong>个人流程笔记</strong>。";
       }
       if (els.search) {
         els.search.placeholder = "按场景搜：比如 压缩视频、转文字、合 PDF、抠图、防删帖、抓原图、传文件...";
@@ -252,12 +305,12 @@
   }
 
   function renderGuardrails() {
-    const rules = state.mode === "skills" ? SKILL_KIT.guardrails : DATA.safetyRules;
+    const rules = state.mode === "skills" ? SKILL_GUARDRAILS : DATA.safetyRules;
     els.guardrails.innerHTML = rules
       .map(
         (rule) => `
         <article class="tk-rule-card">
-          <div class="tk-rule-icon" aria-hidden="true">${ICONS[rule.icon] || ICONS.shield}</div>
+          <div class="tk-rule-icon" aria-hidden="true">${getIconSvg(rule.icon)}</div>
           <div>
             <strong>${escapeHtml(rule.title)}</strong>
             <p>${escapeHtml(rule.desc)}</p>
@@ -270,22 +323,24 @@
 
   function renderCategoryTabs() {
     if (state.mode === "skills") {
-      els.catTabs.innerHTML = SKILL_KIT.categories
-        .map((cat) => {
+      const skills = getSkills();
+      const tabs = [{ id: "all", label: "全部 Skill" }, ...getSkillGroups()];
+      els.catTabs.innerHTML = tabs
+        .map((group) => {
           const count =
-            cat.id === "all"
-              ? SKILL_KIT.manualSkills.length
-              : SKILL_KIT.manualSkills.filter((s) => s.category === cat.id).length;
-          const active = state.skillCategory === cat.id ? " is-active" : "";
+            group.id === "all"
+              ? skills.length
+              : skills.filter((s) => s.group === group.id).length;
+          const active = state.skillGroup === group.id ? " is-active" : "";
           return `
             <button
               type="button"
               class="tk-cat-tab${active}"
               role="tab"
-              aria-selected="${state.skillCategory === cat.id}"
-              data-cat="${escapeHtml(cat.id)}"
+              aria-selected="${state.skillGroup === group.id}"
+              data-cat="${escapeHtml(group.id)}"
             >
-              <span>${escapeHtml(cat.label)}</span>
+              <span>${escapeHtml(group.label)}</span>
               <span class="tk-cat-count">${count}</span>
             </button>
           `;
@@ -340,18 +395,19 @@
 
   function getFilteredSkills() {
     const q = state.query.trim().toLowerCase();
-    return SKILL_KIT.manualSkills.filter((skill) => {
-      if (state.skillCategory !== "all" && skill.category !== state.skillCategory) return false;
+    return getSkills().filter((skill) => {
+      if (state.skillGroup !== "all" && skill.group !== state.skillGroup) return false;
       if (!q) return true;
       const userNote = state.notes[getSkillNoteKey(skill.id)] || "";
       const haystack = [
         skill.name,
-        skill.title,
+        skill.invoke,
         skill.whenToUse,
-        skill.tagline,
-        skill.keywords,
+        skill.description,
         skill.platform,
-        getSkillCategoryLabel(skill.category),
+        skill.trigger,
+        skill.sourcePath,
+        getGroupLabel(skill.group),
         userNote
       ]
         .join(" ")
@@ -360,99 +416,114 @@
     });
   }
 
-  function renderAutoSkills() {
+  function renderSourceFooter() {
     if (!els.autoSkillsWrap) return;
-    if (state.mode !== "skills" || !SKILL_KIT.autoSkills.length) {
+    if (state.mode !== "skills" || state.catalogStatus !== "ready") {
       els.autoSkillsWrap.hidden = true;
       els.autoSkillsWrap.innerHTML = "";
       return;
     }
 
+    const synced = state.catalog && state.catalog.lastSynced ? state.catalog.lastSynced : "-";
     els.autoSkillsWrap.hidden = false;
     els.autoSkillsWrap.innerHTML = `
-      <details class="tk-auto-skills">
-        <summary>
-          <span>后台自动运行的 Skill（${SKILL_KIT.autoSkills.length} 个 · 无需手动呼出，点击展开备查）</span>
-          <span>展开 / 收起 ▾</span>
-        </summary>
-        <div class="tk-auto-skills-list">
-          ${SKILL_KIT.autoSkills
-            .map(
-              (item) => `
-              <div class="tk-auto-skill-item">
-                <div class="tk-auto-skill-head">
-                  <code>${escapeHtml(item.name)}</code>
-                  <span class="tk-auto-skill-trigger">${escapeHtml(item.trigger)}</span>
-                </div>
-                <p>${escapeHtml(item.role)}</p>
-              </div>
-            `
-            )
-            .join("")}
-        </div>
-      </details>
+      <div class="tk-source-foot">
+        <span>单一真源：<code>Skill说明书/*.md</code> + <code>.agents/skills/*/SKILL.md</code>（最后同步：${escapeHtml(synced)}）</span>
+        <a href="../pipeline-map/">查看全站链路透视与工作流说明书 →</a>
+      </div>
     `;
   }
 
   function renderSkillsGrid() {
+    if (state.catalogStatus === "loading") {
+      els.visibleLabel.textContent = "正在加载 Skill 说明书…";
+      els.grid.innerHTML = `<div class="tk-empty">正在读取构建期汇总的 Skill 说明书数据…</div>`;
+      renderSourceFooter();
+      return;
+    }
+
+    if (state.catalogStatus === "error") {
+      els.visibleLabel.textContent = "Skill 说明书暂不可读";
+      els.grid.innerHTML = `
+        <div class="tk-empty">
+          未能加载 <code>data/skills-catalog.json</code>（如果是本地直接双击 HTML 打开，请通过本地服务器或线上 Pages 访问）。你仍可切换到「本地开源工具」查看离线参考。
+        </div>
+      `;
+      renderSourceFooter();
+      return;
+    }
+
+    const allSkills = getSkills();
     const skills = getFilteredSkills();
-    els.visibleLabel.textContent = `当前显示 ${skills.length} / ${SKILL_KIT.manualSkills.length} 个主动 AI Skill`;
+    els.visibleLabel.textContent = `当前显示 ${skills.length} / ${allSkills.length} 个现役 Skill`;
 
     if (!skills.length) {
       els.grid.innerHTML = `
         <div class="tk-empty">
-          没有匹配到主动 Skill。试试清空搜索词，或切回「全部主动 Skill」。
+          没有匹配到 Skill。试试清空搜索词，或切回「全部 Skill」。
         </div>
       `;
+      renderSourceFooter();
       return;
     }
 
     els.grid.innerHTML = skills
       .map((skill) => {
+        const meta = GROUP_META[skill.group] || GROUP_META.global;
         const hasNote = Boolean((state.notes[getSkillNoteKey(skill.id)] || "").trim());
+        const copyable = isCopyableSkill(skill);
         return `
           <article class="tk-card" data-skill-id="${escapeHtml(skill.id)}">
             <div class="tk-card-top">
               <div class="tk-card-identity">
-                <div class="tk-icon-tile" style="--tile-color: ${escapeHtml(skill.accent)};" aria-hidden="true">
-                  ${ICONS[skill.icon] || ICONS.sparkles}
+                <div class="tk-icon-tile" style="--tile-color: ${escapeHtml(meta.accent)};" aria-hidden="true">
+                  ${getIconSvg(meta.icon)}
                 </div>
                 <div>
-                  <h2 class="tk-card-title">${escapeHtml(skill.title)}</h2>
-                  <span class="tk-skill-id">${escapeHtml(skill.name)}</span>
+                  <h2 class="tk-card-title">${escapeHtml(skill.name)}</h2>
+                  <span class="tk-skill-id">${escapeHtml(skill.platform || meta.label)}</span>
                 </div>
               </div>
-              <span class="tk-risk-badge is-skill">${escapeHtml(skill.platform)}</span>
+              <span class="tk-risk-badge ${escapeHtml(meta.badgeClass)}">${escapeHtml(skill.trigger || meta.label)}</span>
             </div>
 
             <p class="tk-skill-when">
-              <strong>什么时候想起我：</strong>${escapeHtml(skill.whenToUse)}
+              <strong>什么时候想起它：</strong>${escapeHtml(skill.whenToUse || skill.description)}
             </p>
 
-            <p class="tk-card-tagline">${escapeHtml(skill.tagline)}</p>
+            <p class="tk-card-tagline">${escapeHtml(skill.description)}</p>
+
+            ${
+              copyable
+                ? `<div class="tk-skill-meta-row"><code class="tk-skill-invoke-pill" title="${escapeHtml(skill.invoke)}">${escapeHtml(skill.invoke)}</code></div>`
+                : ""
+            }
 
             <div class="tk-card-actions">
-              <button type="button" class="tk-btn-ai" data-action="copy-skill" data-skill-id="${escapeHtml(skill.id)}">
-                复制呼出口令
-              </button>
+              ${
+                copyable
+                  ? `<button type="button" class="tk-btn-ai" data-action="copy-skill" data-skill-id="${escapeHtml(skill.id)}">复制呼出词</button>`
+                  : `<button type="button" class="tk-btn-manual" data-action="open-skill" data-skill-id="${escapeHtml(skill.id)}">${escapeHtml(skill.trigger || "自动运行")}</button>`
+              }
               <button type="button" class="tk-btn-manual${hasNote ? " has-note" : ""}" data-action="open-skill" data-skill-id="${escapeHtml(skill.id)}">
-                ${hasNote ? "详情 · 有笔记" : "用法与笔记"}
+                ${hasNote ? "详情 · 有笔记" : "来源与笔记"}
               </button>
             </div>
           </article>
         `;
       })
       .join("");
+
+    renderSourceFooter();
   }
 
   function renderGrid() {
     if (state.mode === "skills") {
       renderSkillsGrid();
-      renderAutoSkills();
       return;
     }
 
-    renderAutoSkills();
+    renderSourceFooter();
     const tools = getFilteredTools();
     els.visibleLabel.textContent = `当前显示 ${tools.length} / ${DATA.tools.length} 个工具`;
 
@@ -474,7 +545,7 @@
             <div class="tk-card-top">
               <div class="tk-card-identity">
                 <div class="tk-icon-tile" style="--tile-color: ${escapeHtml(tool.accent)};" aria-hidden="true">
-                  ${ICONS[tool.icon] || ICONS.folder}
+                  ${getIconSvg(tool.icon)}
                 </div>
                 <div>
                   <h2 class="tk-card-title">${escapeHtml(tool.name)}</h2>
@@ -510,10 +581,13 @@
   function bindModalNote(noteKey, titleLabel) {
     const noteEl = document.getElementById("tk-note-textarea");
     const statusEl = document.getElementById("tk-note-status");
+    let prevHasNote = Boolean((state.notes[noteKey] || "").trim());
+
     if (noteEl) {
       noteEl.addEventListener("input", () => {
         const val = noteEl.value;
-        if (val.trim()) {
+        const nextHasNote = Boolean(val.trim());
+        if (nextHasNote) {
           state.notes[noteKey] = val;
         } else {
           delete state.notes[noteKey];
@@ -524,12 +598,15 @@
         } else {
           unsavedNoteKeys.add(noteKey);
         }
-        renderGrid();
+        if (nextHasNote !== prevHasNote) {
+          prevHasNote = nextHasNote;
+          renderGrid();
+        }
         if (statusEl) {
           if (!saved) {
             statusEl.textContent = "未保存（本地存储不可用，请复制备份）";
           } else {
-            statusEl.textContent = val.trim() ? "已自动保存 ✓" : "已清空";
+            statusEl.textContent = nextHasNote ? "已自动保存 ✓" : "已清空";
           }
         }
       });
@@ -559,7 +636,7 @@
 
     els.modalIcon.innerHTML = `
       <div class="tk-icon-tile" style="--tile-color: ${escapeHtml(tool.accent)};">
-        ${ICONS[tool.icon] || ICONS.folder}
+        ${getIconSvg(tool.icon)}
       </div>
     `;
     els.modalTitle.textContent = tool.name;
@@ -669,72 +746,68 @@
   }
 
   function openSkillModal(skillId, pushHash) {
-    const skill = SKILL_KIT.manualSkills.find((s) => s.id === skillId);
+    const skill = getSkills().find((s) => s.id === skillId);
     if (!skill) return;
 
     state.activeId = skillId;
     state.activeKind = "skill";
+    const meta = GROUP_META[skill.group] || GROUP_META.global;
     const noteKey = getSkillNoteKey(skill.id);
     const savedNote = state.notes[noteKey] || "";
+    const copyable = isCopyableSkill(skill);
 
     els.modalIcon.innerHTML = `
-      <div class="tk-icon-tile" style="--tile-color: ${escapeHtml(skill.accent)};">
-        ${ICONS[skill.icon] || ICONS.sparkles}
+      <div class="tk-icon-tile" style="--tile-color: ${escapeHtml(meta.accent)};">
+        ${getIconSvg(meta.icon)}
       </div>
     `;
-    els.modalTitle.textContent = `${skill.title} (${skill.name})`;
-    els.modalRisk.className = "tk-risk-badge is-skill";
-    els.modalRisk.textContent = skill.platform;
-    els.modalTagline.textContent = skill.tagline;
-
-    const tipItems = (skill.tips || []).map((t) => `<li>${escapeHtml(t)}</li>`).join("");
-    const quickRows = (skill.quickPrompts || [])
-      .map(
-        (item, idx) => `
-        <div class="tk-cmd-row">
-          <div class="tk-cmd-info">
-            <span class="tk-cmd-label">${escapeHtml(item.label)}</span>
-            <code class="tk-cmd-code">${escapeHtml(item.cmd)}</code>
-          </div>
-          <button type="button" class="tk-inline-copy" data-copy-skill-quick="${idx}">复制</button>
-        </div>
-      `
-      )
-      .join("");
+    els.modalTitle.textContent = skill.name;
+    els.modalRisk.className = `tk-risk-badge ${meta.badgeClass}`;
+    els.modalRisk.textContent = `${meta.label} · ${skill.trigger || ""}`;
+    els.modalTagline.textContent = skill.description;
 
     els.modalBody.innerHTML = `
       <div class="tk-risk-box is-isolated">
-        <span><strong>什么时候想起我：</strong>${escapeHtml(skill.whenToUse)}</span>
-        <span class="tk-skill-id">${escapeHtml(skill.where)}</span>
+        <span><strong>什么时候想起它：</strong>${escapeHtml(skill.whenToUse || skill.description)}</span>
+        <span class="tk-skill-id">阵地：${escapeHtml(skill.platform || meta.label)} · 来源：<code>${escapeHtml(skill.sourcePath)}</code></span>
       </div>
 
-      <section class="tk-panel is-ai">
-        <div class="tk-panel-head">
-          <h3>标准呼出口令（复制发给 AI）</h3>
-          <button type="button" class="tk-inline-copy is-primary" id="tk-modal-copy-skill">一键复制呼出口令</button>
-        </div>
-        <p class="tk-panel-sub">把口令发给支持该 Skill 的对话，补上你的具体问题或路径即可启动。</p>
-        <pre class="tk-prompt-box">${escapeHtml(skill.invokePrompt)}</pre>
-      </section>
-
-      <section class="tk-panel">
-        <div class="tk-panel-head">
-          <h3>使用要点与快捷变体</h3>
-        </div>
-        <ol class="tk-steps-list">${tipItems}</ol>
-        ${quickRows ? `<div class="tk-cmd-list" style="margin-top:8px;">${quickRows}</div>` : ""}
-      </section>
+      ${
+        copyable
+          ? `
+        <section class="tk-panel is-ai">
+          <div class="tk-panel-head">
+            <h3>呼出方式（复制发给对应 Agent）</h3>
+            <button type="button" class="tk-inline-copy is-primary" id="tk-modal-copy-skill">一键复制呼出词</button>
+          </div>
+          <p class="tk-panel-sub">详细执行规则以真实 <code>SKILL.md</code> 为准，这里只保留稳定门牌号。</p>
+          <pre class="tk-prompt-box">${escapeHtml(skill.invoke)}</pre>
+        </section>
+      `
+          : `
+        <section class="tk-panel">
+          <div class="tk-panel-head">
+            <h3>触发与维护方式</h3>
+          </div>
+          <p class="tk-panel-sub"><strong>${escapeHtml(skill.trigger || "自动运行")}</strong>：${escapeHtml(skill.invoke || "无需手动呼出")}。${
+              skill.autoScanned
+                ? "此条目由 Pages 构建期自动扫描仓库 <code>.agents/skills/</code> 生成，改完代码推送即自动同步。"
+                : "此条目由 <code>Skill说明书/</code> 维护，修改对应 Markdown 表格后推送即可自动更新。"
+            }</p>
+        </section>
+      `
+      }
 
       <section class="tk-panel">
         <div class="tk-panel-head">
           <h3>我的 Skill 使用笔记</h3>
           <button type="button" class="tk-inline-copy" id="tk-copy-single-note">复制本条笔记</button>
         </div>
-        <p class="tk-panel-sub">记录这个 Skill 最顺手的问法、实测花费或踩过的坑，自动保存在当前浏览器。</p>
+        <p class="tk-panel-sub">记录最顺手的问法或踩过的坑，仅保存在本机浏览器，不上传公开仓库。</p>
         <textarea
           id="tk-note-textarea"
           class="tk-note-input"
-          placeholder="例如：\n1. 我最常用来审议哪类问题\n2. 哪类问题不适合用它..."
+          placeholder="例如：\n1. 我最常在什么卡点调用它\n2. 搭配哪些参数/素材效果最好..."
         >${escapeHtml(savedNote)}</textarea>
         <div class="tk-note-foot">
           <span id="tk-note-status">${noteStatusText(noteKey, savedNote)}</span>
@@ -751,15 +824,10 @@
 
     const copyBtn = document.getElementById("tk-modal-copy-skill");
     if (copyBtn) {
-      copyBtn.addEventListener("click", () => copyText(skill.invokePrompt, copyBtn, "✓ 口令已复制"));
+      copyBtn.addEventListener("click", () => copyText(skill.invoke, copyBtn, "✓ 已复制"));
     }
 
-    els.modalBody.querySelectorAll("[data-copy-skill-quick]").forEach((btn) => {
-      const idx = Number(btn.getAttribute("data-copy-skill-quick"));
-      btn.addEventListener("click", () => copyText(skill.quickPrompts[idx].cmd, btn, "✓ 已复制"));
-    });
-
-    bindModalNote(noteKey, `${skill.title} (${skill.name})`);
+    bindModalNote(noteKey, `AI Skill · ${skill.name}`);
   }
 
   function closeModal() {
@@ -767,8 +835,8 @@
     document.body.style.overflow = "";
     state.activeId = null;
     state.activeKind = null;
-    if (state.mode === "skills") {
-      history.replaceState(null, "", "#skills");
+    if (state.mode === "tools") {
+      history.replaceState(null, "", "#tools");
     } else if (window.location.hash) {
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
@@ -785,8 +853,8 @@
     renderCategoryTabs();
     renderGrid();
     if (updateHash !== false) {
-      if (nextMode === "skills") {
-        history.replaceState(null, "", "#skills");
+      if (nextMode === "tools") {
+        history.replaceState(null, "", "#tools");
       } else if (window.location.hash) {
         history.replaceState(null, "", window.location.pathname + window.location.search);
       }
@@ -794,33 +862,36 @@
   }
 
   function exportAllNotes() {
-    const toolEntries = DATA.tools
-      .map((tool) => ({ label: `${tool.name}（${getCategoryLabel(tool.category)}）`, note: (state.notes[tool.id] || "").trim() }))
-      .filter((item) => item.note.length > 0);
-
-    const skillEntries = SKILL_KIT.manualSkills
+    const skillEntries = getSkills()
       .map((skill) => ({
-        label: `AI Skill · ${skill.title} (${skill.name})`,
+        label: `Skill · ${skill.name}（${getGroupLabel(skill.group)}）`,
         note: (state.notes[getSkillNoteKey(skill.id)] || "").trim()
       }))
       .filter((item) => item.note.length > 0);
 
-    const total = toolEntries.length + skillEntries.length;
+    const toolEntries = DATA.tools
+      .map((tool) => ({
+        label: `${tool.name}（${getCategoryLabel(tool.category)}）`,
+        note: (state.notes[tool.id] || "").trim()
+      }))
+      .filter((item) => item.note.length > 0);
+
+    const total = skillEntries.length + toolEntries.length;
     if (!total) {
       showToast("还没有记录个人流程笔记，点开任意卡片即可开始记录");
       return;
     }
 
     const lines = [
-      "# 个人武器墙 · 实战流程笔记（Toolkit & Skill Kit）",
+      "# 个人武器台 · 实战流程笔记（Skill Kit & Toolkit）",
       "",
       `导出日期：${new Date().toISOString().slice(0, 10)}`,
       ""
     ];
-    toolEntries.forEach(({ label, note }) => {
+    skillEntries.forEach(({ label, note }) => {
       lines.push(`## ${label}`, "", note, "");
     });
-    skillEntries.forEach(({ label, note }) => {
+    toolEntries.forEach(({ label, note }) => {
       lines.push(`## ${label}`, "", note, "");
     });
 
@@ -829,7 +900,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `bolin-toolkit-skillkit-notes-${new Date().toISOString().slice(0, 10)}.md`;
+    a.download = `bolin-skillkit-toolkit-notes-${new Date().toISOString().slice(0, 10)}.md`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -854,7 +925,7 @@
       if (!btn) return;
       const cat = btn.getAttribute("data-cat");
       if (state.mode === "skills") {
-        state.skillCategory = cat;
+        state.skillGroup = cat;
       } else {
         state.category = cat;
       }
@@ -882,8 +953,8 @@
       if (copySkillBtn) {
         e.stopPropagation();
         const id = copySkillBtn.getAttribute("data-skill-id");
-        const skill = SKILL_KIT.manualSkills.find((s) => s.id === id);
-        if (skill) copyText(skill.invokePrompt, copySkillBtn, "✓ 口令已复制");
+        const skill = getSkills().find((s) => s.id === id);
+        if (skill) copyText(skill.invoke, copySkillBtn, "✓ 已复制");
         return;
       }
 
@@ -920,18 +991,6 @@
       }
     });
 
-    els.grid.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      const card = e.target.closest(".tk-card");
-      if (!card || e.target !== card) return;
-      e.preventDefault();
-      if (card.hasAttribute("data-skill-id")) {
-        openSkillModal(card.getAttribute("data-skill-id"));
-      } else if (card.hasAttribute("data-tool-id")) {
-        openToolModal(card.getAttribute("data-tool-id"));
-      }
-    });
-
     els.modalClose.addEventListener("click", closeModal);
     els.backdrop.addEventListener("click", (e) => {
       if (e.target === els.backdrop) closeModal();
@@ -945,10 +1004,42 @@
     }
   }
 
+  async function loadSkillsCatalog(pendingSkillId) {
+    try {
+      const resp = await fetch(CATALOG_URL, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const payload = await resp.json();
+      if (!payload || !Array.isArray(payload.skills)) {
+        throw new Error("Invalid catalog payload");
+      }
+      state.catalog = payload;
+      state.catalogStatus = "ready";
+    } catch (_) {
+      state.catalogStatus = "error";
+    }
+
+    updateSummary();
+    if (state.mode === "skills") {
+      renderCategoryTabs();
+      renderGrid();
+    }
+
+    if (pendingSkillId && getSkills().some((s) => s.id === pendingSkillId)) {
+      openSkillModal(pendingSkillId, false);
+    }
+  }
+
   function init() {
     const hashRaw = decodeURIComponent(window.location.hash.replace(/^#/, ""));
-    if (hashRaw === "skills" || hashRaw.startsWith("skill:")) {
+    let pendingSkillId = null;
+
+    if (hashRaw === "tools" || (hashRaw && DATA.tools.some((t) => t.id === hashRaw))) {
+      state.mode = "tools";
+    } else {
       state.mode = "skills";
+      if (hashRaw.startsWith("skill:")) {
+        pendingSkillId = hashRaw.slice(6);
+      }
     }
 
     updateSummary();
@@ -958,14 +1049,11 @@
     renderGrid();
     bindEvents();
 
-    if (hashRaw.startsWith("skill:")) {
-      const skillId = hashRaw.slice(6);
-      if (SKILL_KIT.manualSkills.some((s) => s.id === skillId)) {
-        openSkillModal(skillId, false);
-      }
-    } else if (hashRaw && DATA.tools.some((t) => t.id === hashRaw)) {
+    if (state.mode === "tools" && hashRaw && DATA.tools.some((t) => t.id === hashRaw)) {
       openToolModal(hashRaw, false);
     }
+
+    loadSkillsCatalog(pendingSkillId);
   }
 
   init();

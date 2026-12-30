@@ -8,6 +8,11 @@
 - **链路透视监控表同步**：日常只改现有说明书时，`/pipeline-map/` 会在 Pages 构建期自动同步，无需动前端；仅当**新增/下线整条栏目**，或改动栏目的数据源 `data/*.json` 路径、前台入口、预期更新节奏时，同次提交顺手更新 `site/pipeline-map/pipeline-map.js` 顶部的 `MONITOR_ITEMS`。
 - **目录分层约定**：网站前端源码（页面、CSS/JS、`countries/`、`_layouts/`、`_data/`）统一放在 `site/`，数据文件留在根目录 `data/`，全部 AI 发布与巡检 Skill 统一放在 `.agents/skills/`；`deploy-pages.yml` 构建时将 `site/` 与 `data/` 拼接进 `_build_src/` 交由 Jekyll 发布（线上 URL 保持不变）。
 
+## Skill 说明书同步规则（必读）
+
+- 仓库根目录的 `Skill说明书/` 存放脱敏后的 `跨账号全局Skill.md` 与 `本地工具Skill.md`（只记门牌号、呼出词、适用场景与公开工具名，严禁写入私人邮箱、密钥或本机绝对路径）；仓库内 `.agents/skills/*/SKILL.md` 由 Pages 构建期自动扫描，无需手工抄录。
+- **修改后必更**：凡在本项目新建、修改或停用账号级全局 Skill，或调整本地桌面 Hermes Skill 清单，必须在同一次提交中顺手更新 `Skill说明书/` 下对应 `.md` 表格及 `> 最后同步：YYYY-MM-DD`，`/toolkit/` 会在 Pages 构建期自动同步，无需手动改前端 JS。
+
 ## 定时排期硬规则（必读）
 
 - **永远不要使用 GitHub Actions `schedule`（`cron`）自动排期**。
