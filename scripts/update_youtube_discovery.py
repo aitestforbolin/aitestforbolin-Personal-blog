@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a human-curated YouTube discovery pool from TKSST + non-CS Hacker News top videos."""
+"""Build a curated YouTube discovery pool from documentary, craft, food, and culture sources."""
 
 from __future__ import annotations
 
@@ -17,19 +17,34 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = ROOT / "data" / "youtube-discovery.json"
 
+TDF_API_BASE = "https://topdocumentaryfilms.com/wp-json/wp/v2/posts"
+CRAFTSMANSHIP_API_BASE = "https://craftsmanship.net/wp-json/wp/v2/posts"
 TKSST_API_BASE = "https://thekidshouldseethis.com/wp-json/wp/v2/posts"
 HN_API_BASE = "https://hn.algolia.com/api/v1"
 YT_API_BASE = "https://www.googleapis.com/youtube/v3"
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 GEMINI_MODEL = "gemini-helium"
 
-TKSST_PAGES = 4
-TKSST_MAX_VIDEOS = 250
-HN_ALL_TIME_MIN_POINTS = 120
-HN_RECENT_MIN_POINTS = 50
+# Top Documentary Films categories: Society, History, Sports, Biography,
+# Performing Arts, Art & Artists, Economics, Environment, Religion, Documentary News.
+# Intentionally excludes pure Science (21), Technology (2709), Conspiracy (10), 9/11 (71).
+TDF_CATEGORIES = "2707,14,22,7,13,3148,2706,2575,20,3199"
+TDF_PAGES = 2
+TDF_MAX_VIDEOS = 40
+
+CRAFTSMANSHIP_PAGES = 3
+CRAFTSMANSHIP_MAX_VIDEOS = 25
+
+# Small accent quotas for legacy TKSST + non-CS HN tracks (~12% of total pool).
+TKSST_PAGES = 1
+TKSST_MAX_VIDEOS = 25
+HN_ALL_TIME_MIN_POINTS = 150
+HN_RECENT_MIN_POINTS = 60
 HN_RECENT_WINDOW_DAYS = 365
-HN_MAX_VIDEOS = 150
-MAX_PER_CHANNEL = 2
+HN_MAX_VIDEOS = 25
+
+MAX_PER_CHANNEL_INDIE = 2
+MAX_PER_CHANNEL_TDF = 6
 TRANSLATE_BATCH_SIZE = 30
 GEMINI_INPUT_USD_PER_M = 1.5
 GEMINI_OUTPUT_USD_PER_M = 7.5
@@ -56,6 +71,107 @@ HN_TECH_EXCLUDE_RE = re.compile(
     r")\b",
     re.IGNORECASE,
 )
+
+# Filter out daily news bulletins / promos / trailers from public broadcasters (e.g. NHK WORLD-JAPAN).
+NEWS_OR_PROMO_EXCLUDE_RE = re.compile(
+    r"(?:\bNHK WORLD-JAPAN NEWS\b|\bNEWSLINE\b|\bNewsroom Tokyo\b|\bBIZ STREAM\b|"
+    r"\bDirect Talk\b|\bTrailer\b|\bTeaser\b|\bPreview\b|#shorts\b)",
+    re.IGNORECASE,
+)
+
+# Business Insider: keep only Still Standing / traditional craft & food making features.
+STILL_STANDING_INCLUDE_RE = re.compile(
+    r"(?:\bStill Standing\b|\bSo Expensive\b|\bTraditional\b|\bHandcrafted\b|"
+    r"\bAncient\b|\bArtisan\b|\bHow .{3,50} (?:Is|Are) Made\b)",
+    re.IGNORECASE,
+)
+
+# Curated institutional YouTube sources fetched via official Data API v3 playlistItems (1 unit/call).
+# No regionRestriction filtering is applied because the user can watch region-locked videos directly.
+YOUTUBE_CURATED_SOURCES: list[dict] = [
+    {
+        "source": "FRONTLINE",
+        "handle": "@frontline",
+        "limit": 25,
+        "fetch_pages": 1,
+        "min_duration": 300,
+        "exclude_news": True,
+    },
+    {
+        "source": "ARTE",
+        "handle": "@artetvdocumentary",
+        "limit": 35,
+        "fetch_pages": 1,
+        "min_duration": 300,
+        "exclude_news": True,
+    },
+    {
+        "source": "NFB",
+        "username": "nfb",
+        "handle": "@NFB",
+        "limit": 25,
+        "fetch_pages": 1,
+        "min_duration": 180,
+        "exclude_news": True,
+    },
+    {
+        "source": "AEON",
+        "channel_id": "UC88WrCBH7BJi1je9q5AMf4Q",
+        "limit": 35,
+        "fetch_pages": 1,
+        "min_duration": 180,
+        "exclude_news": True,
+    },
+    {
+        "source": "WITNESS",
+        "playlist_id": "PL6698BA1F3CDC7323",
+        "limit": 35,
+        "fetch_pages": 1,
+        "min_duration": 300,
+        "exclude_news": True,
+    },
+    {
+        "source": "NHK",
+        "handle": "@NHKWORLDJAPAN",
+        "limit": 35,
+        "fetch_pages": 3,
+        "min_duration": 300,
+        "exclude_news": True,
+    },
+    {
+        "source": "DW",
+        "channel_id": "UCW39zufHfsuGgpLviKh297Q",
+        "limit": 35,
+        "fetch_pages": 1,
+        "min_duration": 300,
+        "exclude_news": True,
+    },
+    {
+        "source": "CNA",
+        "channel_id": "UC_Lnb8ZHqqgLbp-7hltuT9w",
+        "limit": 35,
+        "fetch_pages": 2,
+        "min_duration": 300,
+        "exclude_news": True,
+    },
+    {
+        "source": "INSIDER_FOOD",
+        "handle": "@InsiderFood",
+        "limit": 30,
+        "fetch_pages": 2,
+        "min_duration": 240,
+        "exclude_news": True,
+    },
+    {
+        "source": "STILL_STANDING",
+        "handle": "@BusinessInsider",
+        "limit": 25,
+        "fetch_pages": 4,
+        "min_duration": 240,
+        "exclude_news": True,
+        "include_re": STILL_STANDING_INCLUDE_RE,
+    },
+]
 
 
 def parse_iso8601_duration(raw: str | None) -> int | None:
@@ -99,31 +215,44 @@ def is_hn_tech_video(title: str, channel: str = "", desc: str = "") -> bool:
     return bool(HN_TECH_EXCLUDE_RE.search(blob))
 
 
+def is_news_or_promo_video(title: str) -> bool:
+    return bool(NEWS_OR_PROMO_EXCLUDE_RE.search(title or ""))
+
+
 def http_get_json(url: str, timeout: int = 20):
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "Mozilla/5.0 (compatible; BolinDiscover/4.1)"},
+        headers={"User-Agent": "Mozilla/5.0 (compatible; BolinDiscover/5.0)"},
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def fetch_tksst_candidates(max_pages: int = TKSST_PAGES) -> list[dict]:
-    """Fetch curated curiosity YouTube videos from The Kid Should See This WP REST API."""
+def fetch_wp_youtube_candidates(
+    api_base: str,
+    source_name: str,
+    *,
+    max_pages: int = 2,
+    per_page: int = 50,
+    extra_params: dict[str, str] | None = None,
+) -> list[dict]:
+    """Fetch embedded YouTube video IDs from a WordPress REST API posts endpoint."""
     seen: set[str] = set()
     candidates: list[dict] = []
 
     for page in range(1, max_pages + 1):
         params = {
-            "per_page": "100",
+            "per_page": str(per_page),
             "page": str(page),
             "_fields": "id,title,content",
         }
-        url = f"{TKSST_API_BASE}?{urllib.parse.urlencode(params)}"
+        if extra_params:
+            params.update(extra_params)
+        url = f"{api_base}?{urllib.parse.urlencode(params)}"
         try:
             posts = http_get_json(url, timeout=25)
         except Exception as exc:
-            print(f"WARN: TKSST page {page} failed: {exc}", file=sys.stderr)
+            print(f"WARN: {source_name} page {page} failed: {exc}", file=sys.stderr)
             break
 
         if not isinstance(posts, list) or not posts:
@@ -142,11 +271,147 @@ def fetch_tksst_candidates(max_pages: int = TKSST_PAGES) -> list[dict]:
             candidates.append(
                 {
                     "id": vid,
-                    "source": "TKSST",
+                    "source": source_name,
                     "hnPoints": 0,
                     "fallbackTitle": html.unescape(raw_title).strip(),
                 }
             )
+
+    return candidates
+
+
+def fetch_tdf_candidates(max_pages: int = TDF_PAGES) -> list[dict]:
+    """Fetch human-curated free documentaries from Top Documentary Films (non-Science)."""
+    return fetch_wp_youtube_candidates(
+        TDF_API_BASE,
+        "TDF",
+        max_pages=max_pages,
+        per_page=50,
+        extra_params={"categories": TDF_CATEGORIES},
+    )
+
+
+def fetch_craftsmanship_candidates(max_pages: int = CRAFTSMANSHIP_PAGES) -> list[dict]:
+    """Fetch traditional artisan, craft, and heritage food videos from Craftsmanship Magazine."""
+    return fetch_wp_youtube_candidates(
+        CRAFTSMANSHIP_API_BASE,
+        "CRAFTSMANSHIP",
+        max_pages=max_pages,
+        per_page=40,
+    )
+
+
+def fetch_tksst_candidates(max_pages: int = TKSST_PAGES) -> list[dict]:
+    """Fetch curated curiosity YouTube videos from The Kid Should See This WP REST API."""
+    return fetch_wp_youtube_candidates(
+        TKSST_API_BASE,
+        "TKSST",
+        max_pages=max_pages,
+        per_page=50,
+    )
+
+
+def resolve_uploads_playlist_id(api_key: str, spec: dict) -> str | None:
+    """Resolve a YouTube playlist ID from an explicit playlist_id, channel_id, handle, or username."""
+    if spec.get("playlist_id"):
+        return str(spec["playlist_id"]).strip()
+
+    channel_id = (spec.get("channel_id") or "").strip()
+    if channel_id.startswith("UC") and len(channel_id) == 24:
+        return "UU" + channel_id[2:]
+
+    lookups: list[tuple[str, str]] = []
+    if spec.get("handle"):
+        lookups.append(("forHandle", str(spec["handle"]).strip()))
+    if spec.get("username"):
+        lookups.append(("forUsername", str(spec["username"]).strip()))
+
+    for param_key, param_val in lookups:
+        params = {
+            "part": "contentDetails",
+            param_key: param_val,
+            "key": api_key,
+        }
+        url = f"{YT_API_BASE}/channels?{urllib.parse.urlencode(params)}"
+        try:
+            data = http_get_json(url, timeout=20)
+            items = data.get("items") or []
+            if items:
+                uploads = (
+                    (items[0].get("contentDetails") or {})
+                    .get("relatedPlaylists", {})
+                    .get("uploads")
+                )
+                if uploads:
+                    return str(uploads).strip()
+        except Exception as exc:
+            print(f"WARN: channel resolve failed for {spec['source']} ({param_val}): {exc}", file=sys.stderr)
+    return None
+
+
+def fetch_youtube_playlist_candidates(
+    api_key: str,
+    spec: dict,
+) -> list[dict]:
+    """Fetch recent videos from an institutional YouTube channel uploads or curated playlist."""
+    playlist_id = resolve_uploads_playlist_id(api_key, spec)
+    if not playlist_id:
+        print(f"WARN: could not resolve playlist for {spec['source']}", file=sys.stderr)
+        return []
+
+    max_pages = int(spec.get("fetch_pages") or 1)
+    include_re = spec.get("include_re")
+    seen: set[str] = set()
+    candidates: list[dict] = []
+    page_token = ""
+
+    for page in range(max_pages):
+        params = {
+            "part": "snippet,contentDetails",
+            "playlistId": playlist_id,
+            "maxResults": "50",
+            "key": api_key,
+        }
+        if page_token:
+            params["pageToken"] = page_token
+        url = f"{YT_API_BASE}/playlistItems?{urllib.parse.urlencode(params)}"
+        try:
+            data = http_get_json(url, timeout=20)
+        except Exception as exc:
+            print(f"WARN: playlistItems failed for {spec['source']} p{page + 1}: {exc}", file=sys.stderr)
+            break
+
+        items = data.get("items") or []
+        if not items:
+            break
+
+        for item in items:
+            snippet = item.get("snippet") or {}
+            vid = (
+                (item.get("contentDetails") or {}).get("videoId")
+                or (snippet.get("resourceId") or {}).get("videoId")
+                or ""
+            ).strip()
+            if not vid or not VIDEO_ID_RE.match(vid) or vid in seen:
+                continue
+            title = (snippet.get("title") or "").strip()
+            if title in ("Private video", "Deleted video"):
+                continue
+            if include_re and not include_re.search(title):
+                continue
+            seen.add(vid)
+            candidates.append(
+                {
+                    "id": vid,
+                    "source": spec["source"],
+                    "hnPoints": 0,
+                    "fallbackTitle": title,
+                }
+            )
+
+        page_token = (data.get("nextPageToken") or "").strip()
+        if not page_token:
+            break
 
     return candidates
 
@@ -157,10 +422,8 @@ def fetch_hn_candidates(now_ts: int | None = None) -> list[dict]:
     cutoff = now - HN_RECENT_WINDOW_DAYS * 86400
 
     queries = [
-        ("search", "youtube.com/watch", f"points>{HN_ALL_TIME_MIN_POINTS}", 5),
-        ("search", "youtu.be", f"points>{HN_ALL_TIME_MIN_POINTS}", 2),
-        ("search_by_date", "youtube.com/watch", f"points>{HN_RECENT_MIN_POINTS},created_at_i>{cutoff}", 3),
-        ("search_by_date", "youtu.be", f"points>{HN_RECENT_MIN_POINTS},created_at_i>{cutoff}", 1),
+        ("search", "youtube.com/watch", f"points>{HN_ALL_TIME_MIN_POINTS}", 2),
+        ("search_by_date", "youtube.com/watch", f"points>{HN_RECENT_MIN_POINTS},created_at_i>{cutoff}", 2),
     ]
 
     by_id: dict[str, dict] = {}
@@ -230,9 +493,11 @@ def _filter_track(
     *,
     seen_ids: set[str],
     channel_counts: dict[str, int],
-    max_per_channel: int,
+    max_per_channel: int | None,
     max_count: int,
     exclude_tech: bool = False,
+    exclude_news: bool = False,
+    min_duration: int = 0,
 ) -> list[dict]:
     videos: list[dict] = []
     for cand in candidates:
@@ -254,12 +519,17 @@ def _filter_track(
 
         if exclude_tech and is_hn_tech_video(title, channel_name, desc):
             continue
-
-        channel_key = (snippet.get("channelId") or channel_name).strip()
-        if channel_counts.get(channel_key, 0) >= max_per_channel:
+        if exclude_news and is_news_or_promo_video(title):
             continue
 
         dur = parse_iso8601_duration((item.get("contentDetails") or {}).get("duration")) or 0
+        if min_duration and dur < min_duration:
+            continue
+
+        channel_key = (snippet.get("channelId") or channel_name).strip()
+        if max_per_channel is not None and channel_counts.get(channel_key, 0) >= max_per_channel:
+            continue
+
         thumbs = snippet.get("thumbnails") or {}
         thumb = (
             (thumbs.get("high") or thumbs.get("medium") or {}).get("url")
@@ -273,7 +543,7 @@ def _filter_track(
                 "channel": channel_name,
                 "durationSec": dur,
                 "thumbnail": thumb,
-                "source": cand.get("source") or "TKSST",
+                "source": cand.get("source") or "TDF",
                 "hnPoints": int(cand.get("hnPoints") or 0),
                 "_desc": desc,
             }
@@ -283,38 +553,27 @@ def _filter_track(
     return videos
 
 
-def collect_videos(
-    tksst_candidates: list[dict],
-    hn_candidates: list[dict],
-    meta: dict[str, dict],
-    *,
-    max_per_channel: int = MAX_PER_CHANNEL,
-    tksst_limit: int = TKSST_MAX_VIDEOS,
-    hn_limit: int = HN_MAX_VIDEOS,
-) -> list[dict]:
-    """Merge TKSST curiosity picks with non-CS HN videos (no duration filter)."""
+def collect_tracks(tracks: list[dict], meta: dict[str, dict]) -> list[dict]:
+    """Merge multiple curated tracks with per-track quotas and channel limits."""
     seen_ids: set[str] = set()
     channel_counts: dict[str, int] = {}
+    all_videos: list[dict] = []
 
-    tksst_videos = _filter_track(
-        tksst_candidates,
-        meta,
-        seen_ids=seen_ids,
-        channel_counts=channel_counts,
-        max_per_channel=max_per_channel,
-        max_count=tksst_limit,
-        exclude_tech=False,
-    )
-    hn_videos = _filter_track(
-        hn_candidates,
-        meta,
-        seen_ids=seen_ids,
-        channel_counts=channel_counts,
-        max_per_channel=max_per_channel,
-        max_count=hn_limit,
-        exclude_tech=True,
-    )
-    return tksst_videos + hn_videos
+    for track in tracks:
+        picked = _filter_track(
+            track["candidates"],
+            meta,
+            seen_ids=seen_ids,
+            channel_counts=channel_counts,
+            max_per_channel=track.get("max_per_channel"),
+            max_count=int(track["limit"]),
+            exclude_tech=bool(track.get("exclude_tech", False)),
+            exclude_news=bool(track.get("exclude_news", False)),
+            min_duration=int(track.get("min_duration") or 0),
+        )
+        all_videos.extend(picked)
+
+    return all_videos
 
 
 def load_translation_cache(path: Path) -> dict[str, tuple[str, str]]:
@@ -340,14 +599,15 @@ def translate_batch_gemini(api_key: str, batch: list[dict]) -> tuple[dict[str, t
             "id": v["id"],
             "title": v["title"],
             "channel": v["channel"],
+            "source": v.get("source") or "",
             "desc": v.get("_desc") or "",
         }
         for v in batch
     ]
     prompt = (
-        "你是一位品味极佳的中文视频杂志编辑。请为下面每个 YouTube 视频生成：\n"
-        "1. titleZh：自然地道的中文标题（12–28字，保留重要专有名词/人名，不要标题党，不要加书名号或引号）；\n"
-        "2. summaryZh：一句简洁中文看点（25–48字），直接说清视频讲什么或为什么有趣，禁止以「这个视频介绍了/本视频」开头。\n"
+        "你是一位品味极佳的中文纪录片与人文杂志编辑。请为下面每个 YouTube 视频生成：\n"
+        "1. titleZh：自然地道的中文标题（12–28字，保留地名/人物/专有名词，克制有画面感，不要标题党，不要加书名号或引号）；\n"
+        "2. summaryZh：一句简洁中文看点（25–48字），直接点出故事、工艺或现实切口，禁止以「这个视频介绍了/本片讲述了/本视频」开头。\n"
         "严格返回 JSON 数组，每个元素包含 id、titleZh、summaryZh 三个字符串字段，顺序与输入一致。\n\n"
         + json.dumps(items_for_prompt, ensure_ascii=False)
     )
@@ -365,7 +625,7 @@ def translate_batch_gemini(api_key: str, batch: list[dict]) -> tuple[dict[str, t
     req = urllib.request.Request(
         url,
         data=body,
-        headers={"Content-Type": "application/json", "User-Agent": "BolinDiscover/4.1"},
+        headers={"Content-Type": "application/json", "User-Agent": "BolinDiscover/5.0"},
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=60) as resp:
@@ -458,15 +718,68 @@ def main() -> int:
         return 1
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
 
-    tksst_candidates = fetch_tksst_candidates()
-    hn_candidates = fetch_hn_candidates()
-    all_ids = [c["id"] for c in tksst_candidates] + [c["id"] for c in hn_candidates]
+    tracks: list[dict] = []
+
+    # 1. Human-curated editorial sites (WP REST API)
+    tracks.append(
+        {
+            "name": "TDF",
+            "candidates": fetch_tdf_candidates(),
+            "limit": TDF_MAX_VIDEOS,
+            "max_per_channel": MAX_PER_CHANNEL_TDF,
+            "min_duration": 300,
+        }
+    )
+    tracks.append(
+        {
+            "name": "CRAFTSMANSHIP",
+            "candidates": fetch_craftsmanship_candidates(),
+            "limit": CRAFTSMANSHIP_MAX_VIDEOS,
+            "max_per_channel": 4,
+            "min_duration": 60,
+        }
+    )
+
+    # 2. Institutional documentary, craft, and food broadcasters (YouTube Data API v3)
+    for spec in YOUTUBE_CURATED_SOURCES:
+        cands = fetch_youtube_playlist_candidates(yt_key, spec)
+        tracks.append(
+            {
+                "name": spec["source"],
+                "candidates": cands,
+                "limit": spec["limit"],
+                "max_per_channel": None,  # Institutional channels rotate across diverse global topics
+                "exclude_news": bool(spec.get("exclude_news", False)),
+                "min_duration": int(spec.get("min_duration") or 0),
+            }
+        )
+
+    # 3. Accent tracks: keep a light slice of TKSST & non-CS HN for serendipity
+    tracks.append(
+        {
+            "name": "TKSST",
+            "candidates": fetch_tksst_candidates(),
+            "limit": TKSST_MAX_VIDEOS,
+            "max_per_channel": MAX_PER_CHANNEL_INDIE,
+        }
+    )
+    tracks.append(
+        {
+            "name": "HN",
+            "candidates": fetch_hn_candidates(),
+            "limit": HN_MAX_VIDEOS,
+            "max_per_channel": MAX_PER_CHANNEL_INDIE,
+            "exclude_tech": True,
+        }
+    )
+
+    all_ids = [c["id"] for t in tracks for c in t["candidates"]]
     if not all_ids:
-        print("ERROR: fetched 0 candidates from TKSST and HN; keeping previous pool.", file=sys.stderr)
+        print("ERROR: fetched 0 candidates across all sources; keeping previous pool.", file=sys.stderr)
         return 1
 
     meta = fetch_videos_meta(yt_key, all_ids)
-    videos = collect_videos(tksst_candidates, hn_candidates, meta)
+    videos = collect_tracks(tracks, meta)
     if not videos:
         print("ERROR: 0 valid public videos after filtering; keeping previous pool.", file=sys.stderr)
         return 1
@@ -474,19 +787,20 @@ def main() -> int:
     cache = load_translation_cache(OUTPUT_PATH)
     enriched = enrich_chinese_metadata(videos, cache, gemini_key)
 
-    tksst_count = sum(1 for v in enriched if v.get("source") == "TKSST")
-    hn_count = sum(1 for v in enriched if v.get("source") == "HN")
+    counts: dict[str, int] = {}
+    for v in enriched:
+        src = v.get("source") or "UNKNOWN"
+        counts[src] = counts.get(src, 0) + 1
+    breakdown = ", ".join(f"{k}={v}" for k, v in sorted(counts.items()))
+
     payload = {
         "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "source": "TKSST + Hacker News (non-CS)",
+        "source": "Curated Documentaries, Craft & Culture (+ light TKSST/HN)",
         "videos": enriched,
     }
     OUTPUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     zh_count = sum(1 for v in enriched if v.get("titleZh"))
-    print(
-        f"Updated {OUTPUT_PATH} ({len(enriched)} videos: TKSST={tksst_count}, HN={hn_count}; "
-        f"{zh_count} with Chinese copy)"
-    )
+    print(f"Updated {OUTPUT_PATH} ({len(enriched)} videos: {breakdown}; {zh_count} with Chinese copy)")
     return 0
 
 

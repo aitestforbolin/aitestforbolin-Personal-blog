@@ -33,35 +33,54 @@ class YoutubeDiscoveryTests(unittest.TestCase):
         self.assertFalse(mod.is_hn_tech_video("Why aren't mammals green?", "MinuteEarth"))
         self.assertFalse(mod.is_hn_tech_video("Leonard Bernstein - What is a Melody?", "Archive"))
 
-    def test_collect_videos_merges_tksst_and_non_cs_hn_without_duration_limit(self):
-        tksst = [
-            {"id": "tkshort1111", "source": "TKSST", "hnPoints": 0, "fallbackTitle": "Short"},
-            {"id": "tklong11111", "source": "TKSST", "hnPoints": 0, "fallbackTitle": "Long"},
-            {"id": "tkthird1111", "source": "TKSST", "hnPoints": 0, "fallbackTitle": "Third same ch"},
-        ]
-        hn = [
-            {"id": "hntech11111", "source": "HN", "hnPoints": 900, "fallbackTitle": "Rust compiler internals"},
-            {"id": "hngood11111", "source": "HN", "hnPoints": 500, "fallbackTitle": "Volcano lava fountain"},
-            {"id": "hnlive11111", "source": "HN", "hnPoints": 400, "fallbackTitle": "Live"},
-        ]
+    def test_is_news_or_promo_video(self):
+        self.assertTrue(mod.is_news_or_promo_video("Ending war with empathy - NHK WORLD-JAPAN NEWS"))
+        self.assertTrue(mod.is_news_or_promo_video("New Year bonsai #shorts"))
+        self.assertTrue(mod.is_news_or_promo_video("Official Trailer | FRONTLINE"))
+        self.assertFalse(mod.is_news_or_promo_video("Japanology Plus - Permaculture"))
+        self.assertFalse(mod.is_news_or_promo_video("Dresden's patisseries | DW Documentary"))
+
+    def test_resolve_uploads_playlist_id_from_channel_id_and_playlist_id(self):
+        self.assertEqual(
+            mod.resolve_uploads_playlist_id("key", {"source": "WITNESS", "playlist_id": "PL6698BA1F3CDC7323"}),
+            "PL6698BA1F3CDC7323",
+        )
+        self.assertEqual(
+            mod.resolve_uploads_playlist_id("key", {"source": "DW", "channel_id": "UCW39zufHfsuGgpLviKh297Q"}),
+            "UUW39zufHfsuGgpLviKh297Q",
+        )
+
+    def test_collect_tracks_merges_institutional_and_accent_tracks(self):
         fake_meta = {
-            "tkshort1111": {
-                "id": "tkshort1111",
+            "nhkdoc11111": {
+                "id": "nhkdoc11111",
                 "status": {"privacyStatus": "public"},
-                "snippet": {"title": "Baby Okapi", "channelId": "chA", "channelTitle": "Zoo", "liveBroadcastContent": "none"},
-                "contentDetails": {"duration": "PT40S"},
+                "snippet": {"title": "Japanology Plus - Sake", "channelId": "chNHK", "channelTitle": "NHK WORLD-JAPAN", "liveBroadcastContent": "none"},
+                "contentDetails": {"duration": "PT28M"},
             },
-            "tklong11111": {
-                "id": "tklong11111",
+            "nhkdoc22222": {
+                "id": "nhkdoc22222",
                 "status": {"privacyStatus": "public"},
-                "snippet": {"title": "Antarctica Sun", "channelId": "chA", "channelTitle": "Zoo", "liveBroadcastContent": "none"},
-                "contentDetails": {"duration": "PT1H20M"},
+                "snippet": {"title": "Trails to Oishii Tokyo", "channelId": "chNHK", "channelTitle": "NHK WORLD-JAPAN", "liveBroadcastContent": "none"},
+                "contentDetails": {"duration": "PT28M"},
             },
-            "tkthird1111": {
-                "id": "tkthird1111",
+            "nhkdoc33333": {
+                "id": "nhkdoc33333",
                 "status": {"privacyStatus": "public"},
-                "snippet": {"title": "Third", "channelId": "chA", "channelTitle": "Zoo", "liveBroadcastContent": "none"},
+                "snippet": {"title": "Core Kyoto - Bamboo", "channelId": "chNHK", "channelTitle": "NHK WORLD-JAPAN", "liveBroadcastContent": "none"},
+                "contentDetails": {"duration": "PT28M"},
+            },
+            "nhknews1111": {
+                "id": "nhknews1111",
+                "status": {"privacyStatus": "public"},
+                "snippet": {"title": "Daily briefing - NHK WORLD-JAPAN NEWS", "channelId": "chNHK", "channelTitle": "NHK WORLD-JAPAN", "liveBroadcastContent": "none"},
                 "contentDetails": {"duration": "PT10M"},
+            },
+            "nhkshort111": {
+                "id": "nhkshort111",
+                "status": {"privacyStatus": "public"},
+                "snippet": {"title": "Quick clip", "channelId": "chNHK", "channelTitle": "NHK WORLD-JAPAN", "liveBroadcastContent": "none"},
+                "contentDetails": {"duration": "PT1M"},
             },
             "hntech11111": {
                 "id": "hntech11111",
@@ -72,8 +91,8 @@ class YoutubeDiscoveryTests(unittest.TestCase):
             "hngood11111": {
                 "id": "hngood11111",
                 "status": {"privacyStatus": "public"},
-                "snippet": {"title": "Kilauea volcano lava fountain", "channelId": "chC", "channelTitle": "Island News", "liveBroadcastContent": "none"},
-                "contentDetails": {"duration": "PT5M"},
+                "snippet": {"title": "Handcrafted Japanese Bow", "channelId": "chC", "channelTitle": "Craft", "liveBroadcastContent": "none"},
+                "contentDetails": {"duration": "PT12M"},
             },
             "hnlive11111": {
                 "id": "hnlive11111",
@@ -82,15 +101,45 @@ class YoutubeDiscoveryTests(unittest.TestCase):
                 "contentDetails": {"duration": "PT15M"},
             },
         }
-        videos = mod.collect_videos(tksst, hn, fake_meta, max_per_channel=2)
-        self.assertEqual([v["id"] for v in videos], ["tkshort1111", "tklong11111", "hngood11111"])
-        self.assertEqual(videos[0]["source"], "TKSST")
-        self.assertEqual(videos[2]["source"], "HN")
+        tracks = [
+            {
+                "name": "NHK",
+                "candidates": [
+                    {"id": "nhkdoc11111", "source": "NHK", "hnPoints": 0, "fallbackTitle": "Sake"},
+                    {"id": "nhkdoc22222", "source": "NHK", "hnPoints": 0, "fallbackTitle": "Oishii"},
+                    {"id": "nhkdoc33333", "source": "NHK", "hnPoints": 0, "fallbackTitle": "Kyoto"},
+                    {"id": "nhknews1111", "source": "NHK", "hnPoints": 0, "fallbackTitle": "News"},
+                    {"id": "nhkshort111", "source": "NHK", "hnPoints": 0, "fallbackTitle": "Short"},
+                ],
+                "limit": 10,
+                "max_per_channel": None,
+                "exclude_news": True,
+                "min_duration": 300,
+            },
+            {
+                "name": "HN",
+                "candidates": [
+                    {"id": "hntech11111", "source": "HN", "hnPoints": 900, "fallbackTitle": "Rust"},
+                    {"id": "hngood11111", "source": "HN", "hnPoints": 500, "fallbackTitle": "Bow"},
+                    {"id": "hnlive11111", "source": "HN", "hnPoints": 400, "fallbackTitle": "Live"},
+                ],
+                "limit": 5,
+                "max_per_channel": 2,
+                "exclude_tech": True,
+            },
+        ]
+        videos = mod.collect_tracks(tracks, fake_meta)
+        self.assertEqual(
+            [v["id"] for v in videos],
+            ["nhkdoc11111", "nhkdoc22222", "nhkdoc33333", "hngood11111"],
+        )
+        self.assertEqual(videos[0]["source"], "NHK")
+        self.assertEqual(videos[3]["source"], "HN")
 
     def test_enrich_chinese_metadata_uses_cache_and_falls_back(self):
         videos = [
-            {"id": "cached11111", "title": "Old", "channel": "A", "durationSec": 60, "thumbnail": "u", "source": "HN", "hnPoints": 200, "_desc": ""},
-            {"id": "new11111111", "title": "New", "channel": "B", "durationSec": 90, "thumbnail": "u", "source": "TKSST", "hnPoints": 0, "_desc": ""},
+            {"id": "cached11111", "title": "Old", "channel": "A", "durationSec": 60, "thumbnail": "u", "source": "DW", "hnPoints": 0, "_desc": ""},
+            {"id": "new11111111", "title": "New", "channel": "B", "durationSec": 90, "thumbnail": "u", "source": "ARTE", "hnPoints": 0, "_desc": ""},
         ]
         cache = {"cached11111": ("旧中文标题", "旧中文看点")}
         with patch.object(mod, "translate_batch_gemini", return_value=({"new11111111": ("新中文标题", "新中文看点")}, {})) as mock_fn:
