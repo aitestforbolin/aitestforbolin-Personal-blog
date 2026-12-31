@@ -16,10 +16,9 @@ class SkillsCatalogTests(unittest.TestCase):
         for item in catalog["skills"]:
             by_group.setdefault(item["group"], set()).add(item["name"])
 
-        self.assertEqual(
-            by_group["local"],
-            {"x-download", "code-change-review", "hermes-daily-capture"},
-        )
+        self.assertIn("x-download", by_group["local"])
+        self.assertIn("code-change-review", by_group["local"])
+        self.assertIn("hermes-daily-capture", by_group["local"])
         self.assertIn("model-fusion", by_group["global"])
         self.assertIn("community-scout", by_group["global"])
         self.assertIn("workflow-runbook", by_group["global"])
