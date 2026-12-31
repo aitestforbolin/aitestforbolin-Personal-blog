@@ -11,3 +11,4 @@
 | `code-change-review` | `/code-change-review` | 在本机要修改脚本或代码，想先确认改动边界、改完能验收时 | 改前确认改动范围，改后审查 Git diff、项目现有测试与 lint 验证结果 | 桌面 Hermes | 任务触发 |
 | `hermes-daily-capture` | `/hermes-daily-capture` | 桌面私聊里刚确认了重要决定或进展，不想埋在本地聊天记录里时 | 去重后自动归入当日 Gmail `DAILY_BUFFER` 邮件串，与云端记忆汇总合流 | 桌面 Hermes | 后台静默 |
 | `webpage-archive` | `/webpage-archive` | 想把网页保存下来离线阅读时 | 用 SingleFile 和 MarkItDown 保存网页快照并转换完整正文 | 桌面 Hermes | 主动呼出 |
+| `bilibili-download` | `/bilibili-download` | 想把 B 站视频保存到本地时 | 生成 yt-dlp 与 FFmpeg 下载命令，由用户手动执行 | 桌面 Hermes | 主动呼出 |
