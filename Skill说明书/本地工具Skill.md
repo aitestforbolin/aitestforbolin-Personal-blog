@@ -12,3 +12,4 @@
 | `hermes-daily-capture` | `/hermes-daily-capture` | 桌面私聊里刚确认了重要决定或进展，不想埋在本地聊天记录里时 | 去重后自动归入当日 Gmail `DAILY_BUFFER` 邮件串，与云端记忆汇总合流 | 桌面 Hermes | 后台静默 |
 | `webpage-archive` | `/webpage-archive` | 想把网页保存下来离线阅读时 | 用 SingleFile 和 MarkItDown 保存网页快照并转换完整正文 | 桌面 Hermes | 主动呼出 |
 | `bilibili-download` | `/bilibili-download` | 想把 B 站视频保存到本地时 | 生成 yt-dlp 与 FFmpeg 下载命令，由用户手动执行 | 桌面 Hermes | 主动呼出 |
+| `kit` | `/kit` | 想查看当前可用的本地 Skill 时 | 列出已启用的本地 Skill，并可按名称转交（Hermes Agent） | 桌面 Hermes | 主动呼出 |
