@@ -1,13 +1,13 @@
 # Cloudflare Workers 与 Cron 调度总览 · 工作流说明书
 
-> 最后同步：2026-12-30
+> 最后同步：2026-12-31
 
 ## 1. 一句话定位与资源配额
 
 - **定位**：全站外部调度、边缘接口与免费健康巡检总账本。统一登记 Cloudflare 账号下所有现役 Worker、Cron Trigger、绑定资源及对应 GitHub Actions 工作流，避免误删、重复建 Worker 或撞免费额度上限。
 - **固定成本**：**\$0 / 月**（Cloudflare Workers Free 套餐）。
 - **配额水位**：
-  - **Workers 数量**：7 个（免费版上限 100；含 3 个已清空 Cron 的旧 `trigger-*` 48h 热备回滚 Worker）
+  - **Workers 数量**：4 个（免费版上限 100；旧 3 个 `trigger-*` 热备 Worker 已在 72h+ 验收后清理）
   - **Cron Triggers**：**1 / 5（剩余 4 个免费名额）**
   - **KV Namespaces**：2 个（`us-macro-data` 用于首页宏观手动刷新限流；`site-health-sentinel` 用于全站健康快照与 24h 重跑防抖）
   - **自定义域名（Zone）**：0 个（所有 Worker 均运行在 `*.workers.dev`）
@@ -38,8 +38,6 @@
 | `btc-etf-flow-1830` | 周二至周六 18:30 | `10:30` `Tue–Sat` | `update-btc-etf-flow.yml` | `{}` | `比特币现货ETF资金流.md` |
 | `site-health-patrol` | 每日 10:00 / 20:00 | `02:00` / `12:00` 每天 | Worker 内置巡检 + L0 按需重跑 | 无（写入 `SITE_HEALTH_KV`） | `全站巡检与自愈.md` |
 
-*(注：旧的 `trigger-btc-etf-flow`、`trigger-market-briefing`、`trigger-x-pull` 已清空全部 Cron Trigger，暂留作 48 小时热备回滚，首轮 24–48h 验收通过后可随时删除。)*
-
 ### B. 纯 HTTP 接口类（0 Cron）
 
 | Worker 名称 | 路径 / 功能 | 上游数据源 / 动作 | 绑定密钥/存储 | 对应说明书 |
@@ -56,7 +54,7 @@
 - **单 Cron 路由分发（1/5 名额撑起全站）**：以后新增任何定时 Workflow，**不要新建 Cron Trigger 或新 Worker**，只需在 `trigger-pm-rader` 的 `JOBS` 数组加 1 行（时间对齐 `:00 / :15 / :30 / :45`）即可。
 - **`*.workers.dev` 上 `caches.default` 无效（重要踩坑）**：账号未绑定自定义域名 Zone 时，Cloudflare Cache API（`caches.default`）每次 `match()` 永远返回空、`put()` 静默丢弃。因此**不要**把需要强缓存或上游严苛限流（如 Forex Factory 429）的接口做成纯 `*.workers.dev` 实时代理，优先改为「Cron 触发 GitHub Actions 生成静态 JSON 快照」或显式绑定 KV。
 - **同账号 Worker 互调必须用 Service Binding（重要踩坑）**：在 Cloudflare Workers 内直接 `fetch()` 同账号其他 `*.workers.dev` 域名会返回 HTTP 404，因此 `trigger-pm-rader` 巡检 `update-home-yahoo-quotes` 与 `fedwatch` 必须通过原生 Service Binding 内部直连（0 延迟、不计外网 subrequest）。
-- **已下线的历史 Worker**：旧 `update-us-calender` 已拆解下线（日历迁至静态快照 + `trigger-pm-rader` 定时，FedWatch 迁至专用 `fedwatch` Worker），消除命名错位。
+- **已下线的历史 Worker**：旧 `update-us-calender` 已拆解下线（日历迁至静态快照 + `trigger-pm-rader` 定时，FedWatch 迁至专用 `fedwatch` Worker）；旧 3 个单任务定时 Worker（`trigger-btc-etf-flow`、`trigger-market-briefing`、`trigger-x-pull`）已于 2026-12-31 完成 72h+ 验收并删除。
 - **不在仓库保留 Worker 代码副本**：所有外部 Worker 直接在 Cloudflare 后台（或通过 Cloudflare API）维护，仓库仅保留本说明书与各业务说明书同步记录。
 
 ---

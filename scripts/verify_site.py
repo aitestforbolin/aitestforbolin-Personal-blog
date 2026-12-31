@@ -102,9 +102,9 @@ DATA_SPECS: list[dict] = [
     {
         "id": "us-macro-calendar",
         "path": "data/us-macro-calendar.json",
-        "cadence": "daily",
-        "max_warn_h": 48,
-        "max_fail_h": 96,
+        "cadence": "weekly",
+        "max_warn_h": 216,
+        "max_fail_h": 336,
         "required_keys": ["events"],
     },
     {

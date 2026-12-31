@@ -90,8 +90,8 @@
       group: "market",
       pageUrl: "../index.html#macro-calendar",
       dataPath: "../data/us-macro-calendar.json",
-      schedule: "每日更新",
-      cadence: "daily",
+      schedule: "每日核查 · 周更",
+      cadence: "periodic",
     },
     {
       slug: "美国宏观核心数据",
