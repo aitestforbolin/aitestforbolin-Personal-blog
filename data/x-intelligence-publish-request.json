@@ -1,68 +1,87 @@
 {
-  "requestId": "manual-53064324866",
-  "overview": "Grok 5 开放部分用户测试，蒸馏争议与算力合作关系同时成为讨论焦点。Claude 隐私争议延伸至第三方标题传输指控和拟议集体诉讼；加密侧关注 VVV 增发削减、年末反弹和行业回顾，本期无符合规则的新增参与机会。",
+  "requestId": "manual-53224909986",
+  "overview": "Relay 安全事件导致全链跨链服务暂停，多家钱包与交易服务受到影响。科技侧关注 Anthropic 隐私审查承诺和 Optimus Gen 3 展示，本期整理 3 项安全操作。",
   "homeHighlights": [
-    "Grok 5 向部分用户开放测试，官方公布 Artificial Analysis 得分 60。",
-    "Claude 被指向第三方传输明文对话标题，并面临拟议集体诉讼。",
-    "Venice 计划一季度分三次将 VVV 年化增发削减一半。",
-    "TIGER21 会员私募配置升至 34%，现金降至 7%。"
+    "曾授权 Relay 的用户可按币安钱包提醒检查并撤销授权。",
+    "币安提示 iPhone/iPad 用户更新系统，并重新登录浏览器重要账户。",
+    "Anthropic 工程负责人就隐私事件道歉，承诺审查供应商及数据收集。",
+    "Tesla 称 Optimus Gen 3 演示全部自主完成、无人遥控。"
   ],
-  "actionItems": [],
+  "actionItems": [
+    {
+      "title": "Relay 检查并撤销历史授权",
+      "type": "风控",
+      "project": "Relay Protocol",
+      "detail": "币安钱包建议曾授权 Relay 的用户进入「授权管理」检查并撤销相关授权；Relay 官方称用户资金无风险、无需撤销，当前服务仍暂停且恢复时间未定。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/binancezh/status/2138950372748071215",
+        "https://x.com/PANewsCN/status/2138931488850899199",
+        "https://x.com/BlockBeatsAsia/status/2138974788886671712"
+      ]
+    },
+    {
+      "title": "iPhone、iPad 更新系统并重登账户",
+      "type": "风控",
+      "project": "iOS / iPadOS",
+      "detail": "币安提醒 iOS/iPadOS 27.0–27.2.1 用户更新至最新系统，更新前避免陌生网站；更新后退出并重新登录浏览器中的邮箱等重要账户，为加密账户开启提币白名单。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/binancezh/status/2139040353965736078"
+      ]
+    },
+    {
+      "title": "Bark 开启加密或使用自建服务",
+      "type": "风控",
+      "project": "Bark",
+      "detail": "brucexu 提醒使用默认中继推送重要通知的用户开启加密，或改用自建服务器，避免通知内容以明文经过中继。",
+      "deadline": null,
+      "sourceUrls": [
+        "https://x.com/brucexu_eth/status/2138911478053027846"
+      ]
+    }
+  ],
   "categories": [
     {
       "id": "crypto",
       "name": "币圈 / Web3",
       "items": [
         {
-          "title": "Venice 计划一季度削减 VVV 增发",
-          "summary": "据 BlockBeats，Venice 的 Jon 称每日 AI Token 使用量突破 3 万亿，12 月销毁金额预计近 170 万美元；2027 年一季度将分三次把年化增发从 200 万枚降至 100 万枚。",
+          "title": "Relay 暂停全链服务，恢复时间未定",
+          "summary": "Relay 官方称用户资金无风险，正调查事件；币安钱包称损失为托管合约资金，已暂停路径并拉黑合约。BlockBeats 报道 GMGN、SmartX、Minara AI 等服务亦受影响。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2138606102648619287"
+            "https://x.com/PANewsCN/status/2138931488850899199",
+            "https://x.com/RelayProtocol/status/2138923329113243961",
+            "https://x.com/binancezh/status/2138950372748071215",
+            "https://x.com/BlockBeatsAsia/status/2138974788886671712"
           ]
         },
         {
-          "title": "抗量子叙事带动年末加密反弹",
-          "summary": "据深潮，12 月 31 日 BTC 一度突破 51,000 美元；其统计的 24 小时内 STRK 涨 30.3%、DASH 涨 21.4%、NEAR 涨 14.9%、ZEC 涨 12.9%。相关财库股也走强。",
+          "title": "BTC 现货 ETF 年末净流出",
+          "summary": "PANews 引述 SoSoValue：美东 12 月 31 日总净流出 3,233.69 万美元，12 支无一净流入；FBTC 流出 2,565.74 万、IBIT 流出 667.94 万，总资产净值 567.97 亿美元。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2138476028905595316"
+            "https://x.com/PANewsCN/status/2138994249018560676"
           ]
         },
         {
-          "title": "越南首张交易所牌照引发讨论",
-          "summary": "据 BlockBeats，越南发出首张交易所牌照；本地交易须用越南盾、卖出即涉及税款，半年后继续在海外交易所买卖将面临罚款。",
+          "title": "加密市值前十总规模年内缩四成",
+          "summary": "据 BlockBeats，前十总市值从 2.73 万亿降至 1.63 万亿美元，BTC、ETH 贡献 83.7% 缩水；HYPE、ZEC 跻身前十，DOGE、BCH 退出，USDC 升至第四。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2138543832023347267"
+            "https://x.com/BlockBeatsAsia/status/2138847696307781802"
           ]
         },
         {
-          "title": "bStocks 年内扩至 131 个标的",
-          "summary": "bStocks 官方回顾称，产品从 5 个标的增至 131 个，覆盖两个市场，累计兑换额达 126.3 亿美元。",
+          "title": "Coinglass：BTC 全年跌 43.64%",
+          "summary": "PANews 引述 Coinglass：BTC 2026 年跌幅为历史第四差，ETH 跌 46.15%、历史第三差；ETH 过去 11 个一月中有 7 次上涨，涨幅中位数为 32.57%。",
           "sourceUrls": [
-            "https://x.com/binancezh/status/2138595883453395250",
-            "https://x.com/bstocksfinance/status/2138575916603253020"
+            "https://x.com/PANewsCN/status/2138817701443465715"
           ]
         },
         {
-          "title": "NIP Group 挖矿半年毛亏千万美元",
-          "summary": "据 PANews，NIP Group 上半年挖出 82.56 枚 BTC，收入约 650 万美元、成本 1,720 万，毛亏 1,070 万；挖矿占总营收 14.4%，集团净营收同比降 26.6%。",
+          "title": "孙宇晨回顾错过 Anthropic 投资",
+          "summary": "深潮引述孙宇晨公开信：2022 年曾考虑接手 FTX 所持 Anthropic 股份但因不懂 AI 放弃；波场要求员工使用、学习 AI，并提及签名升级计划。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2138473952569966856"
-          ]
-        },
-        {
-          "title": "Gate 年终信讨论可验证信任",
-          "summary": "Dr. Han 认为中心化交易所应降低用户对中介的信任依赖，并让信任可验证。其同时讨论 AI 与 AI 交易带来的信任问题，称平台用户已超 6,400 万。",
-          "sourceUrls": [
-            "https://x.com/PANewsCN/status/2138536773508800884",
-            "https://x.com/BlockBeatsAsia/status/2138612707087528162",
-            "https://x.com/Gate/status/2138515791762935943"
-          ]
-        },
-        {
-          "title": "Milk Road 与 Franklin 分歧看币圈",
-          "summary": "据 BlockBeats，Shaan Puri 将 Crypto 称为今年最差投资，认为人才转向 AI；Franklin Crypto 的 Christopher Perkins 则认为市场不受欢迎时可能出现入场机会。",
-          "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2138515508404310416"
+            "https://x.com/PANewsCN/status/2138904753019183244"
           ]
         }
       ]
@@ -72,74 +91,55 @@
       "name": "AI / 科技",
       "items": [
         {
-          "title": "Grok 5 开放部分用户测试",
-          "summary": "SpaceX 官方称 Grok 5 在 Artificial Analysis 得分 60，真实 SpaceX、Tesla 工程测试表现领先。马斯克称测试版向部分用户开放，正收集反馈打磨不足。",
+          "title": "Anthropic 工程负责人承诺隐私审查",
+          "summary": "Rahul Patil 通过官方账号就两起隐私事件道歉，承认沟通过慢；未来数周将公布隐私原则、审查供应商及数据收集、删除不必要数据，并增加人员与基础设施投入。",
           "sourceUrls": [
-            "https://x.com/_FORAB/status/2138793386786398428",
-            "https://x.com/SpaceXSI/status/2138737888007487986",
-            "https://x.com/elonmusk/status/2138440381725319215"
+            "https://x.com/PANewsCN/status/2138835799336681751",
+            "https://x.com/AnthropicAI/status/2138823724597948788"
           ]
         },
         {
-          "title": "Bellamy 称 Claude 向 Sift 发标题",
-          "summary": "David Bellamy 称 Mac 本地缓存显示，数百次后台请求向反欺诈公司 Sift 发送账号 ID、设备指纹、对话链接及明文标题。PANews 称 Anthropic 披露了合作但未说明标题用途。",
+          "title": "AB 转述 Claude 向 Sift 传输数据",
+          "summary": "AB Kuai.Dong 称 Anthropic 披露网页及桌面端曾向 Sift 发送对话标题等信息；部分获定位权限的移动端版本也可能传出位置，现正要求第三方删除不必要数据。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2138523708495188036",
-            "https://x.com/DavidRBellamy/status/2138458339247833340",
-            "https://x.com/_FORAB/status/2138505486295343157"
+            "https://x.com/_FORAB/status/2138838303873056948"
           ]
         },
         {
-          "title": "Anthropic 面临拟议集体诉讼",
-          "summary": "据 PANews，两名付费用户于 12 月 30 日在加州北区联邦法院起诉，指控桌面端设备扫描未经知情同意。原告寻求赔偿、返还收益等救济，法院尚未批准集体资格。",
+          "title": "AB 称 Anthropic 遭三起集体诉讼",
+          "summary": "AB Kuai.Dong 称加州北区联邦法院近日收到三起针对 Anthropic 的集体诉讼；其中一起寻求覆盖 12 月 15 日以来美国付费用户，主张损害赔偿、惩罚性赔偿和退款。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2138440148325138778"
+            "https://x.com/_FORAB/status/2138844464877797706"
           ]
         },
         {
-          "title": "马斯克回应 Grok 蒸馏 Claude 报道",
-          "summary": "纽时报道称 SpaceX 用 Claude 训练 Grok。马斯克回应训练量约 130 万亿 Token，称少量编程示例无关紧要；他表示数据归属争议已解决，Tesla 上周签了长期使用协议。",
+          "title": "Tesla 展示 Optimus Gen 3",
+          "summary": "Tesla 官方称演示全部自主完成、无人遥控，仅依靠机器人自身摄像头与算力；AB 转述动作包括踢球、协作搬沙发、调整抓取姿势和流水线搬运。",
           "sourceUrls": [
-            "https://x.com/_FORAB/status/2138446440435429637",
-            "https://x.com/elonmusk/status/2138338069463912780",
-            "https://x.com/PANewsCN/status/2138498121227444581"
+            "https://x.com/_FORAB/status/2138800516494975358",
+            "https://x.com/Tesla/status/2138675713834365309"
           ]
         },
         {
-          "title": "Anthropic 与 SpaceX 算力合作规模",
-          "summary": "BlockBeats 引述 Anthropic 招股书：Colossus 1 涉超 22 万张 GPU，双方算力协议支出上限 1,205 亿美元，全部交付后预计月付约 31 亿美元。",
+          "title": "xQc 分享 Grok 5 游戏开发体验",
+          "summary": "xQc 评价 Grok 5 可同时调用其他模型、算力和虚拟机权限充足且速度快，美术配合主题；不足是仍有 AI 腔、游戏功能容易堆得过多。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2138440005366476840"
+            "https://x.com/PANewsCN/status/2138938437671788710",
+            "https://x.com/xQc/status/2138917382944858143"
           ]
         },
         {
-          "title": "Tibo 预告 Codex 再次重置额度",
-          "summary": "Tibo 12 月 31 日发文称，在宣布年内最后一次重置时已安排下一次，并写下「明天见」。其回顾 12 月密集发布与多次额度重置，brucexu 表示近期重置使用体验很好。",
+          "title": "brucexu 观察 AI 实施岗位增长",
+          "summary": "brucexu 比较 111 家采集稳定的公司与 8 月 17 日岗位：63 家 AI 公司的 FDE、解决方案岗位增 63%，销售增 66%；其判断业务集成和落地实施更重要。",
           "sourceUrls": [
-            "https://x.com/brucexu_eth/status/2138495167296651431",
-            "https://x.com/thsottiaux/status/2138488687654748540",
-            "https://x.com/PANewsCN/status/2138504687997551027"
+            "https://x.com/brucexu_eth/status/2138920848606028205"
           ]
         },
         {
-          "title": "Garry Tan：AI 支出高度集中",
-          "summary": "PANews 引述 Garry Tan：Ramp 样本中约 1% 初创公司贡献 80% AI 支出。DoorDash 的 Andy Fang 称少数员工借 AI 大幅提效，出现一人两周完成原需团队一季度迁移的案例。",
+          "title": "Google AI Pro 订阅出现定向优惠",
+          "summary": "spark 分享移动端实测：在 Google One 或 Gemini 的全部 AI 方案中，部分账号出现免费一个月、1.99 美元或 4.99 美元三个月优惠，不同账号与应用结果有差异。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2138449458430132572"
-          ]
-        },
-        {
-          "title": "微信开始内测聊天记录云备份",
-          "summary": "据 AB Kuai.Dong，微信陆续推送联网后每日自动备份、跨设备恢复；高清图片与视频备份后本地默认替换为压缩版，需要时再从云端取回原件。",
-          "sourceUrls": [
-            "https://x.com/_FORAB/status/2138488973840482763"
-          ]
-        },
-        {
-          "title": "腾讯年终信要求减少层级流程",
-          "summary": "AB Kuai.Dong 引述马化腾、刘炽平署名全员信：过去成功经验可能限制对新事物的想象力，要求管理层先改变，砍掉不必要的层级和流程。",
-          "sourceUrls": [
-            "https://x.com/_FORAB/status/2138521395974012978"
+            "https://x.com/spark888/status/2138902950592582025"
           ]
         }
       ]
@@ -149,24 +149,25 @@
       "name": "宏观 / 美股",
       "items": [
         {
-          "title": "主动权益基金多数跑输余额宝",
-          "summary": "BlockBeats 引述财联社统计，截至 12 月 28 日，4,570 只主动权益基金中有 3,858 只跑输余额宝，占 84.4%；其列出的余额宝年内收益率为 0.88%。",
+          "title": "华尔街讨论 2027 年五类风险",
+          "summary": "BlockBeats 整理投资者担忧：AI 资本开支拐点、企业债务压力、银行业被 AI 颠覆、油价跌破 30 美元及美联储独立性。Matt Tuttle 警告下轮熊市可能更快、更深。",
           "sourceUrls": [
-            "https://x.com/TechFlowPost/status/2138609958933643529"
+            "https://x.com/BlockBeatsAsia/status/2138938299519729772"
           ]
         },
         {
-          "title": "TIGER21 私募配置达创纪录 34%",
-          "summary": "据 BlockBeats，TIGER21 创始人披露会员配置：私募股权 34%，上市股票、房地产各 24%，现金降至历史最低 7%，加密维持 2% 以内；约 2,000 名会员管理 3,000 亿美元资产。",
+          "title": "Reason 与 brucexu 讨论算力需求",
+          "summary": "Reason 认为 AI 写出可复用程序或降低长期 GPU 依赖，仿真验证、CPU 云平台及真实反馈更稀缺；brucexu 反驳，软件写完并未导致企业裁光程序员。",
           "sourceUrls": [
-            "https://x.com/BlockBeatsAsia/status/2138560821445771709"
+            "https://x.com/nbblock/status/2138964546878624138",
+            "https://x.com/chenreason/status/2138910918360920290"
           ]
         },
         {
-          "title": "彭博富豪榜年内增值 6,170 亿美元",
-          "summary": "PANews 引述彭博亿万富豪指数：全球最富 500 人财富连续第四年增长。马斯克增 3,238 亿美元，Anthropic 七位联创合计增 2,383 亿；埃里森减少 901 亿美元。",
+          "title": "PANews 列出一月重点日历",
+          "summary": "PANews 年历列出 1 月 6–9 日 CES、18 日美国稳定币新规生效、18–22 日达沃斯年会及 26–27 日美联储议息会议。",
           "sourceUrls": [
-            "https://x.com/PANewsCN/status/2138777942096523743"
+            "https://x.com/PANewsCN/status/2138813914880295323"
           ]
         }
       ]
@@ -174,7 +175,22 @@
     {
       "id": "other",
       "name": "其他值得看",
-      "items": []
+      "items": [
+        {
+          "title": "Bark 用户提醒开启推送加密",
+          "summary": "brucexu 称使用默认官方中继时发现重要通知以明文传输，建议开启加密或改用自建服务器。",
+          "sourceUrls": [
+            "https://x.com/brucexu_eth/status/2138911478053027846"
+          ]
+        },
+        {
+          "title": "0xStudy 用 Bark 接收 X 私信提醒",
+          "summary": "0xStudy 分享通过 GrokBot 连接 X 并配置 Bark，每小时检查私信，可覆盖请求和隐藏私信，解决 iPhone 未开 VPN 时缺少提醒的问题。",
+          "sourceUrls": [
+            "https://x.com/0xStudy/status/2138851818222555335"
+          ]
+        }
+      ]
     }
   ]
 }
